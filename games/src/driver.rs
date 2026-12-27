@@ -71,7 +71,29 @@ macro_rules! call {
     }};
 }
 
+// Some settings the driver keeps to itself: NVIDIA's published functions say "not found" for them,
+// and so did every switch from 616.56 on, where the newer switch is one of those (issue 3). The
+// driver has a second set of the same functions, without that filter, which NVIDIA Profile Inspector
+// uses. First its own, then the published one, for a driver that lacks it.
+const ENUM: (u32, u32) = (0xcfd6_983e, 0xae30_39da);
+/// Takes one place more, for a number it gives back.
+const GET: (u32, u32) = (0xea99_498d, 0x73bf_8338);
+/// Takes two numbers more: 0.
+const SET: (u32, u32) = (0x8a2c_f5f5, 0x577d_d202);
+const DELETE: (u32, u32) = (0xd20d_29df, 0xe4a2_6362);
+const RESTORE: (u32, u32) = (0x7dd5_b261, 0x53f0_381e);
+
 impl Nvidia {
+    fn either(&self, (own, published): (u32, u32)) -> u32 {
+        if unsafe { (self.query)(own) }.is_null() { published } else { own }
+    }
+
+    /// Which setting it was, for a report.
+    fn about_setting(&self, id: u32) -> impl Fn(String) -> String {
+        let v = self.version();
+        move |e| format!("{e}\n\nSetting {id:#010x}, driver {}.{:02}.", v / 100, v % 100)
+    }
+
     /// Reads all settings afresh: another program may have changed some.
     pub fn open() -> Result<Nvidia, String> {
         let none = || "NVIDIA's driver was not found.".to_string();
@@ -151,7 +173,7 @@ impl Nvidia {
                 for s in room.chunks_mut(SETTING) {
                     s[0] = (SETTING * 4) as u32 | 1 << 16;
                 }
-                let r = call!(self, 0xae30_39da, self.session => HANDLE, p => HANDLE, at => u32, &mut n => *mut u32, room.as_mut_ptr() => *mut u32);
+                let r = call!(self, self.either(ENUM), self.session => HANDLE, p => HANDLE, at => u32, &mut n => *mut u32, room.as_mut_ptr() => *mut u32);
                 if r.is_err() || n == 0 {
                     break;
                 }
@@ -191,7 +213,8 @@ impl Driver for Nvidia {
     fn read(&self, profile: &str, id: u32) -> Option<Value> {
         let p = self.profile(profile)?;
         let mut b = block(SETTING, 1);
-        call!(self, 0x73bf_8338, self.session => HANDLE, p => HANDLE, id => u32, b.as_mut_ptr() => *mut u32).ok()?;
+        let mut more = 0;
+        call!(self, self.either(GET), self.session => HANDLE, p => HANDLE, id => u32, b.as_mut_ptr() => *mut u32, &mut more => *mut u32).ok()?;
         let value = |at: usize| b[at] as u64 | if b[S_TYPE] == LONG { (b[at + 1] as u64) << 32 } else { 0 };
         Some(Value {
             now: value(S_NOW),
@@ -214,17 +237,17 @@ impl Driver for Nvidia {
             b[S_TYPE] = LONG;
             b[S_NOW + 1] = (value >> 32) as u32;
         }
-        call!(self, 0x577d_d202, self.session => HANDLE, p => HANDLE, b.as_mut_ptr() => *mut u32)
+        call!(self, self.either(SET), self.session => HANDLE, p => HANDLE, b.as_mut_ptr() => *mut u32, 0 => u32, 0 => u32).map_err(self.about_setting(id))
     }
 
     fn clear(&mut self, profile: &str, id: u32) -> Result<(), String> {
         let p = self.must(profile)?;
-        call!(self, 0xe4a2_6362, self.session => HANDLE, p => HANDLE, id => u32)
+        call!(self, self.either(DELETE), self.session => HANDLE, p => HANDLE, id => u32).map_err(self.about_setting(id))
     }
 
     fn restore(&mut self, profile: &str, id: u32) -> Result<(), String> {
         let p = self.must(profile)?;
-        call!(self, 0x53f0_381e, self.session => HANDLE, p => HANDLE, id => u32)
+        call!(self, self.either(RESTORE), self.session => HANDLE, p => HANDLE, id => u32).map_err(self.about_setting(id))
     }
 
     fn create(&mut self, profile: &str, path: &str, game: &str) -> Result<(), String> {

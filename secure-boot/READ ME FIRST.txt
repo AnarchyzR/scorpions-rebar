@@ -2,7 +2,7 @@ SCORPION'S REBAR {VERSION}, FOR PCS WITH SECURE BOOT ON
 Resizable BAR for NVIDIA and AMD cards, with nothing flashed.
 
 USE AT YOUR OWN RISK. Read the page first: https://github.com/Wallsy19/scorpions-rebar
-Works on our own test PC with Secure Boot on, and on one other. Please
+Works on our own test PC with Secure Boot on, and on two others. Please
 tell us on the page how it went on yours.
 
 This stick starts through shim, the loader Linux uses, which Microsoft

@@ -9,7 +9,8 @@ use crate::store::{Before, Change, Store};
 pub const ENABLE: u32 = 0x000f_00ba;
 /// 2: the way NVIDIA sets it for most games on its own list.
 pub const MODE: u32 = 0x00c0_9d09;
-/// From driver 616.56: 0 off, 1 NVIDIA's own list, 2 on. The older switch works beside it.
+/// From driver 616.56: 0 off, 1 NVIDIA's own list, 2 on. The older switch works beside it. The driver
+/// scrambles NVIDIA's own values of some of its settings: what is none of the three counts as 1.
 pub const NEWER: u32 = 0x000b_fa21;
 pub const NEWER_FROM: u32 = 61656;
 /// How many bytes of the window the driver uses for a game. Without it, about 1 GB, says Inspector.
@@ -261,6 +262,9 @@ pub fn set_all(
 /// Puts one setting back, without saving.
 fn put_back(d: &mut dyn Driver, profile: &str, id: u32, before: Before) -> Result<(), String> {
     match (before, d.read(profile, id).filter(|v| v.own)) {
+        // Taking a setting out takes NVIDIA's own value with it, for good. Notes of 1.6.0 and older can
+        // say "nothing" where NVIDIA has one: they could not see the newer switch.
+        (Before::Nothing, Some(v)) if v.preset.is_some() => if v.nvidia { Ok(()) } else { d.restore(profile, id) },
         (Before::Nothing, Some(_)) => d.clear(profile, id),
         (Before::Nvidia(_), Some(v)) if !v.nvidia => d.restore(profile, id),
         (Before::Own(v), now) if now.map(|n| n.now) != Some(v) => d.write(profile, id, v),

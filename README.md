@@ -25,7 +25,7 @@ What you get:
   before it starts Windows or Linux, and puts everything back if anything is off.
 - **Secure Boot off or on.** The plain stick needs Secure Boot off; a second stick starts through
   Linux's Microsoft-signed *shim* and keeps it on ([see below](#with-secure-boot-on)): it works on
-  our own test PC and on one other.
+  our own test PC and on two others.
 
 Download it from [Releases](../../releases).
 
@@ -42,7 +42,8 @@ Download it from [Releases](../../releases).
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
-| RTX 2060 6 GB, 2060 Super (TU106) and RTX 2070 Super, 2080, 2080 Super (TU104) | 8 GB | 🟡 Same chips as above, not tried yet |
+| RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
+| RTX 2060 6 GB, 2060 Super (TU106) and RTX 2070 Super, 2080 (TU104) | 8 GB | 🟡 Same chips as above, not tried yet |
 | RTX 2080 Ti (TU102), Titan RTX | 16 GB, 32 GB | 🟡 Same family, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
 | GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟡 Same chip as the 1650 Super, not tried yet |
@@ -357,12 +358,14 @@ settings from before the first change, in `C:\ProgramData\Scorpions Rebar`.
 
 > **This window is new.** Switching and undoing were checked on our RTX 2060 6 GB with driver 610.47 in
 > Windows 10: afterwards every NVIDIA setting was as before. Its frame rates were the same as PresentMon's.
-> Not tried yet: Windows 11, and drivers from 616.56 on, where NVIDIA has a second, newer switch that it
-> sets as well. What we measured on that card, a minute at one spot each: Data Center Tycoon 52.9 fps on
-> and 51.8 off, too close to call. The Dead Space remake (1440p, High, DLSS Balanced): Off 65 fps, On 67
-> to 68, 1.5 GB 69 and Full 71, so Full about 5% faster than On, as smooth, and no crash. A game's first
-> starts after installing can stutter while it builds its shader cache: play it a while before you
-> measure.
+> Not tried yet: Windows 11. Drivers from 616.56 on have a second, newer switch that it sets as well: up to
+> 1.6.0 every change failed there ([issue #3](../../issues/3)). Since 1.6.1 it works in a rehearsal on driver
+> 610.47; on such a new driver itself it is not tried yet.
+>
+> What we measured on that card, a minute at one spot each: Data Center Tycoon 52.9 fps on and 51.8 off,
+> too close to call. The Dead Space remake (1440p, High, DLSS Balanced): Off 65 fps, On 67 to 68, 1.5 GB 69
+> and Full 71, so Full about 5% faster than On, as smooth, and no crash. A game's first starts after
+> installing can stutter while it builds its shader cache: play it a while before you measure.
 
 ## If it does not work
 
@@ -384,6 +387,7 @@ Windows' Explorer, and neither does the report on it.
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
 | Older AMD card: the window is there, but AMD's driver does not use it | Start the setup and look beside your card's name: is AMD's setting on? See [AMD cards](#amd-cards) |
+| The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
 After a try that ended badly it waits for a key the next time, so a forgotten stick does no harm.
@@ -469,6 +473,8 @@ cargo build --release
 The result is `games\target\release\scorpions-rebar-games.exe`. `cargo test` tries its rules on a
 made-up driver. [`games/examples/real_settings.rs`](games/examples/real_settings.rs) switches real
 NVIDIA settings to all four choices as administrator, and checks that every one of them is as before.
+[`games/examples/newer_driver.rs`](games/examples/newer_driver.rs) does it as on a driver from 616.56 on,
+in memory alone.
 
 ## Credits
 
@@ -487,7 +493,8 @@ This stands on what others found out. No code of theirs is used in the program.
 - Linux's [amdgpu](https://docs.kernel.org/gpu/amdgpu/index.html) driver shows where AMD's cards say how
   much memory they have.
 - [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector) (MIT) lists the
-  numbers of NVIDIA's Resizable BAR settings, which the window for the games switches. NVIDIA's own
+  numbers of NVIDIA's Resizable BAR settings, which the window for the games switches, and showed which of
+  the driver's functions take them all. NVIDIA's own
   [NVAPI](https://github.com/NVIDIA/nvapi) headers (MIT) describe how.
 - [PresentMon](https://github.com/GameTechDev/PresentMon) (MIT) showed which of Windows' reports mean
   a frame, and checked our frame rates.

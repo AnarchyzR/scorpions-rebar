@@ -38,6 +38,12 @@ impl Made {
         add("Red Dead Redemption 2", "rdr2.exe", &[(ENABLE, 1), (MODE, 2), (SIZE, 1 << 30), (OPTIONS, 1)]);
         add("War Thunder", "aces.exe", &[(MODE, 2), (OPTIONS, 0x80)]);
         add(ALL, "", &[(0x1234, 1)]);
+        if version >= NEWER_FROM {
+            // NVIDIA's own values of the newer switch: its list, one scrambled, off.
+            for (name, v) in [("Cyberpunk 2077", 1), ("Deathloop", 0x2420_8b4f), ("Grand Theft Auto V", 0)] {
+                p.list.get_mut(name).unwrap().1.insert(NEWER, (v, Some(v)));
+            }
+        }
         Made { version, now: p.clone(), disk: p, fail: None }
     }
     fn fails(&self, at: &str) -> Result<(), String> {
@@ -529,4 +535,29 @@ fn the_results_say_what_was_measured_and_nothing_private() {
     assert!(about(Some(&card)).contains("open, 8 GB"));
     assert!(about(Some(&Card { window: 256, ..card })).contains("NOT open"));
     assert!(about(None).contains("No NVIDIA card"));
+}
+
+/// 1.6.0 could not see the newer switch, and noted "nothing" for it where NVIDIA has a value: going back
+/// leaves NVIDIA's value there.
+#[test]
+fn notes_that_missed_nvidias_value_do_not_take_it_away() {
+    for path in GAMES {
+        for to in [Level::On, Level::Full, Level::Off] {
+            let mut d = Made::new(61656);
+            let (first, mut s) = (d.disk.clone(), Store::default());
+            let was = state(&d, path).level;
+            if was == to {
+                continue;
+            }
+            switch_it(&mut d, &mut s, path, to).unwrap();
+            for b in &mut s.changes[0].before {
+                if b.0 == NEWER {
+                    b.1 = Before::Nothing;
+                }
+            }
+            d.again();
+            assert_eq!(undo(&mut d, &mut s, &mut |_| Ok(())), Ok(1));
+            assert_eq!(d.disk, first, "{path} {to:?}");
+        }
+    }
 }
