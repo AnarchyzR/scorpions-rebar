@@ -63,31 +63,6 @@ pub fn amd(names: &str, state: State) -> (String, &'static str) {
     }
 }
 
-/// The question before the setting is changed.
-pub fn amd_question(names: &str, on: bool) -> String {
-    if on {
-        format!(
-            "Turn on AMD's setting for the big window?\n\n{names}\n\nAMD's Windows driver does not use the big window on this card by itself. \
-             This sets three values for this card in Windows' registry, so that it does. What was there is noted, and \"Turn it off\" in this setup \
-             puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart."
-        )
-    } else {
-        format!(
-            "Turn off AMD's setting for the big window?\n\n{names}\n\nThe three values in Windows' registry go back to what they were before. \
-             It counts from the next restart."
-        )
-    }
-}
-
-/// When it is done.
-pub fn amd_done(on: bool) -> &'static str {
-    if on {
-        "AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this setup again and click \"Turn it off\"."
-    } else {
-        "AMD's setting is off again. It counts from the next restart."
-    }
-}
-
 /// What to do now, for this PC, this version and this place. `amd`: there is an AMD card that needs a
 /// setting in Windows, and how that is.
 pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>) -> String {
@@ -136,8 +111,9 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     steps.push("Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.".into());
 
     let games = format!(
-        "With an AMD card: see \"AMD cards\" on the project's page. With an NVIDIA card, then, in Windows, open Scorpions-Rebar-Games.exe on {}. NVIDIA's driver uses the big window only for the games on its own list: \
-         there you turn it on for all your games with one click, and \"Find the best\" measures a game and leaves it at the best setting: faster, or as fast and smoother.",
+        "Then, in Windows, open Scorpions-Rebar-Games.exe on {}. With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. \
+         There you turn it on for all your games with one click, and \"Find the best\" measures a game and leaves it at the best setting: faster, or as fast and smoother. \
+         With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.",
         if stick { "the stick".into() } else { format!("{letter}:") }
     );
     let look = "Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts.";

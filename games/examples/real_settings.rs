@@ -28,7 +28,7 @@ fn run(report: &mut String) -> Result<(), String> {
     let first = all()?;
     let known: HashSet<_> = first.iter().collect();
     let mut say = |t: String| writeln!(report, "{t}").unwrap();
-    say(format!("driver {}, {} settings and profiles, {:?}", open()?.version(), first.len(), card::read(0)));
+    say(format!("driver {}, {} settings and profiles, {:?}", open()?.version(), first.len(), card::read(Some(0))));
     let mut s = Store::default();
     let mut result = Ok(());
     'games: for path in GAMES {

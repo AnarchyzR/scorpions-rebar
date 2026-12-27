@@ -103,6 +103,8 @@ unsafe extern "system" {
 /// `C:\ProgramData`, the same for everybody on the PC, as NVIDIA's settings are.
 pub const SHARED: i32 = 0x23;
 pub const DESKTOP: i32 = 0x10;
+/// `C:\Program Files`
+pub const PROGRAMS: i32 = 0x26;
 
 pub fn folder(which: i32) -> Option<String> {
     let mut b = [0u16; 260];

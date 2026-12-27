@@ -43,6 +43,9 @@ own list. There you turn it on for all your games with one click, and
 "Find the best" measures a game and leaves it at the best setting: faster,
 or as fast and smoother.
 
+WITH AN AMD CARD: open it as well. It says whether AMD's driver uses the
+big window, and measures what a game gains from it.
+
 The window stays open until you restart. Restart without the stick and the
 PC is as before. NVIDIA's settings stay as you set them: "Undo everything"
 puts them back. The approved key stays in shim's own list on this

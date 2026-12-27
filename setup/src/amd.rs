@@ -15,6 +15,8 @@ const DRIVERS: &str = r"SYSTEM\CurrentControlSet\Control\Class";
 const DISPLAY: &str = "{4d36e968-e325-11ce-bfc1-08002be10318}";
 /// What was there before, one key for each card. Only an administrator can write there.
 const SAVED: &str = r"SOFTWARE\Scorpions Rebar\AMD";
+/// There while a change waits for the restart it counts from: Windows forgets this key then.
+const WAITS: &str = r"SOFTWARE\Scorpions Rebar waits for a restart";
 /// Behind a value's name in it: there was no such value.
 const ABSENT: &str = " was not there";
 
@@ -205,12 +207,48 @@ pub fn turn_off(root: isize, card: &Card) -> Result<(), String> {
 
 /// Turns it on or off for all of them, and says what went wrong with which.
 pub fn switch(root: isize, cards: &[Card], on: bool) -> Result<(), String> {
-    let wrong: Vec<String> = cards
-        .iter()
-        .filter(|c| c.state == if on { State::Off } else { State::On })
-        .filter_map(|c| if on { turn_on(root, c) } else { turn_off(root, c) }.err().map(|e| format!("{}: {e}", c.name)))
-        .collect();
+    let mut wrong = Vec::new();
+    for c in cards.iter().filter(|c| c.state == if on { State::Off } else { State::On }) {
+        match if on { turn_on(root, c) } else { turn_off(root, c) } {
+            // Only a hint for the games' window: without it, nothing else is different.
+            Ok(()) => _ = Key::create(root, "SOFTWARE").and_then(|_| Key::create_until_restart(root, WAITS)),
+            Err(e) => wrong.push(format!("{}: {e}", c.name)),
+        }
+    }
     if wrong.is_empty() { Ok(()) } else { Err(wrong.join("\n\n")) }
+}
+
+/// Whether it was switched since Windows started: until the next restart, the driver does as before.
+pub fn waits_for_restart(root: isize) -> bool {
+    Key::open(root, WAITS, false).is_ok()
+}
+
+/// The question before the setting is changed. `here`: "this setup", or "this program" in the games' window.
+pub fn question(names: &str, on: bool, here: &str) -> String {
+    if on {
+        format!(
+            "Turn on AMD's setting for the big window?\n\n{names}\n\nAMD's Windows driver does not use the big window on this card by itself. \
+             This sets three values for this card in Windows' registry, so that it does. What was there is noted, and \"Turn it off\" in {here} \
+             puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart."
+        )
+    } else {
+        format!(
+            "Turn off AMD's setting for the big window?\n\n{names}\n\nThe three values in Windows' registry go back to what they were before. \
+             It counts from the next restart."
+        )
+    }
+}
+
+/// When it is done.
+pub fn done(on: bool, here: &str) -> String {
+    if on {
+        format!(
+            "AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open {here} \
+             again and click \"Turn it off\"."
+        )
+    } else {
+        "AMD's setting is off again. It counts from the next restart.".into()
+    }
 }
 
 /// A made-up AMD card in a registry of its own, as Windows has them.

@@ -381,7 +381,7 @@ fn switch_amd(names: &str, on: bool) {
         ask("Start this setup as administrator: without it, Windows does not let it change AMD's setting.", 0x30);
         return;
     }
-    if ask(&steps::amd_question(names, on), 4 | 0x100 | 0x20) != 6 {
+    if ask(&amd::question(names, on, "this setup"), 4 | 0x100 | 0x20) != 6 {
         return;
     }
     let cards_now = cards();
@@ -392,7 +392,7 @@ fn switch_amd(names: &str, on: bool) {
         }
     });
     match result {
-        Ok(()) => ask(steps::amd_done(on), 0x40),
+        Ok(()) => ask(&amd::done(on, "this setup"), 0x40),
         Err(e) => ask(&format!("It did not work.\n\n{e}"), 0x10),
     };
 }

@@ -1,10 +1,12 @@
-//! The rules, on a made-up NVIDIA driver and with the folders of real games.
+//! The rules, on a made-up NVIDIA driver, with made-up AMD cards and with the folders of real games.
 
-use crate::card::Card;
+use crate::amd::{self, State as Setting};
+use crate::card::{Card, pick};
 use crate::find::{attribute, choose, gaming_root, is_helper, tidy, values};
 use crate::fps::rate;
 use crate::guide::Guide;
-use crate::report::{about, best, detail, gain, log, measured, slower, verdict};
+use crate::radeon::{Radeon, Sam, Way, is_card};
+use crate::report::{about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
 use crate::store::{Before, Change, Game, Run, Store};
 use crate::switch::*;
 use std::collections::BTreeMap;
@@ -434,7 +436,7 @@ fn the_frame_rate_is_right() {
 fn the_best_is_found() {
     use Level::{Full, More, Off, On};
     let of = |start: Level, runs: &[(f64, f64)]| {
-        let mut g = Guide::new(Game { name: "A game".into(), path: "a.exe".into() }, start, "1".into());
+        let mut g = Guide::new(Game { name: "A game".into(), path: "a.exe".into() }, start, "1".into(), false);
         for (l, r) in LEVELS.into_iter().zip(runs) {
             assert_eq!(g.next(), Some(l));
             let step = format!("Step {} of 4, {}.", l as usize + 1, l.name());
@@ -512,7 +514,7 @@ fn the_results_say_what_was_measured_and_nothing_private() {
     assert_eq!(detail(&s, &runs, r"E:\secret\y.exe", 8192), "Off 52, On 57 fps. Best: On, +10%, 1% lows +10%.");
     assert_eq!(detail(&s, &[], r"E:\secret\y.exe", 8192), "On. Not measured yet.");
     assert_eq!(detail(&s, &runs[..1], "y.exe", 8192), "Off 50 fps. \"Find the best\" measures the others too.");
-    let card = Card { name: "NVIDIA GeForce RTX 2060".into(), id: "10de:1e89".into(), memory: 6144, window: 8192, driver: 61047 };
+    let card = Card { name: "NVIDIA GeForce RTX 2060".into(), id: "10de:1e89".into(), memory: 6144, window: 8192, driver: "610.47".into(), amd: None };
     assert_eq!((card.all(), Card { window: 256, ..card.clone() }.all()), (WHOLE, WHOLE));
     let mut runs = runs;
     runs.extend([Off, On, Full].map(|l| Run { series: "1".into(), ..run("y.exe", l, 8192, 40.0 + 4.0 * (l != Off) as u8 as f64 + 4.0 * (l == Full) as u8 as f64) }));
@@ -534,7 +536,7 @@ fn the_results_say_what_was_measured_and_nothing_private() {
     assert!(!t.contains("secret") && !t.contains("Library") && !t.contains(r"E:\"));
     assert!(about(Some(&card)).contains("open, 8 GB"));
     assert!(about(Some(&Card { window: 256, ..card })).contains("NOT open"));
-    assert!(about(None).contains("No NVIDIA card"));
+    assert!(about(None).contains("No NVIDIA or AMD card"));
 }
 
 /// 1.6.0 could not see the newer switch, and noted "nothing" for it where NVIDIA has a value: going back
@@ -559,5 +561,144 @@ fn notes_that_missed_nvidias_value_do_not_take_it_away() {
             assert_eq!(undo(&mut d, &mut s, &mut |_| Ok(())), Ok(1));
             assert_eq!(d.disk, first, "{path} {to:?}");
         }
+    }
+}
+
+// AMD's cards.
+
+fn amd_card(id: &str, memory: u64, window: u64, amd: Radeon) -> Card {
+    Card { name: "AMD Radeon".into(), id: id.into(), memory, window, driver: "26.9.2".into(), amd: Some(amd) }
+}
+
+#[test]
+fn an_amd_card_is_found_and_nvidias_goes_first() {
+    let card = |id: &str, memory, window| Card { name: id.into(), id: id.into(), memory, window, driver: String::new(), amd: None };
+    let (n, small_n) = (card("10de:1e89", 6144, 8192), card("10de:1f08", 6144, 256));
+    let (a, small_a) = (card("1002:73df", 12272, 16384), card("1002:73df", 12272, 256));
+    let id = |cards: &[&Card], nvidia| pick(cards.iter().map(|c| (*c).clone()).collect(), nvidia).map(|c| c.id);
+    let is = |s: &str| Some(s.to_string());
+    assert_eq!((id(&[&n], true), id(&[&a], false), id(&[], true)), (is("10de:1e89"), is("1002:73df"), None));
+    // Both: NVIDIA's, unless only AMD's has its window, or NVIDIA's driver does not answer.
+    assert_eq!((id(&[&a, &n], true), id(&[&small_a, &small_n], true)), (is("10de:1e89"), is("10de:1f08")));
+    assert_eq!((id(&[&small_n, &a], true), id(&[&n, &a], false), id(&[&n], false)), (is("1002:73df"), is("1002:73df"), None));
+    // Two of one maker: the one with more memory, as before.
+    assert_eq!(id(&[&card("10de:1", 8192, 256), &n], true), is("10de:1"));
+    // RX 580, Vega, RX 6700 XT, RX 9070; and what is inside processors.
+    assert!([0x67df, 0x687f, 0x66af, 0x73df, 0x7550].into_iter().all(is_card));
+    assert!(![0x15d8, 0x1638, 0x164e, 0x13c0, 0x150e, 0x9874, 0x1900].into_iter().any(is_card));
+}
+
+#[test]
+fn what_an_amd_card_has_now_is_only_said_when_it_is_certain() {
+    use Setting::{NoDriver, Off, On};
+    let r = |way, sam| Radeon { way, sam, waits: false };
+    for (radeon, level, words) in [
+        (r(Way::Software, Some(Sam::On)), Some(Level::On), "Smart Access Memory is on"),
+        (r(Way::Software, Some(Sam::Off)), Some(Level::Off), "Smart Access Memory is OFF"),
+        (r(Way::Software, Some(Sam::No)), None, "cannot have Smart Access Memory"),
+        (r(Way::Software, None), None, "does not say"),
+        // On the older cards the setting counts: AMD Software may say anything about them.
+        (r(Way::Setting(On), Some(Sam::No)), Some(Level::On), "setting is on"),
+        (r(Way::Setting(Off), None), Some(Level::Off), "setting is OFF"),
+        (r(Way::Setting(NoDriver), None), Some(Level::Off), "not installed"),
+        (Radeon { waits: true, ..r(Way::Setting(On), None) }, None, "Restart the PC first"),
+    ] {
+        let c = amd_card("1002:73df", 12272, 16384, radeon);
+        let text = about(Some(&c));
+        assert_eq!(c.level(), level, "{radeon:?}");
+        assert!(text.contains("open, 16 GB") && text.contains(words), "{text}");
+        // Without the big window there is nothing to use, whatever is set.
+        let closed = Card { window: 256, ..c };
+        assert_eq!(closed.level(), Some(Level::Off));
+        let text = about(Some(&closed));
+        assert!(text.contains("NOT open") && text.contains("no game can use it"), "{text}");
+    }
+}
+
+#[test]
+fn the_best_with_an_amd_card_takes_two_rounds() {
+    use Level::{Off, On};
+    let guide = |start| Guide::new(Game { name: "A game".into(), path: "a.exe".into() }, start, "1".into(), true);
+    let mut g = guide(On);
+    assert_eq!(g.next(), Some(On), "as it is now, first");
+    assert!(g.text().starts_with("Step 1 of 2, On, as it is now. Start A game"));
+    g.note(On, 71.0, 50.0);
+    assert_eq!(g.next(), Some(Off));
+    assert!(g.text().starts_with("On: 71.0 fps. Step 2 of 2, Off. Close A game.") && g.text().contains("turn Smart Access Memory Off"));
+    // Stopped here: this program cannot turn it back, so it says so.
+    assert_eq!(g.stopped("Stopped.", Some(On)), "Stopped. Smart Access Memory is On, as before.");
+    assert!(g.stopped("Stopped.", Some(Off)).contains("was On before: turn it On again"));
+    g.note(Off, 65.0, 50.0);
+    assert_eq!((g.next(), g.best()), (None, On));
+    let end = "A game: Off 65, On 71 fps. Best: On, +9%. Smart Access Memory is Off now. Turn it On again for this game; it counts for all games.";
+    assert_eq!(g.text(), end);
+    let mut g = guide(On);
+    g.note(On, 60.0, 50.0);
+    g.note(Off, 66.0, 52.0);
+    assert!(g.best() == Off && g.text().contains("Best: Off.") && g.text().contains("Leave it Off for this game"), "{}", g.text());
+    // From off to on.
+    let mut g = guide(Off);
+    g.note(Off, 60.0, 50.0);
+    assert_eq!(g.next(), Some(On));
+    g.note(On, 60.5, 50.0);
+    assert!(g.best() == Off && g.text().contains("About the same.") && g.text().contains("Turn it Off again"), "{}", g.text());
+}
+
+#[test]
+fn the_older_amd_cards_compare_across_a_restart() {
+    use Level::{Off, On};
+    let (way_on, way_off) = (Way::Setting(Setting::On), Way::Setting(Setting::Off));
+    let mut runs = Vec::new();
+    let detail = |runs: &[Run], way, now| detail_amd(way, Some(now), runs, r"E:\y.exe", 8192);
+    assert_eq!(detail(&runs, way_off, Off), "Not measured yet.");
+    runs.push(run("y.exe", Off, 8192, 50.0));
+    assert_eq!(detail(&runs, way_off, Off), "Off 50 fps. Turn AMD's setting on, restart the PC and measure it again.");
+    assert!(detail(&runs[..], Way::Software, Off).contains("\"Find the best\" measures the others too"));
+    runs.push(run("y.exe", On, 8192, 55.0));
+    assert_eq!(detail(&runs, way_on, On), "Off 50, On 55 fps. Best: On, +10%, 1% lows +10%.");
+    // The button does what it says.
+    assert_eq!((button_amd(way_on), button_amd(way_off)), (("Turn it off for all games", true), ("Turn it on for all games", true)));
+    assert_eq!((button_amd(Way::Software).1, button_amd(Way::Setting(Setting::NoDriver)).1), (true, false));
+}
+
+#[test]
+fn an_amd_cards_results_do_not_speak_of_nvidia() {
+    let radeon = Radeon { way: Way::Software, sam: Some(Sam::On), waits: false };
+    let store = Store { runs: vec![run("y.exe", Level::Off, 16384, 50.0), run("y.exe", Level::On, 16384, 55.0)], ..Store::default() };
+    let game = ("My game".into(), r"E:\secret\y.exe".into(), State { level: Level::On, ..State::default() });
+    let text = |r| log("1.7.0", Some(&amd_card("1002:73df", 12272, 16384, r)), &[], &store, &[game.clone()]);
+    let t = text(radeon);
+    for part in ["(1002:73df), 12272 MB", "Window:  16 GB, open", "Driver:  26.9.2\n", "AMD:     Smart Access Memory: on\n", "On against Off with the 16 GB window: +10.0% fps"] {
+        assert!(t.contains(part), "{part} is not in:\n{t}");
+    }
+    assert!(!t.contains("NVIDIA") && !t.contains("secret"), "{t}");
+    let t = text(Radeon { way: Way::Setting(Setting::On), sam: None, waits: true });
+    assert!(t.contains("the driver does not say; the setting is on, from the next restart\n"), "{t}");
+    let said = [None, Some(Way::Software), Some(Way::Setting(Setting::On))].map(|w| set_to(w, Level::On));
+    assert_eq!(said, ["set to On", "with Smart Access Memory On", "with AMD's setting On"]);
+    for way in [Way::Software, Way::Setting(Setting::On)] {
+        assert!(!hint_amd(way).contains("NVIDIA") && !measuring_amd(way).contains("NVIDIA"));
+    }
+}
+
+/// The setup's setting, turned from here: on, back, and what waits for the restart.
+#[test]
+fn the_older_amd_cards_setting_is_turned_here_too() {
+    let root = crate::win::private_registry("games-tests");
+    let card = || amd::made_up(root, "0001", 0x67df, "Radeon RX 580 Series", r"PCI\VEN_1002&DEV_67DF&REV_E7");
+    let read = || Radeon::read(root, 0x67df, &[card()]);
+    assert_eq!((read().way, read().waits, read().level()), (Way::Setting(Setting::Off), false, Some(Level::Off)));
+    amd::switch(root, &[card()], true).unwrap();
+    assert_eq!((read().way, read().waits, read().level()), (Way::Setting(Setting::On), true, None));
+    // A second time around, after the note of the first was taken away.
+    amd::switch(root, &[card()], false).unwrap();
+    amd::switch(root, &[card()], true).unwrap();
+    amd::switch(root, &[card()], false).unwrap();
+    assert_eq!((read().way, read().waits), (Way::Setting(Setting::Off), true));
+    // A newer card has no such setting, and waits for nothing.
+    assert_eq!((Radeon::read(root, 0x73df, &[]).way, Radeon::read(root, 0x73df, &[]).waits), (Way::Software, false));
+    for on in [true, false] {
+        assert!(amd::question("X", on, "this program").contains("next restart") && !amd::question("X", on, "this program").contains("setup"));
+        assert!(!amd::done(on, "this program").contains("setup"));
     }
 }

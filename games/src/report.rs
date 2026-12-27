@@ -1,6 +1,8 @@
 //! The texts: what stands beside a game, and the results people can send.
 
+use crate::amd::State as Setting;
 use crate::card::Card;
+use crate::radeon::{Radeon, Sam, Way};
 use crate::store::{Run, Store};
 use crate::switch::{LEVELS, Level, State, file};
 use std::fmt::Write as _;
@@ -138,6 +140,89 @@ pub fn detail(state: &State, runs: &[Run], path: &str, window: u64) -> String {
     .into()
 }
 
+/// The same with an AMD card, where all games have what `now` says.
+pub fn detail_amd(way: Way, now: Option<Level>, runs: &[Run], path: &str, window: u64) -> String {
+    let m = measured(runs, file(path), window);
+    match count(&m) {
+        0 => "Not measured yet.".into(),
+        1 if way != Way::Software => {
+            let (l, a) = LEVELS.into_iter().find_map(|l| m[l as usize].map(|a| (l, a))).unwrap();
+            let other = if l == Level::Off { "on" } else { "off" };
+            format!("{} {:.0} fps. Turn AMD's setting {other}, restart the PC and measure it again.", l.name(), a.fps)
+        }
+        _ => verdict(&m, now.unwrap_or_default()),
+    }
+}
+
+/// What a game was measured with, in a sentence.
+pub fn set_to(way: Option<Way>, level: Level) -> String {
+    let what = match way {
+        None => "set to",
+        Some(Way::Software) => "with Smart Access Memory",
+        Some(Way::Setting(_)) => "with AMD's setting",
+    };
+    format!("{what} {}", level.name())
+}
+
+/// The button above the games with an AMD card, and whether it can do anything.
+pub fn button_amd(way: Way) -> (&'static str, bool) {
+    match way {
+        Way::Software => ("Open AMD Software", true),
+        Way::Setting(Setting::On) => ("Turn it off for all games", true),
+        Way::Setting(Setting::Off) => ("Turn it on for all games", true),
+        Way::Setting(Setting::NoDriver) => ("Turn it on for all games", false),
+    }
+}
+
+/// The line below the games with an AMD card.
+pub fn hint_amd(way: Way) -> &'static str {
+    match way {
+        Way::Software => {
+            "AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, \
+             Tuning. The screen can go black for a moment. Some games gain, some get slower."
+        }
+        Way::Setting(_) => {
+            "AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver \
+             can undo it: then look here again."
+        }
+    }
+}
+
+/// How to measure with an AMD card.
+pub fn measuring_amd(way: Way) -> &'static str {
+    match way {
+        Way::Software => {
+            "Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, \
+             and says which is better. Then send us the results: they show which games gain."
+        }
+        Way::Setting(_) => {
+            "Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's \
+             setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us \
+             the results: they show which games gain."
+        }
+    }
+}
+
+/// Why it is not certain what the games have now.
+pub fn unknown_amd(r: &Radeon) -> &'static str {
+    match r.sam {
+        _ if r.waits => "AMD's setting was changed. Restart the PC first: until then the driver does as before.",
+        Some(Sam::No) => "AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results.",
+        _ => "AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may.",
+    }
+}
+
+fn about_amd(r: &Radeon) -> &'static str {
+    match (r.level(), r.way) {
+        (None, _) => unknown_amd(r),
+        (Some(Level::Off), Way::Software) => "Smart Access Memory is OFF: no game uses it.",
+        (Some(_), Way::Software) => "Smart Access Memory is on: AMD's driver uses it for your games.",
+        (_, Way::Setting(Setting::On)) => "AMD's setting is on: its driver can use it for your games.",
+        (_, Way::Setting(Setting::Off)) => "AMD's setting is OFF: its driver leaves it unused.",
+        (_, Way::Setting(Setting::NoDriver)) => "AMD's driver is not installed.",
+    }
+}
+
 pub fn size(mb: u64) -> String {
     if mb >= 1024 && mb.is_multiple_of(1024) { format!("{} GB", mb / 1024) } else { format!("{mb} MB") }
 }
@@ -145,13 +230,15 @@ pub fn size(mb: u64) -> String {
 /// The first lines of the window.
 pub fn about(card: Option<&Card>) -> String {
     let Some(c) = card else {
-        return "No NVIDIA card was found, or its driver does not answer. Nothing can be switched here.".into();
+        return "No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.".into();
     };
     if c.window > SMALL {
-        format!("{}: the big window is open, {} (256 MB without it).", c.name, size(c.window))
+        let amd = c.amd.map(|r| format!(" {}", about_amd(&r))).unwrap_or_default();
+        format!("{}: the big window is open, {} (256 MB without it).{amd}", c.name, size(c.window))
     } else {
+        let rest = if c.amd.is_some() { "no game can use it" } else { "the switches do nothing" };
         format!(
-            "{}: the big window is NOT open, it is {}. Start the PC through Scorpion's Rebar first: until then the switches do nothing.",
+            "{}: the big window is NOT open, it is {}. Start the PC through Scorpion's Rebar first: until then {rest}.",
             c.name,
             size(c.window)
         )
@@ -166,9 +253,24 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
             writeln!(t, "Card:    {} ({}), {} of memory", c.name, c.id, size(c.memory)).unwrap();
             let open = if c.window > SMALL { "open" } else { "NOT open" };
             writeln!(t, "Window:  {}, {open}", size(c.window)).unwrap();
-            writeln!(t, "Driver:  {}.{:02}", c.driver / 100, c.driver % 100).unwrap();
+            writeln!(t, "Driver:  {}", c.driver).unwrap();
+            if let Some(r) = c.amd {
+                let sam = match r.sam {
+                    Some(Sam::On) => "on",
+                    Some(Sam::Off) => "off",
+                    Some(Sam::No) => "not possible, says the driver",
+                    None => "the driver does not say",
+                };
+                let setting = match r.way {
+                    Way::Software => "",
+                    Way::Setting(Setting::On) => "; the setting is on",
+                    Way::Setting(Setting::Off) => "; the setting is off",
+                    Way::Setting(Setting::NoDriver) => "; no driver",
+                };
+                writeln!(t, "AMD:     Smart Access Memory: {sam}{setting}{}", if r.waits { ", from the next restart" } else { "" }).unwrap();
+            }
         }
-        None => t.push_str("Card:    no NVIDIA card found\n"),
+        None => t.push_str("Card:    no NVIDIA or AMD card found\n"),
     }
     for (what, text) in pc {
         writeln!(t, "{:<9}{text}", format!("{what}:")).unwrap();
@@ -190,7 +292,8 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
     }
     for (name, exe) in games {
         writeln!(t, "\n{name} ({exe})").unwrap();
-        if let Some((_, _, s)) = switched.iter().find(|s| file(&s.1).eq_ignore_ascii_case(exe)) {
+        let nvidia = card.is_none_or(|c| c.amd.is_none());
+        if let Some((_, _, s)) = switched.iter().find(|s| nvidia && file(&s.1).eq_ignore_ascii_case(exe)) {
             let nvidia = match s.nvidia {
                 Some(true) => "on",
                 Some(false) => "off",

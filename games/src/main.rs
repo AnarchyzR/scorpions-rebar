@@ -3,10 +3,12 @@
 
 #![windows_subsystem = "windows"]
 
+use games::amd;
 use games::card::{self, Card};
 use games::driver::Nvidia;
 use games::fps::{self, Fps};
 use games::guide::Guide;
+use games::radeon::{Radeon, Way};
 use games::report;
 use games::store::{Game, Run, Store};
 use games::switch::{self, LEVELS, Level, State, file};
@@ -24,6 +26,7 @@ const TITLE: &str = concat!("Scorpion's Rebar Games ", env!("CARGO_PKG_VERSION")
 
 // Windows' own numbers.
 const WM_DESTROY: u32 = 0x2;
+const WM_ACTIVATE: u32 = 0x6;
 const WM_PAINT: u32 = 0xf;
 const WM_CLOSE: u32 = 0x10;
 const WM_SETFONT: u32 = 0x30;
@@ -36,9 +39,13 @@ const WM_LBUTTONDOWN: u32 = 0x201;
 const WM_LBUTTONDBLCLK: u32 = 0x203;
 const WM_DPICHANGED: u32 = 0x2e0;
 const WM_HOTKEY: u32 = 0x312;
-/// From the helper threads: the card and the games; a measurement's end.
+/// From the helper threads: the card and the games; a measurement's end; an AMD card, looked at again.
 const FOUND: u32 = 0x8001;
 const MEASURED: u32 = 0x8002;
+const CHECKED: u32 = 0x8003;
+/// In a test build with a made-up card: as Ctrl+Alt+B, with this program in front.
+#[cfg(debug_assertions)]
+const MEASURE_THIS: u32 = 0x8004;
 
 const CHILD: u32 = 0x5000_0000;
 const TAB: u32 = 0x1_0000;
@@ -83,6 +90,7 @@ const MEASURE_TEXT: &str = "Pick a game above and click Find the best. It measur
     show which games gain.";
 
 const FIND_TEXT: &str = "Find the best";
+const ALL_TEXT: &str = "Turn on for all my games";
 
 struct Row {
     game: Game,
@@ -90,9 +98,8 @@ struct Row {
 }
 
 struct Found {
+    /// `None`: nothing can be switched.
     card: Option<Card>,
-    /// Why nothing can be switched.
-    trouble: Option<String>,
     rows: Vec<Row>,
 }
 
@@ -114,6 +121,8 @@ struct App {
     looking: Cell<bool>,
     look_again: Cell<bool>,
     measuring: Cell<bool>,
+    /// Another program has Ctrl+Alt+B.
+    no_key: Cell<bool>,
     guide: RefCell<Option<Guide>>,
 }
 
@@ -155,6 +164,11 @@ fn ask(text: &str, kind: u32) -> i32 {
 // What is remembered.
 
 fn home() -> Option<PathBuf> {
+    // A made-up card leaves the real notes alone.
+    #[cfg(debug_assertions)]
+    if made_up().is_some() {
+        return Some(std::env::temp_dir().join("scorpions-rebar-made-up"));
+    }
     Some(Path::new(&folder(SHARED)?).join("Scorpions Rebar"))
 }
 
@@ -220,7 +234,11 @@ fn main() {
         // One that a crash left behind.
         fps::stop();
         // Ctrl+Alt+B, once for each press.
-        if RegisterHotKey(h, 1, 0x4003, b'B' as u32) == 0 {
+        let taken = RegisterHotKey(h, 1, 0x4003, b'B' as u32) == 0;
+        #[cfg(debug_assertions)]
+        let taken = taken && made_up().is_none();
+        if taken {
+            app(|a| a.no_key.set(true));
             say(STATUS, "Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.");
         }
         look();
@@ -240,7 +258,7 @@ unsafe fn make_controls(instance: HANDLE) {
         (HEAD1, "STATIC", "1.  The big window", 0, 0),
         (ABOUT, "STATIC", "Looking at this PC...", 0x80, 0),
         (HEAD2, "STATIC", "2.  Your games", 0, 0),
-        (ALL, "BUTTON", "Turn on for all my games", TAB, 0),
+        (ALL, "BUTTON", ALL_TEXT, TAB, 0),
         (ADD, "BUTTON", "Add a game...", TAB, 0),
         // Drawn by `draw_row`, with a text for screen readers; scrolls; tells when a row is picked.
         (LIST, "LISTBOX", "", 0x0020_0000 | 0x0001 | 0x0010 | 0x0040 | 0x0100 | TAB | GROUP, 0x200),
@@ -293,9 +311,13 @@ fn page(results: bool) {
 fn buttons() {
     let (changed, games) = app(|a| (!a.store.borrow().changes.is_empty(), !a.rows.borrow().is_empty()));
     let (guided, looking) = (guided(), app(|a| a.looking.get()));
-    enable(UNDO, changed && !looking && !guided);
-    enable(ALL, games && !looking && !guided);
-    enable(FIND, guided || games && !looking);
+    let amd = radeon().map(|r| r.way);
+    enable(UNDO, changed && !looking && !guided && amd.is_none());
+    let (text, can) = amd.map_or((ALL_TEXT, games), report::button_amd);
+    say(ALL, text);
+    // AMD Software is needed in the middle of "Find the best".
+    enable(ALL, can && !looking && (!guided || amd == Some(Way::Software)));
+    enable(FIND, guided || games && !looking && !matches!(amd, Some(Way::Setting(_))));
     say(FIND, if guided { "Stop" } else { FIND_TEXT });
 }
 
@@ -356,12 +378,13 @@ fn look() {
     let added = app(|a| a.store.borrow().added.clone());
     std::thread::spawn(move || {
         let driver = Nvidia::open();
-        let version = driver.as_ref().map_or(0, switch::Driver::version);
+        let card = read_card(driver.as_ref().ok().map(switch::Driver::version));
+        let amd = card.as_ref().filter(|c| c.amd.is_some()).map(all_alike);
         let rows = find::games(&added).into_iter().map(|game| {
-            let state = driver.as_ref().map(|d| switch::state(d, &game.path)).unwrap_or_default();
+            let state = amd.clone().or_else(|| Some(switch::state(driver.as_ref().ok()?, &game.path))).unwrap_or_default();
             Row { game, state }
         });
-        let found = Box::new(Found { card: card::read(version), rows: rows.collect(), trouble: driver.as_ref().err().cloned() });
+        let found = Box::new(Found { rows: rows.collect(), card });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
 }
@@ -371,15 +394,148 @@ fn found(new: Found) {
     if app(|a| a.look_again.replace(false)) {
         return look();
     }
-    let card = if new.trouble.is_none() { new.card } else { None };
-    say(ABOUT, &report::about(card.as_ref()));
-    app(|a| {
-        *a.card.borrow_mut() = card;
+    say(ABOUT, &report::about(new.card.as_ref()));
+    let first = app(|a| {
         *a.rows.borrow_mut() = new.rows;
+        a.card.replace(new.card).is_none()
     });
+    if first && !app(|a| a.no_key.get()) && let Some(r) = radeon() {
+        say(STATUS, report::measuring_amd(r.way));
+    }
     fill(None);
     interrupted();
     buttons();
+}
+
+// With an AMD card: one switch for all games.
+
+fn radeon() -> Option<Radeon> {
+    app(|a| a.card.borrow().as_ref().and_then(|c| c.amd))
+}
+
+fn amd_level() -> Option<Level> {
+    app(|a| a.card.borrow().as_ref().and_then(Card::level))
+}
+
+/// What every game has with this AMD card.
+fn all_alike(card: &Card) -> State {
+    State { level: card.level().unwrap_or_default(), ..State::default() }
+}
+
+/// In a test build, `--amd` shows this window as with an RX 6700 XT, `--amd-closed` without its big window,
+/// and `--amd-old` as with an RX 580, whose setting is then in a registry file of its own.
+#[cfg(debug_assertions)]
+fn made_up() -> Option<String> {
+    std::env::args().find(|a| a.starts_with("--amd"))
+}
+
+#[cfg(debug_assertions)]
+fn made_up_frames(level: Level) -> Result<Fps, String> {
+    std::thread::sleep(Duration::from_secs(1));
+    let average = if level == Level::On { 71.3 } else { 65.2 };
+    Ok(Fps { average, low: average * 0.7, frames: 4000, seconds: 60.0 })
+}
+
+/// Where the made-up card's Smart Access Memory is off.
+#[cfg(debug_assertions)]
+static MADE_OFF: AtomicBool = AtomicBool::new(false);
+
+fn registry() -> isize {
+    #[cfg(debug_assertions)]
+    if made_up().is_some() {
+        static OWN: std::sync::OnceLock<isize> = std::sync::OnceLock::new();
+        return *OWN.get_or_init(|| private_registry("games-window"));
+    }
+    LOCAL_MACHINE
+}
+
+/// The AMD cards that have a setting.
+fn amd_cards() -> Vec<amd::Card> {
+    #[cfg(debug_assertions)]
+    if made_up().is_some() {
+        return vec![amd::made_up(registry(), "0001", 0x67df, "Radeon RX 580 Series", r"PCI\VEN_1002&DEV_67DF&REV_E7")];
+    }
+    amd::cards()
+}
+
+fn read_card(nvidia: Option<u32>) -> Option<Card> {
+    #[cfg(debug_assertions)]
+    if let Some(kind) = made_up() {
+        let old = kind == "--amd-old";
+        let sam = if MADE_OFF.load(Ordering::Relaxed) { games::radeon::Sam::Off } else { games::radeon::Sam::On };
+        let mut amd = Radeon::read(registry(), if old { 0x67df } else { 0x73df }, &amd_cards());
+        amd.sam = amd.sam.or((!old).then_some(sam));
+        return Some(Card {
+            name: if old { "Radeon RX 580 Series" } else { "AMD Radeon RX 6700 XT" }.into(),
+            id: if old { "1002:67df" } else { "1002:73df" }.into(),
+            memory: if old { 8192 } else { 12272 },
+            window: if kind == "--amd-closed" { 256 } else if old { 8192 } else { 16384 },
+            driver: "26.9.2".into(),
+            amd: Some(amd),
+        });
+    }
+    card::read(nvidia)
+}
+
+/// Looks again how the AMD card is set: the person turns it in AMD Software, beside this window.
+fn check_amd() {
+    if radeon().is_none() || app(|a| a.looking.get()) {
+        return;
+    }
+    let h = window() as isize;
+    std::thread::spawn(move || {
+        let card = Box::new(read_card(None));
+        unsafe { PostMessageW(h as HWND, CHECKED, 0, Box::into_raw(card) as isize) };
+    });
+}
+
+fn checked(card: Option<Card>) {
+    let Some(card) = card.filter(|c| c.amd.is_some()) else { return };
+    if radeon().is_none() || app(|a| a.card.borrow().as_ref() == Some(&card)) {
+        return;
+    }
+    say(ABOUT, &report::about(Some(&card)));
+    app(|a| {
+        for r in a.rows.borrow_mut().iter_mut() {
+            r.state = all_alike(&card);
+        }
+        *a.card.borrow_mut() = Some(card);
+    });
+    fill(None);
+    buttons();
+}
+
+/// Opens AMD Software, or turns the setting that the older cards have.
+fn turn_amd(way: Way) {
+    let Way::Setting(state) = way else { return open_amd_software() };
+    let (cards, on) = (amd_cards(), state != amd::State::On);
+    // "No" is what the Enter key takes.
+    if ask(&amd::question(&amd::names(&cards), on, "this program"), 4 | 0x100 | 0x20) != 6 {
+        return;
+    }
+    match amd::switch(registry(), &cards, on) {
+        Ok(()) => ask(&amd::done(on, "this program"), 0x40),
+        Err(e) => ask(&format!("It did not work.\n\n{e}"), 0x10),
+    };
+    checked(read_card(None));
+}
+
+fn open_amd_software() {
+    #[cfg(debug_assertions)]
+    if made_up().is_some() {
+        MADE_OFF.fetch_xor(true, Ordering::Relaxed);
+        return checked(read_card(None));
+    }
+    let program = folder(PROGRAMS).map(|p| Path::new(&p).join(r"AMD\CNext\CNext\RadeonSoftware.exe")).filter(|p| p.exists());
+    // Explorer starts it as the person, and not as administrator like this program.
+    let explorer = Path::new(&windows_folder()).join("explorer.exe");
+    if !program.is_some_and(|p| std::process::Command::new(explorer).arg(p).spawn().is_ok()) {
+        ask(
+            "AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver \
+             with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory.",
+            0x40,
+        );
+    }
 }
 
 fn card_window() -> u64 {
@@ -395,7 +551,10 @@ fn detail(i: usize) -> Option<(String, String, Level)> {
     app(|a| {
         let (rows, store) = (a.rows.borrow(), a.store.borrow());
         let r = rows.get(i)?;
-        let text = report::detail(&r.state, &store.runs, &r.game.path, card_window());
+        let text = match radeon() {
+            Some(amd) => report::detail_amd(amd.way, amd_level(), &store.runs, &r.game.path, card_window()),
+            None => report::detail(&r.state, &store.runs, &r.game.path, card_window()),
+        };
         Some((r.game.name.clone(), text, r.state.level))
     })
 }
@@ -409,7 +568,7 @@ fn fill(path: Option<&str>) {
     let n = app(|a| a.rows.borrow().len());
     for i in 0..n {
         if let Some((name, text, level)) = detail(i) {
-            let row = format!("{name}. Set to {}. {text}", level.name());
+            let row = if radeon().is_some() { format!("{name}. {text}") } else { format!("{name}. Set to {}. {text}", level.name()) };
             send(LIST, 0x180, 0, wide(&row).as_ptr() as isize);
         }
     }
@@ -421,7 +580,7 @@ fn fill(path: Option<&str>) {
     if n == 0 && !app(|a| a.looking.get()) {
         say(HINT, "No games were found. Add one: pick its program, the .exe file in the game's folder.");
     } else {
-        say(HINT, HINT_TEXT);
+        say(HINT, radeon().map_or(HINT_TEXT, |r| report::hint_amd(r.way)));
     }
 }
 
@@ -456,7 +615,8 @@ fn failed(game: &Game, e: &str) {
 
 fn choose(i: usize, to: Level) {
     let Some((game, is)) = app(|a| a.rows.borrow().get(i).map(|r| (r.game.clone(), r.state.level))) else { return };
-    if is == to || app(|a| a.looking.get()) {
+    // AMD's driver has no switch for each game, and the list shows none.
+    if is == to || app(|a| a.looking.get()) || radeon().is_some() {
         return;
     }
     if guided() {
@@ -471,6 +631,9 @@ fn choose(i: usize, to: Level) {
 }
 
 fn turn_on_all() {
+    if let Some(r) = radeon() {
+        return turn_amd(r.way);
+    }
     if guided() || app(|a| a.looking.get()) {
         return;
     }
@@ -566,7 +729,10 @@ fn add(path: &str) -> Game {
     let name = file(path);
     let name = name.get(..name.len().saturating_sub(4)).unwrap_or(name).to_string();
     let game = Game { name, path: path.into() };
-    let state = Nvidia::open().map(|d| switch::state(&d, path)).unwrap_or_default();
+    let state = match app(|a| a.card.borrow().as_ref().filter(|c| c.amd.is_some()).map(all_alike)) {
+        Some(s) => s,
+        None => Nvidia::open().map(|d| switch::state(&d, path)).unwrap_or_default(),
+    };
     app(|a| {
         a.store.borrow_mut().added.push(game.clone());
         a.rows.borrow_mut().push(Row { game: game.clone(), state });
@@ -611,9 +777,16 @@ fn find_best() {
     if card_window() <= report::SMALL {
         return say(STATUS, "The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first.");
     }
+    let amd = radeon();
+    if let Some(r) = amd.filter(|r| r.level().is_none()) {
+        return say(STATUS, report::unknown_amd(&r));
+    }
     app(|a| {
-        a.store.borrow_mut().trying = Some((game.clone(), start));
-        *a.guide.borrow_mut() = Some(Guide::new(game, start, now().to_string()));
+        // This program cannot turn AMD's switch back, so there is nothing to remember for that.
+        if amd.is_none() {
+            a.store.borrow_mut().trying = Some((game.clone(), start));
+        }
+        *a.guide.borrow_mut() = Some(Guide::new(game, start, now().to_string(), amd.is_some()));
     });
     guide_on();
 }
@@ -621,6 +794,21 @@ fn find_best() {
 /// Sets the game for the next step and tells what to do; at the end, sets it to the best.
 fn guide_on() {
     let Some(g) = app(|a| a.guide.borrow().clone()) else { return };
+    if g.amd {
+        app(|a| {
+            // The switch is turned after this measurement, so the game has to be started anew after it.
+            if g.runs.iter().any(|r| r.is_some()) {
+                a.store.borrow_mut().note_switch(&file(&g.game.path).to_lowercase(), now());
+            }
+            if g.next().is_none() {
+                *a.guide.borrow_mut() = None;
+            }
+        });
+        let _ = keep(&app(|a| a.store.borrow().clone()));
+        fill(Some(&g.game.path));
+        buttons();
+        return say(STATUS, &g.text());
+    }
     let to = g.next().unwrap_or_else(|| g.best());
     let is = app(|a| a.rows.borrow().iter().find(|r| r.game.path == g.game.path).map(|r| r.state.level));
     let result = match is == Some(to) {
@@ -650,14 +838,16 @@ fn finished() {
 /// Ends "Find the best" early: the game gets back what it had.
 fn stop(why: &str) {
     CANCEL.store(true, Ordering::Relaxed);
-    app(|a| *a.guide.borrow_mut() = None);
-    put_back(why);
+    match app(|a| a.guide.borrow_mut().take()) {
+        Some(g) if g.amd => say(STATUS, &g.stopped(why, amd_level())),
+        _ => put_back(why),
+    }
     buttons();
 }
 
 /// The PC or this program stopped in the middle of "Find the best" the last time.
 fn interrupted() {
-    if !guided() && !app(|a| a.rows.borrow().is_empty()) {
+    if !guided() && !app(|a| a.rows.borrow().is_empty()) && radeon().is_none() {
         put_back("\"Find the best\" was interrupted the last time.");
     }
 }
@@ -673,11 +863,11 @@ fn put_back(why: &str) {
     say(STATUS, &format!("{why} {} is back at {}, from its next start.", game.name, to.name()));
 }
 
-fn measure() {
+fn measure(front: Option<Running>) {
     if app(|a| a.measuring.get()) {
         return;
     }
-    let Some(program) = in_front().filter(|p| p.pid != std::process::id()) else {
+    let Some(program) = front.filter(|p| p.pid != std::process::id()) else {
         return no("Press Ctrl+Alt+B while the game is in front, not this window.");
     };
     let windows = windows_folder().to_lowercase();
@@ -693,27 +883,44 @@ fn measure() {
             game.name, g.name
         ));
     }
+    let amd = radeon().is_some();
+    if amd {
+        checked(read_card(None));
+        let next = app(|a| a.guide.borrow().as_ref().and_then(Guide::next));
+        match (amd_level(), next) {
+            (None, _) => return no(radeon().as_ref().map_or("", report::unknown_amd)),
+            (Some(is), Some(next)) if is != next => {
+                return no(&format!(
+                    "Smart Access Memory is still {}. Turn it {} in AMD Software first, under Performance, Tuning. Then start the game again.",
+                    is.name(),
+                    next.name()
+                ));
+            }
+            _ => (),
+        }
+    }
     let key = file(&game.path).to_lowercase();
     // It reads its setting when it starts.
     if app(|a| a.store.borrow().switched.iter().any(|s| s.0 == key && s.1 > program.started)) {
-        return no(&format!(
-            "{} was switched while it was running, so it still has the old setting. Close it, start it again, then press Ctrl+Alt+B.",
-            game.name
-        ));
+        let why = if amd { "has been running since before" } else { "was switched while it was running, so it still has the old setting" };
+        return no(&format!("{} {why}. Close it, start it again, then press Ctrl+Alt+B.", game.name));
     }
-    let Ok(level) = Nvidia::open().map(|d| switch::state(&d, &game.path).level) else {
+    let level = if amd { amd_level() } else { Nvidia::open().ok().map(|d| switch::state(&d, &game.path).level) };
+    let Some(level) = level else {
         return no("NVIDIA's driver does not answer.");
     };
     if app(|a| a.guide.borrow().as_ref().is_some_and(|g| g.next() != Some(level))) {
         return no(&format!("Another program changed NVIDIA's setting for {}. Press Stop and start again.", game.name));
     }
     app(|a| a.measuring.set(true));
-    say(STATUS, &format!("Measuring {} for {SECONDS} seconds, set to {}. Leave the game in front...", game.name, level.name()));
+    say(STATUS, &format!("Measuring {} for {SECONDS} seconds, {}. Leave the game in front...", game.name, report::set_to(radeon().map(|r| r.way), level)));
     CANCEL.store(false, Ordering::Relaxed);
     let h = window() as isize;
     std::thread::spawn(move || {
         unsafe { Beep(900, 200) };
         let result = fps::measure(program.pid, Duration::from_secs(SECONDS), &CANCEL);
+        #[cfg(debug_assertions)]
+        let result = if made_up().is_some() { made_up_frames(level) } else { result };
         // A game that was closed meanwhile was not measured.
         let gone = sys::running(program.pid).is_none_or(|p| p.started != program.started);
         let result = if gone { Err("The game was closed before the minute was over.".into()) } else { result };
@@ -753,12 +960,16 @@ fn measured(m: Measured) {
     say(
         STATUS,
         &format!(
-            "{}: {:.1} fps set to {}, {:.1} in the slowest 1%.{} To compare the settings, pick it and click Find the best.",
+            "{}: {:.1} fps {}, {:.1} in the slowest 1%.{} {}",
             m.game.name,
             r.average,
-            m.level.name(),
+            report::set_to(radeon().map(|r| r.way), m.level),
             r.low,
             if kept.is_err() { " (It could not be saved.)" } else { "" },
+            match radeon().map(|r| r.way) {
+                Some(Way::Setting(_)) => "To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.",
+                _ => "To compare the settings, pick it and click Find the best.",
+            }
         ),
     );
     fill(Some(&m.game.path));
@@ -809,9 +1020,10 @@ unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
         SetBkMode(d.hdc, 1);
         let fonts = app(|a| a.fonts.get());
         let before = SelectObject(d.hdc, fonts[0] as HANDLE);
+        let switch = if radeon().is_some() { 0 } else { SWITCH };
         let line = |text: &str, top: i32, colour: u32| {
             SetTextColor(d.hdc, colour);
-            let right = d.rect.right - s(SWITCH + 24);
+            let right = d.rect.right - s(switch + 24);
             let mut r = RECT { left: d.rect.left + s(8), top: d.rect.top + s(top), right, bottom: d.rect.bottom };
             // One line, cut with "..." where it is too long, "&" as it is.
             DrawTextW(d.hdc, wide(text).as_ptr(), -1, &mut r, 0x20 | 0x8000 | 0x800);
@@ -820,8 +1032,10 @@ unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
         line(&text, 23, if on { GetSysColor(14) } else { 0x60_60_60 });
         let (right, top) = (d.rect.right - s(12), d.rect.top + s((ROW - 24) / 2));
         let whole = RECT { left: right - s(SWITCH), top, right, bottom: top + s(24) };
-        draw_choice(d.hdc, whole, level as i32, LEVELS.len() as i32, back);
-        for l in LEVELS {
+        if switch != 0 {
+            draw_choice(d.hdc, whole, level as i32, LEVELS.len() as i32, back);
+        }
+        for l in LEVELS.into_iter().filter(|_| switch != 0) {
             let part = whole.left + s(PLACE) * l as i32;
             SetTextColor(d.hdc, if l == level { 0xff_ff_ff } else { 0x50_50_50 });
             // In the middle, both ways.
@@ -957,7 +1171,9 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 }
                 _ => (),
             },
-            WM_HOTKEY => measure(),
+            WM_HOTKEY => measure(in_front()),
+            #[cfg(debug_assertions)]
+            MEASURE_THIS if made_up().is_some() => measure(sys::running(w as u32)),
             WM_DPICHANGED => {
                 let r = &*(l as *const RECT);
                 SetWindowPos(h, null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, 0x14);
@@ -965,6 +1181,12 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
             }
             FOUND => found(*Box::from_raw(l as *mut Found)),
             MEASURED => measured(*Box::from_raw(l as *mut Measured)),
+            CHECKED => checked(*Box::from_raw(l as *mut Option<Card>)),
+            // This window is in front again.
+            WM_ACTIVATE if w & 0xffff != 0 => {
+                check_amd();
+                return DefWindowProcW(h, message, w, l);
+            }
             WM_CLOSE => {
                 if guided() {
                     stop("");

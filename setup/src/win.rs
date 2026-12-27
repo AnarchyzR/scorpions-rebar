@@ -292,9 +292,18 @@ impl Key {
 
     /// Makes the key if it is not there.
     pub fn create(root: isize, path: &str) -> Result<Key, i32> {
+        Key::make(root, path, 0)
+    }
+
+    /// The same, but Windows forgets this one at the next restart.
+    pub fn create_until_restart(root: isize, path: &str) -> Result<Key, i32> {
+        Key::make(root, path, 1)
+    }
+
+    fn make(root: isize, path: &str, options: u32) -> Result<Key, i32> {
         let mut k = 0;
         let none = std::ptr::null();
-        let r = unsafe { RegCreateKeyExW(root, wide(path).as_ptr(), 0, none, 0, 0x2_0019 | 2, none.cast(), &mut k, std::ptr::null_mut()) };
+        let r = unsafe { RegCreateKeyExW(root, wide(path).as_ptr(), 0, none, options, 0x2_0019 | 2, none.cast(), &mut k, std::ptr::null_mut()) };
         if r == 0 { Ok(Key(k)) } else { Err(r) }
     }
 

@@ -465,10 +465,12 @@ fn amds_setting_goes_on_and_back_to_what_was_there() {
     let (root, card) = registry("on-and-off");
     let on = vec![Some(Value::number(1)); 3];
     assert_eq!((card.state, card.name.as_str()), (State::Off, "Radeon RX 580 Series"));
+    assert!(!amd::waits_for_restart(root));
     for before in befores() {
         set(root, &before);
         amd::switch(root, &[again(root, &card)], true).unwrap();
         assert_eq!((three(root, "0001"), again(root, &card).state), (on.clone(), State::On));
+        assert!(amd::waits_for_restart(root));
         // Once more changes nothing, nor what is remembered.
         amd::turn_on(root, &card).unwrap();
         amd::switch(root, &[again(root, &card)], false).unwrap();
@@ -612,7 +614,7 @@ fn the_cards_that_need_amds_setting() {
 fn the_next_steps_fit_an_amd_card() {
     let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new() };
     let next = |amd| steps::next(&pc, Package::Plain, true, 'E', amd);
-    assert!(next(None).contains("With an AMD card: see") && !next(None).contains("AMD's setting"));
+    assert!(next(None).contains("With an AMD card: it says") && !next(None).contains("AMD's setting"));
     let on = next(Some(State::On));
     assert!(on.contains("AMD's setting in Windows is on") && on.contains("stays on until you click \"Turn it off\"") && !on.contains("NVIDIA"));
     for (state, says) in [(State::Off, "is still off"), (State::NoDriver, "Install AMD's driver")] {

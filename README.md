@@ -16,11 +16,12 @@ What you get:
   starts. It stays open for everything until you restart.
 - **Easy to use in Windows.** With an NVIDIA card, NVIDIA's driver uses the window for the games on
   its own list. The stick brings [a window for your games](#choose-your-games) that turns it on for
-  all of them with one click, and finds the best setting for a game. With an older AMD card, the
-  setup turns on [the setting AMD's driver needs](#amd-cards).
+  all of them with one click, and finds the best setting for a game. With an AMD card, that window says
+  whether AMD's driver uses it, and measures [what your games gain](#with-an-amd-card). Older AMD cards
+  need [a setting](#amd-cards) that the setup turns on.
 - **Little to undo.** Restart without the stick and the PC is as before. Only the settings of the
   graphics driver that you changed stay: NVIDIA's until you click *Undo everything* in that window,
-  AMD's until you click *Turn it off* in the setup.
+  AMD's until you click *Turn it off* in the setup or in that window.
 - **Careful.** It only touches a card whose registers it knows, checks that the card really answers
   before it starts Windows or Linux, and puts everything back if anything is off.
 - **Secure Boot off or on.** The plain stick needs Secure Boot off; a second stick starts through
@@ -168,9 +169,10 @@ Then go on with step 2 of [Use it](#use-it). The window for your games is on the
    number. Without a key, the first after 15 seconds: usually the one your PC starts by itself.
 4. The screen can stay dark for a minute or two. If nothing comes after 5 minutes, hold the power
    button, take the stick out and start the PC as always.
-5. With an AMD card: see [AMD cards](#amd-cards). With an NVIDIA card, in Windows, open
-   `Scorpions-Rebar-Games.exe` on the stick and click **Turn on for all my games**:
-   NVIDIA's driver leaves most games out otherwise. See [Choose your games](#choose-your-games).
+5. In Windows, open `Scorpions-Rebar-Games.exe` on the stick. With an NVIDIA card, click **Turn on for
+   all my games**: NVIDIA's driver leaves most games out otherwise. See
+   [Choose your games](#choose-your-games). With an AMD card, it says whether AMD's driver uses the
+   window: see [With an AMD card](#with-an-amd-card).
 
 Is it on? On Windows, `nvidia-smi -q -d MEMORY` in a command window shows under *BAR1 Memory Usage*
 a *Total* as big as the card's memory or bigger (256 MiB without it). On Linux, the check that counts
@@ -196,7 +198,7 @@ rather than the one it has.
   [ReBarUEFI's users found](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-(and-fixes)#rx-5600-xt-doesnt-resume-from-sleep-on-windows).
   Linux's own driver may still give them 8 GB.
 - **Linux:** AMD's own driver can open the window by itself on many boards. Look before you use this.
-- **Scorpion's Rebar Games** is for NVIDIA cards alone.
+- **Scorpion's Rebar Games** knows AMD's cards from 1.7.0 on: see [With an AMD card](#with-an-amd-card).
 
 Is it on? *GPU-Z* shows the window's size under *Advanced*, *Resizable BAR*. That size is what counts:
 on the older cards *GPU-Z* or *AMD Software* may call it off or not supported all the same. On Linux,
@@ -214,8 +216,8 @@ and nothing in the BIOS or on the card.
   that is long gone, so the often copied `0000` can be the wrong one. The setup asks Windows which key is
   your card's, and checks that it is.
 - **Off again:** start the setup and click **Turn it off**. It noted what was there before, and puts
-  that back.
-- **After a new AMD driver,** look in the setup whether it is still on.
+  that back. The window for the games has the same switch from 1.7.0 on.
+- **After a new AMD driver,** look in either of them whether it is still on.
 - **Trouble in Windows afterwards?** Start without the stick, then click **Turn it off**. If the screen
   stays dark even so, do it in Windows' safe mode.
 - AMD does not support this on these cards, and it has not been tried on a real one with this setup yet:
@@ -325,7 +327,7 @@ enough. Resident Evil 4 and 9 showed no higher peak.
 `Scorpions-Rebar-Games.exe` is on the stick; [Releases](../../releases) has it by itself too, as
 `Scorpions-Rebar-<version>-Games.exe`. It is a small window for Windows 10 and 11. Nothing to install:
 start it, and Windows asks whether it may make changes, because NVIDIA's driver takes a changed setting
-only from an administrator.
+only from an administrator. What follows is for NVIDIA cards; [AMD's are below](#with-an-amd-card).
 
 - **Is the big window open?** It shows the size Windows really gave the card.
 - **Turn on for all my games** does it with one click. Games that NVIDIA keeps off on purpose stay off
@@ -370,6 +372,27 @@ settings from before the first change, in `C:\ProgramData\Scorpions Rebar`.
 > and Full 71, so Full about 5% faster than On, as smooth, and no crash. A game's first starts after
 > installing can stutter while it builds its shader cache: play it a while before you measure.
 
+### With an AMD card
+
+> **New in 1.7.0, and not tried on a real AMD card yet:** we have none. It was tried with made-up cards, and with
+> a stand-in for AMD's driver made from AMD's own published description. Please
+> [send us your results](../../issues/new/choose).
+
+AMD's driver has no switch for each game, as NVIDIA's has, but one for all of them. So the window looks
+a little different:
+
+- **RX 5000 and newer:** the switch is *Smart Access Memory*. The window shows whether it is on, but it
+  cannot turn it: AMD lets only *AMD Software* do that, under *Performance*, *Tuning*. **Open AMD Software**
+  takes you there.
+- **Find the best** measures a game twice, with *Smart Access Memory* as it is and then the other way
+  round. It tells you when to turn the switch, checks that you did, and says which was better for that game.
+- **RX 400, RX 500, RX Vega and Radeon VII:** the button turns [AMD's setting](#amds-setting) on or off for
+  all games, as the setup does. It counts from the next restart, so measure a game with **Ctrl+Alt+B**, turn
+  the setting, restart the PC, and measure it again at the same spot: the list then says which was better.
+- With AMD's graphics inside the processor and an NVIDIA card, it is about the NVIDIA card.
+- On Windows 10, a new AMD driver can turn *Smart Access Memory* off by itself: AMD lists that as a known
+  problem of its driver 26.9.2. The window shows it.
+
 ## If it does not work
 
 The program says why on the screen and saves a report as `scorpions-rebar.txt`, in the main folder of
@@ -392,6 +415,7 @@ Windows' Explorer, and neither does the report on it.
 | Older AMD card: the window is there, but AMD's driver does not use it | Start the setup and look beside your card's name: is AMD's setting on? See [AMD cards](#amd-cards) |
 | The *NVIDIA app* says *Resizable BAR: No*, *GPU-Z* says *Enabled* | Normal on GTX 16 and RTX 20 cards: NVIDIA does not support it there, and its app says that whatever the window's size. The size is what counts: *BAR1* in *GPU-Z* under *Advanced*, *Resizable BAR*, or *BAR1*, *Total* from `nvidia-smi -q -d MEMORY` |
 | The program's partition shows up as a drive in Windows | You can hide it: *Disk Management*, right-click it, *Change Drive Letter and Paths...*, *Remove*. The PC still starts from it. Give it a letter again before you update it |
+| The Games program, AMD card: *does not say whether Smart Access Memory is on* | AMD's driver is missing or too old to tell: install a newer one |
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
@@ -476,7 +500,9 @@ cargo build --release
 ```
 
 The result is `games\target\release\scorpions-rebar-games.exe`. `cargo test` tries its rules on a
-made-up driver. [`games/examples/real_settings.rs`](games/examples/real_settings.rs) switches real
+made-up driver and made-up cards. A test build shows the window as with an AMD card: `cargo run -- --amd`,
+`--amd-old` or `--amd-closed`. [`games/examples/amd_driver.rs`](games/examples/amd_driver.rs) shows what AMD's
+driver says about a card. [`games/examples/real_settings.rs`](games/examples/real_settings.rs) switches real
 NVIDIA settings to all four choices as administrator, and checks that every one of them is as before.
 [`games/examples/newer_driver.rs`](games/examples/newer_driver.rs) does it as on a driver from 616.56 on,
 in memory alone.
@@ -497,6 +523,8 @@ This stands on what others found out. No code of theirs is used in the program.
   RX 5600 XT should keep to 1 GB.
 - Linux's [amdgpu](https://docs.kernel.org/gpu/amdgpu/index.html) driver shows where AMD's cards say how
   much memory they have.
+- AMD's [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) headers (MIT) describe how to ask AMD's
+  driver about *Smart Access Memory*.
 - [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector) (MIT) lists the
   numbers of NVIDIA's Resizable BAR settings, which the window for the games switches, and showed which of
   the driver's functions take them all. NVIDIA's own
