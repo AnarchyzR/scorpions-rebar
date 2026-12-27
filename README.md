@@ -140,8 +140,9 @@ It never offers a partition with files on it, the one Windows runs from, or a US
 every BIOS can start from a partition, so a stick is the surest way. Before a new partition is made,
 have a copy of the files you cannot lose, as before any change to a drive.
 
-> **The setup is new:** it has only been tried on virtual drives so far, not on a real stick yet.
-> Please [tell us](../../issues/new/choose) how it went on yours, also if it worked.
+> **The setup is new:** the first person to tell us made a new partition on an SSD with it, then a stick,
+> and [both worked](../../issues/3). Please [tell us](../../issues/new/choose) how it went on yours, also if
+> it worked.
 
 Then go on with step 2 of [Use it](#use-it). The window for your games is on the stick as well.
 
@@ -387,6 +388,8 @@ Windows' Explorer, and neither does the report on it.
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
 | Older AMD card: the window is there, but AMD's driver does not use it | Start the setup and look beside your card's name: is AMD's setting on? See [AMD cards](#amd-cards) |
+| The *NVIDIA app* says *Resizable BAR: No*, *GPU-Z* says *Enabled* | Normal on GTX 16 and RTX 20 cards: NVIDIA does not support it there, and its app says that whatever the window's size. The size is what counts: *BAR1* in *GPU-Z* under *Advanced*, *Resizable BAR*, or *BAR1*, *Total* from `nvidia-smi -q -d MEMORY` |
+| The program's partition shows up as a drive in Windows | You can hide it: *Disk Management*, right-click it, *Change Drive Letter and Paths...*, *Remove*. The PC still starts from it. Give it a letter again before you update it |
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
