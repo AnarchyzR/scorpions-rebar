@@ -37,13 +37,13 @@ Download it from [Releases](../../releases).
 
 | Card | Window | Status |
 |---|---|---|
-| RTX 2060 6 GB (TU104, `10de:1e89`) | 8 GB | ✅ Works in Windows 10 and Windows 11, tested by us |
+| RTX 2060 6 GB with the TU104 chip (`10de:1e89`) | 8 GB | ✅ Works in Windows 10 and Windows 11, tested by us |
 | GTX 1650 (TU117, `10de:1f82`) | 4 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime B660, Core i5-12600KF), [reported in issue #1](../../issues/1) |
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
-| RTX 2060 6 GB, 2060 Super (TU106) and RTX 2070 Super, 2080 (TU104) | 8 GB | 🟡 Same chips as above, not tried yet |
+| RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2060 Super (TU106), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟡 Should work: both chips do, on the cards above. Nobody has reported one of these cards yet, so please [tell us](../../issues/new/choose) |
 | RTX 2080 Ti (TU102), Titan RTX | 16 GB, 32 GB | 🟡 Same family, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
 | GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟡 Same chip as the 1650 Super, not tried yet |
@@ -56,6 +56,8 @@ Download it from [Releases](../../releases).
 | **AMD** RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | **AMD** RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New, not tried yet |
 | **AMD** R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
+
+The RTX 2060 6 GB was made with two different chips. *GPU-Z* shows yours next to *GPU*: TU104 or TU106.
 
 All RTX 20 and GTX 16 cards above have been given a big window before by *flashing* a modified BIOS
 ([list](https://github.com/terminatorul/NvStrapsReBar/issues/1)), so the chips can do it. RTX 30 and
