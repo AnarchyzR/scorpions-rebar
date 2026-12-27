@@ -364,8 +364,8 @@ settings from before the first change, in `C:\ProgramData\Scorpions Rebar`.
 > **This window is new.** Switching and undoing were checked on our RTX 2060 6 GB with driver 610.47 in
 > Windows 10: afterwards every NVIDIA setting was as before. Its frame rates were the same as PresentMon's.
 > Not tried yet: Windows 11. Drivers from 616.56 on have a second, newer switch that it sets as well: up to
-> 1.6.0 every change failed there ([issue #3](../../issues/3)). Since 1.6.1 it works in a rehearsal on driver
-> 610.47; on such a new driver itself it is not tried yet.
+> 1.6.0 every change failed there. Since 1.6.1 it works: on an RTX 2080 Super with driver 621.47, all four
+> choices were set and measured in two games ([issue #3](../../issues/3)).
 >
 > What we measured on that card, a minute at one spot each: Data Center Tycoon 52.9 fps on and 51.8 off,
 > too close to call. The Dead Space remake (1440p, High, DLSS Balanced): Off 65 fps, On 67 to 68, 1.5 GB 69
