@@ -364,6 +364,8 @@ only from an administrator. What follows is for NVIDIA cards; [AMD's are below](
   off first: they hide the difference. A setting wins if it is at least 3% faster, or as fast and
   clearly smoother: its slowest 1% of frames (the "1% lows") at least 10% higher. Otherwise the game
   goes back to what it had.
+- **After an NVIDIA driver update**, open the program once and check your games. The settings usually stay,
+  but a clean installation resets them, and some people had to set theirs again after a normal update too.
 - **Undo everything** puts NVIDIA's settings back as they were before the first change. Do that before
   you delete the program, if you want them back.
 - **Results to send...** shows what you measured, to copy or save. Please
