@@ -1,3 +1,5 @@
+![Scorpion's Rebar: from 256 MB to the full window, for NVIDIA and AMD cards](logo/banner.png)
+
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
 **English** · [简体中文](languages/README.zh-CN.md) · [Español](languages/README.es.md) · [Português (Brasil)](languages/README.pt-BR.md) · [Русский](languages/README.ru.md) · [Türkçe](languages/README.tr.md)
