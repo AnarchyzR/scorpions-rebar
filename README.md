@@ -7,8 +7,9 @@ then starts Windows or Linux.
 - **NVIDIA:** RTX 20 and GTX 16 on any board, and RTX 30, 40 and 50 on boards whose BIOS has no
   Resizable BAR setting.
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
-  setting. New in 1.5.0 and **not tried on a real card yet**: press **R** first for a report that
-  changes nothing, and [send it to us](../../issues/new/choose).
+  setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
+  tried yet**: press **R** first for a report that changes nothing, and
+  [send it to us](../../issues/new/choose).
 
 What you get:
 
@@ -53,9 +54,10 @@ Download it from [Releases](../../releases).
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 10 and older | | ❌ Not possible: NVIDIA's Windows driver does not take it |
+| **AMD** RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4) |
 | **AMD** RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not tried with this program yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | **AMD** RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
-| **AMD** RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New, not tried yet |
+| **AMD** the other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
 | **AMD** R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
 
 The RTX 2060 6 GB was made with two different chips. *GPU-Z* shows yours next to *GPU*: TU104 or TU106.
@@ -78,11 +80,12 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 
 Our test PC: Ryzen 5 5600X, Gigabyte B450M DS3H, NVIDIA driver 610.47, Windows installed the old
 way. It works with CSM on and Secure Boot off (the plain stick), and with CSM off and Secure Boot on
-(the Secure Boot stick). Two Intel boards work as well, both with Secure Boot on: one with the Secure
-Boot stick ([issue #2](../../issues/2)), the other with a key of its owner's
-([issue #1](../../issues/1), [see below](#with-secure-boot-on)). Other Intel and AMD boards, Linux,
-RTX 30 or newer cards, every AMD card, and PCs with two or more cards have only been tried in
-simulation, so a report from such a PC helps the most.
+(the Secure Boot stick). Four Intel boards work as well, as their owners reported: three with Secure
+Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), and [issue #1](../../issues/1) with a key
+of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
+([issue #4](../../issues/4)). Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
+cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
+helps the most.
 
 ## Before you start
 
@@ -182,8 +185,9 @@ rather than the one it has.
 
 ## AMD cards
 
-> **New in 1.5.0, and not tried on a real card yet.** Press **R** first: that report changes nothing. Please
-> [send it to us](../../issues/new/choose), and tell us how it went.
+> **Works on a first real card, an RX 6750 GRE 12 GB** ([issue #4](../../issues/4)). The others are not tried
+> yet: press **R** first, that report changes nothing. Please [send it to us](../../issues/new/choose), and
+> tell us how it went.
 
 - **RX 5000 and newer:** AMD's Windows driver should use the window by itself. *AMD Software* calls it
   *Smart Access Memory*.
