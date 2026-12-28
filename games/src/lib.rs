@@ -18,6 +18,9 @@ pub mod amd;
 /// The languages, as in the setup.
 #[path = "../../setup/src/lang.rs"]
 pub mod lang;
+/// Newer versions, as in the setup.
+#[path = "../../setup/src/update.rs"]
+pub mod update;
 /// The parts of Windows that the setup calls too.
 #[path = "../../setup/src/win.rs"]
 pub mod win;

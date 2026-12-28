@@ -164,6 +164,22 @@ have a copy of the files you cannot lose, as before any change to a drive.
 
 Then go on with step 2 of [Use it](#use-it). The window for your games is on the stick as well.
 
+### Newer versions
+
+From version 1.9.0 on, the setup and the Games program look for a newer version when you open them. If
+there is one, they ask. **Yes** gets it, puts it in the old one's place and opens it. After a **No**, an
+*Update* button stays in the window. Versions up to 1.8.0 cannot do this: get the new one here once.
+
+- **Your stick:** a newer setup brings the newest start program (the UEFI files) with it. Open it with
+  the stick plugged in: if an older version is on the stick, the setup offers to put the newer files on
+  it. Nothing is erased.
+- **Only what this project signed:** a new version is taken only if its list is signed with the
+  project's key and the file is exactly the one in that list. Anything else is refused, and the old
+  program stays.
+- **What goes out:** they fetch a small list from this page, as a browser would. GitHub sees your
+  internet address, as with every download; nothing about you, your PC or your games is sent. If you do
+  not want that, put an empty file named `no-updates.txt` into `C:\ProgramData\Scorpions Rebar`.
+
 ## Use it
 
 1. Made the stick with [the setup](#the-easy-way-the-setup)? Go on with step 2. By hand: download
@@ -441,7 +457,7 @@ After a try that ended badly it waits for a key the next time, so a forgotten st
 
 The report holds your PC's device numbers and addresses, its BIOS name, whether Secure Boot was on,
 and the systems it found: their names in the boot menu, their start files, and the size and name of
-their partitions. No serial numbers and none of your files. Nothing is ever sent anywhere.
+their partitions. No serial numbers and none of your files. The report stays on the stick: only you can send it.
 
 ## What it does
 
@@ -524,6 +540,11 @@ driver says about a card. [`games/examples/real_settings.rs`](games/examples/rea
 NVIDIA settings to all four choices as administrator, and checks that every one of them is as before.
 [`games/examples/newer_driver.rs`](games/examples/newer_driver.rs) does it as on a driver from 616.56 on,
 in memory alone.
+
+A release needs one thing more, so that the programs people have can update themselves:
+[`secure-boot\make-update.ps1`](secure-boot/make-update.ps1) signs a list of the two finished programs with
+the project's key. The list, `Scorpions-Rebar-Update.txt`, goes into the release beside them. What reads it is
+[`setup/src/update.rs`](setup/src/update.rs).
 
 ## Credits
 

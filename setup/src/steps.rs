@@ -87,6 +87,16 @@ pub fn question(t: &Target) -> (String, bool) {
     }
 }
 
+/// A stick or partition with an older version on it.
+pub fn older(letter: char, there: &str, here: &str) -> String {
+    t!(
+        "{0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.",
+        letter,
+        there,
+        here
+    )
+}
+
 /// The line about an AMD card that needs a setting in Windows, and what the button beside it says.
 pub fn amd(names: &str, state: State) -> (String, &'static str) {
     match state {

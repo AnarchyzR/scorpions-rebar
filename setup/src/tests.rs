@@ -6,7 +6,8 @@ use crate::package::Package;
 use crate::pc::Pc;
 use crate::steps;
 use crate::targets::*;
-use crate::win::{Key, Value, failing_write, font, private_registry, room};
+use crate::update::{self, Program, Version};
+use crate::win::{HANDLE, Key, Value, failing_write, font, private_registry, room, system_folder, wide};
 use crate::{amd, amd::State};
 use std::collections::{BTreeSet, HashMap};
 
@@ -627,6 +628,193 @@ fn the_next_steps_fit_an_amd_card() {
     assert_eq!([State::Off, State::On].map(|s| steps::amd("X", s).1), ["Turn it on", "Turn it off"]);
 }
 
+// Newer versions.
+
+/// A key made for one test: it lives in memory only.
+struct Maker(HANDLE);
+
+#[link(name = "bcrypt")]
+unsafe extern "system" {
+    fn BCryptGenerateKeyPair(algorithm: usize, key: *mut HANDLE, bits: u32, flags: u32) -> i32;
+    fn BCryptFinalizeKeyPair(key: HANDLE, flags: u32) -> i32;
+    fn BCryptSignHash(key: HANDLE, padding: *const *const u16, hash: *const u8, len: u32, out: *mut u8, room: u32, done: *mut u32, flags: u32) -> i32;
+}
+
+impl Maker {
+    fn new() -> Maker {
+        let mut key = std::ptr::null_mut();
+        // 0xe1: Windows' RSA.
+        assert_eq!(unsafe { BCryptGenerateKeyPair(0xe1, &mut key, 2048, 0) }, 0);
+        assert_eq!(unsafe { BCryptFinalizeKeyPair(key, 0) }, 0);
+        Maker(key)
+    }
+
+    fn list(&self, text: &str) -> Vec<u8> {
+        let (hash, name) = (update::sha256(text.as_bytes()).unwrap(), wide("SHA256"));
+        let (mut out, mut done) = ([0u8; 256], 0);
+        assert_eq!(unsafe { BCryptSignHash(self.0, &name.as_ptr(), hash.as_ptr(), 32, out.as_mut_ptr(), 256, &mut done, 2) }, 0);
+        let hex: String = out[..done as usize].iter().map(|b| format!("{b:02x}")).collect();
+        format!("{text}signature {hex}\n").into_bytes()
+    }
+}
+
+fn list_text(version: &str, games: &[u8], setup: &[u8]) -> String {
+    let line = |name: &str, d: &[u8]| {
+        let hex: String = update::sha256(d).unwrap().iter().map(|b| format!("{b:02x}")).collect();
+        format!("{name} {} {hex}\n", d.len())
+    };
+    format!("Scorpion's Rebar update 1\nversion {version}\n{}{}", line("Games", games), line("Setup", setup))
+}
+
+#[test]
+fn only_what_the_project_signed_is_taken() {
+    let maker = Maker::new();
+    // `Maker` and `Key` are one key: Windows takes it back when the test ends.
+    let key = std::mem::ManuallyDrop::new(update::Key(maker.0));
+    let good = maker.list(&list_text("2.0.1", b"games", b"the setup"));
+    for (program, data) in [(Program::Games, &b"games"[..]), (Program::Setup, b"the setup")] {
+        let o = update::read(&good, &key, program).unwrap();
+        assert_eq!((o.program, o.version, o.size), (program, Version([2, 0, 1]), data.len()));
+        assert!(o.is(data) && !o.is(b"gamez") && !o.is(b"") && !o.is(b"games and more"));
+    }
+    // One other bit anywhere, a byte less or more, or lines that somebody added.
+    for i in 0..good.len() {
+        for bit in [1, 0x20] {
+            let mut bad = good.clone();
+            bad[i] ^= bit;
+            // Only the case of a letter in the signature's own digits means the same.
+            let same = bad.eq_ignore_ascii_case(&good) && i > good.len() - 514;
+            assert_eq!(update::read(&bad, &key, Program::Games).is_some(), same, "byte {i}: {:?}", bad[i] as char);
+        }
+        assert!(update::read(&good[..i], &key, Program::Setup).is_none(), "cut at {i}");
+    }
+    let text = String::from_utf8(good.clone()).unwrap();
+    for bad in [
+        format!("{text}Games 1 00\n"),
+        format!("{text}\n"),
+        text.replace("version", "x\nversion"),
+        text.replace('\n', "\r\n"),
+        format!("\nsignature {text}"),
+    ] {
+        assert!(update::read(bad.as_bytes(), &key, Program::Games).is_none(), "{bad}");
+    }
+    // Signed by somebody else; and the real key has not signed this one either.
+    let other = std::mem::ManuallyDrop::new(update::Key(Maker::new().0));
+    assert!(update::read(&good, &other, Program::Games).is_none());
+    let real = update::Key::of_certificate(update::CERTIFICATE).unwrap();
+    assert!(update::read(&good, &real, Program::Games).is_none());
+    assert!(update::Key::of_certificate(b"no certificate").is_none());
+    // Signed, but not a list this program understands.
+    let hash = "0".repeat(64);
+    for text in [
+        String::new(),
+        "Scorpion's Rebar update 2\nversion 2.0.0\n".into(),
+        "Scorpion's Rebar update 1\nversion 2.0\nGames 5 00\n".into(),
+        format!("Scorpion's Rebar update 1\nversion 2.0.0\nSetup 5 {hash}\n"),
+        format!("Scorpion's Rebar update 1\nversion 2.0.0\nGames 0 {hash}\n"),
+        format!("Scorpion's Rebar update 1\nversion 2.0.0\nGames 99999999999 {hash}\n"),
+        format!("Scorpion's Rebar update 1\nversion 2.0.0\nGames 5 {hash}00\n"),
+        format!("Scorpion's Rebar update 1\nversion 2.0.0\nGames 5 {}zz\n", &hash[2..]),
+    ] {
+        assert!(update::read(&maker.list(&text), &key, Program::Games).is_none(), "{text}");
+    }
+}
+
+#[test]
+fn versions_are_compared_as_numbers() {
+    let v = |t| Version::read(t).unwrap();
+    assert!(v("1.10.0") > v("1.9.9") && v("2.0.0") > v("1.99.99") && v("1.8.0") == v("1.8.0") && v("1.8.1") > v("1.8.0"));
+    for bad in ["", "1", "1.2", "1.2.3.4", "1.2.x", "1.2.-3", "1.2.+3", " 1.2.3", "1.2.3 ", "1..3", "1.2.99999999999", "v1.2.3"] {
+        assert_eq!(Version::read(bad), None, "{bad}");
+    }
+    assert_eq!(Version::mine().to_string(), env!("CARGO_PKG_VERSION"));
+}
+
+/// A folder for one test, empty.
+fn folder(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("rebar-setup-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn names(dir: &std::path::Path) -> Vec<String> {
+    let mut all: Vec<_> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    all.sort();
+    all
+}
+
+#[test]
+fn the_new_program_takes_the_place_of_the_old_one() {
+    let dir = folder("place");
+    let me = dir.join("Mine.exe");
+    let read = || std::fs::read(&me).unwrap();
+    std::fs::write(&me, "old").unwrap();
+    // What a try left that was cut short is no hindrance.
+    std::fs::write(dir.join("Mine.exe.new-version"), "half").unwrap();
+    std::fs::write(dir.join("Mine.exe.old-version"), "older").unwrap();
+    let placed = update::place(&me, b"new").unwrap();
+    assert_eq!((read(), names(&dir)), (b"new".to_vec(), vec!["Mine.exe".to_string(), "Mine.exe.old-version".into()]));
+    // Until it is started nobody can put anything else there.
+    assert!(std::fs::write(&me, "bad").is_err() && std::fs::remove_file(&me).is_err() && std::fs::rename(&me, dir.join("x")).is_err());
+    assert!(std::fs::rename(&dir, dir.with_extension("away")).is_err());
+    // "new" is no program, so Windows does not start it: the old one is back.
+    assert!(placed.start().unwrap_err().contains("did not start"));
+    assert_eq!((read(), names(&dir)), (b"old".to_vec(), vec!["Mine.exe".to_string()]));
+
+    // Somebody has the file open: nothing is changed, and nothing is left beside it.
+    let open = std::os::windows::fs::OpenOptionsExt::share_mode(std::fs::OpenOptions::new().read(true), 1).open(&me).unwrap();
+    assert!(update::place(&me, b"new").unwrap_err().contains("could not be replaced"));
+    drop(open);
+    assert_eq!((read(), names(&dir)), (b"old".to_vec(), vec!["Mine.exe".to_string()]));
+    // The older one still runs from an update before: it stays.
+    let before = dir.join("Mine.exe.old-version");
+    std::fs::write(&before, "older").unwrap();
+    let open = std::os::windows::fs::OpenOptionsExt::share_mode(std::fs::OpenOptions::new().read(true), 1).open(&before).unwrap();
+    assert!(update::place(&me, b"new").is_err());
+    drop(open);
+    assert_eq!((read(), std::fs::read(&before).unwrap()), (b"old".to_vec(), b"older".to_vec()));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// With a real program that is running, as this one is then.
+#[test]
+fn a_running_program_can_be_replaced() {
+    let dir = folder("running");
+    let me = dir.join("ping.exe");
+    let ping = std::fs::read(format!(r"{}\ping.exe", system_folder())).unwrap();
+    std::fs::write(&me, &ping).unwrap();
+    let mut old = std::process::Command::new(&me).args(["-n", "30", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+    assert!(std::fs::write(&me, "x").is_err(), "it does not run");
+    // The new one: the same program with something behind it, which Windows does not mind.
+    let new = [&ping[..], b"new"].concat();
+    update::place(&me, &new).unwrap().start().unwrap();
+    assert!(old.try_wait().unwrap().is_none(), "the old one goes on until it ends by itself");
+    old.kill().unwrap();
+    old.wait().unwrap();
+    assert!(std::fs::read(&me).unwrap() == new);
+    // The new one ends at once, as it does not know the word it is started with.
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// The version and the kind of an older stick, by the first line of its READ ME FIRST.txt.
+#[test]
+fn an_older_stick_is_seen() {
+    let of = |t: &str| Package::on_stick(t.as_bytes());
+    assert_eq!(of("SCORPION'S REBAR 1.0.0\r\nResizable"), Some((Version([1, 0, 0]), Package::Plain)));
+    assert_eq!(of("SCORPION'S REBAR 1.5.0, FOR PCS WITH SECURE BOOT ON\n"), Some((Version([1, 5, 0]), Package::Secure)));
+    for no in ["", "SCORPION'S REBAR\n1.0.0", "SCORPION'S REBAR x", "Something else 1.0.0", "\nSCORPION'S REBAR 1.0.0"] {
+        assert_eq!(of(no), None, "{no}");
+    }
+    // Those this setup puts there are its own version, each of its kind.
+    for p in [Package::Plain, Package::Secure] {
+        let text = p.files().iter().find(|f| f.path == "READ ME FIRST.txt").unwrap().data;
+        assert_eq!(Package::on_stick(text), Some((Version::mine(), p)));
+    }
+    assert!(steps::older('E', "1.5.0", "1.9.0").contains("UEFI"));
+}
+
 // The languages.
 
 /// Every `t!("...")` in the setup and in the Games program, as the program sees it.
@@ -826,6 +1014,8 @@ fn the_texts_fit_the_window() {
         let of = |s| button(t(s), 100);
         row("versions", button(t("Plain version: Secure Boot off"), 250) + 10 + button(t("Secure Boot version: Secure Boot on"), 0), 580);
         row("buttons", of("Make it") + 10 + of("Close"), 580 - 350);
+        let update = button(&lang::fill(t("Update to {0}"), &[&"1.10.0"]), 0).max(button(&update::progress(100), 0));
+        row("update", room(bold, t("1.  Your PC"), None).0 + 10 + update, 580);
         row("place", room(bold, t("2.  Where should it go?"), None).0 + 10 + of("Look again"), 580);
         let line = lang::fill(t("Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed"), &[&"1.10.0"]);
         row("title", room(plain, &line, None).0, 620 - 98 - 4);

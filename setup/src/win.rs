@@ -142,6 +142,7 @@ unsafe extern "system" {
     pub fn GetWindowRect(h: HWND, r: *mut RECT) -> BOOL;
     pub fn InvalidateRect(h: HWND, r: *const RECT, erase: BOOL) -> BOOL;
     pub fn EnableWindow(h: HWND, on: BOOL) -> BOOL;
+    pub fn IsWindowEnabled(h: HWND) -> BOOL;
     pub fn SetFocus(h: HWND) -> HWND;
     pub fn SetTimer(h: HWND, id: usize, ms: u32, f: *const c_void) -> usize;
     pub fn KillTimer(h: HWND, id: usize) -> BOOL;

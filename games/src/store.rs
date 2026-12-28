@@ -68,6 +68,8 @@ pub struct Store {
     pub trying: Option<(Game, Level)>,
     /// The language the person picked, by its code. Empty: the one of Windows.
     pub language: String,
+    /// The newer version the person said No to: not asked about again.
+    pub declined: String,
 }
 
 fn word(level: Level) -> String {
@@ -122,6 +124,9 @@ impl Store {
         if !self.language.is_empty() {
             writeln!(t, "language\t{}", one(&self.language)).unwrap();
         }
+        if !self.declined.is_empty() {
+            writeln!(t, "declined\t{}", one(&self.declined)).unwrap();
+        }
         t
     }
 
@@ -162,6 +167,7 @@ impl Store {
                     }
                 }
                 ["language", code] => s.language = code.into(),
+                ["declined", version] => s.declined = version.into(),
                 ["trying", name, path, level] => {
                     s.trying = level_of(level).map(|l| (Game { name: name.into(), path: path.into() }, l));
                 }

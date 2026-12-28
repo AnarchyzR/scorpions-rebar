@@ -838,3 +838,35 @@ pt-BR: Programas
 
 en: Pick the game's program
 pt-BR: Escolha o programa do jogo
+
+## Both programs: a newer version
+
+en: Update to {0}
+pt-BR: Atualizar para {0}
+
+en: Downloading: {0}%
+pt-BR: Baixando: {0}%
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+pt-BR: Saiu a versão {0}. Esta é a {1}.\n\nAtualizar agora? A versão nova vem da página do projeto no GitHub, fica no lugar desta e abre sozinha. Seus ajustes continuam como estão.
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+pt-BR: Agora esta é a versão {0}.\n\nSeu pendrive está como antes e continua funcionando. Para ter nele também os arquivos mais novos, abra o instalador: ele atualiza a si mesmo e depois o pendrive.
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+pt-BR: {0}: ainda tem a versão {1} do Scorpion's Rebar. Este instalador traz a {2}.\n\nColocar agora os arquivos mais novos? São o programa de inicialização (os arquivos UEFI) e o programa Games. Só os arquivos próprios do Scorpion's Rebar são substituídos. Nada mais é alterado.
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+pt-BR: A atualização não funcionou e nada foi alterado.\n\n{0}\n\nVocê também pode baixar a versão nova: {1}
+
+en: GitHub could not be reached ({0}).
+pt-BR: Não foi possível conectar ao GitHub ({0}).
+
+en: What came is not the file the project signed.
+pt-BR: O que chegou não é o arquivo que o projeto assinou.
+
+en: This program's file could not be replaced: {0}
+pt-BR: Não foi possível substituir o arquivo deste programa: {0}
+
+en: Windows did not start the new version: {0}
+pt-BR: O Windows não abriu a versão nova: {0}

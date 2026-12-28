@@ -838,3 +838,35 @@ zh-CN: 程序
 
 en: Pick the game's program
 zh-CN: 选择游戏的程序
+
+## Both programs: a newer version
+
+en: Update to {0}
+zh-CN: 更新到 {0}
+
+en: Downloading: {0}%
+zh-CN: 正在下载：{0}%
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+zh-CN: 新版本 {0} 已发布。当前版本是 {1}。\n\n现在更新吗？新版本来自本项目的 GitHub 页面，会替换当前程序并自动打开。你的设置保持不变。
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+zh-CN: 现在是版本 {0}。\n\n你的 U 盘没有变化，可以继续使用。如果也想在 U 盘上使用最新的文件，请打开安装程序：它会先更新自己，再更新 U 盘。
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+zh-CN: {0}: 上仍是 Scorpion's Rebar 版本 {1}。本安装程序带有版本 {2}。\n\n现在把较新的文件放上去吗？包括启动程序（UEFI 文件）和 Games 程序。只替换 Scorpion's Rebar 自己的文件，其他内容不变。
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+zh-CN: 更新没有成功，什么都没有更改。\n\n{0}\n\n你也可以自己下载新版本：{1}
+
+en: GitHub could not be reached ({0}).
+zh-CN: 无法连接 GitHub（{0}）。
+
+en: What came is not the file the project signed.
+zh-CN: 收到的文件不是本项目签名的文件。
+
+en: This program's file could not be replaced: {0}
+zh-CN: 无法替换本程序的文件：{0}
+
+en: Windows did not start the new version: {0}
+zh-CN: Windows 没有启动新版本：{0}

@@ -378,3 +378,11 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
     .unwrap();
     t
 }
+
+/// After an update: what it did not touch.
+pub fn updated(version: &str) -> String {
+    t!(
+        "This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.",
+        version
+    )
+}

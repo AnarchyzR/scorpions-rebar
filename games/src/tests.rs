@@ -359,6 +359,7 @@ fn the_notes_survive_and_a_spoiled_line_does_no_harm() {
         switched: vec![("y.exe".into(), 133_000_000_000_000_000)],
         trying: Some((Game { name: "T".into(), path: r"E:\t.exe".into() }, Level::On)),
         language: "es".into(),
+        declined: "1.9.0".into(),
     };
     assert_eq!(Store::parse(&s.text()), s);
     let spoiled = format!("{}change\trun\ngame\t\nrun\ta\tb\tmaybe\t1\t1\t1\t1\t1\nrun\ta\tb\ton\tx\ty\tz\t1\t2\nswitched\ta\tb\nchange\tX\t1\tzz\tf=é\tf=\n\u{0}\u{1}", s.text());
@@ -786,6 +787,8 @@ fn the_texts_fit_the_window() {
         for all in [t("Turn on for all my games"), button_amd(ways[0]).0, button_amd(ways[1]).0, button_amd(ways[2]).0] {
             row("games", room(bold, t("2.  Your games"), None).0 + 20 + button(all, 180) + button(t("Add a game..."), 110), 740);
         }
+        let update = button(&lang::fill(t("Update to {0}"), &[&"1.10.0"]), 0).max(button(&crate::update::progress(100), 0));
+        row("update", room(bold, t("1.  The big window"), None).0 + 10 + update, 740);
         row("best", room(bold, t("3.  What is best?"), None).0 + 10 + button(t("Find the best"), 110), 740);
         row("buttons", button(t("Undo everything"), 130) + 10 + button(t("Results to send..."), 140) + 10 + button(t("Close"), 100), 740);
         row("results", button(t("Try again"), 100) + 10 + button(t("Save on the desktop"), 160) + 10 + button(t("Back"), 100), 740);

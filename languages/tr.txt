@@ -838,3 +838,35 @@ tr: Programlar
 
 en: Pick the game's program
 tr: Oyunun programını seçin
+
+## Both programs: a newer version
+
+en: Update to {0}
+tr: {0} sürümüne güncelle
+
+en: Downloading: {0}%
+tr: İndiriliyor: %{0}
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+tr: {0} sürümü çıktı. Bu sürüm {1}.\n\nŞimdi güncellensin mi? Yeni sürüm projenin GitHub sayfasından gelir, bunun yerini alır ve kendiliğinden açılır. Ayarlarınız olduğu gibi kalır.
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+tr: Bu artık {0} sürümü.\n\nUSB belleğiniz eskisi gibi ve çalışmaya devam ediyor. Onda da en yeni dosyalar olsun isterseniz kurulum programını açın: önce kendini, sonra belleği günceller.
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+tr: {0}: sürücüsünde hâlâ Scorpion's Rebar {1} sürümü var. Bu kurulum programında {2} var.\n\nYeni dosyalar şimdi yazılsın mı? Bunlar başlatma programı (UEFI dosyaları) ve Games programıdır. Yalnızca Scorpion's Rebar'ın kendi dosyaları değiştirilir. Başka hiçbir şey değişmez.
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+tr: Güncelleme olmadı ve hiçbir şey değiştirilmedi.\n\n{0}\n\nYeni sürümü kendiniz de indirebilirsiniz: {1}
+
+en: GitHub could not be reached ({0}).
+tr: GitHub'a ulaşılamadı ({0}).
+
+en: What came is not the file the project signed.
+tr: Gelen dosya, projenin imzaladığı dosya değil.
+
+en: This program's file could not be replaced: {0}
+tr: Bu programın dosyası değiştirilemedi: {0}
+
+en: Windows did not start the new version: {0}
+tr: Windows yeni sürümü başlatmadı: {0}

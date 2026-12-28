@@ -14,6 +14,7 @@ use games::report;
 use games::store::{Game, Run, Store};
 use games::switch::{self, LEVELS, Level, State, file};
 use games::sys::{self, *};
+use games::update::{self, Offer, Program};
 use games::win::*;
 use games::{find, t};
 use std::cell::{Cell, RefCell};
@@ -47,6 +48,10 @@ const CHECKED: u32 = 0x8003;
 /// In a test build with a made-up card: as Ctrl+Alt+B, with this program in front.
 #[cfg(debug_assertions)]
 const MEASURE_THIS: u32 = 0x8004;
+/// From the thread that looks for a newer version: its answer; how far the download is; its end.
+const NEWER: u32 = 0x8005;
+const LOADING: u32 = 0x8006;
+const LOADED: u32 = 0x8007;
 
 const CHILD: u32 = 0x5000_0000;
 const TAB: u32 = 0x1_0000;
@@ -71,6 +76,7 @@ const BACK: usize = 26;
 const ALL: usize = 27;
 const FIND: usize = 28;
 const LANGUAGE: usize = 30;
+const UPDATE: usize = 31;
 
 const MAIN_PAGE: &[usize] = &[ABOUT, HEAD2, ALL, ADD, LIST, HINT, HEAD3, FIND, STATUS, UNDO, RESULTS, CLOSE];
 const RESULTS_PAGE: &[usize] = &[TEXT, COPY, SAVE, BACK];
@@ -119,6 +125,10 @@ struct App {
     guide: RefCell<Option<Guide>>,
     /// The page with the results is there.
     results: Cell<bool>,
+    /// A newer version; the person was asked about it; it is being put in this one's place.
+    offer: RefCell<Option<Offer>>,
+    asked: Cell<bool>,
+    updating: Cell<bool>,
 }
 
 thread_local!(static APP: App = App::default());
@@ -190,6 +200,8 @@ fn main() {
     unsafe {
         // Windows' own DLLs only, never one that lies beside this program in Downloads.
         SetDefaultDllDirectories(0x800);
+        // The older version has to be gone first: it has Ctrl+Alt+B.
+        let updated = update::arrived();
         InitCommonControlsEx(&INITCOMMONCONTROLSEX { size: 8, classes: 0x4000 });
         let instance = GetModuleHandleW(null());
         let class = wide("ScorpionsRebarGames");
@@ -234,6 +246,14 @@ fn main() {
             say(STATUS, &status());
         }
         look();
+        let to = h as isize;
+        std::thread::spawn(move || {
+            let offer = Box::new(update::look(Program::Games));
+            PostMessageW(to as HWND, NEWER, 0, Box::into_raw(offer) as isize);
+        });
+        if updated {
+            ask(&report::updated(VERSION), 0x40);
+        }
 
         let mut m: MSG = std::mem::zeroed();
         while GetMessageW(&mut m, null_mut(), 0, 0) > 0 {
@@ -321,6 +341,7 @@ fn label() {
     ] {
         say(id, text);
     }
+    label_update();
 }
 
 /// What stands beside "Find the best" while nothing is measured.
@@ -335,8 +356,10 @@ fn status() -> String {
 }
 
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, u32, u32); 18] = [
+    let list: [(usize, &str, u32, u32); 19] = [
         (HEAD1, "STATIC", 0, 0),
+        // Only when there is a newer version.
+        (UPDATE, "BUTTON", TAB, 0),
         (ABOUT, "STATIC", 0x80, 0),
         (HEAD2, "STATIC", 0, 0),
         (ALL, "BUTTON", TAB, 0),
@@ -392,6 +415,7 @@ fn page(results: bool) {
         }
     }
     app(|a| a.results.set(results));
+    show(UPDATE, !results && app(|a| a.offer.borrow().is_some()));
     say(HEAD1, if results { t!("Results to send") } else { t!("1.  The big window") });
     buttons();
 }
@@ -400,13 +424,19 @@ fn buttons() {
     let (changed, games) = app(|a| (!a.store.borrow().changes.is_empty(), !a.rows.borrow().is_empty()));
     let (guided, looking) = (guided(), app(|a| a.looking.get()));
     let amd = radeon().map(|r| r.way);
-    enable(UNDO, changed && !looking && !guided && amd.is_none());
+    // While a newer version is on its way, only "Close" can be clicked.
+    let free = !app(|a| a.updating.get());
+    for id in [ADD, LIST, RESULTS, LANGUAGE] {
+        enable(id, free);
+    }
+    enable(UPDATE, free && !guided);
+    enable(UNDO, free && changed && !looking && !guided && amd.is_none());
     let (text, can) = amd.map_or((t!("Turn on for all my games"), games), report::button_amd);
     let same = said(ALL) == text;
     say(ALL, text);
     // AMD Software is needed in the middle of "Find the best".
-    enable(ALL, can && !looking && (!guided || amd == Some(Way::Software)));
-    enable(FIND, guided || games && !looking && !matches!(amd, Some(Way::Setting(_))));
+    enable(ALL, free && can && !looking && (!guided || amd == Some(Way::Software)));
+    enable(FIND, guided || free && games && !looking && !matches!(amd, Some(Way::Setting(_))));
     say(FIND, if guided { t!("Stop") } else { t!("Find the best") });
     if !same {
         place_controls();
@@ -443,8 +473,11 @@ fn place_controls() {
         let (about, hint, status) = (report::ABOUT_ROOM, report::HINT_ROOM, report::STATUS_ROOM);
         let more = lang::more();
         let below = 2 * more - less();
-        let places: [(usize, i32, i32, i32, i32); 18] = [
-            (HEAD1, left, BAND + 12, wide_, 22),
+        // As wide as the longest of what it says.
+        let update = app(|a| a.offer.borrow().as_ref().map(|o| needs(&update::button(o)).max(needs(&update::progress(100)))));
+        let places: [(usize, i32, i32, i32, i32); 19] = [
+            (HEAD1, left, BAND + 12, wide_ - update.map_or(0, |u| u + 10), 22),
+            (UPDATE, WIDTH - 20 - update.unwrap_or(0), BAND + 7, update.unwrap_or(0), 26),
             (ABOUT, left, BAND + 36, about.0, about.1 + more),
             (HEAD2, left, BAND + 84 + more, wide_ - add - all - 20, 22),
             (ALL, WIDTH - 20 - add - 10 - all, BAND + 79 + more, all, 26),
@@ -517,6 +550,70 @@ fn found(new: Found) {
     fill(None);
     interrupted();
     buttons();
+    offer();
+}
+
+/// Asks once whether to take the newer version, when nothing else is going on. A No is remembered for that
+/// version; the button stays.
+fn offer() {
+    let busy = app(|a| a.looking.get() || a.measuring.get() || a.updating.get() || a.asked.get()) || guided();
+    // While a box is open, the window behind it is off.
+    if busy || unsafe { IsWindowEnabled(window()) } == 0 {
+        return;
+    }
+    let Some(o) = app(|a| a.offer.borrow().clone()) else { return };
+    app(|a| a.asked.set(true));
+    let version = o.version.to_string();
+    if app(|a| a.store.borrow().declined == version) {
+        return;
+    }
+    if ask(&update::question(&o), 4 | 0x20) == 6 {
+        return update_now();
+    }
+    app(|a| a.store.borrow_mut().declined = version);
+    let _ = keep(&app(|a| a.store.borrow().clone()));
+}
+
+fn label_update() {
+    if let Some(o) = app(|a| a.offer.borrow().clone()) {
+        say(UPDATE, &update::button(&o));
+    }
+}
+
+/// Gets the newer version beside the window.
+fn update_now() {
+    let Some(o) = app(|a| a.offer.borrow().clone()) else { return };
+    if guided() || app(|a| a.measuring.get() || a.updating.replace(true)) {
+        return;
+    }
+    say(UPDATE, &update::progress(0));
+    buttons();
+    let h = window() as isize;
+    std::thread::spawn(move || {
+        let mut last = 0;
+        let data = update::fetch(&o, &mut |n| {
+            if n != last {
+                last = n;
+                unsafe { PostMessageW(h as HWND, LOADING, n, 0) };
+            }
+        });
+        unsafe { PostMessageW(h as HWND, LOADED, 0, Box::into_raw(Box::new(data)) as isize) };
+    });
+}
+
+fn loaded(data: Result<Vec<u8>, String>) {
+    match data.and_then(|d| update::replace_me(&d)) {
+        // The new one is there and waits for this one to end.
+        Ok(()) => unsafe {
+            DestroyWindow(window());
+        },
+        Err(e) => {
+            app(|a| a.updating.set(false));
+            label_update();
+            buttons();
+            ask(&update::failed(&e), 0x30);
+        }
+    }
 }
 
 // With an AMD card: one switch for all games.
@@ -987,7 +1084,7 @@ fn put_back(why: &str) {
 }
 
 fn measure(front: Option<Running>) {
-    if app(|a| a.measuring.get()) {
+    if app(|a| a.measuring.get() || a.updating.get()) {
         return;
     }
     let Some(program) = front.filter(|p| p.pid != std::process::id()) else {
@@ -1274,6 +1371,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 (ALL, 0) => turn_on_all(),
                 (FIND, 0) => find_best(),
                 (UNDO, 0) => undo(),
+                (UPDATE, 0) => update_now(),
                 (RESULTS, 0) => {
                     say(TEXT, &results().replace('\n', "\r\n"));
                     say(COPY, t!("Copy"));
@@ -1318,6 +1416,16 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
             }
             FOUND => found(*Box::from_raw(l as *mut Found)),
             MEASURED => measured(*Box::from_raw(l as *mut Measured)),
+            NEWER => {
+                let new = *Box::from_raw(l as *mut Option<Offer>);
+                app(|a| *a.offer.borrow_mut() = new);
+                label_update();
+                page(app(|a| a.results.get()));
+                place_controls();
+                offer();
+            }
+            LOADING => say(UPDATE, &update::progress(w)),
+            LOADED => loaded(*Box::from_raw(l as *mut Result<Vec<u8>, String>)),
             CHECKED => checked(*Box::from_raw(l as *mut Option<Card>)),
             // This window is in front again.
             WM_ACTIVATE if w & 0xffff != 0 => {

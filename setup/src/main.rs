@@ -7,8 +7,9 @@ use setup::lang::{self, LANGS, Lang};
 use setup::package::Package;
 use setup::pc::Pc;
 use setup::targets::{Action, RULES, Target, targets};
+use setup::update::{self, Offer, Program, Version};
 use setup::win::*;
-use setup::{amd, disks, steps, t, work};
+use setup::{amd, disks, steps, t};
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
 
@@ -30,6 +31,10 @@ const WM_DPICHANGED: u32 = 0x2e0;
 const FOUND: u32 = 0x8001;
 const PROGRESS: u32 = 0x8002;
 const FINISHED: u32 = 0x8003;
+/// From the thread that looks for a newer version: its answer; how far the download is; its end.
+const NEWER: u32 = 0x8005;
+const LOADING: u32 = 0x8006;
+const LOADED: u32 = 0x8007;
 
 const CHILD: u32 = 0x5000_0000;
 const TAB: u32 = 0x1_0000;
@@ -53,6 +58,7 @@ const TEXT: usize = 23;
 const AMD: usize = 24;
 const SWITCH: usize = 25;
 const LANGUAGE: usize = 30;
+const UPDATE: usize = 31;
 
 const WIDTH: i32 = 620;
 const HEIGHT: i32 = 560;
@@ -64,6 +70,16 @@ struct Found {
     targets: Vec<Target>,
     /// The AMD cards that need a setting in Windows.
     amd: Vec<amd::Card>,
+    /// A stick or partition with an older version on it.
+    older: Option<Older>,
+}
+
+#[derive(Clone)]
+struct Older {
+    target: Target,
+    letter: char,
+    version: Version,
+    package: Package,
 }
 
 /// What the work left behind: where, which version, on what.
@@ -88,6 +104,14 @@ struct App {
     working: Cell<bool>,
     /// The work is done, and the last page is there.
     made: Cell<Option<Made>>,
+    /// A newer version of this setup; whether GitHub has been asked; it is being put in this one's place.
+    offer: RefCell<Option<Offer>>,
+    answered: Cell<bool>,
+    updating: Cell<bool>,
+    /// The person was asked about the newer setup, and about the older stick.
+    asked: Cell<(bool, bool)>,
+    /// What could be clicked before the update began.
+    before: RefCell<Vec<usize>>,
 }
 
 thread_local!(static APP: App = App::default());
@@ -128,6 +152,7 @@ fn main() {
     unsafe {
         // Windows' own DLLs only, never one that lies beside this program in Downloads.
         SetDefaultDllDirectories(0x800);
+        update::arrived();
         InitCommonControlsEx(&INITCOMMONCONTROLSEX { size: 8, classes: 0x20 | 0x4000 });
         let instance = GetModuleHandleW(null());
         let class = wide("ScorpionsRebarSetup");
@@ -160,11 +185,16 @@ fn main() {
         place_controls();
         ShowWindow(h, 5);
         look();
+        let to = h as isize;
+        std::thread::spawn(move || {
+            let offer = Box::new(update::look(Program::Setup));
+            PostMessageW(to as HWND, NEWER, 0, Box::into_raw(offer) as isize);
+        });
         // Only in a test build: the last page, without any work before it.
         #[cfg(debug_assertions)]
         if std::env::args().any(|a| a == "--last-page") {
             let pc = Pc { uefi: Some(false), secure_boot: false, old_disk: true, encrypted: true, maker: "Gigabyte".into() };
-            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd: cards() }));
+            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd: cards(), older: None }));
             finished(Ok(Made { letter: 'E', package: Package::Secure, stick: true }));
         }
 
@@ -200,7 +230,7 @@ fn first_language() -> Lang {
 
 /// The person picked a language: every text anew. The list of drives is read again for that.
 fn speak(l: Lang) {
-    if l == lang::now() || app(|a| a.working.get()) {
+    if l == lang::now() || app(|a| a.working.get() || a.updating.get()) {
         return;
     }
     lang::set(l);
@@ -243,11 +273,14 @@ fn label() {
         say(id, text);
     }
     say(HINT, &steps::hint(false));
+    label_update();
 }
 
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, u32, u32); 17] = [
+    let list: [(usize, &str, u32, u32); 18] = [
         (HEAD1, "STATIC", 0, 0),
+        // Only when there is a newer version.
+        (UPDATE, "BUTTON", TAB | GROUP, 0),
         (ABOUT, "STATIC", 0x80, 0),
         // Automatic radio buttons, one group.
         (PLAIN, "BUTTON", 9 | TAB | GROUP, 0),
@@ -291,7 +324,7 @@ unsafe fn make_controls(instance: HANDLE) {
     show(BAR, false);
     show(TEXT, false);
     enable(MAKE, false);
-    for id in [AMD, SWITCH] {
+    for id in [AMD, SWITCH, UPDATE] {
         show(id, false);
     }
     for id in [PLAIN, SECURE] {
@@ -316,7 +349,10 @@ fn place_controls() {
         let fonts = app(|a| a.fonts.get());
         let done = app(|a| a.made.get().is_some());
         // As wide as in English, or as its text needs.
-        let wide_enough = |id, least: i32| least.max((room(fonts[0], &said(id), None).0 + s(22)) * 96 / s(96) + 1);
+        let needs = |text: &str| (room(fonts[0], text, None).0 + s(22)) * 96 / s(96) + 1;
+        let wide_enough = |id, least: i32| least.max(needs(&said(id)));
+        // As wide as the longest of what it says.
+        let update = app(|a| a.offer.borrow().as_ref().map(|o| needs(&update::button(o)).max(needs(&update::progress(100)))));
         let more = lang::more();
         let height = HEIGHT + 3 * more;
         let (switch, again) = (wide_enough(SWITCH, 100), wide_enough(AGAIN, 100));
@@ -325,8 +361,9 @@ fn place_controls() {
         let (left, wide_) = (20, WIDTH - 40);
         // The line about an AMD card takes the place of one row of the list.
         let amd = if app(|a| a.found.borrow().as_ref().is_some_and(|f| !f.amd.is_empty())) { ROW } else { 0 };
-        let places: [(usize, i32, i32, i32, i32); 17] = [
-            (HEAD1, left, BAND + 12, wide_, 22),
+        let places: [(usize, i32, i32, i32, i32); 18] = [
+            (HEAD1, left, BAND + 12, wide_ - update.filter(|_| !done).map_or(0, |u| u + 10), 22),
+            (UPDATE, WIDTH - 20 - update.unwrap_or(0), BAND + 7, update.unwrap_or(0), 26),
             (ABOUT, left, BAND + 36, about.0, about.1 + more),
             (PLAIN, left, BAND + 92 + more, plain, 22),
             (SECURE, left + plain + 10, BAND + 92 + more, wide_ - plain - 10, 22),
@@ -373,7 +410,7 @@ fn said(id: usize) -> String {
 
 /// Reads the drives beside the window: one that sleeps can take seconds to answer.
 fn look() {
-    if app(|a| a.working.get() || a.made.get().is_some()) {
+    if app(|a| a.working.get() || a.updating.get() || a.made.get().is_some()) {
         return;
     }
     if app(|a| a.looking.replace(true)) {
@@ -383,9 +420,54 @@ fn look() {
     let h = window() as isize;
     std::thread::spawn(move || {
         let disks = disks::disks();
-        let found = Box::new(Found { pc: Pc::read(&disks), targets: targets(&disks, &RULES), amd: cards() });
+        let targets = targets(&disks, &RULES);
+        let older = targets.iter().find_map(older);
+        #[cfg(debug_assertions)]
+        let older = made_up_older().or(older);
+        let found = Box::new(Found { pc: Pc::read(&disks), targets, amd: cards(), older });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
+}
+
+/// Whether this place has an older version on it than this setup brings.
+fn older(target: &Target) -> Option<Older> {
+    let Action::Update { letter } = target.action else { return None };
+    let (version, package) = Package::on_stick(&std::fs::read(format!("{letter}:\\READ ME FIRST.txt")).ok()?)?;
+    (version < Version::mine()).then(|| Older { target: target.clone(), letter, version, package })
+}
+
+/// In a test build with `--older`: a stick that is not there, so that the work stops before it begins.
+#[cfg(debug_assertions)]
+fn made_up_older() -> Option<Older> {
+    use setup::targets::*;
+    if !std::env::args().any(|a| a == "--older") {
+        return None;
+    }
+    let volume = Volume {
+        letter: '?',
+        label: String::new(),
+        fs: "FAT32".into(),
+        free: GB,
+        in_use: false,
+        encrypted: None,
+        asleep: false,
+        contents: Contents::Ours,
+    };
+    let part = Part { offset: MB, size: 28 * GB, kind: Kind::Data, active: false, logical: false, volume: Some(volume) };
+    let disk = Disk {
+        number: 99,
+        name: "Stick".into(),
+        serial: String::new(),
+        bus: Bus::Usb,
+        removable: true,
+        size: 29 * GB,
+        style: Style::Mbr(7),
+        usable: (MB, 29 * GB),
+        parts: vec![part],
+        dynamic: false,
+    };
+    let target = targets(&[disk], &RULES).remove(0);
+    Some(Older { target, letter: '?', version: Version([1, 5, 0]), package: Package::Secure })
 }
 
 fn found(new: Found) {
@@ -394,7 +476,7 @@ fn found(new: Found) {
         // This one may still be in the language of before.
         return look();
     }
-    if app(|a| a.working.get() || a.made.get().is_some()) {
+    if app(|a| a.working.get() || a.updating.get() || a.made.get().is_some()) {
         return;
     }
     let picked = picked();
@@ -421,6 +503,87 @@ fn found(new: Found) {
     }
     say(HINT, &steps::hint(rows.is_empty()));
     selected();
+    offers();
+}
+
+/// Asks about what is newer, each once and one after the other, when nothing else is going on: first this
+/// setup itself, then a stick with older files. A newer setup brings newer files for the stick.
+fn offers() {
+    let busy = app(|a| a.looking.get() || a.working.get() || a.updating.get() || a.made.get().is_some() || !a.answered.get());
+    // While a box is open, the window behind it is off.
+    if busy || unsafe { IsWindowEnabled(window()) } == 0 {
+        return;
+    }
+    let (setup, stick) = app(|a| a.asked.get());
+    if !setup && let Some(o) = app(|a| a.offer.borrow().clone()) {
+        app(|a| a.asked.set((true, stick)));
+        if ask(&update::question(&o), 4 | 0x20) == 6 {
+            return update_now();
+        }
+    }
+    // Windows would not let it work on a drive.
+    let may = elevated();
+    #[cfg(debug_assertions)]
+    let may = may || std::env::args().any(|a| a == "--older");
+    if stick || !may {
+        return;
+    }
+    let Some(o) = app(|a| a.found.borrow().as_ref().and_then(|f| f.older.clone())) else { return };
+    app(|a| a.asked.set((true, true)));
+    if ask(&steps::older(o.letter, &o.version.to_string(), env!("CARGO_PKG_VERSION")), 4 | 0x20) == 6 {
+        // The stick stays what it is, for Secure Boot or plain.
+        work(o.target, o.package);
+    }
+}
+
+fn label_update() {
+    if let Some(o) = app(|a| a.offer.borrow().clone()) {
+        say(UPDATE, &update::button(&o));
+    }
+}
+
+/// Gets the newer version beside the window. Until it is there, only "Close" can be clicked.
+fn update_now() {
+    let Some(o) = app(|a| a.offer.borrow().clone()) else { return };
+    if app(|a| a.working.get() || a.made.get().is_some() || a.updating.replace(true)) {
+        return;
+    }
+    say(UPDATE, &update::progress(0));
+    let on: Vec<usize> = [UPDATE, MAKE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE]
+        .into_iter()
+        .filter(|id| unsafe { IsWindowEnabled(control(*id)) } != 0)
+        .collect();
+    on.iter().for_each(|id| enable(*id, false));
+    app(|a| *a.before.borrow_mut() = on);
+    let h = window() as isize;
+    std::thread::spawn(move || {
+        let mut last = 0;
+        let data = update::fetch(&o, &mut |n| {
+            if n != last {
+                last = n;
+                unsafe { PostMessageW(h as HWND, LOADING, n, 0) };
+            }
+        });
+        unsafe { PostMessageW(h as HWND, LOADED, 0, Box::into_raw(Box::new(data)) as isize) };
+    });
+}
+
+fn loaded(data: Result<Vec<u8>, String>) {
+    match data.and_then(|d| update::replace_me(&d)) {
+        // The new one is there and waits for this one to end.
+        Ok(()) => unsafe {
+            DestroyWindow(window());
+        },
+        Err(e) => {
+            app(|a| a.updating.set(false));
+            label_update();
+            for id in app(|a| a.before.take()) {
+                enable(id, true);
+            }
+            ask(&update::failed(&e), 0x30);
+            look();
+        }
+    }
 }
 
 /// Where Windows keeps the settings: in a test build with `--amd` a file of its own, with a made-up
@@ -510,7 +673,6 @@ fn make() {
         return;
     }
     let Some(target) = picked() else { return };
-    let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     if !elevated() {
         ask(t!("Start this setup as administrator: without it, Windows does not let it set up a drive."), 0x30);
         return;
@@ -520,9 +682,14 @@ fn make() {
     if ask(&question, 4 | 0x100 | if risky { 0x30 } else { 0x20 }) != 6 {
         return;
     }
-    let package = package();
+    work(target, package());
+}
+
+/// Does it, beside the window.
+fn work(target: Target, package: Package) {
+    let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     app(|a| a.working.set(true));
-    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE] {
+    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE, UPDATE] {
         enable(id, false);
     }
     show(BAR, true);
@@ -532,7 +699,7 @@ fn make() {
             let text = Box::into_raw(Box::new(text.to_string()));
             unsafe { PostMessageW(h as HWND, PROGRESS, part as usize, text as isize) };
         };
-        let result = work::run(&target, package, pc.old_way(), &RULES, &mut tell);
+        let result = setup::work::run(&target, package, pc.old_way(), &RULES, &mut tell);
         let result = Box::new(result.map(|letter| Made { letter, package, stick: target.stick }));
         unsafe { PostMessageW(h as HWND, FINISHED, 0, Box::into_raw(result) as isize) };
     });
@@ -545,7 +712,7 @@ fn finished(result: Result<Made, String>) {
     enable(LANGUAGE, true);
     match result {
         Err(e) => {
-            for id in [LIST, AGAIN, PLAIN, SECURE] {
+            for id in [LIST, AGAIN, PLAIN, SECURE, UPDATE] {
                 enable(id, true);
             }
             show_amd(amd_now().is_some());
@@ -560,10 +727,11 @@ fn finished(result: Result<Made, String>) {
                 say(STATUS, t!("It is ready. One more thing, for your AMD card."));
                 switch_amd(&names, true);
             }
-            for id in [ABOUT, PLAIN, SECURE, AMD, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
+            for id in [UPDATE, ABOUT, PLAIN, SECURE, AMD, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
                 show(id, false);
             }
             last_page(made);
+            place_controls();
             show(TEXT, true);
             unsafe {
                 SetFocus(control(CLOSE));
@@ -664,6 +832,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                     PostMessageW(h, WM_CLOSE, 0, 0);
                 }
                 (AGAIN, 0) => look(),
+                (UPDATE, 0) => update_now(),
                 (SWITCH, 0) => {
                     if let Some((names, state)) = amd_now() {
                         switch_amd(&names, state == amd::State::Off);
@@ -698,6 +867,21 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 say(STATUS, &Box::from_raw(l as *mut String));
                 send(BAR, 0x402, w, 0);
             }
+            NEWER => {
+                let new = *Box::from_raw(l as *mut Option<Offer>);
+                let there = new.is_some() && app(|a| a.made.get().is_none());
+                app(|a| {
+                    a.answered.set(true);
+                    *a.offer.borrow_mut() = new;
+                });
+                label_update();
+                enable(UPDATE, !app(|a| a.working.get()));
+                show(UPDATE, there);
+                place_controls();
+                offers();
+            }
+            LOADING => say(UPDATE, &update::progress(w)),
+            LOADED => loaded(*Box::from_raw(l as *mut Result<Vec<u8>, String>)),
             FINISHED => finished(*Box::from_raw(l as *mut Result<Made, String>)),
             WM_CLOSE => {
                 if app(|a| a.working.get()) {

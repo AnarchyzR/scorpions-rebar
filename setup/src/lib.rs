@@ -8,6 +8,7 @@ pub mod package;
 pub mod pc;
 pub mod steps;
 pub mod targets;
+pub mod update;
 pub mod win;
 pub mod work;
 

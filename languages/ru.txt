@@ -838,3 +838,35 @@ ru: Программы
 
 en: Pick the game's program
 ru: Выберите программу игры
+
+## Both programs: a newer version
+
+en: Update to {0}
+ru: Обновить до {0}
+
+en: Downloading: {0}%
+ru: Загрузка: {0}%
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+ru: Вышла версия {0}. Сейчас у вас {1}.\n\nОбновить сейчас? Новая версия загрузится со страницы проекта на GitHub, займёт место этой и откроется сама. Ваши настройки останутся как есть.
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+ru: Теперь это версия {0}.\n\nВаша флешка осталась прежней и продолжает работать. Чтобы и на ней были новейшие файлы, откройте программу установки: она обновит себя, а затем флешку.
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+ru: На {0}: всё ещё версия {1} Scorpion's Rebar. В этой программе установки версия {2}.\n\nЗаписать туда новые файлы сейчас? Это программа запуска (файлы UEFI) и программа Games. Заменяются только собственные файлы Scorpion's Rebar. Больше ничего не меняется.
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+ru: Обновление не получилось, ничего не изменено.\n\n{0}\n\nНовую версию можно скачать и самостоятельно: {1}
+
+en: GitHub could not be reached ({0}).
+ru: Не удалось связаться с GitHub ({0}).
+
+en: What came is not the file the project signed.
+ru: Полученный файл не тот, который подписал проект.
+
+en: This program's file could not be replaced: {0}
+ru: Не удалось заменить файл этой программы: {0}
+
+en: Windows did not start the new version: {0}
+ru: Windows не запустила новую версию: {0}
