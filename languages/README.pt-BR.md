@@ -1,0 +1,95 @@
+# Scorpion's Rebar: Resizable BAR para placas NVIDIA e AMD
+
+[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md)
+
+> Esta é uma versão curta. A [página em inglês](../README.md) tem tudo e é sempre a mais atual. O programa está em inglês, por isso os botões aparecem aqui com o nome em inglês.
+
+**Você fala português? Ajude a gente!** Nenhum falante nativo revisou esta página ainda, então não podemos garantir que tudo esteja certo. Se quiser, [ajude a corrigir](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): basta mandar a frase errada e como você diria. Não precisa saber programar.
+
+Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não consegue, **sem flashear nada**: sem BIOS modificada e sem mudanças na placa de vídeo. Um pequeno programa no pendrive abre a janela grande e depois inicia o Windows ou o Linux (o Linux ainda não foi testado).
+
+- **Para todos os jogos e programas**, até você reiniciar. Toda vez que ligar o PC, inicie pelo pendrive.
+- **Fácil de desfazer.** Reinicie sem o pendrive e a janela grande some. Só ficam os ajustes do driver de vídeo que você mudou, até você desfazê-los.
+- **Com o Secure Boot (inicialização segura) desativado ou ativado.**
+- **Grátis.**
+
+**[Baixar a versão mais recente](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
+
+> [!WARNING]
+> Isto é novo. Ele muda a configuração da placa de vídeo enquanto o PC inicia. Use por sua conta e risco e salve seu trabalho antes.
+
+## Funciona na minha placa?
+
+| Situação | Placa |
+|---|---|
+| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2080 Super, AMD RX 6750 GRE 12 GB |
+| 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII |
+| ❌ Não é possível | GTX 10 e anteriores; AMD R9, R7 e anteriores; vídeo integrado ao processador; placas-mãe sem UEFI |
+
+Sua placa ainda não foi testada? Na primeira vez, aperte **R**: ele só cria um relatório e não muda nada. Por favor, [mande para a gente](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
+
+Você tem uma RTX 30 ou mais nova, ou uma AMD, e sua BIOS tem a opção Resizable BAR? Use essa opção: você não precisa do pendrive.
+
+## Antes de começar
+
+- Na configuração da BIOS, **ative Above 4G Decoding**.
+- O PC precisa conseguir iniciar por UEFI. Se o Windows foi instalado do jeito antigo (no `msinfo32`, o modo da BIOS não é *UEFI*), também funciona na maioria das placas-mãe: o instalador adiciona os arquivos de inicialização que faltam.
+- **BitLocker ou criptografia do dispositivo:** tenha sua **chave de recuperação** em mãos, porque o Windows pode pedi-la.
+- ⚠️ **Se você escolher um pendrive no instalador, tudo o que está nele será apagado.**
+
+## Como usar
+
+1. Baixe `Scorpions-Rebar-<version>-Setup.exe` em [Releases](https://github.com/Wallsy19/scorpions-rebar/releases/latest) e abra-o (Windows 10 e 11). O instalador não tem um certificado pago, então o Windows pode mostrar *O Windows protegeu o computador*: clique em *Mais informações* e depois em *Executar assim mesmo*.
+2. Escolha seu pendrive e clique em **Make it**. O instalador escolhe a versão certa conforme o Secure Boot esteja ativado ou não, e diz o que fazer depois. Com uma RX 400, RX 500, RX Vega ou Radeon VII, ele também pergunta se deve ativar o ajuste de que o driver da AMD precisa: clique em *Sim*.
+3. Reinicie, abra o menu de boot (F12 na Gigabyte, F8 na ASUS, F11 na MSI e na ASRock) e escolha a linha `UEFI:` do pendrive.
+4. Aperte uma tecla:
+
+   | Tecla | O que faz |
+   |---|---|
+   | **Enter** (ou espere 10 segundos) | Inicia o sistema com a janela grande |
+   | **N** | Inicia o sistema como sempre |
+   | **R** | Só cria um relatório; não muda nada |
+
+5. A tela pode ficar preta por um ou dois minutos. Se nada aparecer depois de 5 minutos, segure o botão de ligar, tire o pendrive e ligue o PC como sempre.
+6. No Windows, abra `Scorpions-Rebar-Games.exe` no pendrive. Com uma placa NVIDIA, clique em **Turn on for all my games**: sem isso, o driver da NVIDIA não usa a janela grande na maioria dos jogos. Com uma placa AMD, ele mostra se o driver da AMD usa a janela.
+
+**Está ativado?** No *GPU-Z*, abra *Advanced* e escolha *Resizable BAR*: veja o tamanho da janela. Sem o programa são 256 MB. O que vale é o tamanho: nas GTX 16 e RTX 20, o aplicativo da NVIDIA sempre diz que não, e isso é normal.
+
+## Com o Secure Boot ativado
+
+Só na primeira vez você precisa aprovar a chave deste projeto. As telas azuis estão em inglês:
+
+1. *Security Violation*: aperte Enter.
+2. *Press any key to perform MOK management*: aperte uma tecla em até 10 segundos.
+3. Escolha **Enroll key from disk**, depois o pendrive e depois `scorpions-rebar.cer`.
+4. Escolha **View key 0** para conferir a chave. Embaixo de *[Fingerprint]* tem que estar:
+
+   ```
+   d6 a7 e5 2c 84 6c a2 80 67 7f
+   ed 4c 03 9e 1a f9 ba b5 de 8d
+   ```
+
+   Se for diferente, pare: escolha **Continue** e depois **No**. Se for igual: aperte Enter, escolha **Continue** e depois **Yes**.
+5. Escolha **Reboot** e inicie de novo pelo pendrive.
+
+## O que esperar
+
+Não espere milagres: alguns jogos ficam mais rápidos, outros ficam iguais e outros ficam mais lentos. **Find the best**, no programa Games, mede um jogo com ajustes diferentes e diz qual é o melhor.
+
+O programa do pendrive não lê nem altera os arquivos ou a memória de nenhum jogo, e não instala drivers.
+
+## Se não funcionar
+
+Reinicie sem o pendrive. Depois [mande um relatório](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose) com o arquivo `scorpions-rebar.txt` do pendrive. Você pode escrever em português. Conte para a gente também se funcionou!
+
+Mais detalhes na página em inglês: [placas AMD](../README.md#amd-cards), [Secure Boot](../README.md#with-secure-boot-on), [problemas e soluções](../README.md#if-it-does-not-work).
+
+## Licença
+
+Você pode usar de graça e compartilhar do jeito que está: sem mudanças, com o próprio nome e com o crédito. Não é permitido publicar versões modificadas, mudar o nome nem vender. O que vale é o texto da [licença](../LICENSE.md) em inglês. Ao compartilhar, inclua a licença ou um link para ela, e esta linha:
+
+```
+Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
+```
+
+Os únicos downloads oficiais estão na página de [Releases](https://github.com/Wallsy19/scorpions-rebar/releases) deste projeto. Este projeto não foi feito, apoiado nem aprovado pela NVIDIA ou pela AMD.

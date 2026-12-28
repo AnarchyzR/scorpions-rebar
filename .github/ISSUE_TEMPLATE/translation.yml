@@ -1,0 +1,34 @@
+name: Help with a language
+description: You speak Chinese, Spanish, Portuguese, Russian, Turkish or another language? Help us correct our pages
+title: "[language] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! No native speaker has checked our pages in other languages yet, so every correction helps, also a single word. You can write in your own language.
+        What you send may be used on the project's pages, under the project's licence.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - 简体中文 (Chinese, simplified)
+        - Español (Spanish)
+        - Português do Brasil (Portuguese, Brazil)
+        - Русский (Russian)
+        - Türkçe (Turkish)
+        - Another language
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, or sounds odd?
+      description: Copy the sentence from the page. All of it is fine? Tell us that too.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: How would you say it?

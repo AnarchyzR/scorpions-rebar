@@ -1,5 +1,11 @@
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
+**English** · [简体中文](languages/README.zh-CN.md) · [Español](languages/README.es.md) · [Português (Brasil)](languages/README.pt-BR.md) · [Русский](languages/README.ru.md) · [Türkçe](languages/README.tr.md)
+
+The pages in other languages are short versions, and **no native speaker has checked them yet**, so we cannot
+be sure that everything in them is right. Do you speak one of these languages? If you like,
+[help us correct it](../../issues/new?template=translation.yml): no code needed.
+
 One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS cannot, **with nothing
 flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
 then starts Windows or Linux.
