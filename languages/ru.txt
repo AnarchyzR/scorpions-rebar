@@ -1,0 +1,840 @@
+# Scorpion's Rebar in Russian (Русский)
+#
+# The setup and the Games program take their words from this file. No native speaker has checked it yet:
+# if you speak this language, you are welcome to correct it. You need no code, and one word helps too:
+# https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml
+#
+# "en:" is the English text. "ru:" below it is what people see: only that line may change.
+# {0}, {1} and so on are filled in by the program, with a name or a number: keep them all.
+# \n is a new line. A button's name in a text has to be the same as on the button.
+# Names stay as they are: Secure Boot, BIOS, Above 4G Decoding, Smart Access Memory, Performance > Tuning, and
+# the words of the blue screens, such as "Enroll key from disk".
+
+## AMD's setting for the older cards (the setup and the Games program)
+
+en: AMD card (RX 400, RX 500, RX Vega or Radeon VII)
+ru: Видеокарта AMD (RX 400, RX 500, RX Vega или Radeon VII)
+
+en: {0} and {1}
+ru: {0} и {1}
+
+en: Windows has no driver key for this card.
+ru: В Windows нет раздела драйвера для этой видеокарты.
+
+en: The driver's key could not be opened
+ru: Не удалось открыть раздел драйвера
+
+en: AMD's driver is not installed for this card.
+ru: Драйвер AMD для этой видеокарты не установлен.
+
+en: {0} (Windows' error {1}).
+ru: {0} (ошибка Windows {1}).
+
+en: The driver's values could not be read
+ru: Не удалось прочитать значения драйвера
+
+en: The driver's values could not be changed
+ru: Не удалось изменить значения драйвера
+
+en: Windows did not keep the driver's values.
+ru: Windows не сохранила значения драйвера.
+
+en: Everything is as it was.
+ru: Всё осталось как было.
+
+en: Putting the old values back failed as well.
+ru: Вернуть прежние значения тоже не удалось.
+
+en: What was there before could not be noted, so nothing was changed
+ru: Не удалось записать прежние значения, поэтому ничего не изменено
+
+en: The note of what was there before could not be read
+ru: Не удалось прочитать запись о прежних значениях
+
+en: Turn on AMD's setting for the big window?\n\n{0}\n\nAMD's Windows driver does not use the big window on this card by itself. This sets three values for this card in Windows' registry, so that it does. What was there is noted, and "Turn it off" here puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart.
+ru: Включить настройку AMD для большого окна?\n\n{0}\n\nДрайвер AMD для Windows сам не использует большое окно на этой видеокарте. Программа задаст для неё три значения в реестре Windows, чтобы он его использовал. Прежние значения будут записаны, и кнопка «Выключить» здесь же вернёт их.\n\nAMD не поддерживает это на этой видеокарте, а мы ещё не проверяли это на настоящей. Начнёт действовать после перезагрузки.
+
+en: Turn off AMD's setting for the big window?\n\n{0}\n\nThe three values in Windows' registry go back to what they were before. It counts from the next restart.
+ru: Выключить настройку AMD для большого окна?\n\n{0}\n\nТри значения в реестре Windows снова станут такими, как были. Начнёт действовать после перезагрузки.
+
+en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
+ru: Настройка AMD включена. Начнёт действовать после перезагрузки.\n\nЕсли после этого с Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Выключить».
+
+en: AMD's setting is off again. It counts from the next restart.
+ru: Настройка AMD снова выключена. Начнёт действовать после перезагрузки.
+
+## The setup: drives
+
+en: deleted files in the Recycle Bin
+ru: удалённые файлы в Корзине
+
+en: disk {0}
+ru: диск {0}
+
+## Under the title in every language but English
+
+en: Not checked by a native speaker yet. Help us: {0}
+ru: Носитель языка не проверял. Помогите: {0}
+
+en: Close
+ru: Закрыть
+
+## The setup: its window
+
+en: Looking at this PC...
+ru: Смотрим, что в этом ПК...
+
+en: 1.  Your PC
+ru: 1.  Ваш ПК
+
+en: Plain version: Secure Boot off
+ru: Обычная версия: Secure Boot выключен
+
+en: Secure Boot version: Secure Boot on
+ru: Версия Secure Boot: Secure Boot включён
+
+en: Turn it on
+ru: Включить
+
+en: 2.  Where should it go?
+ru: 2.  Куда записать?
+
+en: Look again
+ru: Искать снова
+
+en: 3.  Make it
+ru: 3.  Создать
+
+en: Make it
+ru: Создать
+
+en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
+ru: Запустите эту программу установки от имени администратора: иначе Windows не даст ей изменить настройку AMD.
+
+en: It did not work.
+ru: Не получилось.
+
+en: Start this setup as administrator: without it, Windows does not let it set up a drive.
+ru: Запустите эту программу установки от имени администратора: иначе Windows не даст ей подготовить диск.
+
+en: It is ready. One more thing, for your AMD card.
+ru: Готово. Осталось ещё одно, для вашей видеокарты AMD.
+
+en: Done. What to do now:
+ru: Готово. Что делать дальше:
+
+en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
+ru: Установка {0}   -   Resizable BAR для карт NVIDIA и AMD, без прошивки
+
+en: It is still working. Please wait until it is done.
+ru: Программа ещё работает. Подождите, пока она закончит.
+
+## The setup: this PC, the question before the work, and what to do after it
+
+en: Secure Boot is on, so the Secure Boot version fits.
+ru: Secure Boot включён, поэтому подходит версия Secure Boot.
+
+en: Secure Boot is off, so the plain version fits.
+ru: Secure Boot выключен, поэтому подходит обычная версия.
+
+en: Windows was installed the old way: its new-way start files are added for you.
+ru: Windows установлена старым способом: нужные ей новые файлы загрузки будут добавлены.
+
+en: Windows' drive is encrypted (BitLocker or device encryption): have your recovery key ready before you restart.
+ru: Диск Windows зашифрован (BitLocker или шифрование устройства): приготовьте ключ восстановления до перезагрузки.
+
+en: Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives.
+ru: Вставьте флешку, и она сама появится здесь. Никогда не предлагаются: разделы с файлами, раздел, с которого работает Windows, и внешние жёсткие диски USB.
+
+en: Nothing to put it on yet.
+ru: Пока записать некуда.
+
+en: Pick a place above first.
+ru: Сначала выберите место выше.
+
+en: The whole stick gets erased. You are asked once more before that.
+ru: Вся флешка будет стёрта. Перед этим программа спросит ещё раз.
+
+en: Not every BIOS can start from a partition. A USB stick is the surest way.
+ru: Не каждый BIOS умеет загружаться с раздела. Надёжнее всего флешка.
+
+en: Ready. Only the program's own files are replaced.
+ru: Готово к записи. Заменяются только файлы самой программы.
+
+en: Ready. Not every BIOS can start from a partition; a USB stick is the surest way.
+ru: Готово к записи. Не каждый BIOS умеет загружаться с раздела; надёжнее всего флешка.
+
+en: ERASE this USB stick?\n\n{0}\n{1}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.
+ru: СТЕРЕТЬ эту флешку?\n\n{0}\n{1}\n\nВсё, что на ней есть, будет удалено без возможности восстановления. Нажимайте «Да», только если это та самая флешка и вам ничего с неё не нужно.
+
+en: The whole stick is ERASED.
+ru: Вся флешка будет СТЁРТА.
+
+en: Format this partition?\n\n{0}\n\nIt is empty now. After this, {1}: is for Scorpion's Rebar. No other partition is changed.
+ru: Отформатировать этот раздел?\n\n{0}\n\nСейчас он пуст. После этого {1}: будет для Scorpion's Rebar. Другие разделы не меняются.
+
+en: Make a new partition?\n\n{0}\n\n{1}: keeps all its files and gets {2} smaller. As before any change to a drive: have a copy of the files you cannot lose, and do not switch the PC off while it works.
+ru: Создать новый раздел?\n\n{0}\n\nНа {1}: останутся все файлы, но раздел станет меньше на {2}. Как и перед любым изменением диска: сделайте копию файлов, которые нельзя потерять, и не выключайте ПК во время работы.
+
+en: Make a new partition?\n\n{0}\n\nIt uses free space that no partition has. Your other partitions stay as they are.
+ru: Создать новый раздел?\n\n{0}\n\nОн займёт свободное место, которое не принадлежит ни одному разделу. Остальные разделы останутся как есть.
+
+en: Put Scorpion's Rebar here?\n\n{0}\n\nNothing is erased.
+ru: Записать Scorpion's Rebar сюда?\n\n{0}\n\nНичего не стирается.
+
+en: Replace Scorpion's Rebar here?\n\n{0}\n\nOnly its own files are replaced. Nothing else is changed.
+ru: Заменить Scorpion's Rebar здесь?\n\n{0}\n\nЗаменяются только его собственные файлы. Больше ничего не меняется.
+
+en: {0}: AMD's Windows driver leaves the big window unused until a setting is changed.
+ru: {0}: драйвер AMD для Windows не использует большое окно, пока не изменена одна настройка.
+
+en: {0}: AMD's setting for the big window is on. A new driver can undo it: then look here again.
+ru: {0}: настройка AMD для большого окна включена. Новый драйвер может её сбросить: тогда загляните сюда снова.
+
+en: Turn it off
+ru: Выключить
+
+en: {0}: AMD's driver is not installed. Install it first, then start this setup again.
+ru: {0}: драйвер AMD не установлен. Сначала установите его, затем снова откройте эту программу установки.
+
+en: Windows' drive is encrypted. Have your BitLocker recovery key ready first (account.microsoft.com/devices/recoverykey): Windows may ask for it.
+ru: Диск Windows зашифрован. Сначала приготовьте ключ восстановления BitLocker (account.microsoft.com/devices/recoverykey): Windows может его запросить.
+
+en: In the BIOS setup, turn Above 4G Decoding ON.
+ru: В настройках BIOS ВКЛЮЧИТЕ Above 4G Decoding.
+
+en: Turn Secure Boot OFF: this version needs that.
+ru: ВЫКЛЮЧИТЕ Secure Boot: этой версии это необходимо.
+
+en: Secure Boot stays off.
+ru: Secure Boot остаётся выключенным.
+
+en: Secure Boot stays on.
+ru: Secure Boot остаётся включённым.
+
+en: Turn CSM OFF and Secure Boot ON. With CSM off, Windows starts only through this, until you turn Secure Boot off and CSM on again.
+ru: ВЫКЛЮЧИТЕ CSM и ВКЛЮЧИТЕ Secure Boot. С выключенным CSM Windows запускается только через эту программу, пока вы не выключите Secure Boot и снова не включите CSM.
+
+en: Turn Secure Boot ON.
+ru: ВКЛЮЧИТЕ Secure Boot.
+
+en: Leave CSM as it is.
+ru: CSM оставьте как есть.
+
+en: Leave the stick in.
+ru: Не вынимайте флешку.
+
+en: Restart and press {0} again and again while the PC starts.
+ru: Перезагрузите ПК и, пока он запускается, нажимайте {0} снова и снова.
+
+en: Restart and press your board's boot menu key while the PC starts (often F12, F11, F8 or F9).
+ru: Перезагрузите ПК и, пока он запускается, нажимайте клавишу меню загрузки вашей платы (часто это F12, F11, F8 или F9).
+
+en: In the menu, pick the stick's "UEFI:" line.
+ru: В меню выберите строку «UEFI:» с флешкой.
+
+en: In the menu, pick the "UEFI:" line with this drive's name.
+ru: В меню выберите строку «UEFI:» с названием этого диска.
+
+en: No such line? Not every BIOS lists a partition there. Then use a USB stick instead: start this setup again.
+ru: Такой строки нет? Не каждый BIOS показывает там раздел. Тогда используйте флешку: снова откройте эту программу установки.
+
+en: The first time only, in the blue screens: at "Security Violation" press Enter. At "Press any key" press a key within 10 seconds. Pick "Enroll key from disk", then the drive, then scorpions-rebar.cer. Under "View key 0" the fingerprint must be
+ru: Только в первый раз, на синих экранах: на «Security Violation» нажмите Enter. На «Press any key» нажмите любую клавишу в течение 10 секунд. Выберите «Enroll key from disk», затем диск, затем scorpions-rebar.cer. В «View key 0» отпечаток (Fingerprint) должен быть таким:
+
+en: If it is not, pick "Continue", then "No". If it is: Enter, "Continue", "Yes", "Reboot". Then open the boot menu again.
+ru: Если не совпадает, выберите «Continue», затем «No». Если совпадает: Enter, «Continue», «Yes», «Reboot». Затем снова откройте меню загрузки.
+
+en: Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.
+ru: Нажмите Enter, чтобы запустить Windows с большим окном, N, чтобы запустить Windows как обычно, или R для отчёта, который ничего не меняет.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on the stick.
+ru: Затем в Windows откройте Scorpions-Rebar-Games.exe на флешке.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on {0}:.
+ru: Затем в Windows откройте Scorpions-Rebar-Games.exe на {0}:.
+
+en: With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. There you turn it on for all your games with one click, and "Find the best" measures a game and leaves it at the best setting: faster, or as fast and smoother.
+ru: С картой NVIDIA: драйвер NVIDIA использует большое окно только в играх из своего списка. Там вы одним нажатием включаете его для всех своих игр, а кнопка «Найти лучшее» измеряет игру и оставляет лучшую настройку: быстрее, или так же быстро, но плавнее.
+
+en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
+ru: С картой AMD: программа скажет, использует ли драйвер AMD большое окно, и измерит, что выигрывает игра.
+
+en: AMD's setting in Windows is on for your card: there is nothing more to do.
+ru: Настройка AMD в Windows для вашей видеокарты включена: больше ничего делать не нужно.
+
+en: Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts.
+ru: Открыто ли окно? GPU-Z показывает его размер на странице Advanced, в Resizable BAR: важен именно этот размер.
+
+en: After you install a new AMD driver, start this setup again and see if the setting is still on.
+ru: После установки нового драйвера AMD снова откройте эту программу установки и проверьте, включена ли ещё настройка.
+
+en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
+ru: Настройка AMD в Windows всё ещё выключена, поэтому драйвер AMD не использует большое окно. Снова откройте эту программу установки и нажмите «Включить».
+
+en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
+ru: Установите драйвер AMD, снова откройте эту программу установки и нажмите «Включить», затем перезагрузитесь, как описано выше: без этой настройки драйвер AMD не использует большое окно.
+
+en: Take a photo of this page with your phone: you cannot see it while the PC restarts.
+ru: Сфотографируйте эту страницу на телефон: пока ПК перезагружается, вы её не увидите.
+
+en: The window stays until you restart.
+ru: Большое окно остаётся до перезагрузки.
+
+en: Restart without the stick and the PC is as before.
+ru: Перезагрузитесь без флешки, и ПК будет как прежде.
+
+en: Restart without the boot menu and the PC is as before.
+ru: Перезагрузитесь без меню загрузки, и ПК будет как прежде.
+
+en: AMD's setting stays on until you click "Turn it off" in this setup.
+ru: Настройка AMD остаётся включённой, пока вы не нажмёте «Выключить» в этой программе установки.
+
+en: These steps are also on {0}: in READ ME FIRST.txt.
+ru: Эти шаги есть и на {0}: в файле READ ME FIRST.txt (на английском).
+
+## The setup: the list of places
+
+en: {0} and {1} more
+ru: {0} и ещё {1}
+
+en: {0} USB stick, {1}, on {2}
+ru: {0} флешка, {1}, на {2}
+
+en: {0} partition, {1}, on {2}
+ru: {0} раздел, {1}, на {2}
+
+en: Scorpion's Rebar is on it already: only its files are replaced, nothing is erased.
+ru: Scorpion's Rebar здесь уже есть: заменяются только его файлы, ничего не стирается.
+
+en: Empty. The files are copied onto it; nothing is erased.
+ru: Пуст. Файлы будут скопированы на него; ничего не стирается.
+
+en: Empty. Formatted as FAT32 first (it is {0} now).
+ru: Пуст. Сначала форматируется в FAT32 (сейчас {0}).
+
+en: USB stick {0}, {1}
+ru: Флешка {0}, {1}
+
+en: {0} USB stick {1}, {2}
+ru: {0} флешка {1}, {2}
+
+en: Make a new {0} partition on {1}
+ru: Создать новый раздел {0} на {1}
+
+en: From space on this drive that no partition uses. No file is touched.
+ru: Из места на этом диске, которое не занимает ни один раздел. Файлы не затрагиваются.
+
+en: {0} gives {1} of its free space and keeps all its files.
+ru: {0} отдаёт {1} свободного места и сохраняет все свои файлы.
+
+en: Windows sees nothing on it: it is blank, or holds something Windows cannot read.
+ru: Windows ничего на ней не видит: она пустая, или на ней есть то, что Windows не может прочитать.
+
+en: On it now: {0}
+ru: Сейчас на ней: {0}
+
+en: On it now: {0}, and a part that Windows cannot read
+ru: Сейчас на ней: {0}, а также часть, которую Windows не может прочитать
+
+en: It holds something that Windows cannot read.
+ru: На ней есть то, что Windows не может прочитать.
+
+en: It is empty now.
+ru: Сейчас она пуста.
+
+## The setup: while it works, and what can go wrong
+
+en: Checking the drive once more...
+ru: Проверяем диск ещё раз...
+
+en: The drive is gone. Nothing was done.
+ru: Диск пропал. Ничего не сделано.
+
+en: Formatting the empty partition...
+ru: Форматируем пустой раздел...
+
+en: {0}: is still empty.
+ru: {0}: по-прежнему пуст.
+
+en: {0}: is formatted now, and empty.
+ru: {0}: уже отформатирован и пуст.
+
+en: The stick is erased by now.
+ru: Флешка к этому моменту уже стёрта.
+
+en: The new partition is there now: {0}:, and empty. Pick that one to try again.
+ru: Новый раздел уже есть: {0}:, и он пуст. Выберите его, чтобы попробовать снова.
+
+en: Done.
+ru: Готово.
+
+en: {0}: held no files, but it may need to be formatted again now.
+ru: На {0}: не было файлов, но теперь его, возможно, нужно отформатировать заново.
+
+en: Nothing was changed. Close every window and program that shows {0}:, then try again.
+ru: Ничего не изменено. Закройте все окна и программы, где открыт {0}:, и попробуйте снова.
+
+en: Erasing the stick and making its partition...
+ru: Стираем флешку и создаём на ней раздел...
+
+en: The stick is gone.
+ru: Флешка пропала.
+
+en: The stick is as it was: nothing was erased.
+ru: Флешка осталась как была: ничего не стёрто.
+
+en: The stick is probably erased by now.
+ru: Скорее всего, флешка уже стёрта.
+
+en: Taking {0} MB from {1}:'s free space. This can take a few minutes...
+ru: Берём {0} MB из свободного места на {1}:. Это может занять несколько минут...
+
+en: No partition was made, and your files are untouched.
+ru: Раздел не создан, ваши файлы не тронуты.
+
+en: Making the new partition...
+ru: Создаём новый раздел...
+
+en: Your files are untouched. The drive now has a new {0} MB partition that is not formatted: Windows' Disk Management can format or delete it.
+ru: Ваши файлы не тронуты. На диске теперь есть новый раздел {0} MB без форматирования: его можно отформатировать или удалить в «Управлении дисками» Windows.
+
+en: The drive is as it was before.
+ru: Диск остался таким, как был.
+
+en: Your files are untouched, but {0}: is {1} MB smaller now, and that space is unused.
+ru: Ваши файлы не тронуты, но {0}: теперь меньше на {1} MB, и это место не используется.
+
+en: Your files are untouched.
+ru: Ваши файлы не тронуты.
+
+en: The drive is gone.
+ru: Диск пропал.
+
+en: {0}: is not the FAT32 drive it should be now. Nothing was copied.
+ru: {0}: сейчас не тот диск FAT32, каким должен быть. Ничего не скопировано.
+
+en: Adding Windows' start files...
+ru: Добавляем файлы загрузки Windows...
+
+en: Windows' tool bcdboot made no start files.
+ru: Средство Windows bcdboot не создало файлы загрузки.
+
+en: Copying Scorpion's Rebar...
+ru: Копируем Scorpion's Rebar...
+
+en: This drive has changed since the list was made. Nothing was done: please pick it again.
+ru: Этот диск изменился с тех пор, как был составлен список. Ничего не сделано: выберите его снова.
+
+en: {0} is there already and belongs to another system, so nothing was copied. Please use another stick.
+ru: {0} уже есть и принадлежит другой системе, поэтому ничего не скопировано. Возьмите другую флешку.
+
+en: {0} needs {1} MB of free space. Nothing on it was changed.
+ru: На {0} нужно {1} MB свободного места. Там ничего не изменено.
+
+en: {0} reads back wrong: the drive may be broken.
+ru: {0} читается не так, как было записано: возможно, диск неисправен.
+
+en: What was there before is still there.
+ru: То, что было раньше, на месте.
+
+en: {0}: {1}. Is it open? Close it and try again. Nothing was changed.
+ru: {0}: {1}. Файл открыт? Закройте его и попробуйте снова. Ничего не изменено.
+
+en: {0}: {1}. It may not start now: please run this setup again before you restart.
+ru: {0}: {1}. Сейчас загрузка может не сработать: снова откройте эту программу установки до перезагрузки.
+
+en: The new partition is there, but Windows gave it no drive letter.
+ru: Новый раздел есть, но Windows не дала ему букву диска.
+
+en: Windows' tool bcdboot said: {0}
+ru: Средство Windows bcdboot сообщило: {0}
+
+en: The script for diskpart was changed by something else.
+ru: Другая программа изменила сценарий для diskpart.
+
+en: Windows' tool diskpart said: {0}
+ru: Средство Windows diskpart сообщило: {0}
+
+## The Games program: NVIDIA's driver
+
+en: NVIDIA's driver does not know this function.
+ru: Драйвер NVIDIA не знает этой функции.
+
+en: NVIDIA's driver was not found.
+ru: Драйвер NVIDIA не найден.
+
+en: Windows only lets an administrator change NVIDIA's settings.
+ru: Windows позволяет менять настройки NVIDIA только администратору.
+
+en: NVIDIA's driver says: {0} ({1})
+ru: Драйвер NVIDIA сообщает: {0} ({1})
+
+en: NVIDIA's profile "{0}" is gone.
+ru: Профиля NVIDIA «{0}» больше нет.
+
+## The Games program: measuring
+
+en: Windows did not let it measure (error {0}).
+ru: Windows не разрешила измерение (ошибка {0}).
+
+en: Stopped.
+ru: Остановлено.
+
+en: It saw too few frames. Is the game's picture moving?
+ru: Замечено слишком мало кадров. Изображение в игре движется?
+
+## The Games program: "Find the best", step by step
+
+en: Smart Access Memory is {0}, as before.
+ru: Smart Access Memory: «{0}», как и раньше.
+
+en: Smart Access Memory was {0} before: turn it {0} again in AMD Software, under Performance, Tuning.
+ru: Раньше у Smart Access Memory было «{0}»: снова поставьте «{0}» в AMD Software, в разделе Производительность > Настройка (Performance > Tuning).
+
+en: Step {0} of {1}, {2}.
+ru: Шаг {0} из {1}: «{2}».
+
+en: It goes back to {0}, from its next start.
+ru: Возвращается «{0}», со следующего запуска игры.
+
+en: It is now set to {0}, from its next start.
+ru: Теперь установлено «{0}», со следующего запуска игры.
+
+en: Close {0} and start it again, go to the same spot and press Ctrl+Alt+B.
+ru: Закройте {0} и запустите снова, вернитесь на то же место и нажмите Ctrl+Alt+B.
+
+en: {0}: {1} fps.
+ru: {0}: {1} fps.
+
+en: Step {0} of {1}, {2}, as it is now.
+ru: Шаг {0} из {1}: «{2}», как сейчас.
+
+en: Close {0}. In AMD Software, under Performance, Tuning, turn Smart Access Memory {1}: the screen can go black for a moment. Then start {0}, go to the same spot and press Ctrl+Alt+B.
+ru: Закройте {0}. В AMD Software, в разделе Производительность > Настройка (Performance > Tuning), поставьте Smart Access Memory на «{1}»: экран может ненадолго погаснуть. Затем запустите {0}, вернитесь на то же место и нажмите Ctrl+Alt+B.
+
+en: Smart Access Memory is {0} now. Turn it {1} again for this game; it counts for all games.
+ru: Smart Access Memory сейчас: «{0}». Для этой игры верните «{1}»; это действует на все игры.
+
+en: Smart Access Memory is {0} now. Leave it {0} for this game; it counts for all games.
+ru: Smart Access Memory сейчас: «{0}». Для этой игры оставьте «{0}»; это действует на все игры.
+
+en: Start {0}, or restart it if it is running, with VSync and any frame limit off. Stand still at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice.
+ru: Запустите {0} (или перезапустите, если игра уже открыта), отключив VSync и любое ограничение fps. Встаньте в оживлённом месте, не двигайтесь и нажмите Ctrl+Alt+B. Прозвучит сигнал, минуту идёт измерение, затем два сигнала.
+
+## The Games program: its window
+
+en: Its notes could not be saved, so nothing was changed: {0}
+ru: Не удалось сохранить записи программы, поэтому ничего не изменено: {0}
+
+en: There is no ProgramData folder.
+ru: Нет папки ProgramData.
+
+en: The folder's name cannot be used.
+ru: Имя папки использовать нельзя.
+
+en: 1.  The big window
+ru: 1.  Большое окно
+
+en: 2.  Your games
+ru: 2.  Ваши игры
+
+en: Turn on for all my games
+ru: Включить для всех моих игр
+
+en: Add a game...
+ru: Добавить игру...
+
+en: 3.  What is best?
+ru: 3.  Что лучше?
+
+en: Find the best
+ru: Найти лучшее
+
+en: Undo everything
+ru: Отменить всё
+
+en: Results to send...
+ru: Результаты для отправки...
+
+en: Copy
+ru: Копировать
+
+en: Save on the desktop
+ru: Сохранить на рабочем столе
+
+en: Back
+ru: Назад
+
+en: Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.
+ru: Другая программа использует Ctrl+Alt+B, поэтому измерять игры нельзя. Закройте её и запустите эту программу снова.
+
+en: Results to send
+ru: Результаты для отправки (на английском, чтобы мы могли их прочитать)
+
+en: Stop
+ru: Стоп
+
+en: Copied
+ru: Скопировано
+
+en: Try again
+ru: Ещё раз
+
+en: AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory.
+ru: AMD Software не найдена на обычном месте. Щёлкните правой кнопкой по рабочему столу и выберите там AMD Software или установите драйвер AMD вместе с ней.\n\nПереключатель находится в разделе Производительность > Настройка (Performance > Tuning): Smart Access Memory.
+
+en: Set to {0}.
+ru: Установлено «{0}».
+
+en: No games were found. Add one: pick its program, the .exe file in the game's folder.
+ru: Игры не найдены. Добавьте игру: выберите её программу, файл .exe в папке игры.
+
+en: NVIDIA's driver did not take the change.
+ru: Драйвер NVIDIA не принял изменение.
+
+en: {0} could not be switched.
+ru: Не удалось переключить {0}.
+
+en: "Find the best" is switching a game now. Let it finish, or press Stop first.
+ru: «Найти лучшее» сейчас переключает игру. Дождитесь конца или сначала нажмите «Стоп».
+
+en: These stay off, NVIDIA keeps them off or you switched them off: {0}.
+ru: Остаются на «Выкл», потому что так решила NVIDIA или вы сами их выключили: {0}.
+
+en: These stay off, they were slower with it when you measured them: {0}.
+ru: Остаются на «Выкл», потому что при измерении они работали медленнее: {0}.
+
+en: There is no game left to turn on.
+ru: Больше нет игр, которые можно включить.
+
+en: Turn it on for {0}?
+ru: Включить? ({0})
+
+en: It counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.
+ru: Действует со следующего запуска каждой игры. Если какая-то работает хуже, поставьте ей «Выкл» или нажмите «Отменить всё».
+
+en: Done: it is on for {0} more. Restart those that are running.
+ru: Готово, включено ещё ({0}). Перезапустите те, что сейчас открыты.
+
+en: It stopped after {0}.
+ru: Остановлено, успели переключить ({0}).
+
+en: 1 game
+ru: 1 игра
+
+en: {0} games
+ru: игр: {0}
+
+en: Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.
+ru: Вернуть настройки NVIDIA, какими они были? ({0})\n\nВаши измерения сохранятся.
+
+en: Done. NVIDIA's settings are as they were.
+ru: Готово. Настройки NVIDIA такие, как были.
+
+en: Pick a game in the list first, then click Find the best.
+ru: Сначала выберите игру в списке, затем нажмите «Найти лучшее».
+
+en: The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first.
+ru: Большое окно не открыто, поэтому все настройки дадут одно и то же. Сначала загрузите ПК через Scorpion's Rebar.
+
+en: "Find the best" was interrupted the last time.
+ru: В прошлый раз «Найти лучшее» прервалось.
+
+en: {0} is back at {1}, from its next start.
+ru: {0}: снова «{1}», со следующего запуска игры.
+
+en: Press Ctrl+Alt+B while the game is in front, not this window.
+ru: Нажимайте Ctrl+Alt+B, когда на переднем плане игра, а не это окно.
+
+en: That was a part of Windows, not a game. Click into the game, then press Ctrl+Alt+B.
+ru: Это была часть Windows, а не игра. Щёлкните в игре, затем нажмите Ctrl+Alt+B.
+
+en: That was {0}, but {1} is being measured. If {0} is the game itself, press Stop, pick {0} in the list and click Find the best again.
+ru: Это {0}, а измеряется {1}. Если {0} и есть игра, нажмите «Стоп», выберите в списке {0} и снова нажмите «Найти лучшее».
+
+en: Smart Access Memory is still {0}. Turn it {1} in AMD Software first, under Performance, Tuning. Then start the game again.
+ru: У Smart Access Memory всё ещё «{0}». Сначала поставьте «{1}» в AMD Software, в разделе Производительность > Настройка (Performance > Tuning). Затем запустите игру снова.
+
+en: {0} has been running since before. Close it, start it again, then press Ctrl+Alt+B.
+ru: {0}: игра запущена ещё с прошлого раза. Закройте её, запустите снова и нажмите Ctrl+Alt+B.
+
+en: {0} was switched while it was running, so it still has the old setting. Close it, start it again, then press Ctrl+Alt+B.
+ru: {0}: настройку переключили, пока игра работала, поэтому у неё ещё старая. Закройте её, запустите снова и нажмите Ctrl+Alt+B.
+
+en: NVIDIA's driver does not answer.
+ru: Драйвер NVIDIA не отвечает.
+
+en: Another program changed NVIDIA's setting for {0}. Press Stop and start again.
+ru: Другая программа изменила настройку NVIDIA для {0}. Нажмите «Стоп» и начните заново.
+
+en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
+ru: Измеряем {0}, секунд: {1}, {2}. Оставьте игру на переднем плане...
+
+en: The game was closed before the minute was over.
+ru: Игру закрыли до того, как прошла минута.
+
+en: {0} was not measured.
+ru: {0}: измерить не удалось.
+
+en: Press Ctrl+Alt+B to try again.
+ru: Нажмите Ctrl+Alt+B, чтобы попробовать снова.
+
+en: {0}: {1} fps {2}, {3} in the slowest 1%.
+ru: {0}: {1} fps {2}, {3} в самом медленном 1%.
+
+en: (It could not be saved.)
+ru: (Не удалось сохранить.)
+
+en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
+ru: Чтобы сравнить, переключите настройку AMD выше, перезагрузите ПК и измерьте снова на том же месте.
+
+en: To compare the settings, pick it and click Find the best.
+ru: Чтобы сравнить настройки, выберите игру и нажмите «Найти лучшее».
+
+en: Saved on the desktop as scorpions-rebar-games.txt.\n\nPlease put it into a new issue at\n{0}
+ru: Сохранено на рабочем столе как scorpions-rebar-games.txt.\n\nПожалуйста, приложите файл к новому сообщению (issue) на\n{0}
+
+en: It could not be saved on the desktop. Use Copy instead.
+ru: Не удалось сохранить на рабочем столе. Используйте «Копировать».
+
+en: Games {0}   -   Resizable BAR for your games, and what it does
+ru: Игры {0}   -   Resizable BAR для ваших игр и что это даёт
+
+## The Games program: what it says about the card and the games
+
+en: {0} fps.
+ru: {0} fps.
+
+en: "Find the best" measures the others too.
+ru: «Найти лучшее» измерит и остальные.
+
+en: About the same.
+ru: Почти одинаково.
+
+en: 1% lows {0}
+ru: 1% low {0}
+
+en: Best: {0}.
+ru: Лучшее: {0}.
+
+en: NVIDIA has it on for this game.
+ru: NVIDIA включила это для этой игры.
+
+en: Off, although NVIDIA has it on for this game.
+ru: Выкл, хотя NVIDIA включила это для этой игры.
+
+en: NVIDIA keeps it off for this game: it may run worse.
+ru: NVIDIA держит это выключенным для этой игры: она может работать хуже.
+
+en: NVIDIA keeps it off for this game.
+ru: NVIDIA держит это выключенным для этой игры.
+
+en: On. Not measured yet.
+ru: Вкл. Ещё не измерено.
+
+en: Off. NVIDIA has no setting for this game.
+ru: Выкл. У NVIDIA нет настройки для этой игры.
+
+en: Not measured yet.
+ru: Ещё не измерено.
+
+en: Turn AMD's setting on, restart the PC and measure it again.
+ru: Включите настройку AMD, перезагрузите ПК и измерьте снова.
+
+en: Turn AMD's setting off, restart the PC and measure it again.
+ru: Выключите настройку AMD, перезагрузите ПК и измерьте снова.
+
+en: set to {0}
+ru: при «{0}»
+
+en: with Smart Access Memory {0}
+ru: при Smart Access Memory «{0}»
+
+en: with AMD's setting {0}
+ru: при настройке AMD «{0}»
+
+en: Open AMD Software
+ru: Открыть AMD Software
+
+en: Turn it off for all games
+ru: Выключить для всех игр
+
+en: Turn it on for all games
+ru: Включить для всех игр
+
+en: On: as NVIDIA does it, with about 1 GB of the big window. 1.5 GB and Full: with more of it. It counts from the game's next start. Some games gain, some get slower. Undo everything puts NVIDIA's settings back.
+ru: «Вкл»: как это делает NVIDIA, около 1 GB большого окна. «1.5 GB» и «Всё»: больше. Действует со следующего запуска игры. Одни игры ускоряются, другие замедляются. «Отменить всё» возвращает настройки NVIDIA.
+
+en: Pick a game above and click Find the best. It measures the game with each setting, one after the other, tells you each step, and leaves it at the best: faster, or as fast and smoother. Then send us the results: they show which games gain.
+ru: Выберите игру выше и нажмите «Найти лучшее». Программа измерит игру с каждой настройкой по очереди, подскажет каждый шаг и оставит лучшую: быстрее, или так же быстро, но плавнее. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
+
+en: AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, Tuning. The screen can go black for a moment. Some games gain, some get slower.
+ru: У драйвера AMD один переключатель на все игры, Smart Access Memory, и менять его может только AMD Software: в разделе Производительность > Настройка (Performance > Tuning). Экран может ненадолго погаснуть. Одни игры ускоряются, другие замедляются.
+
+en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
+ru: Настройка AMD действует на все игры, начиная со следующей перезагрузки ПК. Одни игры ускоряются, другие замедляются. Новый драйвер AMD может её сбросить: тогда загляните сюда снова.
+
+en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
+ru: Выберите игру выше и нажмите «Найти лучшее». Программа измерит игру с включённым и выключенным Smart Access Memory, подскажет каждый шаг и скажет, что лучше. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+ru: Встаньте в оживлённом месте игры, не двигайтесь и нажмите Ctrl+Alt+B: прозвучит сигнал, минуту идёт измерение, затем два сигнала. Потом переключите настройку AMD выше, перезагрузите ПК и измерьте снова на том же месте: в списке будет видно, что лучше. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
+
+en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
+ru: Настройка AMD изменена. Сначала перезагрузите ПК: до этого драйвер работает по-прежнему.
+
+en: AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results.
+ru: Драйвер AMD сообщает, что на этом ПК Smart Access Memory невозможен, поэтому сравнивать нечего. Пожалуйста, пришлите нам результаты.
+
+en: AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may.
+ru: Драйвер AMD не сообщает, включён ли Smart Access Memory. Возможно, более новый сообщит.
+
+en: Smart Access Memory is OFF: no game uses it.
+ru: Smart Access Memory ВЫКЛЮЧЕН: игры окно не используют.
+
+en: Smart Access Memory is on: AMD's driver uses it for your games.
+ru: Smart Access Memory включён: драйвер AMD использует окно в ваших играх.
+
+en: AMD's setting is on: its driver can use it for your games.
+ru: Настройка AMD включена: драйвер может использовать окно в ваших играх.
+
+en: AMD's setting is OFF: its driver leaves it unused.
+ru: Настройка AMD ВЫКЛЮЧЕНА: драйвер окно не использует.
+
+en: AMD's driver is not installed.
+ru: Драйвер AMD не установлен.
+
+en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
+ru: Видеокарта NVIDIA или AMD не найдена, или её драйвер не отвечает. Здесь ничего нельзя переключить.
+
+en: {0}: the big window is open, {1} (256 MB without it).
+ru: {0}: большое окно открыто, {1} (без него 256 MB).
+
+en: {0}: the big window is NOT open, it is {1}.
+ru: {0}: большое окно НЕ открыто, сейчас {1}.
+
+en: Start the PC through Scorpion's Rebar first: until then no game can use it.
+ru: Сначала загрузите ПК через Scorpion's Rebar: до этого игры не могут его использовать.
+
+en: Start the PC through Scorpion's Rebar first: until then the switches do nothing.
+ru: Сначала загрузите ПК через Scorpion's Rebar: до этого переключатели ничего не дают.
+
+## The Games program: the switch beside each game (short words, the room is small)
+
+en: Off
+ru: Выкл
+
+en: On
+ru: Вкл
+
+en: Full
+ru: Всё
+
+## The Games program: "Add a game..."
+
+en: Programs
+ru: Программы
+
+en: Pick the game's program
+ru: Выберите программу игры

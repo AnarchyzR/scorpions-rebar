@@ -2,7 +2,7 @@
 
 [English](../README.md) · **简体中文** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md)
 
-> 这是简短版本。[英文页面](../README.md)内容最全，也总是最新的。程序界面是英文的，所以这里的按钮名称保留英文原文。
+> 这是简短版本。[英文页面](../README.md)内容最全，也总是最新的。从 1.8.0 版起，安装程序和 Games 程序会使用 Windows 的语言；您也可以在右上角的列表中选择其他语言。U 盘自身的启动画面是英文的。
 
 **您会说中文吗？欢迎帮忙！** 本页还没有经过中文母语者检查，我们无法确定所有内容都正确。如果您愿意，请[帮我们改正](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml)：把有问题的句子和更好的说法发给我们就行，不需要会编程。
 
@@ -40,7 +40,7 @@
 ## 使用方法
 
 1. 从 [Releases](https://github.com/Wallsy19/scorpions-rebar/releases/latest) 下载 `Scorpions-Rebar-<version>-Setup.exe` 并打开（适用于 Windows 10 和 11）。安装程序没有付费证书，所以 Windows 可能显示类似“Windows 已保护你的电脑”的提示：点击“更多信息”，再点击“仍要运行”。
-2. 选择您的 U 盘，点击 **Make it**。安装程序会自动选择适合 Secure Boot 状态的版本，并告诉您下一步怎么做。如果是 RX 400、RX 500、RX Vega 或 Radeon VII，它还会询问是否开启 AMD 驱动所需的设置：请点击“是”。
+2. 选择您的 U 盘，点击 **制作**。安装程序会自动选择适合 Secure Boot 状态的版本，并告诉您下一步怎么做。如果是 RX 400、RX 500、RX Vega 或 Radeon VII，它还会询问是否开启 AMD 驱动所需的设置：请点击“是”。
 3. 重启电脑，打开启动菜单（技嘉按 F12，华硕按 F8，微星和华擎按 F11），选择 U 盘的 `UEFI:` 项。
 4. 按下其中一个键：
 
@@ -51,7 +51,7 @@
    | **R** | 只生成一份报告，不改变任何东西 |
 
 5. 屏幕可能会黑一两分钟。如果 5 分钟后仍然没有画面：长按电源键关机，拔掉 U 盘，然后正常开机。
-6. 进入 Windows 后，打开 U 盘上的 `Scorpions-Rebar-Games.exe`。NVIDIA 显卡：点击 **Turn on for all my games**，否则 NVIDIA 驱动不会在大多数游戏中使用大窗口。AMD 显卡：它会显示 AMD 驱动是否在使用大窗口。
+6. 进入 Windows 后，打开 U 盘上的 `Scorpions-Rebar-Games.exe`。NVIDIA 显卡：点击 **为我的所有游戏开启**，否则 NVIDIA 驱动不会在大多数游戏中使用大窗口。AMD 显卡：它会显示 AMD 驱动是否在使用大窗口。
 
 **怎样确认已生效？** 在 *GPU-Z* 的 *Advanced* 页选择 *Resizable BAR*，看窗口大小。没有生效时是 256 MB。以大小为准：在 GTX 16 和 RTX 20 上，NVIDIA App 总是显示“否”，这是正常的。
 
@@ -74,7 +74,7 @@
 
 ## 效果如何？
 
-不要期待奇迹：有些游戏会变快，有些没有变化，有些反而会变慢。Games 程序里的 **Find the best** 会测量游戏在不同设置下的表现，并告诉您哪个最好。
+不要期待奇迹：有些游戏会变快，有些没有变化，有些反而会变慢。Games 程序里的 **找出最佳设置** 会测量游戏在不同设置下的表现，并告诉您哪个最好。
 
 U 盘上的程序不会读写任何游戏的文件或内存，也不安装驱动。
 

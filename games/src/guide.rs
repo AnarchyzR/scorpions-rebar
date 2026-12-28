@@ -2,9 +2,11 @@
 //! what was best: faster, or as fast and clearly smoother. With an AMD card only on and off, and the
 //! person turns the switch.
 
+use crate::lang::join;
 use crate::report::{self, Average, Each};
 use crate::store::Game;
 use crate::switch::Level::{self, *};
+use crate::t;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Guide {
@@ -48,12 +50,13 @@ impl Guide {
 
     /// With an AMD card, after a stop in the middle: `now` is what all games have.
     pub fn stopped(&self, why: &str, now: Option<Level>) -> String {
-        let was = self.start.name();
-        if now == Some(self.start) {
-            format!("{why} Smart Access Memory is {was}, as before.")
+        let was = self.start.said();
+        let is = if now == Some(self.start) {
+            t!("Smart Access Memory is {0}, as before.", was)
         } else {
-            format!("{why} Smart Access Memory was {was} before: turn it {was} again in AMD Software, under Performance, Tuning.")
-        }
+            t!("Smart Access Memory was {0} before: turn it {0} again in AMD Software, under Performance, Tuning.", was)
+        };
+        join(&[why, &is])
     }
 
     /// What to do now, or what came out.
@@ -62,46 +65,60 @@ impl Guide {
             return self.text_amd();
         }
         let name = &self.game.name;
+        let step = |n: usize, l: Level| t!("Step {0} of {1}, {2}.", n, 4, l.said());
         let (last, step) = match self.next() {
-            Some(Off) => {
-                return format!(
-                    "Step 1 of 4, Off. Start {name}, or restart it if it is running, with VSync and any frame limit off. Stand still \
-                     at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice."
-                );
-            }
-            Some(On) => (Off, "Step 2 of 4, On."),
-            Some(More) => (On, "Step 3 of 4, 1.5 GB."),
-            Some(Full) => (More, "Step 4 of 4, Full."),
+            Some(Off) => return join(&[step(1, Off), first_step(name)]),
+            Some(On) => (Off, step(2, On)),
+            Some(More) => (On, step(3, More)),
+            Some(Full) => (More, step(4, Full)),
             None => {
                 let (best, verdict) = (self.best(), report::verdict(&self.runs, self.start));
-                let end = if best == self.start { "It goes back to" } else { "It is now set to" };
-                return format!("{name}: {verdict} {end} {}, from its next start.", best.name());
+                let end = if best == self.start {
+                    t!("It goes back to {0}, from its next start.", best.said())
+                } else {
+                    t!("It is now set to {0}, from its next start.", best.said())
+                };
+                return format!("{name}: {}", join(&[verdict, end]));
             }
         };
-        let fps = self.runs[last as usize].map_or(0.0, |a| a.fps);
-        format!(
-            "{}: {fps:.1} fps. {step} Close {name} and start it again, go to the same spot and press Ctrl+Alt+B.",
-            last.name()
-        )
+        let again = t!("Close {0} and start it again, go to the same spot and press Ctrl+Alt+B.", name);
+        join(&[self.was(last), step, again])
+    }
+
+    /// What was measured with this setting.
+    fn was(&self, level: Level) -> String {
+        t!("{0}: {1} fps.", level.said(), format!("{:.1}", self.runs[level as usize].map_or(0.0, |a| a.fps)))
     }
 
     fn text_amd(&self) -> String {
-        let (name, is, other) = (&self.game.name, self.start.name(), self.other().name());
+        let (name, is, other) = (&self.game.name, self.start.said(), self.other().said());
         match self.next() {
-            Some(l) if l == self.start => format!(
-                "Step 1 of 2, {is}, as it is now. Start {name}, or restart it if it is running, with VSync and any frame limit off. \
-                 Stand still at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice."
-            ),
-            Some(_) => format!(
-                "{is}: {:.1} fps. Step 2 of 2, {other}. Close {name}. In AMD Software, under Performance, Tuning, turn Smart Access Memory \
-                 {other}: the screen can go black for a moment. Then start {name}, go to the same spot and press Ctrl+Alt+B.",
-                self.runs[self.start as usize].map_or(0.0, |a| a.fps)
-            ),
+            Some(l) if l == self.start => join(&[t!("Step {0} of {1}, {2}, as it is now.", 1, 2, is), first_step(name)]),
+            Some(_) => join(&[
+                self.was(self.start),
+                t!("Step {0} of {1}, {2}.", 2, 2, other),
+                t!(
+                    "Close {0}. In AMD Software, under Performance, Tuning, turn Smart Access Memory {1}: the screen can go black for a moment. Then start {0}, go to the same spot and press Ctrl+Alt+B.",
+                    name,
+                    other
+                ),
+            ]),
             None => {
                 let (best, verdict) = (self.best(), report::verdict(&self.runs, self.start));
-                let end = if best == self.start { format!("Turn it {is} again") } else { format!("Leave it {other}") };
-                format!("{name}: {verdict} Smart Access Memory is {other} now. {end} for this game; it counts for all games.")
+                let end = if best == self.start {
+                    t!("Smart Access Memory is {0} now. Turn it {1} again for this game; it counts for all games.", other, is)
+                } else {
+                    t!("Smart Access Memory is {0} now. Leave it {0} for this game; it counts for all games.", other)
+                };
+                format!("{name}: {}", join(&[verdict, end]))
             }
         }
     }
+}
+
+fn first_step(name: &str) -> String {
+    t!(
+        "Start {0}, or restart it if it is running, with VSync and any frame limit off. Stand still at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice.",
+        name
+    )
 }

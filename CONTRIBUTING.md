@@ -15,7 +15,8 @@ automatically: the only official downloads of Scorpion's Rebar are on its [Relea
 
 There are short pages in [Chinese](languages/README.zh-CN.md), [Spanish](languages/README.es.md),
 [Portuguese](languages/README.pt-BR.md), [Russian](languages/README.ru.md) and [Turkish](languages/README.tr.md).
-No native speaker has checked them yet, so we cannot be sure that everything in them is right. If you speak one
+The words of the Setup and the Games program are in the `.txt` files beside those pages, each below its English
+text. No native speaker has checked them yet, so we cannot be sure that everything in them is right. If you speak one
 of these languages, you are welcome to [correct it](../../issues/new?template=translation.yml): send the
 sentence and how you would say it. You need no code, and need not ask first. Would you like to add another
 language? Say so there.

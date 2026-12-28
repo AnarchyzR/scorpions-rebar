@@ -3,6 +3,7 @@
 //! (github.com/NVIDIA/nvapi, MIT).
 
 use crate::switch::{Driver, SIZE, Value};
+use crate::t;
 use crate::sys::{GetProcAddress, LoadLibraryExW};
 use crate::win::{HANDLE, narrow, wide};
 use std::ffi::c_void;
@@ -60,7 +61,7 @@ macro_rules! call {
     ($s:expr, $id:expr $(, $a:expr => $t:ty)*) => {{
         let f = unsafe { ($s.query)($id) };
         if f.is_null() {
-            Err("NVIDIA's driver does not know this function.".to_string())
+            Err(t!("NVIDIA's driver does not know this function.").to_string())
         } else {
             let f: unsafe extern "C" fn($($t),*) -> i32 = unsafe { std::mem::transmute(f) };
             match unsafe { f($($a),*) } {
@@ -96,7 +97,7 @@ impl Nvidia {
 
     /// Reads all settings afresh: another program may have changed some.
     pub fn open() -> Result<Nvidia, String> {
-        let none = || "NVIDIA's driver was not found.".to_string();
+        let none = || t!("NVIDIA's driver was not found.").to_string();
         let query = unsafe {
             let dll = LoadLibraryExW(wide("nvapi64.dll").as_ptr(), null_mut(), 0x800);
             if dll.is_null() {
@@ -126,8 +127,8 @@ impl Nvidia {
         }
         let end = text.iter().position(|&c| c == 0).unwrap_or(64);
         match e {
-            -137 => "Windows only lets an administrator change NVIDIA's settings.".into(),
-            _ => format!("NVIDIA's driver says: {} ({e})", String::from_utf8_lossy(&text[..end])),
+            -137 => t!("Windows only lets an administrator change NVIDIA's settings.").into(),
+            _ => t!("NVIDIA's driver says: {0} ({1})", String::from_utf8_lossy(&text[..end]), e),
         }
     }
 
@@ -140,7 +141,7 @@ impl Nvidia {
     }
 
     fn must(&self, name: &str) -> Result<HANDLE, String> {
-        self.profile(name).ok_or_else(|| format!("NVIDIA's profile \"{name}\" is gone."))
+        self.profile(name).ok_or_else(|| t!("NVIDIA's profile \"{0}\" is gone.", name))
     }
 
     fn about(&self, p: HANDLE) -> Option<Vec<u32>> {

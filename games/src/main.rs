@@ -8,13 +8,14 @@ use games::card::{self, Card};
 use games::driver::Nvidia;
 use games::fps::{self, Fps};
 use games::guide::Guide;
+use games::lang::{self, LANGS, Lang, join};
 use games::radeon::{Radeon, Way};
 use games::report;
 use games::store::{Game, Run, Store};
 use games::switch::{self, LEVELS, Level, State, file};
 use games::sys::{self, *};
 use games::win::*;
-use games::find;
+use games::{find, t};
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
@@ -69,11 +70,12 @@ const SAVE: usize = 25;
 const BACK: usize = 26;
 const ALL: usize = 27;
 const FIND: usize = 28;
+const LANGUAGE: usize = 30;
 
 const MAIN_PAGE: &[usize] = &[ABOUT, HEAD2, ALL, ADD, LIST, HINT, HEAD3, FIND, STATUS, UNDO, RESULTS, CLOSE];
 const RESULTS_PAGE: &[usize] = &[TEXT, COPY, SAVE, BACK];
 
-const WIDTH: i32 = 720;
+const WIDTH: i32 = 780;
 const HEIGHT: i32 = 634;
 const BAND: i32 = 84;
 const ROW: i32 = 46;
@@ -82,15 +84,6 @@ const SWITCH: i32 = LEVELS.len() as i32 * PLACE;
 const PLACE: i32 = 50;
 /// A minute; in a test build a few seconds.
 const SECONDS: u64 = if cfg!(debug_assertions) { 6 } else { 60 };
-
-const HINT_TEXT: &str = "On: as NVIDIA does it, with about 1 GB of the big window. 1.5 GB and Full: with more of it. It counts from the \
-    game's next start. Some games gain, some get slower. Undo everything puts NVIDIA's settings back.";
-const MEASURE_TEXT: &str = "Pick a game above and click Find the best. It measures the game with each setting, one after the \
-    other, tells you each step, and leaves it at the best: faster, or as fast and smoother. Then send us the results: they \
-    show which games gain.";
-
-const FIND_TEXT: &str = "Find the best";
-const ALL_TEXT: &str = "Turn on for all my games";
 
 struct Row {
     game: Game,
@@ -124,6 +117,8 @@ struct App {
     /// Another program has Ctrl+Alt+B.
     no_key: Cell<bool>,
     guide: RefCell<Option<Guide>>,
+    /// The page with the results is there.
+    results: Cell<bool>,
 }
 
 thread_local!(static APP: App = App::default());
@@ -180,15 +175,15 @@ fn keep(s: &Store) -> Result<(), String> {
         std::fs::write(home.join("games.new"), s.text())?;
         std::fs::rename(home.join("games.new"), home.join("games.txt"))
     };
-    write().map_err(|e| format!("Its notes could not be saved, so nothing was changed: {e}"))
+    write().map_err(|e| t!("Its notes could not be saved, so nothing was changed: {0}", e))
 }
 
 /// A copy of all NVIDIA settings before the first change, for the worst case.
 fn copy_of_all(d: &Nvidia) -> Result<(), String> {
-    let home = home().ok_or("There is no ProgramData folder.")?;
+    let home = home().ok_or(t!("There is no ProgramData folder."))?;
     std::fs::create_dir_all(&home).map_err(|e| e.to_string())?;
     let path = home.join("nvidia-settings-before.nvidia");
-    if path.exists() { Ok(()) } else { d.export(path.to_str().ok_or("The folder's name cannot be used.")?) }
+    if path.exists() { Ok(()) } else { d.export(path.to_str().ok_or(t!("The folder's name cannot be used."))?) }
 }
 
 fn main() {
@@ -214,21 +209,18 @@ fn main() {
             icon_small: icon(16),
         });
         app(|a| a.icon.set(icon(256) as isize));
+        let text = home().and_then(|p| std::fs::read_to_string(p.join("games.txt")).ok()).unwrap_or_default();
+        app(|a| *a.store.borrow_mut() = Store::parse(&text));
+        lang::set(first_language());
 
-        // A window of a fixed size, with a title, a close and a minimise button.
-        let style = 0x02ca_0000;
-        let dpi = GetDpiForSystem() as i32;
-        let mut r = RECT { left: 0, top: 0, right: WIDTH * dpi / 96, bottom: HEIGHT * dpi / 96 };
-        AdjustWindowRectExForDpi(&mut r, style, 0, 0, dpi as u32);
-        let (w, h) = (r.right - r.left, r.bottom - r.top);
+        let (w, h) = whole_size(GetDpiForSystem());
         let mut area = RECT::default();
         SystemParametersInfoW(0x30, 0, (&raw mut area).cast(), 0);
         let (x, y) = (area.left + (area.right - area.left - w) / 2, area.top + ((area.bottom - area.top - h) / 2).max(0));
-        let h = CreateWindowExW(0, class.as_ptr(), wide(TITLE).as_ptr(), style, x, y, w, h, null_mut(), null_mut(), instance, null());
+        let h = CreateWindowExW(0, class.as_ptr(), wide(TITLE).as_ptr(), STYLE, x, y, w, h, null_mut(), null_mut(), instance, null());
         app(|a| a.window.set(h as isize));
-        let text = home().and_then(|p| std::fs::read_to_string(p.join("games.txt")).ok()).unwrap_or_default();
-        app(|a| *a.store.borrow_mut() = Store::parse(&text));
         make_controls(instance);
+        label();
         place_controls();
         ShowWindow(h, 5);
         // One that a crash left behind.
@@ -239,7 +231,7 @@ fn main() {
         let taken = taken && made_up().is_none();
         if taken {
             app(|a| a.no_key.set(true));
-            say(STATUS, "Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.");
+            say(STATUS, &status());
         }
         look();
 
@@ -253,33 +245,124 @@ fn main() {
     }
 }
 
+/// A window of a fixed size, with a title, a close and a minimise button.
+const STYLE: u32 = 0x02ca_0000;
+
+/// The inside of the window, in the language of now. Three texts get one more line where the words are
+/// long, and the list one row less, so that the window still fits a small screen.
+fn height() -> i32 {
+    HEIGHT + 3 * lang::more() - less()
+}
+
+fn less() -> i32 {
+    if lang::more() > 0 { ROW } else { 0 }
+}
+
+/// The window with its frame.
+fn whole_size(dpi: u32) -> (i32, i32) {
+    let n = |n: i32| n * dpi as i32 / 96;
+    let mut r = RECT { left: 0, top: 0, right: n(WIDTH), bottom: n(height()) };
+    unsafe { AdjustWindowRectExForDpi(&mut r, STYLE, 0, 0, dpi) };
+    (r.right - r.left, r.bottom - r.top)
+}
+
+/// The one the person picked the last time, or Windows' own. In a test build `--lang=es` takes another one.
+fn first_language() -> Lang {
+    #[cfg(debug_assertions)]
+    if let Some(l) = std::env::args().find_map(|a| Lang::of_code(a.strip_prefix("--lang=")?)) {
+        return l;
+    }
+    app(|a| Lang::of_code(&a.store.borrow().language)).unwrap_or_else(lang::windows)
+}
+
+/// The person picked a language: every text anew, and it stays for the next time.
+fn speak(l: Lang) {
+    if app(|a| a.measuring.get()) {
+        send(LANGUAGE, 0x14e, lang::now() as usize, 0);
+        return;
+    }
+    if l == lang::now() {
+        return;
+    }
+    lang::set(l);
+    app(|a| a.store.borrow_mut().language = l.code().into());
+    // Where it cannot be noted, it is only for now.
+    let _ = keep(&app(|a| a.store.borrow().clone()));
+    let (w, h) = whole_size(unsafe { GetDpiForWindow(window()) });
+    unsafe { SetWindowPos(window(), null_mut(), 0, 0, w, h, 0x16) };
+    label();
+    if !app(|a| a.looking.get()) {
+        say(ABOUT, &app(|a| report::about(a.card.borrow().as_ref())));
+        fill(None);
+    }
+    say(STATUS, &status());
+    page(app(|a| a.results.get()));
+    place_controls();
+}
+
+/// The texts that stay as they are.
+fn label() {
+    for (id, text) in [
+        (HEAD1, t!("1.  The big window")),
+        (ABOUT, t!("Looking at this PC...")),
+        (HEAD2, t!("2.  Your games")),
+        (ALL, t!("Turn on for all my games")),
+        (ADD, t!("Add a game...")),
+        (HINT, report::hint()),
+        (HEAD3, t!("3.  What is best?")),
+        (FIND, t!("Find the best")),
+        (STATUS, report::measuring()),
+        (UNDO, t!("Undo everything")),
+        (RESULTS, t!("Results to send...")),
+        (CLOSE, t!("Close")),
+        (COPY, t!("Copy")),
+        (SAVE, t!("Save on the desktop")),
+        (BACK, t!("Back")),
+    ] {
+        say(id, text);
+    }
+}
+
+/// What stands beside "Find the best" while nothing is measured.
+fn status() -> String {
+    if let Some(g) = app(|a| a.guide.borrow().clone()) {
+        return g.text();
+    }
+    if app(|a| a.no_key.get()) {
+        return t!("Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.").into();
+    }
+    radeon().map_or(report::measuring(), |r| report::measuring_amd(r.way)).into()
+}
+
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, &str, u32, u32); 17] = [
-        (HEAD1, "STATIC", "1.  The big window", 0, 0),
-        (ABOUT, "STATIC", "Looking at this PC...", 0x80, 0),
-        (HEAD2, "STATIC", "2.  Your games", 0, 0),
-        (ALL, "BUTTON", ALL_TEXT, TAB, 0),
-        (ADD, "BUTTON", "Add a game...", TAB, 0),
+    let list: [(usize, &str, u32, u32); 18] = [
+        (HEAD1, "STATIC", 0, 0),
+        (ABOUT, "STATIC", 0x80, 0),
+        (HEAD2, "STATIC", 0, 0),
+        (ALL, "BUTTON", TAB, 0),
+        (ADD, "BUTTON", TAB, 0),
         // Drawn by `draw_row`, with a text for screen readers; scrolls; tells when a row is picked.
-        (LIST, "LISTBOX", "", 0x0020_0000 | 0x0001 | 0x0010 | 0x0040 | 0x0100 | TAB | GROUP, 0x200),
-        (HINT, "STATIC", HINT_TEXT, 0x80, 0),
-        (HEAD3, "STATIC", "3.  What is best?", 0, 0),
-        (FIND, "BUTTON", FIND_TEXT, TAB, 0),
-        (STATUS, "STATIC", MEASURE_TEXT, 0x80, 0),
-        (TEXT, "EDIT", "", 0x0020_0000 | 0x4 | 0x800 | TAB, 0x200),
-        (UNDO, "BUTTON", "Undo everything", TAB | GROUP, 0),
-        (RESULTS, "BUTTON", "Results to send...", TAB, 0),
-        (CLOSE, "BUTTON", "Close", TAB, 0),
-        (COPY, "BUTTON", "Copy", TAB | GROUP, 0),
-        (SAVE, "BUTTON", "Save on the desktop", TAB, 0),
-        (BACK, "BUTTON", "Back", TAB, 0),
+        (LIST, "LISTBOX", 0x0020_0000 | 0x0001 | 0x0010 | 0x0040 | 0x0100 | TAB | GROUP, 0x200),
+        (HINT, "STATIC", 0x80, 0),
+        (HEAD3, "STATIC", 0, 0),
+        (FIND, "BUTTON", TAB, 0),
+        (STATUS, "STATIC", 0x80, 0),
+        (TEXT, "EDIT", 0x0020_0000 | 0x4 | 0x800 | TAB, 0x200),
+        (UNDO, "BUTTON", TAB | GROUP, 0),
+        (RESULTS, "BUTTON", TAB, 0),
+        (CLOSE, "BUTTON", TAB, 0),
+        (COPY, "BUTTON", TAB | GROUP, 0),
+        (SAVE, "BUTTON", TAB, 0),
+        (BACK, "BUTTON", TAB, 0),
+        // A list that opens, to pick from only.
+        (LANGUAGE, "COMBOBOX", 3 | TAB | GROUP, 0),
     ];
-    for (id, class, text, style, ex) in list {
+    for (id, class, style, ex) in list {
         let h = unsafe {
             CreateWindowExW(
                 ex,
                 wide(class).as_ptr(),
-                wide(text).as_ptr(),
+                null(),
                 CHILD | style,
                 0,
                 0,
@@ -294,6 +377,10 @@ unsafe fn make_controls(instance: HANDLE) {
         app(|a| a.controls.borrow_mut().push((id, h as isize)));
     }
     unsafe { SetWindowSubclass(control(LIST), list_procedure, 1, 0) };
+    for l in LANGS {
+        send(LANGUAGE, 0x143, 0, wide(l.name()).as_ptr() as isize);
+    }
+    send(LANGUAGE, 0x14e, lang::now() as usize, 0);
     page(false);
 }
 
@@ -304,7 +391,8 @@ fn page(results: bool) {
             show(*id, on);
         }
     }
-    say(HEAD1, if results { "Results to send" } else { "1.  The big window" });
+    app(|a| a.results.set(results));
+    say(HEAD1, if results { t!("Results to send") } else { t!("1.  The big window") });
     buttons();
 }
 
@@ -313,12 +401,23 @@ fn buttons() {
     let (guided, looking) = (guided(), app(|a| a.looking.get()));
     let amd = radeon().map(|r| r.way);
     enable(UNDO, changed && !looking && !guided && amd.is_none());
-    let (text, can) = amd.map_or((ALL_TEXT, games), report::button_amd);
+    let (text, can) = amd.map_or((t!("Turn on for all my games"), games), report::button_amd);
+    let same = said(ALL) == text;
     say(ALL, text);
     // AMD Software is needed in the middle of "Find the best".
     enable(ALL, can && !looking && (!guided || amd == Some(Way::Software)));
     enable(FIND, guided || games && !looking && !matches!(amd, Some(Way::Setting(_))));
-    say(FIND, if guided { "Stop" } else { FIND_TEXT });
+    say(FIND, if guided { t!("Stop") } else { t!("Find the best") });
+    if !same {
+        place_controls();
+    }
+}
+
+/// What a control says now.
+fn said(id: usize) -> String {
+    let mut text = [0u16; 300];
+    send(id, 0xd, text.len(), text.as_mut_ptr() as isize);
+    narrow(&text)
 }
 
 fn scale() -> impl Fn(i32) -> i32 {
@@ -329,28 +428,41 @@ fn scale() -> impl Fn(i32) -> i32 {
 fn place_controls() {
     let s = scale();
     unsafe {
-        let font = |height, weight, face| CreateFontW(-s(height), 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, wide(face).as_ptr()) as isize;
-        let old = app(|a| a.fonts.replace([font(13, 400, "Segoe UI"), font(15, 600, "Segoe UI"), font(24, 600, "Segoe UI"), font(12, 400, "Consolas")]));
+        let face = lang::now().font();
+        let old = app(|a| a.fonts.replace([font(s(13), 400, face), font(s(15), 600, face), font(s(24), 600, face), font(s(12), 400, "Consolas")]));
         let fonts = app(|a| a.fonts.get());
-        let (left, wide_, foot) = (20, WIDTH - 40, HEIGHT - 46);
-        let places: [(usize, i32, i32, i32, i32); 17] = [
+        let (left, wide_, foot) = (20, WIDTH - 40, height() - 46);
+        // As wide as in English, or as its text needs.
+        let needs = |text: &str| (room(fonts[0], text, None).0 + s(22)) * 96 / s(96) + 1;
+        let wide_enough = |id, least: i32| least.max(needs(&said(id)));
+        let (all, add, undo, results) = (wide_enough(ALL, 180), wide_enough(ADD, 110), wide_enough(UNDO, 130), wide_enough(RESULTS, 140));
+        let (close, save, back) = (wide_enough(CLOSE, 100), wide_enough(SAVE, 160), wide_enough(BACK, 100));
+        // These two change what they say.
+        let find = [t!("Find the best"), t!("Stop")].map(needs).into_iter().fold(110, i32::max);
+        let copy = [t!("Copy"), t!("Copied"), t!("Try again")].map(needs).into_iter().fold(100, i32::max);
+        let (about, hint, status) = (report::ABOUT_ROOM, report::HINT_ROOM, report::STATUS_ROOM);
+        let more = lang::more();
+        let below = 2 * more - less();
+        let places: [(usize, i32, i32, i32, i32); 18] = [
             (HEAD1, left, BAND + 12, wide_, 22),
-            (ABOUT, left, BAND + 36, wide_, 38),
-            (HEAD2, left, BAND + 84, 250, 22),
-            (ALL, WIDTH - 20 - 110 - 10 - 180, BAND + 79, 180, 26),
-            (ADD, WIDTH - 20 - 110, BAND + 79, 110, 26),
-            (LIST, left, BAND + 110, wide_, 5 * ROW + 4),
-            (HINT, left, BAND + 350, wide_, 36),
-            (HEAD3, left, BAND + 401, 250, 22),
-            (FIND, WIDTH - 20 - 110, BAND + 396, 110, 26),
-            (STATUS, left, BAND + 428, wide_, 70),
-            (TEXT, left, BAND + 42, wide_, HEIGHT - BAND - 42 - 60),
-            (UNDO, left, foot, 130, 30),
-            (RESULTS, left + 140, foot, 140, 30),
-            (CLOSE, WIDTH - 20 - 100, foot, 100, 30),
-            (COPY, left, foot, 100, 30),
-            (SAVE, left + 110, foot, 160, 30),
-            (BACK, WIDTH - 20 - 100, foot, 100, 30),
+            (ABOUT, left, BAND + 36, about.0, about.1 + more),
+            (HEAD2, left, BAND + 84 + more, wide_ - add - all - 20, 22),
+            (ALL, WIDTH - 20 - add - 10 - all, BAND + 79 + more, all, 26),
+            (ADD, WIDTH - 20 - add, BAND + 79 + more, add, 26),
+            (LIST, left, BAND + 110 + more, wide_, 5 * ROW + 4 - less()),
+            (HINT, left, BAND + 350 + more - less(), hint.0, hint.1 + more),
+            (HEAD3, left, BAND + 401 + below, wide_ - find - 10, 22),
+            (FIND, WIDTH - 20 - find, BAND + 396 + below, find, 26),
+            (STATUS, left, BAND + 428 + below, status.0, status.1 + more),
+            (TEXT, left, BAND + 42, wide_, height() - BAND - 42 - 60),
+            (UNDO, left, foot, undo, 30),
+            (RESULTS, left + undo + 10, foot, results, 30),
+            (CLOSE, WIDTH - 20 - close, foot, close, 30),
+            (COPY, left, foot, copy, 30),
+            (SAVE, left + copy + 10, foot, save, 30),
+            (BACK, WIDTH - 20 - back, foot, back, 30),
+            // With the room for its open list.
+            (LANGUAGE, WIDTH - 14 - 150, 12, 150, 220),
         ];
         for (id, x, y, w, h) in places {
             let font = if id == TEXT { 3 } else { [HEAD1, HEAD2, HEAD3].contains(&id) as usize };
@@ -399,8 +511,8 @@ fn found(new: Found) {
         *a.rows.borrow_mut() = new.rows;
         a.card.replace(new.card).is_none()
     });
-    if first && !app(|a| a.no_key.get()) && let Some(r) = radeon() {
-        say(STATUS, report::measuring_amd(r.way));
+    if first && radeon().is_some() {
+        say(STATUS, &status());
     }
     fill(None);
     interrupted();
@@ -510,12 +622,12 @@ fn turn_amd(way: Way) {
     let Way::Setting(state) = way else { return open_amd_software() };
     let (cards, on) = (amd_cards(), state != amd::State::On);
     // "No" is what the Enter key takes.
-    if ask(&amd::question(&amd::names(&cards), on, "this program"), 4 | 0x100 | 0x20) != 6 {
+    if ask(&amd::question(&amd::names(&cards), on), 4 | 0x100 | 0x20) != 6 {
         return;
     }
     match amd::switch(registry(), &cards, on) {
-        Ok(()) => ask(&amd::done(on, "this program"), 0x40),
-        Err(e) => ask(&format!("It did not work.\n\n{e}"), 0x10),
+        Ok(()) => ask(amd::done(on), 0x40),
+        Err(e) => ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10),
     };
     checked(read_card(None));
 }
@@ -531,8 +643,9 @@ fn open_amd_software() {
     let explorer = Path::new(&windows_folder()).join("explorer.exe");
     if !program.is_some_and(|p| std::process::Command::new(explorer).arg(p).spawn().is_ok()) {
         ask(
-            "AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver \
-             with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory.",
+            t!(
+                "AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory."
+            ),
             0x40,
         );
     }
@@ -568,7 +681,8 @@ fn fill(path: Option<&str>) {
     let n = app(|a| a.rows.borrow().len());
     for i in 0..n {
         if let Some((name, text, level)) = detail(i) {
-            let row = if radeon().is_some() { format!("{name}. {text}") } else { format!("{name}. Set to {}. {text}", level.name()) };
+            let set = if radeon().is_some() { String::new() } else { t!("Set to {0}.", level.said()) };
+            let row = format!("{name}. {}", join(&[set, text]));
             send(LIST, 0x180, 0, wide(&row).as_ptr() as isize);
         }
     }
@@ -578,9 +692,9 @@ fn fill(path: Option<&str>) {
     send(LIST, 0xb, 1, 0);
     unsafe { InvalidateRect(control(LIST), null(), 1) };
     if n == 0 && !app(|a| a.looking.get()) {
-        say(HINT, "No games were found. Add one: pick its program, the .exe file in the game's folder.");
+        say(HINT, t!("No games were found. Add one: pick its program, the .exe file in the game's folder."));
     } else {
-        say(HINT, radeon().map_or(HINT_TEXT, |r| report::hint_amd(r.way)));
+        say(HINT, radeon().map_or(report::hint(), |r| report::hint_amd(r.way)));
     }
 }
 
@@ -606,11 +720,11 @@ fn change(game: &Game, to: Level) -> Result<(), String> {
             }
         }
     });
-    if now == to { Ok(()) } else { Err("NVIDIA's driver did not take the change.".into()) }
+    if now == to { Ok(()) } else { Err(t!("NVIDIA's driver did not take the change.").into()) }
 }
 
 fn failed(game: &Game, e: &str) {
-    ask(&format!("{} could not be switched.\n\n{e}", game.name), 0x10);
+    ask(&format!("{}\n\n{e}", t!("{0} could not be switched.", game.name)), 0x10);
 }
 
 fn choose(i: usize, to: Level) {
@@ -620,7 +734,7 @@ fn choose(i: usize, to: Level) {
         return;
     }
     if guided() {
-        ask("\"Find the best\" is switching a game now. Let it finish, or press Stop first.", 0x40);
+        ask(t!("\"Find the best\" is switching a game now. Let it finish, or press Stop first."), 0x40);
         return;
     }
     if let Err(e) = change(&game, to) {
@@ -654,17 +768,23 @@ fn turn_on_all() {
         (games, never, slow)
     });
     let n = games.iter().filter(|g| g.3).count();
-    let left = |why: &str, names: &[String]| if names.is_empty() { String::new() } else { format!("\n\n{why}: {}.", names.join(", ")) };
-    let rest = left("These stay off, NVIDIA keeps them off or you switched them off", &never)
-        + &left("These stay off, they were slower with it when you measured them", &slow);
+    let mut rest = String::new();
+    if !never.is_empty() {
+        rest += "\n\n";
+        rest += &t!("These stay off, NVIDIA keeps them off or you switched them off: {0}.", never.join(", "));
+    }
+    if !slow.is_empty() {
+        rest += "\n\n";
+        rest += &t!("These stay off, they were slower with it when you measured them: {0}.", slow.join(", "));
+    }
     if n == 0 {
-        ask(&format!("There is no game left to turn on.{rest}"), 0x40);
+        ask(&format!("{}{rest}", t!("There is no game left to turn on.")), 0x40);
         return;
     }
-    let count = |n: usize| if n == 1 { "1 game".into() } else { format!("{n} games") };
     let text = format!(
-        "Turn it on for {}?{rest}\n\nIt counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.",
-        count(n)
+        "{}{rest}\n\n{}",
+        t!("Turn it on for {0}?", count(n)),
+        t!("It counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.")
     );
     if ask(&text, 4 | 0x20) != 6 {
         return;
@@ -685,10 +805,14 @@ fn turn_on_all() {
     let kept = keep(&store);
     app(|a| *a.store.borrow_mut() = store);
     match result.and(kept) {
-        Ok(()) => ask(&format!("Done: it is on for {} more. Restart those that are running.", count(done.len())), 0x40),
-        Err(e) => ask(&format!("It stopped after {}.\n\n{e}", count(done.len())), 0x10),
+        Ok(()) => ask(&t!("Done: it is on for {0} more. Restart those that are running.", count(done.len())), 0x40),
+        Err(e) => ask(&format!("{}\n\n{e}", t!("It stopped after {0}.", count(done.len()))), 0x10),
     };
     look();
+}
+
+fn count(n: usize) -> String {
+    if n == 1 { t!("1 game").into() } else { t!("{0} games", n) }
 }
 
 fn undo() {
@@ -696,8 +820,7 @@ fn undo() {
     if n == 0 || app(|a| a.looking.get()) {
         return;
     }
-    let games = if n == 1 { "1 game".into() } else { format!("{n} games") };
-    if ask(&format!("Put NVIDIA's settings back as they were for {games}?\n\nWhat you measured is kept."), 4 | 0x20) != 6 {
+    if ask(&t!("Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.", count(n)), 4 | 0x20) != 6 {
         return;
     }
     let mut store = app(|a| a.store.borrow().clone());
@@ -711,10 +834,10 @@ fn undo() {
             }
             let _ = keep(&store);
             app(|a| *a.store.borrow_mut() = store);
-            ask("Done. NVIDIA's settings are as they were.", 0x40);
+            ask(t!("Done. NVIDIA's settings are as they were."), 0x40);
         }
         Err(e) => {
-            ask(&format!("It did not work.\n\n{e}"), 0x10);
+            ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
         }
     }
     look();
@@ -765,17 +888,17 @@ fn guided() -> bool {
 /// Starts "Find the best" for the picked game, or stops it.
 fn find_best() {
     if guided() {
-        return stop("Stopped.");
+        return stop(t!("Stopped."));
     }
     if app(|a| a.looking.get()) {
         return;
     }
     let i = send(LIST, 0x188, 0, 0);
     let Some((game, start)) = app(|a| a.rows.borrow().get(i as usize).map(|r| (r.game.clone(), r.state.level))) else {
-        return say(STATUS, "Pick a game in the list first, then click Find the best.");
+        return say(STATUS, t!("Pick a game in the list first, then click Find the best."));
     };
     if card_window() <= report::SMALL {
-        return say(STATUS, "The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first.");
+        return say(STATUS, t!("The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first."));
     }
     let amd = radeon();
     if let Some(r) = amd.filter(|r| r.level().is_none()) {
@@ -817,7 +940,7 @@ fn guide_on() {
     };
     if let Err(e) = result {
         failed(&g.game, &e);
-        return stop("Stopped.");
+        return stop(t!("Stopped."));
     }
     if g.next().is_none() {
         finished();
@@ -848,7 +971,7 @@ fn stop(why: &str) {
 /// The PC or this program stopped in the middle of "Find the best" the last time.
 fn interrupted() {
     if !guided() && !app(|a| a.rows.borrow().is_empty()) && radeon().is_none() {
-        put_back("\"Find the best\" was interrupted the last time.");
+        put_back(t!("\"Find the best\" was interrupted the last time."));
     }
 }
 
@@ -860,7 +983,7 @@ fn put_back(why: &str) {
     }
     finished();
     fill(None);
-    say(STATUS, &format!("{why} {} is back at {}, from its next start.", game.name, to.name()));
+    say(STATUS, &join(&[why, &t!("{0} is back at {1}, from its next start.", game.name, to.said())]));
 }
 
 fn measure(front: Option<Running>) {
@@ -868,17 +991,17 @@ fn measure(front: Option<Running>) {
         return;
     }
     let Some(program) = front.filter(|p| p.pid != std::process::id()) else {
-        return no("Press Ctrl+Alt+B while the game is in front, not this window.");
+        return no(t!("Press Ctrl+Alt+B while the game is in front, not this window."));
     };
     let windows = windows_folder().to_lowercase();
     if program.path.to_lowercase().starts_with(&windows) {
-        return no("That was a part of Windows, not a game. Click into the game, then press Ctrl+Alt+B.");
+        return no(t!("That was a part of Windows, not a game. Click into the game, then press Ctrl+Alt+B."));
     }
     let game = add(&program.path);
     if let Some(g) = app(|a| a.guide.borrow().as_ref().map(|g| g.game.clone()))
         && g.path != game.path
     {
-        return no(&format!(
+        return no(&t!(
             "That was {0}, but {1} is being measured. If {0} is the game itself, press Stop, pick {0} in the list and click Find the best again.",
             game.name, g.name
         ));
@@ -890,10 +1013,10 @@ fn measure(front: Option<Running>) {
         match (amd_level(), next) {
             (None, _) => return no(radeon().as_ref().map_or("", report::unknown_amd)),
             (Some(is), Some(next)) if is != next => {
-                return no(&format!(
-                    "Smart Access Memory is still {}. Turn it {} in AMD Software first, under Performance, Tuning. Then start the game again.",
-                    is.name(),
-                    next.name()
+                return no(&t!(
+                    "Smart Access Memory is still {0}. Turn it {1} in AMD Software first, under Performance, Tuning. Then start the game again.",
+                    is.said(),
+                    next.said()
                 ));
             }
             _ => (),
@@ -902,18 +1025,22 @@ fn measure(front: Option<Running>) {
     let key = file(&game.path).to_lowercase();
     // It reads its setting when it starts.
     if app(|a| a.store.borrow().switched.iter().any(|s| s.0 == key && s.1 > program.started)) {
-        let why = if amd { "has been running since before" } else { "was switched while it was running, so it still has the old setting" };
-        return no(&format!("{} {why}. Close it, start it again, then press Ctrl+Alt+B.", game.name));
+        return no(&if amd {
+            t!("{0} has been running since before. Close it, start it again, then press Ctrl+Alt+B.", game.name)
+        } else {
+            t!("{0} was switched while it was running, so it still has the old setting. Close it, start it again, then press Ctrl+Alt+B.", game.name)
+        });
     }
     let level = if amd { amd_level() } else { Nvidia::open().ok().map(|d| switch::state(&d, &game.path).level) };
     let Some(level) = level else {
-        return no("NVIDIA's driver does not answer.");
+        return no(t!("NVIDIA's driver does not answer."));
     };
     if app(|a| a.guide.borrow().as_ref().is_some_and(|g| g.next() != Some(level))) {
-        return no(&format!("Another program changed NVIDIA's setting for {}. Press Stop and start again.", game.name));
+        return no(&t!("Another program changed NVIDIA's setting for {0}. Press Stop and start again.", game.name));
     }
     app(|a| a.measuring.set(true));
-    say(STATUS, &format!("Measuring {} for {SECONDS} seconds, {}. Leave the game in front...", game.name, report::set_to(radeon().map(|r| r.way), level)));
+    let set_to = report::set_to(radeon().map(|r| r.way), level);
+    say(STATUS, &t!("Measuring {0} for {1} seconds, {2}. Leave the game in front...", game.name, SECONDS, set_to));
     CANCEL.store(false, Ordering::Relaxed);
     let h = window() as isize;
     std::thread::spawn(move || {
@@ -923,7 +1050,7 @@ fn measure(front: Option<Running>) {
         let result = if made_up().is_some() { made_up_frames(level) } else { result };
         // A game that was closed meanwhile was not measured.
         let gone = sys::running(program.pid).is_none_or(|p| p.started != program.started);
-        let result = if gone { Err("The game was closed before the minute was over.".into()) } else { result };
+        let result = if gone { Err(t!("The game was closed before the minute was over.").into()) } else { result };
         let m = Box::new(Measured { game, level, result });
         unsafe { PostMessageW(h as HWND, MEASURED, 0, Box::into_raw(m) as isize) };
     });
@@ -937,7 +1064,9 @@ fn measured(m: Measured) {
     }
     let r = match m.result {
         Ok(r) => r,
-        Err(e) => return no(&format!("{} was not measured. {e} Press Ctrl+Alt+B to try again.", m.game.name)),
+        Err(e) => {
+            return no(&join(&[t!("{0} was not measured.", m.game.name).as_str(), &e, t!("Press Ctrl+Alt+B to try again.")]));
+        }
     };
     sound(&[(900, 150), (1300, 300)]);
     let run = Run {
@@ -957,20 +1086,18 @@ fn measured(m: Measured) {
         return guide_on();
     }
     let kept = keep(&app(|a| a.store.borrow().clone()));
+    let way = radeon().map(|r| r.way);
+    let (fps, low) = (format!("{:.1}", r.average), format!("{:.1}", r.low));
     say(
         STATUS,
-        &format!(
-            "{}: {:.1} fps {}, {:.1} in the slowest 1%.{} {}",
-            m.game.name,
-            r.average,
-            report::set_to(radeon().map(|r| r.way), m.level),
-            r.low,
-            if kept.is_err() { " (It could not be saved.)" } else { "" },
-            match radeon().map(|r| r.way) {
-                Some(Way::Setting(_)) => "To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.",
-                _ => "To compare the settings, pick it and click Find the best.",
-            }
-        ),
+        &join(&[
+            t!("{0}: {1} fps {2}, {3} in the slowest 1%.", m.game.name, fps, report::set_to(way, m.level), low).as_str(),
+            if kept.is_err() { t!("(It could not be saved.)") } else { "" },
+            match way {
+                Some(Way::Setting(_)) => t!("To compare, turn AMD's setting above, restart the PC, and measure again at the same spot."),
+                _ => t!("To compare the settings, pick it and click Find the best."),
+            },
+        ]),
     );
     fill(Some(&m.game.path));
 }
@@ -1001,10 +1128,10 @@ fn save_results() {
     };
     match save() {
         Some(()) => ask(
-            &format!("Saved on the desktop as scorpions-rebar-games.txt.\n\nPlease put it into a new issue at\n{}", report::ISSUES),
+            &t!("Saved on the desktop as scorpions-rebar-games.txt.\n\nPlease put it into a new issue at\n{0}", report::ISSUES),
             0x40,
         ),
-        None => ask("It could not be saved on the desktop. Use Copy instead.", 0x30),
+        None => ask(t!("It could not be saved on the desktop. Use Copy instead."), 0x30),
     };
 }
 
@@ -1040,7 +1167,7 @@ unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
             SetTextColor(d.hdc, if l == level { 0xff_ff_ff } else { 0x50_50_50 });
             // In the middle, both ways.
             let mut r = RECT { left: part, right: part + s(PLACE), ..whole };
-            DrawTextW(d.hdc, wide(l.name()).as_ptr(), -1, &mut r, 0x1 | 0x4 | 0x20);
+            DrawTextW(d.hdc, wide(l.said()).as_ptr(), -1, &mut r, 0x1 | 0x4 | 0x20);
         }
         SelectObject(d.hdc, before);
         if d.state & 0x10 != 0 && d.state & 0x200 == 0 {
@@ -1070,8 +1197,13 @@ unsafe fn paint(h: HWND) {
             DrawTextW(dc, wide(text).as_ptr(), -1, &mut r, 0x20 | 0x800);
             SelectObject(dc, before);
         };
-        line("Scorpion's Rebar", 14, fonts[2], 0xff_ff_ff);
-        line(concat!("Games ", env!("CARGO_PKG_VERSION"), "   -   Resizable BAR for your games, and what it does"), 48, fonts[0], 0xc0_c0_c0);
+        // In another language there is a third line.
+        let up = if lang::now() == Lang::English { 0 } else { 8 };
+        line("Scorpion's Rebar", 14 - up, fonts[2], 0xff_ff_ff);
+        line(&t!("Games {0}   -   Resizable BAR for your games, and what it does", VERSION), 48 - up, fonts[0], 0xc0_c0_c0);
+        if up != 0 {
+            line(&lang::unchecked(), 59, fonts[0], 0x70_c0_f0);
+        }
         EndPaint(h, &p);
     }
 }
@@ -1144,7 +1276,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 (UNDO, 0) => undo(),
                 (RESULTS, 0) => {
                     say(TEXT, &results().replace('\n', "\r\n"));
-                    say(COPY, "Copy");
+                    say(COPY, t!("Copy"));
                     page(true);
                     SetFocus(control(COPY));
                 }
@@ -1154,9 +1286,14 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 }
                 (COPY, 0) => {
                     let ok = copy(h, &results().replace('\n', "\r\n"));
-                    say(COPY, if ok { "Copied" } else { "Try again" });
+                    say(COPY, if ok { t!("Copied") } else { t!("Try again") });
                 }
                 (SAVE, 0) => save_results(),
+                (LANGUAGE, 1) => {
+                    if let Some(l) = LANGS.get(send(LANGUAGE, 0x147, 0, 0) as usize) {
+                        speak(*l);
+                    }
+                }
                 // From `list_procedure`.
                 (LIST, 0x100) => {
                     let i = l as usize >> 8;

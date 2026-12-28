@@ -2,7 +2,9 @@
 //! three values are set for the card in Windows' registry (ReBarUEFI's users found them). This sets
 //! them for the right card, remembers what was there, and puts that back.
 
+use crate::t;
 use crate::win::*;
+use crate::lang::join;
 use std::ffi::c_void;
 use std::ptr::null_mut;
 
@@ -75,7 +77,7 @@ pub fn card(root: isize, name: &str, id: &str, key: &str) -> Card {
         Ok(_) => State::Off,
     };
     if c.state == State::NoDriver || c.name.is_empty() {
-        c.name = "AMD card (RX 400, RX 500, RX Vega or Radeon VII)".into();
+        c.name = t!("AMD card (RX 400, RX 500, RX Vega or Radeon VII)").into();
     }
     c
 }
@@ -89,7 +91,7 @@ pub fn state(cards: &[Card]) -> Option<State> {
 pub fn names(cards: &[Card]) -> String {
     let mut names: Vec<&str> = cards.iter().map(|c| c.name.as_str()).collect();
     names.dedup();
-    names.join(" and ")
+    names.into_iter().map(String::from).reduce(|a, b| t!("{0} and {1}", a, b)).unwrap_or_default()
 }
 
 /// The driver's key of exactly this card. Never another one's: Windows notes in each key which device
@@ -97,13 +99,13 @@ pub fn names(cards: &[Card]) -> String {
 fn drivers_key(root: isize, card: &Card, write: bool) -> Result<Key, String> {
     let number = card.key.to_lowercase().strip_prefix(DISPLAY).and_then(|n| n.strip_prefix('\\')).map(str::to_string);
     if !number.is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit())) {
-        return Err("Windows has no driver key for this card.".into());
+        return Err(t!("Windows has no driver key for this card.").into());
     }
-    let key = Key::open(root, &format!("{DRIVERS}\\{}", card.key), write).map_err(|e| failed("The driver's key could not be opened", e))?;
+    let key = Key::open(root, &format!("{DRIVERS}\\{}", card.key), write).map_err(|e| failed(t!("The driver's key could not be opened"), e))?;
     let wanted = device_of(&card.id).map(|d| format!("pci\\ven_1002&dev_{d:04x}"));
     let its = key.get("MatchingDeviceId").ok().flatten().map(|v| v.text().to_lowercase()).unwrap_or_default();
     if !wanted.is_some_and(|w| its.starts_with(&w)) {
-        return Err("AMD's driver is not installed for this card.".into());
+        return Err(t!("AMD's driver is not installed for this card.").into());
     }
     Ok(key)
 }
@@ -117,7 +119,7 @@ fn saved_path(card: &Card) -> String {
 }
 
 fn failed(what: &str, code: i32) -> String {
-    format!("{what} (Windows' error {code}).")
+    t!("{0} (Windows' error {1}).", what, code)
 }
 
 type Three = [Option<Value>; 3];
@@ -125,7 +127,7 @@ type Three = [Option<Value>; 3];
 fn read(key: &Key) -> Result<Three, String> {
     let mut all = [None, None, None];
     for (v, n) in all.iter_mut().zip(NAMES) {
-        *v = key.get(n).map_err(|e| failed("The driver's values could not be read", e))?;
+        *v = key.get(n).map_err(|e| failed(t!("The driver's values could not be read"), e))?;
     }
     Ok(all)
 }
@@ -142,12 +144,12 @@ fn write(key: &Key, new: &Three, before: &Three) -> Result<(), String> {
         }
         key.flush()
     };
-    let result = put(new).map_err(|e| failed("The driver's values could not be changed", e)).and_then(|()| {
-        if read(key)? == *new { Ok(()) } else { Err("Windows did not keep the driver's values.".into()) }
+    let result = put(new).map_err(|e| failed(t!("The driver's values could not be changed"), e)).and_then(|()| {
+        if read(key)? == *new { Ok(()) } else { Err(t!("Windows did not keep the driver's values.").into()) }
     });
     result.map_err(|e| match put(before) {
-        Ok(()) => format!("{e} Everything is as it was."),
-        Err(_) => format!("{e} Putting the old values back failed as well."),
+        Ok(()) => join(&[e.as_str(), t!("Everything is as it was.")]),
+        Err(_) => join(&[e.as_str(), t!("Putting the old values back failed as well.")]),
     })
 }
 
@@ -161,7 +163,8 @@ pub fn turn_on(root: isize, card: &Card) -> Result<(), String> {
     }
     // First what was there. A 1 that was noted as something else before is this program's own, from a
     // try that was cut short.
-    let saved = Key::create(root, &saved_path(card)).map_err(|e| failed("What was there before could not be noted, so nothing was changed", e))?;
+    let unnoted = |e| failed(t!("What was there before could not be noted, so nothing was changed"), e);
+    let saved = Key::create(root, &saved_path(card)).map_err(unnoted)?;
     let note = || -> Result<(), i32> {
         for (v, n) in before.iter().zip(NAMES) {
             let absent = format!("{n}{ABSENT}");
@@ -182,7 +185,7 @@ pub fn turn_on(root: isize, card: &Card) -> Result<(), String> {
         }
         saved.flush()
     };
-    note().map_err(|e| failed("What was there before could not be noted, so nothing was changed", e))?;
+    note().map_err(unnoted)?;
     write(&key, &[on.clone(), on.clone(), on], &before)
 }
 
@@ -194,7 +197,7 @@ pub fn turn_off(root: isize, card: &Card) -> Result<(), String> {
     let mut old: Three = [None, None, None];
     if let Ok(saved) = Key::open(root, &saved_path(card), false) {
         for (v, n) in old.iter_mut().zip(NAMES) {
-            *v = saved.get(n).map_err(|e| failed("The note of what was there before could not be read", e))?;
+            *v = saved.get(n).map_err(|e| failed(t!("The note of what was there before could not be read"), e))?;
         }
     }
     write(&key, &old, &before)?;
@@ -223,31 +226,29 @@ pub fn waits_for_restart(root: isize) -> bool {
     Key::open(root, WAITS, false).is_ok()
 }
 
-/// The question before the setting is changed. `here`: "this setup", or "this program" in the games' window.
-pub fn question(names: &str, on: bool, here: &str) -> String {
+/// The question before the setting is changed, in the setup and in the games' window.
+pub fn question(names: &str, on: bool) -> String {
     if on {
-        format!(
-            "Turn on AMD's setting for the big window?\n\n{names}\n\nAMD's Windows driver does not use the big window on this card by itself. \
-             This sets three values for this card in Windows' registry, so that it does. What was there is noted, and \"Turn it off\" in {here} \
-             puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart."
+        t!(
+            "Turn on AMD's setting for the big window?\n\n{0}\n\nAMD's Windows driver does not use the big window on this card by itself. This sets three values for this card in Windows' registry, so that it does. What was there is noted, and \"Turn it off\" here puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart.",
+            names
         )
     } else {
-        format!(
-            "Turn off AMD's setting for the big window?\n\n{names}\n\nThe three values in Windows' registry go back to what they were before. \
-             It counts from the next restart."
+        t!(
+            "Turn off AMD's setting for the big window?\n\n{0}\n\nThe three values in Windows' registry go back to what they were before. It counts from the next restart.",
+            names
         )
     }
 }
 
 /// When it is done.
-pub fn done(on: bool, here: &str) -> String {
+pub fn done(on: bool) -> &'static str {
     if on {
-        format!(
-            "AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open {here} \
-             again and click \"Turn it off\"."
+        t!(
+            "AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click \"Turn it off\"."
         )
     } else {
-        "AMD's setting is off again. It counts from the next restart.".into()
+        t!("AMD's setting is off again. It counts from the next restart.")
     }
 }
 

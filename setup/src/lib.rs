@@ -3,6 +3,7 @@
 
 pub mod amd;
 pub mod disks;
+pub mod lang;
 pub mod package;
 pub mod pc;
 pub mod steps;

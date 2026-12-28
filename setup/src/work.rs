@@ -2,7 +2,9 @@
 //! program and reads it back. Partitions are made by Windows' own tool, `diskpart`.
 
 use crate::disks;
+use crate::lang::join;
 use crate::package::{File, Package};
+use crate::t;
 use crate::targets::*;
 use crate::win::*;
 use std::io::Write;
@@ -19,16 +21,16 @@ pub type Tell<'a> = &'a mut dyn FnMut(&str, u32);
 
 /// The drive letter the program is on now, or why it is not, with what has changed by then.
 pub fn run(target: &Target, package: Package, start_files: bool, rules: &Rules, tell: Tell) -> Result<char, String> {
-    tell("Checking the drive once more...", 5);
+    tell(t!("Checking the drive once more..."), 5);
     // From here to the end the number means this disk and no other.
-    let _held = disks::hold(target.disk).ok_or("The drive is gone. Nothing was done.")?;
+    let _held = disks::hold(target.disk).ok_or(t!("The drive is gone. Nothing was done."))?;
     same(target, rules)?;
 
     let letter = match target.action {
         Action::Update { letter } => letter,
         Action::Fill { letter } => letter,
         Action::Format { letter } => {
-            tell("Formatting the empty partition...", 20);
+            tell(t!("Formatting the empty partition..."), 20);
             format_empty(target, letter, rules)?;
             letter
         }
@@ -40,14 +42,14 @@ pub fn run(target: &Target, package: Package, start_files: bool, rules: &Rules, 
     fill(target.disk, letter, package, start_files, update, tell).map_err(|e| {
         let now = match target.action {
             Action::Update { .. } => return e,
-            Action::Fill { .. } => format!("{letter}: is still empty."),
-            Action::Format { .. } => format!("{letter}: is formatted now, and empty."),
-            Action::Stick { .. } => "The stick is erased by now.".to_string(),
-            Action::Create { .. } => format!("The new partition is there now: {letter}:, and empty. Pick that one to try again."),
+            Action::Fill { .. } => t!("{0}: is still empty.", letter),
+            Action::Format { .. } => t!("{0}: is formatted now, and empty.", letter),
+            Action::Stick { .. } => t!("The stick is erased by now.").to_string(),
+            Action::Create { .. } => t!("The new partition is there now: {0}:, and empty. Pick that one to try again.", letter),
         };
         format!("{e}\n\n{now}")
     })?;
-    tell("Done.", 100);
+    tell(t!("Done."), 100);
     Ok(letter)
 }
 
@@ -57,19 +59,19 @@ pub fn run(target: &Target, package: Package, start_files: bool, rules: &Rules, 
 fn format_empty(target: &Target, letter: char, rules: &Rules) -> Result<(), String> {
     let format = |how: &str| diskpart(&format!("select volume {letter}\nformat fs=fat32 quick label={LABEL}{how}\n"));
     let Err(first) = format("") else { return Ok(()) };
-    let unsure = format!("{letter}: held no files, but it may need to be formatted again now.");
+    let unsure = t!("{0}: held no files, but it may need to be formatted again now.", letter);
     if same(target, rules).is_err() {
         return Err(format!("{first}\n\n{unsure}"));
     }
     format(" override").map_err(|e| match same(target, rules) {
-        Ok(()) => format!("{e}\n\nNothing was changed. Close every window and program that shows {letter}:, then try again."),
+        Ok(()) => format!("{e}\n\n{}", t!("Nothing was changed. Close every window and program that shows {0}:, then try again.", letter)),
         Err(_) => format!("{e}\n\n{unsure}"),
     })
 }
 
 /// Erases the stick and makes its one partition.
 fn stick(target: &Target, size: u64, rules: &Rules, tell: Tell) -> Result<char, String> {
-    tell("Erasing the stick and making its partition...", 15);
+    tell(t!("Erasing the stick and making its partition..."), 15);
     let size = if size == 0 { String::new() } else { format!(" size={}", size / MB) };
     let script = format!(
         "select disk {}\nclean\nconvert mbr noerr\ncreate partition primary{size}\nformat fs=fat32 quick label={LABEL}\n",
@@ -80,15 +82,15 @@ fn stick(target: &Target, size: u64, rules: &Rules, tell: Tell) -> Result<char, 
         if let Err(first) = diskpart(&script) {
             thread::sleep(Duration::from_secs(3));
             if !disks::disks().iter().any(|d| d.number == target.disk && target.identity.same_disk(d) && (rules.stick)(d)) {
-                return Err(format!("The stick is gone. {first}"));
+                return Err(join(&[t!("The stick is gone."), &first]));
             }
             diskpart(&script)?;
         }
         lettered(target.disk, &[])
     };
     work().map_err(|e| match same(target, rules) {
-        Ok(()) => format!("{e}\n\nThe stick is as it was: nothing was erased."),
-        Err(_) => format!("{e}\n\nThe stick is probably erased by now."),
+        Ok(()) => format!("{e}\n\n{}", t!("The stick is as it was: nothing was erased.")),
+        Err(_) => format!("{e}\n\n{}", t!("The stick is probably erased by now.")),
     })
 }
 
@@ -97,28 +99,29 @@ fn create(target: &Target, shrink: Option<char>, tell: Tell) -> Result<char, Str
     let before = offsets(target.disk);
     let megabytes = NEW / MB;
     if let Some(l) = shrink {
-        tell(&format!("Taking {megabytes} MB from {l}:'s free space. This can take a few minutes..."), 10);
+        tell(&t!("Taking {0} MB from {1}:'s free space. This can take a few minutes...", megabytes, l), 10);
         // One more for the partition to start on a whole megabyte.
         diskpart(&format!("select volume {l}\nshrink desired={0} minimum={0}\n", megabytes + 1))
-            .map_err(|e| format!("{e}\n\nNo partition was made, and your files are untouched."))?;
+            .map_err(|e| format!("{e}\n\n{}", t!("No partition was made, and your files are untouched.")))?;
     }
-    tell("Making the new partition...", 40);
+    tell(t!("Making the new partition..."), 40);
     let script = format!("select disk {}\ncreate partition primary size={megabytes}\nformat fs=fat32 quick label={LABEL}\n", target.disk);
     if let Err(e) = diskpart(&script) {
         if offsets(target.disk) != before {
             return Err(format!(
-                "{e}\n\nYour files are untouched. The drive now has a new {megabytes} MB partition that is not formatted: Windows' Disk Management can format or delete it."
+                "{e}\n\n{}",
+                t!("Your files are untouched. The drive now has a new {0} MB partition that is not formatted: Windows' Disk Management can format or delete it.", megabytes)
             ));
         }
         // Nothing was made of it: give the space back.
         let note = match shrink {
-            None => "The drive is as it was before.".into(),
-            Some(l) if diskpart(&format!("select volume {l}\nextend size={}\n", megabytes + 1)).is_ok() => "The drive is as it was before.".into(),
-            Some(l) => format!("Your files are untouched, but {l}: is {megabytes} MB smaller now, and that space is unused."),
+            None => t!("The drive is as it was before.").into(),
+            Some(l) if diskpart(&format!("select volume {l}\nextend size={}\n", megabytes + 1)).is_ok() => t!("The drive is as it was before.").into(),
+            Some(l) => t!("Your files are untouched, but {0}: is {1} MB smaller now, and that space is unused.", l, megabytes),
         };
         return Err(format!("{e}\n\n{note}"));
     }
-    lettered(target.disk, &before).map_err(|e| format!("{e}\n\nYour files are untouched."))
+    lettered(target.disk, &before).map_err(|e| format!("{e}\n\n{}", t!("Your files are untouched.")))
 }
 
 /// Puts everything on the drive, which must be what it should be by now. If that fails on a drive
@@ -130,20 +133,20 @@ fn fill(disk: u32, letter: char, package: Package, start_files: bool, update: bo
         .iter()
         .find(|d| d.number == disk)
         .and_then(|d| d.parts.iter().find_map(|p| p.volume.as_ref().filter(|v| v.letter == letter)))
-        .ok_or("The drive is gone.")?;
+        .ok_or(t!("The drive is gone."))?;
     if volume.fs != "FAT32" || volume.contents != if update { Contents::Ours } else { Contents::Empty } {
-        return Err(format!("{letter}: is not the FAT32 drive it should be now. Nothing was copied."));
+        return Err(t!("{0}: is not the FAT32 drive it should be now. Nothing was copied.", letter));
     }
     let mut all = || -> Result<(), String> {
         // Windows' files first: they may bring a start program of their own, which ours replaces.
         if start_files && !has_start_files(&root) {
-            tell("Adding Windows' start files...", 60);
+            tell(t!("Adding Windows' start files..."), 60);
             bcdboot(letter)?;
             if !has_start_files(&root) {
-                return Err("Windows' tool bcdboot made no start files.".into());
+                return Err(t!("Windows' tool bcdboot made no start files.").into());
             }
         }
-        tell("Copying Scorpion's Rebar...", 80);
+        tell(t!("Copying Scorpion's Rebar..."), 80);
         copy(&root, package)
     };
     let result = all();
@@ -161,7 +164,7 @@ fn fill(disk: u32, letter: char, package: Package, start_files: bool, update: bo
 fn same(target: &Target, rules: &Rules) -> Result<(), String> {
     match targets(&disks::disks(), rules).contains(target) {
         true => Ok(()),
-        false => Err("This drive has changed since the list was made. Nothing was done: please pick it again.".into()),
+        false => Err(t!("This drive has changed since the list was made. Nothing was done: please pick it again.").into()),
     }
 }
 
@@ -184,14 +187,14 @@ pub fn copy(root: &str, package: Package) -> Result<(), String> {
     // A Linux stick has files of these names too, and needs them.
     if package == Package::Secure && !secure_before {
         if let Some(f) = Package::Plain.leftovers().find(|p| there(p)) {
-            return Err(format!("{f} is there already and belongs to another system, so nothing was copied. Please use another stick."));
+            return Err(t!("{0} is there already and belongs to another system, so nothing was copied. Please use another stick.", f));
         }
     }
     let need = package.files().iter().map(|f| f.data.len() as u64 + 64 * 1024).sum::<u64>() + MB;
     let mut free = 0;
     unsafe { GetDiskFreeSpaceExW(wide(root).as_ptr(), &mut free, std::ptr::null_mut(), std::ptr::null_mut()) };
     if free < need {
-        return Err(format!("{root} needs {} MB of free space. Nothing on it was changed.", need.div_ceil(MB)));
+        return Err(t!("{0} needs {1} MB of free space. Nothing on it was changed.", root, need.div_ceil(MB)));
     }
 
     let new = |f: &File| format!("{root}{}.new", f.path);
@@ -207,13 +210,13 @@ pub fn copy(root: &str, package: Package) -> Result<(), String> {
         };
         match good() {
             Ok(true) => Ok(()),
-            Ok(false) => Err(format!("{path} reads back wrong: the drive may be broken.")),
+            Ok(false) => Err(t!("{0} reads back wrong: the drive may be broken.", path)),
             Err(e) => Err(format!("{path}: {e}")),
         }
     });
     if let Err(e) = written {
         package.files().iter().for_each(|f| drop(fs::remove_file(new(f))));
-        return Err(format!("{e} What was there before is still there."));
+        return Err(join(&[e.as_str(), t!("What was there before is still there.")]));
     }
     // The one the PC starts comes last, when all it needs is there.
     let first = |f: &&File| !f.path.ends_with("BOOTX64.EFI");
@@ -222,9 +225,9 @@ pub fn copy(root: &str, package: Package) -> Result<(), String> {
         if let Err(e) = fs::rename(new(f), format!("{root}{}", f.path)) {
             if i == 0 {
                 files.iter().for_each(|f| drop(fs::remove_file(new(f))));
-                return Err(format!("{}: {e}. Is it open? Close it and try again. Nothing was changed.", f.path));
+                return Err(t!("{0}: {1}. Is it open? Close it and try again. Nothing was changed.", f.path, e));
             }
-            return Err(format!("{}: {e}. It may not start now: please run this setup again before you restart.", f.path));
+            return Err(t!("{0}: {1}. It may not start now: please run this setup again before you restart.", f.path, e));
         }
     }
     if secure_before {
@@ -255,7 +258,7 @@ fn lettered(disk: u32, before: &[u64]) -> Result<char, String> {
         }
         thread::sleep(Duration::from_millis(500));
     }
-    Err("The new partition is there, but Windows gave it no drive letter.".into())
+    Err(t!("The new partition is there, but Windows gave it no drive letter.").into())
 }
 
 /// Windows' own tool puts its new-way start files there. With `/s` it leaves the PC's own list of
@@ -269,7 +272,7 @@ fn bcdboot(letter: char) -> Result<(), String> {
         .map_err(|e| format!("bcdboot: {e}"))?;
     match out.status.success() {
         true => Ok(()),
-        false => Err(format!("Windows' tool bcdboot said: {}", last_lines(&console_text(&out.stdout)))),
+        false => Err(t!("Windows' tool bcdboot said: {0}", last_lines(&console_text(&out.stdout)))),
     }
 }
 
@@ -292,10 +295,10 @@ fn diskpart(script: &str) -> Result<(), String> {
     });
     drop(held);
     let _ = fs::remove_file(&path);
-    let out = out.ok_or("The script for diskpart was changed by something else.")?.map_err(|e| format!("diskpart: {e}"))?;
+    let out = out.ok_or(t!("The script for diskpart was changed by something else."))?.map_err(|e| format!("diskpart: {e}"))?;
     match out.status.success() {
         true => Ok(()),
-        false => Err(format!("Windows' tool diskpart said: {}", last_lines(&console_text(&out.stdout)))),
+        false => Err(t!("Windows' tool diskpart said: {0}", last_lines(&console_text(&out.stdout)))),
     }
 }
 

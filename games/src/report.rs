@@ -2,9 +2,11 @@
 
 use crate::amd::State as Setting;
 use crate::card::Card;
+use crate::lang::join;
 use crate::radeon::{Radeon, Sam, Way};
 use crate::store::{Run, Store};
 use crate::switch::{LEVELS, Level, State, file};
+use crate::t;
 use std::fmt::Write as _;
 
 pub const ISSUES: &str = "github.com/Wallsy19/scorpions-rebar/issues";
@@ -98,17 +100,17 @@ pub fn best(m: &Each, now: Level) -> Level {
 /// The numbers, and what follows from them.
 pub fn verdict(m: &Each, now: Level) -> String {
     let each: Vec<String> =
-        LEVELS.into_iter().filter_map(|l| m[l as usize].map(|a| format!("{} {:.0}", l.name(), a.fps))).collect();
-    let numbers = format!("{} fps.", each.join(", "));
+        LEVELS.into_iter().filter_map(|l| m[l as usize].map(|a| format!("{} {:.0}", l.said(), a.fps))).collect();
+    let numbers = t!("{0} fps.", each.join(", "));
     if count(m) < 2 {
-        return format!("{numbers} \"Find the best\" measures the others too.");
+        return join(&[numbers.as_str(), t!("\"Find the best\" measures the others too.")]);
     }
     // Where it stands now was perhaps not measured.
     let now = if m[now as usize].is_some() { now } else { LEVELS.into_iter().find(|l| m[*l as usize].is_some()).unwrap() };
     let best = best(m, now);
     let is = m[best as usize].unwrap();
     if m.iter().flatten().all(|a| gain(is, *a).abs() < NOTHING && low_gain(is, *a).abs() < SMOOTHER) {
-        return format!("{numbers} About the same.");
+        return join(&[numbers.as_str(), t!("About the same.")]);
     }
     let mut over = Vec::new();
     if let Some(off) = m[0].filter(|_| best != Level::Off) {
@@ -116,11 +118,11 @@ pub fn verdict(m: &Each, now: Level) -> String {
             over.push(format!("{:+.0}%", gain(off, is)));
         }
         if low_gain(off, is) >= SMOOTHER {
-            over.push(format!("1% lows {:+.0}%", low_gain(off, is)));
+            over.push(t!("1% lows {0}", format!("{:+.0}%", low_gain(off, is))));
         }
     }
     let over: String = over.iter().map(|o| format!(", {o}")).collect();
-    format!("{numbers} Best: {}{over}.", best.name())
+    join(&[numbers, t!("Best: {0}.", format!("{}{over}", best.said()))])
 }
 
 /// The second line of a game in the list.
@@ -130,12 +132,12 @@ pub fn detail(state: &State, runs: &[Run], path: &str, window: u64) -> String {
         return verdict(&m, state.level);
     }
     match (state.nvidia, state.level != Level::Off) {
-        (Some(true), true) => "NVIDIA has it on for this game.",
-        (Some(true), false) => "Off, although NVIDIA has it on for this game.",
-        (Some(false), true) => "NVIDIA keeps it off for this game: it may run worse.",
-        (Some(false), false) => "NVIDIA keeps it off for this game.",
-        (None, true) => "On. Not measured yet.",
-        (None, false) => "Off. NVIDIA has no setting for this game.",
+        (Some(true), true) => t!("NVIDIA has it on for this game."),
+        (Some(true), false) => t!("Off, although NVIDIA has it on for this game."),
+        (Some(false), true) => t!("NVIDIA keeps it off for this game: it may run worse."),
+        (Some(false), false) => t!("NVIDIA keeps it off for this game."),
+        (None, true) => t!("On. Not measured yet."),
+        (None, false) => t!("Off. NVIDIA has no setting for this game."),
     }
     .into()
 }
@@ -144,11 +146,15 @@ pub fn detail(state: &State, runs: &[Run], path: &str, window: u64) -> String {
 pub fn detail_amd(way: Way, now: Option<Level>, runs: &[Run], path: &str, window: u64) -> String {
     let m = measured(runs, file(path), window);
     match count(&m) {
-        0 => "Not measured yet.".into(),
+        0 => t!("Not measured yet.").into(),
         1 if way != Way::Software => {
             let (l, a) = LEVELS.into_iter().find_map(|l| m[l as usize].map(|a| (l, a))).unwrap();
-            let other = if l == Level::Off { "on" } else { "off" };
-            format!("{} {:.0} fps. Turn AMD's setting {other}, restart the PC and measure it again.", l.name(), a.fps)
+            let other = if l == Level::Off {
+                t!("Turn AMD's setting on, restart the PC and measure it again.")
+            } else {
+                t!("Turn AMD's setting off, restart the PC and measure it again.")
+            };
+            join(&[&t!("{0} fps.", format!("{} {:.0}", l.said(), a.fps)), other])
         }
         _ => verdict(&m, now.unwrap_or_default()),
     }
@@ -156,34 +162,55 @@ pub fn detail_amd(way: Way, now: Option<Level>, runs: &[Run], path: &str, window
 
 /// What a game was measured with, in a sentence.
 pub fn set_to(way: Option<Way>, level: Level) -> String {
-    let what = match way {
-        None => "set to",
-        Some(Way::Software) => "with Smart Access Memory",
-        Some(Way::Setting(_)) => "with AMD's setting",
-    };
-    format!("{what} {}", level.name())
+    match way {
+        None => t!("set to {0}", level.said()),
+        Some(Way::Software) => t!("with Smart Access Memory {0}", level.said()),
+        Some(Way::Setting(_)) => t!("with AMD's setting {0}", level.said()),
+    }
 }
 
 /// The button above the games with an AMD card, and whether it can do anything.
 pub fn button_amd(way: Way) -> (&'static str, bool) {
     match way {
-        Way::Software => ("Open AMD Software", true),
-        Way::Setting(Setting::On) => ("Turn it off for all games", true),
-        Way::Setting(Setting::Off) => ("Turn it on for all games", true),
-        Way::Setting(Setting::NoDriver) => ("Turn it on for all games", false),
+        Way::Software => (t!("Open AMD Software"), true),
+        Way::Setting(Setting::On) => (t!("Turn it off for all games"), true),
+        Way::Setting(Setting::Off) => (t!("Turn it on for all games"), true),
+        Way::Setting(Setting::NoDriver) => (t!("Turn it on for all games"), false),
     }
+}
+
+/// The room in the window for the texts that take more than one line: width and height. A test checks that
+/// they fit in every language.
+pub const ABOUT_ROOM: (i32, i32) = (740, 38);
+pub const HINT_ROOM: (i32, i32) = (740, 36);
+pub const STATUS_ROOM: (i32, i32) = (740, 70);
+
+/// The line below the games with an NVIDIA card.
+pub fn hint() -> &'static str {
+    t!(
+        "On: as NVIDIA does it, with about 1 GB of the big window. 1.5 GB and Full: with more of it. It counts from the game's next start. Some games gain, some get slower. Undo everything puts NVIDIA's settings back."
+    )
+}
+
+/// How to measure with an NVIDIA card.
+pub fn measuring() -> &'static str {
+    t!(
+        "Pick a game above and click Find the best. It measures the game with each setting, one after the other, tells you each step, and leaves it at the best: faster, or as fast and smoother. Then send us the results: they show which games gain."
+    )
 }
 
 /// The line below the games with an AMD card.
 pub fn hint_amd(way: Way) -> &'static str {
     match way {
         Way::Software => {
-            "AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, \
-             Tuning. The screen can go black for a moment. Some games gain, some get slower."
+            t!(
+                "AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, Tuning. The screen can go black for a moment. Some games gain, some get slower."
+            )
         }
         Way::Setting(_) => {
-            "AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver \
-             can undo it: then look here again."
+            t!(
+                "AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again."
+            )
         }
     }
 }
@@ -192,13 +219,14 @@ pub fn hint_amd(way: Way) -> &'static str {
 pub fn measuring_amd(way: Way) -> &'static str {
     match way {
         Way::Software => {
-            "Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, \
-             and says which is better. Then send us the results: they show which games gain."
+            t!(
+                "Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain."
+            )
         }
         Way::Setting(_) => {
-            "Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's \
-             setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us \
-             the results: they show which games gain."
+            t!(
+                "Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain."
+            )
         }
     }
 }
@@ -206,20 +234,20 @@ pub fn measuring_amd(way: Way) -> &'static str {
 /// Why it is not certain what the games have now.
 pub fn unknown_amd(r: &Radeon) -> &'static str {
     match r.sam {
-        _ if r.waits => "AMD's setting was changed. Restart the PC first: until then the driver does as before.",
-        Some(Sam::No) => "AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results.",
-        _ => "AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may.",
+        _ if r.waits => t!("AMD's setting was changed. Restart the PC first: until then the driver does as before."),
+        Some(Sam::No) => t!("AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results."),
+        _ => t!("AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may."),
     }
 }
 
 fn about_amd(r: &Radeon) -> &'static str {
     match (r.level(), r.way) {
         (None, _) => unknown_amd(r),
-        (Some(Level::Off), Way::Software) => "Smart Access Memory is OFF: no game uses it.",
-        (Some(_), Way::Software) => "Smart Access Memory is on: AMD's driver uses it for your games.",
-        (_, Way::Setting(Setting::On)) => "AMD's setting is on: its driver can use it for your games.",
-        (_, Way::Setting(Setting::Off)) => "AMD's setting is OFF: its driver leaves it unused.",
-        (_, Way::Setting(Setting::NoDriver)) => "AMD's driver is not installed.",
+        (Some(Level::Off), Way::Software) => t!("Smart Access Memory is OFF: no game uses it."),
+        (Some(_), Way::Software) => t!("Smart Access Memory is on: AMD's driver uses it for your games."),
+        (_, Way::Setting(Setting::On)) => t!("AMD's setting is on: its driver can use it for your games."),
+        (_, Way::Setting(Setting::Off)) => t!("AMD's setting is OFF: its driver leaves it unused."),
+        (_, Way::Setting(Setting::NoDriver)) => t!("AMD's driver is not installed."),
     }
 }
 
@@ -230,22 +258,23 @@ pub fn size(mb: u64) -> String {
 /// The first lines of the window.
 pub fn about(card: Option<&Card>) -> String {
     let Some(c) = card else {
-        return "No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.".into();
+        return t!("No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.").into();
     };
     if c.window > SMALL {
-        let amd = c.amd.map(|r| format!(" {}", about_amd(&r))).unwrap_or_default();
-        format!("{}: the big window is open, {} (256 MB without it).{amd}", c.name, size(c.window))
+        let open = t!("{0}: the big window is open, {1} (256 MB without it).", c.name, size(c.window));
+        join(&[open.as_str(), c.amd.map_or("", |r| about_amd(&r))])
     } else {
-        let rest = if c.amd.is_some() { "no game can use it" } else { "the switches do nothing" };
-        format!(
-            "{}: the big window is NOT open, it is {}. Start the PC through Scorpion's Rebar first: until then {rest}.",
-            c.name,
-            size(c.window)
-        )
+        let closed = t!("{0}: the big window is NOT open, it is {1}.", c.name, size(c.window));
+        let rest = if c.amd.is_some() {
+            t!("Start the PC through Scorpion's Rebar first: until then no game can use it.")
+        } else {
+            t!("Start the PC through Scorpion's Rebar first: until then the switches do nothing.")
+        };
+        join(&[closed.as_str(), rest])
     }
 }
 
-/// What people can send. Only games that were measured are named; no folders, no names of people.
+/// What people can send. In English, whatever the window speaks: it is read here, and compared. Only games that were measured are named; no folders, no names of people.
 pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &Store, switched: &[(String, String, State)]) -> String {
     let mut t = format!("SCORPION'S REBAR GAMES {version}: RESULTS\n\n");
     match card {

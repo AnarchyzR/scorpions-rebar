@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md)
 
-> Esta é uma versão curta. A [página em inglês](../README.md) tem tudo e é sempre a mais atual. O programa está em inglês, por isso os botões aparecem aqui com o nome em inglês.
+> Esta é uma versão curta. A [página em inglês](../README.md) tem tudo e é sempre a mais atual. A partir da versão 1.8.0, o instalador e o programa Games seguem o idioma do Windows; na lista no canto superior direito você pode escolher outro. A tela do próprio pendrive está em inglês.
 
 **Você fala português? Ajude a gente!** Nenhum falante nativo revisou esta página ainda, então não podemos garantir que tudo esteja certo. Se quiser, [ajude a corrigir](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): basta mandar a frase errada e como você diria. Não precisa saber programar.
 
@@ -40,7 +40,7 @@ Você tem uma RTX 30 ou mais nova, ou uma AMD, e sua BIOS tem a opção Resizabl
 ## Como usar
 
 1. Baixe `Scorpions-Rebar-<version>-Setup.exe` em [Releases](https://github.com/Wallsy19/scorpions-rebar/releases/latest) e abra-o (Windows 10 e 11). O instalador não tem um certificado pago, então o Windows pode mostrar *O Windows protegeu o computador*: clique em *Mais informações* e depois em *Executar assim mesmo*.
-2. Escolha seu pendrive e clique em **Make it**. O instalador escolhe a versão certa conforme o Secure Boot esteja ativado ou não, e diz o que fazer depois. Com uma RX 400, RX 500, RX Vega ou Radeon VII, ele também pergunta se deve ativar o ajuste de que o driver da AMD precisa: clique em *Sim*.
+2. Escolha seu pendrive e clique em **Criar**. O instalador escolhe a versão certa conforme o Secure Boot esteja ativado ou não, e diz o que fazer depois. Com uma RX 400, RX 500, RX Vega ou Radeon VII, ele também pergunta se deve ativar o ajuste de que o driver da AMD precisa: clique em *Sim*.
 3. Reinicie, abra o menu de boot (F12 na Gigabyte, F8 na ASUS, F11 na MSI e na ASRock) e escolha a linha `UEFI:` do pendrive.
 4. Aperte uma tecla:
 
@@ -51,7 +51,7 @@ Você tem uma RTX 30 ou mais nova, ou uma AMD, e sua BIOS tem a opção Resizabl
    | **R** | Só cria um relatório; não muda nada |
 
 5. A tela pode ficar preta por um ou dois minutos. Se nada aparecer depois de 5 minutos, segure o botão de ligar, tire o pendrive e ligue o PC como sempre.
-6. No Windows, abra `Scorpions-Rebar-Games.exe` no pendrive. Com uma placa NVIDIA, clique em **Turn on for all my games**: sem isso, o driver da NVIDIA não usa a janela grande na maioria dos jogos. Com uma placa AMD, ele mostra se o driver da AMD usa a janela.
+6. No Windows, abra `Scorpions-Rebar-Games.exe` no pendrive. Com uma placa NVIDIA, clique em **Ativar para todos os meus jogos**: sem isso, o driver da NVIDIA não usa a janela grande na maioria dos jogos. Com uma placa AMD, ele mostra se o driver da AMD usa a janela.
 
 **Está ativado?** No *GPU-Z*, abra *Advanced* e escolha *Resizable BAR*: veja o tamanho da janela. Sem o programa são 256 MB. O que vale é o tamanho: nas GTX 16 e RTX 20, o aplicativo da NVIDIA sempre diz que não, e isso é normal.
 
@@ -74,7 +74,7 @@ Só na primeira vez você precisa aprovar a chave deste projeto. As telas azuis 
 
 ## O que esperar
 
-Não espere milagres: alguns jogos ficam mais rápidos, outros ficam iguais e outros ficam mais lentos. **Find the best**, no programa Games, mede um jogo com ajustes diferentes e diz qual é o melhor.
+Não espere milagres: alguns jogos ficam mais rápidos, outros ficam iguais e outros ficam mais lentos. **Achar o melhor**, no programa Games, mede um jogo com ajustes diferentes e diz qual é o melhor.
 
 O programa do pendrive não lê nem altera os arquivos ou a memória de nenhum jogo, e não instala drivers.
 

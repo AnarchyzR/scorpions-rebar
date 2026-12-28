@@ -1,6 +1,9 @@
 //! Where the program may go. These are the rules that keep people's files safe, kept apart from
 //! Windows so that every one of them is tested: what is not on this list cannot be picked.
 
+use crate::lang::join;
+use crate::t;
+
 pub const MB: u64 = 1 << 20;
 pub const GB: u64 = 1 << 30;
 
@@ -218,7 +221,7 @@ fn named(v: &Volume) -> String {
 /// "Photos, notes.txt and 12 more".
 pub fn listed(names: &[String], more: usize) -> String {
     let all = names.join(", ");
-    if more == 0 { all } else { format!("{all} and {more} more") }
+    if more == 0 { all } else { t!("{0} and {1} more", all, more) }
 }
 
 /// Everything the program may be put on. The partition Windows runs from is always in use: it is
@@ -246,10 +249,13 @@ pub fn targets(disks: &[Disk], rules: &Rules) -> Vec<Target> {
         // Partitions with a letter, on either kind.
         for p in d.parts.iter().filter(|p| p.kind == Kind::Data && p.size >= SMALLEST) {
             let Some(v) = &p.volume else { continue };
-            let what = if stick { "USB stick" } else { "partition" };
-            let title = format!("{} {what}, {}, on {}", named(v), size(p.size), d.name);
+            let title = if stick {
+                t!("{0} USB stick, {1}, on {2}", named(v), size(p.size), d.name)
+            } else {
+                t!("{0} partition, {1}, on {2}", named(v), size(p.size), d.name)
+            };
             if v.contents == Contents::Ours && v.fs == "FAT32" {
-                let detail = "Scorpion's Rebar is on it already: only its files are replaced, nothing is erased.".into();
+                let detail = t!("Scorpion's Rebar is on it already: only its files are replaced, nothing is erased.").into();
                 updates.push(target(Action::Update { letter: v.letter }, Watch::Only(v.letter), title, detail));
                 continue;
             }
@@ -258,10 +264,10 @@ pub fn targets(disks: &[Disk], rules: &Rules) -> Vec<Target> {
                 continue;
             }
             if v.fs == "FAT32" {
-                let detail = "Empty. The files are copied onto it; nothing is erased.".into();
+                let detail = t!("Empty. The files are copied onto it; nothing is erased.").into();
                 empties.push(target(Action::Fill { letter: v.letter }, Watch::Only(v.letter), title, detail));
             } else if p.size <= FAT32_MAX && !v.fs.is_empty() {
-                let detail = format!("Empty. Formatted as FAT32 first (it is {} now).", v.fs);
+                let detail = t!("Empty. Formatted as FAT32 first (it is {0} now).", v.fs);
                 empties.push(target(Action::Format { letter: v.letter }, Watch::Only(v.letter), title, detail));
             }
         }
@@ -272,10 +278,10 @@ pub fn targets(disks: &[Disk], rules: &Rules) -> Vec<Target> {
             }
             let letters: Vec<String> = d.parts.iter().filter_map(|p| p.volume.as_ref()).map(named).collect();
             let title = match letters.is_empty() {
-                true => format!("USB stick {}, {}", d.name, size(d.size)),
-                false => format!("{} USB stick {}, {}", letters.join(" "), d.name, size(d.size)),
+                true => t!("USB stick {0}, {1}", d.name, size(d.size)),
+                false => t!("{0} USB stick {1}, {2}", letters.join(" "), d.name, size(d.size)),
             };
-            let detail = format!("The whole stick is ERASED. {}", on_it(d));
+            let detail = join(&[t!("The whole stick is ERASED."), &on_it(d)]);
             // One partition, whatever the stick had: some sticks come with several.
             let size = if d.size > FAT32_MAX { FAT32_MAX - 64 * MB } else { 0 };
             sticks.push(target(Action::Stick { size }, Watch::Everything, title, detail));
@@ -290,9 +296,9 @@ pub fn targets(disks: &[Disk], rules: &Rules) -> Vec<Target> {
         if matches!(d.style, Style::Mbr(_)) && d.parts.iter().filter(|p| !p.logical).count() >= 4 {
             continue;
         }
-        let title = format!("Make a new {} partition on {}", size(NEW), d.name);
+        let title = t!("Make a new {0} partition on {1}", size(NEW), d.name);
         if gap(d) >= NEW + 2 * MB {
-            let detail = "From space on this drive that no partition uses. No file is touched.".into();
+            let detail = t!("From space on this drive that no partition uses. No file is touched.").into();
             news.push(target(Action::Create { shrink: None }, Watch::Layout, title, detail));
             continue;
         }
@@ -304,7 +310,7 @@ pub fn targets(disks: &[Disk], rules: &Rules) -> Vec<Target> {
             .filter(|v| v.fs == "NTFS" && v.encrypted == Some(false) && !v.asleep && v.free >= NEW + KEEP_FREE)
             .max_by_key(|v| v.free);
         if let Some(v) = giver {
-            let detail = format!("{} gives {} of its free space and keeps all its files.", named(v), size(NEW));
+            let detail = t!("{0} gives {1} of its free space and keeps all its files.", named(v), size(NEW));
             news.push(target(Action::Create { shrink: Some(v.letter) }, Watch::Layout, title, detail));
         }
     }
@@ -327,16 +333,16 @@ fn on_it(d: &Disk) -> String {
         }
     }
     if d.parts.is_empty() {
-        return "Windows sees nothing on it: it is blank, or holds something Windows cannot read.".into();
+        return t!("Windows sees nothing on it: it is blank, or holds something Windows cannot read.").into();
     }
     let strange = d.parts.iter().any(|p| match &p.volume {
         None => p.kind != Kind::Extended,
         Some(v) => v.contents == Contents::Unreadable,
     });
     match (names.is_empty(), strange) {
-        (false, false) => format!("On it now: {}", listed(&names, rest)),
-        (false, true) => format!("On it now: {}, and a part that Windows cannot read", listed(&names, rest)),
-        (true, true) => "It holds something that Windows cannot read.".into(),
-        (true, false) => "It is empty now.".into(),
+        (false, false) => t!("On it now: {0}", listed(&names, rest)),
+        (false, true) => t!("On it now: {0}, and a part that Windows cannot read", listed(&names, rest)),
+        (true, true) => t!("It holds something that Windows cannot read.").into(),
+        (true, false) => t!("It is empty now.").into(),
     }
 }

@@ -5,10 +5,12 @@ use crate::card::{Card, pick};
 use crate::find::{attribute, choose, gaming_root, is_helper, tidy, values};
 use crate::fps::rate;
 use crate::guide::Guide;
+use crate::lang::{self, LANGS, Lang};
 use crate::radeon::{Radeon, Sam, Way, is_card};
-use crate::report::{about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
+use crate::report::{self, about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
 use crate::store::{Before, Change, Game, Run, Store};
 use crate::switch::*;
+use crate::win::{font, room};
 use std::collections::BTreeMap;
 
 /// The settings as they are on the disk, and the session's own copy until `save`.
@@ -356,6 +358,7 @@ fn the_notes_survive_and_a_spoiled_line_does_no_harm() {
         runs: vec![Run { game: "A game".into(), ..run("y.exe", Level::Full, 8192, 61.5) }, Run { game: "B".into(), series: "77".into(), ..run("z.exe", Level::More, 8192, 9.0) }],
         switched: vec![("y.exe".into(), 133_000_000_000_000_000)],
         trying: Some((Game { name: "T".into(), path: r"E:\t.exe".into() }, Level::On)),
+        language: "es".into(),
     };
     assert_eq!(Store::parse(&s.text()), s);
     let spoiled = format!("{}change\trun\ngame\t\nrun\ta\tb\tmaybe\t1\t1\t1\t1\t1\nrun\ta\tb\ton\tx\ty\tz\t1\t2\nswitched\ta\tb\nchange\tX\t1\tzz\tf=é\tf=\n\u{0}\u{1}", s.text());
@@ -698,7 +701,102 @@ fn the_older_amd_cards_setting_is_turned_here_too() {
     // A newer card has no such setting, and waits for nothing.
     assert_eq!((Radeon::read(root, 0x73df, &[]).way, Radeon::read(root, 0x73df, &[]).waits), (Way::Software, false));
     for on in [true, false] {
-        assert!(amd::question("X", on, "this program").contains("next restart") && !amd::question("X", on, "this program").contains("setup"));
-        assert!(!amd::done(on, "this program").contains("setup"));
+        assert!(amd::question("X", on).contains("next restart") && !amd::question("X", on).contains("setup"));
+        assert!(!amd::done(on).contains("setup"));
     }
+}
+
+// The languages.
+
+/// What people send stays in English, whatever the window speaks: it is read and compared here.
+#[test]
+fn the_results_are_in_english_in_every_language() {
+    let radeon = Radeon { way: Way::Setting(Setting::On), sam: Some(Sam::Off), waits: true };
+    let state = State { profile: Some("X".into()), level: Level::On, nvidia: Some(false) };
+    let store = Store { runs: vec![run("y.exe", Level::Off, 8192, 50.0), run("y.exe", Level::Full, 8192, 55.0)], ..Store::default() };
+    let cards = [None, Some(amd_card("1002:67df", 8192, 8192, radeon)), Some(Card { amd: None, ..amd_card("10de:1e89", 8192, 256, radeon) })];
+    let text = || cards.each_ref().map(|c| log("1.8.0", c.as_ref(), &[], &store, &[("G".into(), "y.exe".into(), state.clone())]));
+    let english = text();
+    for l in LANGS {
+        lang::set(l);
+        assert_eq!(text(), english, "{}", l.code());
+        // The notes too: another language must find them again.
+        assert_eq!(Store::parse(&store.text()).text(), store.text());
+        assert_eq!(verdict(&measured(&store.runs, "y.exe", 8192), Level::Off).contains("Off 50"), l == Lang::English, "{}", l.code());
+    }
+}
+
+/// Every text has the room it needs in the window.
+#[test]
+fn the_texts_fit_the_window() {
+    let mut wrong = Vec::new();
+    for l in LANGS {
+        lang::set(l);
+        let (plain, bold) = (font(13, 400, l.font()), font(15, 600, l.font()));
+        let more = lang::more();
+        let mut fits = |what: &str, text: &str, (w, h): (i32, i32)| {
+            let needs = room(plain, text, Some(w)).1;
+            if needs > h + more {
+                wrong.push(format!("{} {what}: {needs} of {}: {text}", l.code(), h + more));
+            }
+        };
+        let ways = [Way::Software, Way::Setting(Setting::On), Way::Setting(Setting::Off), Way::Setting(Setting::NoDriver)];
+        let mut amds = vec![None];
+        for way in ways {
+            for sam in [None, Some(Sam::On), Some(Sam::Off), Some(Sam::No)] {
+                amds.extend([false, true].map(|waits| Some(Radeon { way, sam, waits })));
+            }
+        }
+        fits("about", &about(None), report::ABOUT_ROOM);
+        for amd in amds {
+            for window in [256, 16384] {
+                let c = Card { name: "NVIDIA GeForce RTX 2080 Super".into(), id: String::new(), memory: 8192, window, driver: String::new(), amd };
+                fits("about", &about(Some(&c)), report::ABOUT_ROOM);
+            }
+        }
+        fits("hint", report::hint(), report::HINT_ROOM);
+        for way in ways {
+            fits("hint", hint_amd(way), report::HINT_ROOM);
+        }
+        // Everything else that is not in a box of its own can stand beside "Find the best".
+        let name = "A Game With a Long Name: Part 2";
+        for (en, text) in l.texts().iter().filter(|t| !t.0.contains('\n')) {
+            fits(en, &lang::fill(text, &[&name, &name, &name]), report::STATUS_ROOM);
+        }
+        fits("measuring", report::measuring(), report::STATUS_ROOM);
+        for (amd, start) in [(false, Level::Off), (false, Level::Full), (true, Level::Off), (true, Level::On)] {
+            let mut g = Guide::new(Game { name: name.into(), path: "a.exe".into() }, start, "1".into(), amd);
+            loop {
+                fits("guide", &g.text(), report::STATUS_ROOM);
+                fits("stopped", &g.stopped(lang::text("Stopped."), None), report::STATUS_ROOM);
+                let Some(next) = g.next() else { break };
+                g.note(next, 100.0 + 10.0 * next as u8 as f64, 100.0 + 30.0 * next as u8 as f64);
+            }
+        }
+        let t = lang::text;
+        let mut row = |what: &str, needs: i32, has: i32| {
+            if needs > has {
+                wrong.push(format!("{} {what}: {needs} of {has}", l.code()));
+            }
+        };
+        let button = |text: &str, least: i32| least.max(room(plain, text, None).0 + 23);
+        for level in LEVELS {
+            row("switch", room(plain, level.said(), None).0, 50 - 4);
+        }
+        for all in [t("Turn on for all my games"), button_amd(ways[0]).0, button_amd(ways[1]).0, button_amd(ways[2]).0] {
+            row("games", room(bold, t("2.  Your games"), None).0 + 20 + button(all, 180) + button(t("Add a game..."), 110), 740);
+        }
+        row("best", room(bold, t("3.  What is best?"), None).0 + 10 + button(t("Find the best"), 110), 740);
+        row("buttons", button(t("Undo everything"), 130) + 10 + button(t("Results to send..."), 140) + 10 + button(t("Close"), 100), 740);
+        row("results", button(t("Try again"), 100) + 10 + button(t("Save on the desktop"), 160) + 10 + button(t("Back"), 100), 740);
+        row("head", room(bold, t("Results to send"), None).0, 740);
+        row("title", room(plain, &lang::fill(t("Games {0}   -   Resizable BAR for your games, and what it does"), &[&"1.10.0"]), None).0, 780 - 98 - 4);
+        if l != Lang::English {
+            row("unchecked", room(plain, &lang::unchecked(), None).0, 780 - 98 - 4);
+        }
+        // The line of a game with everything in it, beside its switch.
+        let each = [152.0, 167.2, 175.1, 187.0].map(|fps| Some(report::Average { fps, low: fps * 0.7, runs: 1 }));
+        row("game", room(plain, &verdict(&each, Level::Off), None).0, 740 - 21 - 8 - 200 - 24);
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

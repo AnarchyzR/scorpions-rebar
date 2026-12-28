@@ -1,5 +1,6 @@
 //! Reads the PC's drives, their partitions and what is on them. Nothing here writes.
 
+use crate::t;
 use crate::targets::*;
 use crate::win::*;
 
@@ -158,7 +159,7 @@ pub fn contents(root: &str) -> Contents {
         if name.eq_ignore_ascii_case("$RECYCLE.BIN") {
             match deleted_files(&e.path()) {
                 Some(false) => continue,
-                Some(true) => names.push("deleted files in the Recycle Bin".into()),
+                Some(true) => names.push(t!("deleted files in the Recycle Bin").into()),
                 None => return Contents::Unreadable,
             }
             continue;
@@ -284,7 +285,7 @@ fn disk(number: u32, places: &[Place], in_use: &[char]) -> Option<Disk> {
     let name = [text_at(&device, 12), text_at(&device, 16)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
     Some(Disk {
         number,
-        name: if name.is_empty() { format!("disk {number}") } else { name },
+        name: if name.is_empty() { t!("disk {0}", number) } else { name },
         serial: text_at(&device, 24),
         bus: match u32_at(&device, 28) {
             7 => Bus::Usb,

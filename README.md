@@ -6,6 +6,10 @@ The pages in other languages are short versions, and **no native speaker has che
 be sure that everything in them is right. Do you speak one of these languages? If you like,
 [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
+From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
+They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
+the reports stay in English.
+
 One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS cannot, **with nothing
 flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
 then starts Windows or Linux.

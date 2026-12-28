@@ -66,6 +66,8 @@ pub struct Store {
     /// "Find the best" is trying this game, which had this level before: goes back to it if the PC
     /// or this program stops in the middle.
     pub trying: Option<(Game, Level)>,
+    /// The language the person picked, by its code. Empty: the one of Windows.
+    pub language: String,
 }
 
 fn word(level: Level) -> String {
@@ -117,6 +119,9 @@ impl Store {
         if let Some((g, l)) = &self.trying {
             writeln!(t, "trying\t{}\t{}\t{}", one(&g.name), one(&g.path), word(*l)).unwrap();
         }
+        if !self.language.is_empty() {
+            writeln!(t, "language\t{}", one(&self.language)).unwrap();
+        }
         t
     }
 
@@ -156,6 +161,7 @@ impl Store {
                         s.switched.push((profile.into(), at));
                     }
                 }
+                ["language", code] => s.language = code.into(),
                 ["trying", name, path, level] => {
                     s.trying = level_of(level).map(|l| (Game { name: name.into(), path: path.into() }, l));
                 }

@@ -1,13 +1,13 @@
 name: Help with a language
-description: You speak Chinese, Spanish, Portuguese, Russian, Turkish or another language? Help us correct our pages
+description: You speak Chinese, Spanish, Portuguese, Russian, Turkish or another language? Help us correct our pages and programs
 title: "[language] "
 labels: ["documentation"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you! No native speaker has checked our pages in other languages yet, so every correction helps, also a single word. You can write in your own language.
-        What you send may be used on the project's pages, under the project's licence.
+        Thank you! No native speaker has checked our pages and programs in other languages yet, so every correction helps, also a single word. You can write in your own language.
+        What you send may be used on the project's pages and in its programs, under the project's licence.
   - type: dropdown
     id: language
     attributes:
@@ -25,7 +25,7 @@ body:
     id: wrong
     attributes:
       label: What is wrong, or sounds odd?
-      description: Copy the sentence from the page. All of it is fine? Tell us that too.
+      description: Copy the sentence from the page, or from the window of the Setup or the Games program; a screenshot is fine too. All of it is fine? Tell us that too.
     validations:
       required: true
   - type: textarea

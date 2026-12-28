@@ -285,7 +285,7 @@ fn radeon(device: u16) -> Option<Family> {
         0x7310..=0x731f => ("Navi 10 (RX 5700, 5700 XT, 5600 XT)", Navi),
         0x7340..=0x734f => ("Navi 14 (RX 5500, 5500 XT)", Navi),
         0x73a0..=0x73bf => ("Navi 21 (RX 6800, 6800 XT, 6900 XT, 6950 XT)", Navi),
-        0x73c0..=0x73df => ("Navi 22 (RX 6700, 6700 XT, 6750 XT)", Navi),
+        0x73c0..=0x73df => ("Navi 22 (RX 6700, 6700 XT, 6750 XT, 6750 GRE)", Navi),
         0x73f0 | 0x7480..=0x749f => ("Navi 33 (RX 7600, 7600 XT)", Navi),
         0x73e0..=0x73ff => ("Navi 23 (RX 6600, 6600 XT, 6650 XT)", Navi),
         0x7420..=0x743f => ("Navi 24 (RX 6400, 6500 XT)", Navi),

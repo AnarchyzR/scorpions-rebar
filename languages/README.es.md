@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md)
 
-> Esta es una versión corta. La [página en inglés](../README.md) lo tiene todo y siempre es la más actual. El programa está en inglés, por eso los botones aparecen aquí con su nombre en inglés.
+> Esta es una versión corta. La [página en inglés](../README.md) lo tiene todo y siempre es la más actual. Desde la versión 1.8.0, el instalador y el programa Games siguen el idioma de Windows; con la lista de arriba a la derecha puedes elegir otro. La pantalla de la propia memoria USB está en inglés.
 
 **¿Hablas español? ¡Ayúdanos!** Ningún hablante nativo ha revisado todavía esta página, así que no podemos asegurar que todo esté bien. Si quieres, [ayúdanos a corregirla](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): basta con enviar la frase que está mal y cómo la dirías tú. No hace falta saber programar.
 
@@ -40,7 +40,7 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 ## Cómo se usa
 
 1. Descarga `Scorpions-Rebar-<version>-Setup.exe` desde [Releases](https://github.com/Wallsy19/scorpions-rebar/releases/latest) y ábrelo (Windows 10 y 11). El instalador no tiene un certificado de pago, así que Windows puede mostrar un aviso como *Windows protegió su PC*: haz clic en *Más información* y luego en *Ejecutar de todas formas*.
-2. Elige tu memoria USB y haz clic en **Make it**. El instalador elige la versión adecuada según tengas Secure Boot activado o no, y te dice qué hacer después. Con una RX 400, RX 500, RX Vega o Radeon VII también pregunta si debe activar el ajuste que necesita el controlador de AMD: haz clic en *Sí*.
+2. Elige tu memoria USB y haz clic en **Crear**. El instalador elige la versión adecuada según tengas Secure Boot activado o no, y te dice qué hacer después. Con una RX 400, RX 500, RX Vega o Radeon VII también pregunta si debe activar el ajuste que necesita el controlador de AMD: haz clic en *Sí*.
 3. Reinicia, abre el menú de arranque (F12 en Gigabyte, F8 en ASUS, F11 en MSI y ASRock) y elige la línea `UEFI:` de la memoria USB.
 4. Pulsa una tecla:
 
@@ -51,7 +51,7 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
    | **R** | Solo crea un informe; no cambia nada |
 
 5. La pantalla puede quedarse negra uno o dos minutos. Si no aparece nada después de 5 minutos, mantén pulsado el botón de encendido, saca la memoria USB y enciende el PC como siempre.
-6. En Windows, abre `Scorpions-Rebar-Games.exe` en la memoria USB. Con una tarjeta NVIDIA, haz clic en **Turn on for all my games**: si no, el controlador de NVIDIA no usa la ventana grande en la mayoría de los juegos. Con una tarjeta AMD, te muestra si el controlador de AMD la usa.
+6. En Windows, abre `Scorpions-Rebar-Games.exe` en la memoria USB. Con una tarjeta NVIDIA, haz clic en **Activar para todos mis juegos**: si no, el controlador de NVIDIA no usa la ventana grande en la mayoría de los juegos. Con una tarjeta AMD, te muestra si el controlador de AMD la usa.
 
 **¿Está activado?** En *GPU-Z*, abre *Advanced* y elige *Resizable BAR*: mira el tamaño de la ventana. Sin el programa son 256 MB. Lo que cuenta es el tamaño: en las GTX 16 y RTX 20, la aplicación de NVIDIA siempre dice que no, y es normal.
 
@@ -74,7 +74,7 @@ Solo la primera vez tienes que aprobar la clave de este proyecto. Las pantallas 
 
 ## Qué puedes esperar
 
-No esperes milagros: algunos juegos van más rápido, otros igual y otros más lentos. **Find the best**, en el programa Games, mide un juego con distintos ajustes y te dice cuál es el mejor.
+No esperes milagros: algunos juegos van más rápido, otros igual y otros más lentos. **Buscar el mejor**, en el programa Games, mide un juego con distintos ajustes y te dice cuál es el mejor.
 
 El programa de la memoria USB no lee ni modifica los archivos ni la memoria de ningún juego, y no instala controladores.
 

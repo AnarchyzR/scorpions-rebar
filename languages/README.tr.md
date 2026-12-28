@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · **Türkçe**
 
-> Bu kısa bir sürümdür. [İngilizce sayfada](../README.md) her şey vardır ve en güncel olan odur. Programın kendisi İngilizcedir, bu yüzden düğme adları burada ekranda gördüğünüz gibi yazılmıştır.
+> Bu kısa bir sürümdür. [İngilizce sayfada](../README.md) her şey vardır ve en güncel olan odur. 1.8.0 sürümünden itibaren kurulum programı ve Games programı Windows'un dilini kullanır; sağ üstteki listeden başka bir dil seçebilirsiniz. USB belleğin kendi ekranı İngilizcedir.
 
 **Türkçe biliyor musunuz? Bize yardım edin!** Bu sayfayı henüz ana dili Türkçe olan biri kontrol etmedi, bu yüzden her şeyin doğru olduğundan emin olamıyoruz. İsterseniz [düzeltmemize yardım edin](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): yanlış cümleyi ve sizin önerinizi göndermeniz yeterli. Programlama bilmeniz gerekmez.
 
@@ -40,7 +40,7 @@ RTX 30 veya daha yeni bir kartınız ya da AMD kartınız varsa ve BIOS'unuzda R
 ## Nasıl kullanılır?
 
 1. [Releases](https://github.com/Wallsy19/scorpions-rebar/releases/latest) sayfasından `Scorpions-Rebar-<version>-Setup.exe` dosyasını indirip açın (Windows 10 ve 11). Programın ücretli bir sertifikası olmadığı için Windows *Windows bilgisayarınızı korudu* gibi bir uyarı gösterebilir: *Ek bilgi*, ardından *Yine de çalıştır* seçeneğine tıklayın.
-2. USB belleğinizi seçin ve **Make it** düğmesine tıklayın. Program, Secure Boot'un açık veya kapalı olmasına göre doğru sürümü kendisi seçer ve sonra ne yapacağınızı söyler. RX 400, RX 500, RX Vega veya Radeon VII kartlarda AMD sürücüsünün ihtiyaç duyduğu ayarı açıp açmayacağını da sorar: *Evet* deyin.
+2. USB belleğinizi seçin ve **Oluştur** düğmesine tıklayın. Program, Secure Boot'un açık veya kapalı olmasına göre doğru sürümü kendisi seçer ve sonra ne yapacağınızı söyler. RX 400, RX 500, RX Vega veya Radeon VII kartlarda AMD sürücüsünün ihtiyaç duyduğu ayarı açıp açmayacağını da sorar: *Evet* deyin.
 3. Bilgisayarı yeniden başlatın, önyükleme menüsünü açın (Gigabyte'ta F12, ASUS'ta F8, MSI ve ASRock'ta F11) ve USB belleğin `UEFI:` satırını seçin.
 4. Bir tuşa basın:
 
@@ -51,7 +51,7 @@ RTX 30 veya daha yeni bir kartınız ya da AMD kartınız varsa ve BIOS'unuzda R
    | **R** | Yalnızca bir rapor oluşturur, hiçbir şeyi değiştirmez |
 
 5. Ekran bir iki dakika karanlık kalabilir. 5 dakika sonra hâlâ görüntü yoksa güç düğmesini basılı tutun, USB belleği çıkarın ve bilgisayarı her zamanki gibi açın.
-6. Windows'ta USB bellekteki `Scorpions-Rebar-Games.exe` dosyasını açın. NVIDIA kartınız varsa **Turn on for all my games** düğmesine tıklayın: yoksa NVIDIA sürücüsü oyunların çoğunda büyük pencereyi kullanmaz. AMD kartınız varsa program, AMD sürücüsünün pencereyi kullanıp kullanmadığını gösterir.
+6. Windows'ta USB bellekteki `Scorpions-Rebar-Games.exe` dosyasını açın. NVIDIA kartınız varsa **Bütün oyunlarım için aç** düğmesine tıklayın: yoksa NVIDIA sürücüsü oyunların çoğunda büyük pencereyi kullanmaz. AMD kartınız varsa program, AMD sürücüsünün pencereyi kullanıp kullanmadığını gösterir.
 
 **Açık mı?** *GPU-Z* programında *Advanced* sayfasını açıp *Resizable BAR* seçin ve pencerenin boyutuna bakın. Program olmadan 256 MB'tır. Önemli olan boyuttur: GTX 16 ve RTX 20 kartlarda NVIDIA uygulaması her zaman "hayır" der, bu normaldir.
 
@@ -74,7 +74,7 @@ Yalnızca ilk seferde bu projenin anahtarını onaylamanız gerekir. Mavi ekranl
 
 ## Ne beklemelisiniz?
 
-Mucize beklemeyin: bazı oyunlar hızlanır, bazıları değişmez, bazıları yavaşlar. Games programındaki **Find the best** düğmesi bir oyunu farklı ayarlarla ölçer ve hangisinin en iyi olduğunu söyler.
+Mucize beklemeyin: bazı oyunlar hızlanır, bazıları değişmez, bazıları yavaşlar. Games programındaki **En iyisini bul** düğmesi bir oyunu farklı ayarlarla ölçer ve hangisinin en iyi olduğunu söyler.
 
 USB bellekteki program hiçbir oyunun dosyalarını veya belleğini okumaz ya da değiştirmez ve sürücü kurmaz.
 

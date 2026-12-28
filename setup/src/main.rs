@@ -3,11 +3,12 @@
 
 #![windows_subsystem = "windows"]
 
+use setup::lang::{self, LANGS, Lang};
 use setup::package::Package;
 use setup::pc::Pc;
 use setup::targets::{Action, RULES, Target, targets};
 use setup::win::*;
-use setup::{amd, disks, steps, work};
+use setup::{amd, disks, steps, t, work};
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
 
@@ -51,14 +52,12 @@ const HEAD3: usize = 22;
 const TEXT: usize = 23;
 const AMD: usize = 24;
 const SWITCH: usize = 25;
+const LANGUAGE: usize = 30;
 
 const WIDTH: i32 = 620;
 const HEIGHT: i32 = 560;
 const BAND: i32 = 84;
 const ROW: i32 = 46;
-
-const HINT_TEXT: &str = "Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, \
-    the one Windows runs from, and USB hard drives.";
 
 struct Found {
     pc: Pc,
@@ -68,6 +67,7 @@ struct Found {
 }
 
 /// What the work left behind: where, which version, on what.
+#[derive(Clone, Copy)]
 struct Made {
     letter: char,
     package: Package,
@@ -86,7 +86,8 @@ struct App {
     looking: Cell<bool>,
     look_again: Cell<bool>,
     working: Cell<bool>,
-    done: Cell<bool>,
+    /// The work is done, and the last page is there.
+    made: Cell<Option<Made>>,
 }
 
 thread_local!(static APP: App = App::default());
@@ -146,19 +147,16 @@ fn main() {
             icon_small: icon(16),
         });
         app(|a| a.icon.set(icon(256) as isize));
+        lang::set(first_language());
 
-        // A window of a fixed size, with a title, a close and a minimise button.
-        let style = 0x02ca_0000;
-        let dpi = GetDpiForSystem() as i32;
-        let mut r = RECT { left: 0, top: 0, right: WIDTH * dpi / 96, bottom: HEIGHT * dpi / 96 };
-        AdjustWindowRectExForDpi(&mut r, style, 0, 0, dpi as u32);
-        let (w, h) = (r.right - r.left, r.bottom - r.top);
+        let (w, h) = whole_size(GetDpiForSystem());
         let mut area = RECT::default();
         SystemParametersInfoW(0x30, 0, (&raw mut area).cast(), 0);
         let (x, y) = (area.left + (area.right - area.left - w) / 2, area.top + ((area.bottom - area.top - h) / 2).max(0));
-        let h = CreateWindowExW(0, class.as_ptr(), wide(TITLE).as_ptr(), style, x, y, w, h, null_mut(), null_mut(), instance, null());
+        let h = CreateWindowExW(0, class.as_ptr(), wide(TITLE).as_ptr(), STYLE, x, y, w, h, null_mut(), null_mut(), instance, null());
         app(|a| a.window.set(h as isize));
         make_controls(instance);
+        label();
         place_controls();
         ShowWindow(h, 5);
         look();
@@ -180,34 +178,103 @@ fn main() {
     }
 }
 
+/// A window of a fixed size, with a title, a close and a minimise button.
+const STYLE: u32 = 0x02ca_0000;
+
+/// The window with its frame, in the language of now.
+fn whole_size(dpi: u32) -> (i32, i32) {
+    let n = |n: i32| n * dpi as i32 / 96;
+    let mut r = RECT { left: 0, top: 0, right: n(WIDTH), bottom: n(HEIGHT + 3 * lang::more()) };
+    unsafe { AdjustWindowRectExForDpi(&mut r, STYLE, 0, 0, dpi) };
+    (r.right - r.left, r.bottom - r.top)
+}
+
+/// Windows' own language. In a test build `--lang=es` takes another one.
+fn first_language() -> Lang {
+    #[cfg(debug_assertions)]
+    if let Some(l) = std::env::args().find_map(|a| Lang::of_code(a.strip_prefix("--lang=")?)) {
+        return l;
+    }
+    lang::windows()
+}
+
+/// The person picked a language: every text anew. The list of drives is read again for that.
+fn speak(l: Lang) {
+    if l == lang::now() || app(|a| a.working.get()) {
+        return;
+    }
+    lang::set(l);
+    let (w, h) = whole_size(unsafe { GetDpiForWindow(window()) });
+    unsafe { SetWindowPos(window(), null_mut(), 0, 0, w, h, 0x16) };
+    label();
+    if let Some(made) = app(|a| a.made.get()) {
+        last_page(made);
+    } else {
+        // What was picked is described in the old language: it has to be picked again.
+        app(|a| {
+            if let Some(f) = a.found.borrow_mut().as_mut() {
+                f.targets.clear();
+            }
+        });
+        send(LIST, 0x184, 0, 0);
+        enable(MAKE, false);
+        say(ABOUT, t!("Looking at this PC..."));
+        show_amd(amd_now().is_some());
+        look();
+    }
+    place_controls();
+}
+
+/// The texts that stay as they are.
+fn label() {
+    for (id, text) in [
+        (HEAD1, t!("1.  Your PC")),
+        (ABOUT, t!("Looking at this PC...")),
+        (PLAIN, t!("Plain version: Secure Boot off")),
+        (SECURE, t!("Secure Boot version: Secure Boot on")),
+        (SWITCH, t!("Turn it on")),
+        (HEAD2, t!("2.  Where should it go?")),
+        (AGAIN, t!("Look again")),
+        (HEAD3, t!("3.  Make it")),
+        (STATUS, steps::status(None)),
+        (MAKE, t!("Make it")),
+        (CLOSE, t!("Close")),
+    ] {
+        say(id, text);
+    }
+    say(HINT, &steps::hint(false));
+}
+
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, &str, u32, u32); 16] = [
-        (HEAD1, "STATIC", "1.  Your PC", 0, 0),
-        (ABOUT, "STATIC", "Looking at this PC...", 0x80, 0),
+    let list: [(usize, &str, u32, u32); 17] = [
+        (HEAD1, "STATIC", 0, 0),
+        (ABOUT, "STATIC", 0x80, 0),
         // Automatic radio buttons, one group.
-        (PLAIN, "BUTTON", "Plain version: Secure Boot off", 9 | TAB | GROUP, 0),
-        (SECURE, "BUTTON", "Secure Boot version: Secure Boot on", 9, 0),
+        (PLAIN, "BUTTON", 9 | TAB | GROUP, 0),
+        (SECURE, "BUTTON", 9, 0),
         // Only with an AMD card that needs a setting in Windows.
-        (AMD, "STATIC", "", 0x80 | GROUP, 0),
-        (SWITCH, "BUTTON", "Turn it on", TAB, 0),
-        (HEAD2, "STATIC", "2.  Where should it go?", GROUP, 0),
-        (AGAIN, "BUTTON", "Look again", TAB, 0),
+        (AMD, "STATIC", 0x80 | GROUP, 0),
+        (SWITCH, "BUTTON", TAB, 0),
+        (HEAD2, "STATIC", GROUP, 0),
+        (AGAIN, "BUTTON", TAB, 0),
         // Drawn by `draw_row`, with a text for screen readers; scrolls; tells when a row is picked.
-        (LIST, "LISTBOX", "", 0x0020_0000 | 0x0001 | 0x0010 | 0x0040 | 0x0100 | TAB | GROUP, 0x200),
-        (HINT, "STATIC", HINT_TEXT, 0x80, 0),
-        (HEAD3, "STATIC", "3.  Make it", 0, 0),
-        (STATUS, "STATIC", "Pick a place above first.", 0x80, 0),
-        (BAR, "msctls_progress32", "", 0, 0),
-        (TEXT, "EDIT", "", 0x0020_0000 | 0x4 | 0x800 | TAB, 0),
-        (MAKE, "BUTTON", "Make it", 1 | TAB | GROUP, 0),
-        (CLOSE, "BUTTON", "Close", TAB, 0),
+        (LIST, "LISTBOX", 0x0020_0000 | 0x0001 | 0x0010 | 0x0040 | 0x0100 | TAB | GROUP, 0x200),
+        (HINT, "STATIC", 0x80, 0),
+        (HEAD3, "STATIC", 0, 0),
+        (STATUS, "STATIC", 0x80, 0),
+        (BAR, "msctls_progress32", 0, 0),
+        (TEXT, "EDIT", 0x0020_0000 | 0x4 | 0x800 | TAB, 0),
+        (MAKE, "BUTTON", 1 | TAB | GROUP, 0),
+        (CLOSE, "BUTTON", TAB, 0),
+        // A list that opens, to pick from only.
+        (LANGUAGE, "COMBOBOX", 3 | TAB | GROUP, 0),
     ];
-    for (id, class, text, style, ex) in list {
+    for (id, class, style, ex) in list {
         let h = unsafe {
             CreateWindowExW(
                 ex,
                 wide(class).as_ptr(),
-                wide(text).as_ptr(),
+                null(),
                 CHILD | style,
                 0,
                 0,
@@ -230,6 +297,10 @@ unsafe fn make_controls(instance: HANDLE) {
     for id in [PLAIN, SECURE] {
         enable(id, false);
     }
+    for l in LANGS {
+        send(LANGUAGE, 0x143, 0, wide(l.name()).as_ptr() as isize);
+    }
+    send(LANGUAGE, 0x14e, lang::now() as usize, 0);
 }
 
 fn scale() -> impl Fn(i32) -> i32 {
@@ -240,36 +311,47 @@ fn scale() -> impl Fn(i32) -> i32 {
 fn place_controls() {
     let s = scale();
     unsafe {
-        let font = |height, weight| CreateFontW(-s(height), 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, wide("Segoe UI").as_ptr()) as isize;
+        let font = |height, weight| font(s(height), weight, lang::now().font());
         let old = app(|a| a.fonts.replace([font(13, 400), font(15, 600), font(24, 600)]));
         let fonts = app(|a| a.fonts.get());
-        let done = app(|a| a.done.get());
+        let done = app(|a| a.made.get().is_some());
+        // As wide as in English, or as its text needs.
+        let wide_enough = |id, least: i32| least.max((room(fonts[0], &said(id), None).0 + s(22)) * 96 / s(96) + 1);
+        let more = lang::more();
+        let height = HEIGHT + 3 * more;
+        let (switch, again) = (wide_enough(SWITCH, 100), wide_enough(AGAIN, 100));
+        let (make, close, plain) = (wide_enough(MAKE, 100), wide_enough(CLOSE, 100), wide_enough(PLAIN, 250));
+        let (about, hint, status) = (steps::ABOUT_ROOM, steps::HINT_ROOM, steps::STATUS_ROOM);
         let (left, wide_) = (20, WIDTH - 40);
         // The line about an AMD card takes the place of one row of the list.
         let amd = if app(|a| a.found.borrow().as_ref().is_some_and(|f| !f.amd.is_empty())) { ROW } else { 0 };
-        let places: [(usize, i32, i32, i32, i32); 16] = [
+        let places: [(usize, i32, i32, i32, i32); 17] = [
             (HEAD1, left, BAND + 12, wide_, 22),
-            (ABOUT, left, BAND + 36, wide_, 54),
-            (PLAIN, left, BAND + 92, 250, 22),
-            (SECURE, left + 260, BAND + 92, 300, 22),
-            (AMD, left, BAND + 124, wide_ - 116, 36),
-            (SWITCH, WIDTH - 20 - 100, BAND + 126, 100, 26),
-            (HEAD2, left, BAND + 126 + amd, 400, 22),
-            (AGAIN, WIDTH - 20 - 100, BAND + 122 + amd, 100, 26),
-            (LIST, left, BAND + 152 + amd, wide_, 4 * ROW + 4 - amd),
-            (HINT, left, BAND + 346, wide_, 36),
-            (HEAD3, left, BAND + 390, wide_, 22),
-            (STATUS, left, BAND + 414, 350, 52),
-            (BAR, left, HEIGHT - 24, 350, 8),
-            (TEXT, left, BAND + 42, wide_, HEIGHT - BAND - 42 - 60),
-            (MAKE, WIDTH - 20 - 210, HEIGHT - 46, 100, 30),
-            (CLOSE, WIDTH - 20 - 100, HEIGHT - 46, 100, 30),
+            (ABOUT, left, BAND + 36, about.0, about.1 + more),
+            (PLAIN, left, BAND + 92 + more, plain, 22),
+            (SECURE, left + plain + 10, BAND + 92 + more, wide_ - plain - 10, 22),
+            (AMD, left, BAND + 124 + more, wide_ - switch - 16, steps::AMD_ROOM.1),
+            (SWITCH, WIDTH - 20 - switch, BAND + 126 + more, switch, 26),
+            (HEAD2, left, BAND + 126 + more + amd, wide_ - again - 10, 22),
+            (AGAIN, WIDTH - 20 - again, BAND + 122 + more + amd, again, 26),
+            (LIST, left, BAND + 152 + more + amd, wide_, 4 * ROW + 4 - amd),
+            (HINT, left, BAND + 346 + more, hint.0, hint.1 + more),
+            (HEAD3, left, BAND + 390 + 2 * more, wide_, 22),
+            (STATUS, left, BAND + 414 + 2 * more, status.0, status.1 + more),
+            (BAR, left, height - 24, status.0, 8),
+            (TEXT, left, BAND + 42, wide_, height - BAND - 42 - 60),
+            (MAKE, WIDTH - 20 - close - 10 - make, height - 46, make, 30),
+            (CLOSE, WIDTH - 20 - close, height - 46, close, 30),
+            // With the room for its open list.
+            (LANGUAGE, WIDTH - 14 - 150, 12, 150, 220),
         ];
         for (id, x, y, w, h) in places {
             let heading = [HEAD1, HEAD2, HEAD3].contains(&id);
             send(id, WM_SETFONT, fonts[heading as usize] as usize, 1);
             SetWindowPos(control(id), null_mut(), s(x), s(y), s(w), s(h), 0x14);
         }
+        // A new font gives the text of the last page a margin of its own: none, as before.
+        send(TEXT, 0xd3, 3, 0);
         // A row's height.
         send(LIST, 0x1a0, 0, s(ROW) as isize);
         for f in old.into_iter().filter(|&f| f != 0) {
@@ -282,9 +364,16 @@ fn place_controls() {
     }
 }
 
+/// What a control says now.
+fn said(id: usize) -> String {
+    let mut text = [0u16; 300];
+    send(id, 0xd, text.len(), text.as_mut_ptr() as isize);
+    narrow(&text)
+}
+
 /// Reads the drives beside the window: one that sleeps can take seconds to answer.
 fn look() {
-    if app(|a| a.working.get() || a.done.get()) {
+    if app(|a| a.working.get() || a.made.get().is_some()) {
         return;
     }
     if app(|a| a.looking.replace(true)) {
@@ -302,9 +391,10 @@ fn look() {
 fn found(new: Found) {
     app(|a| a.looking.set(false));
     if app(|a| a.look_again.replace(false)) {
-        look();
+        // This one may still be in the language of before.
+        return look();
     }
-    if app(|a| a.working.get() || a.done.get()) {
+    if app(|a| a.working.get() || a.made.get().is_some()) {
         return;
     }
     let picked = picked();
@@ -329,7 +419,7 @@ fn found(new: Found) {
             send(LIST, 0x186, i, 0);
         }
     }
-    say(HINT, &if rows.is_empty() { format!("Nothing to put it on yet. {HINT_TEXT}") } else { HINT_TEXT.into() });
+    say(HINT, &steps::hint(rows.is_empty()));
     selected();
 }
 
@@ -370,7 +460,10 @@ fn show_amd(before: bool) {
     if let Some((names, state)) = now {
         let (line, button) = steps::amd(&names, state);
         say(AMD, &line);
-        say(SWITCH, button);
+        if said(SWITCH) != button {
+            say(SWITCH, button);
+            place_controls();
+        }
         enable(SWITCH, state != amd::State::NoDriver);
     }
 }
@@ -378,10 +471,10 @@ fn show_amd(before: bool) {
 /// Asks, then turns AMD's setting on or off. The new state is in `found` afterwards.
 fn switch_amd(names: &str, on: bool) {
     if registry() == LOCAL_MACHINE && !elevated() {
-        ask("Start this setup as administrator: without it, Windows does not let it change AMD's setting.", 0x30);
+        ask(t!("Start this setup as administrator: without it, Windows does not let it change AMD's setting."), 0x30);
         return;
     }
-    if ask(&amd::question(names, on, "this setup"), 4 | 0x100 | 0x20) != 6 {
+    if ask(&amd::question(names, on), 4 | 0x100 | 0x20) != 6 {
         return;
     }
     let cards_now = cards();
@@ -392,8 +485,8 @@ fn switch_amd(names: &str, on: bool) {
         }
     });
     match result {
-        Ok(()) => ask(&amd::done(on, "this setup"), 0x40),
-        Err(e) => ask(&format!("It did not work.\n\n{e}"), 0x10),
+        Ok(()) => ask(amd::done(on), 0x40),
+        Err(e) => ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10),
     };
 }
 
@@ -405,16 +498,7 @@ fn picked() -> Option<Target> {
 fn selected() {
     let t = picked();
     enable(MAKE, t.is_some());
-    say(
-        STATUS,
-        match t.map(|t| t.action) {
-            None => "Pick a place above first.",
-            Some(Action::Stick { .. }) => "The whole stick gets erased. You are asked once more before that.",
-            Some(Action::Create { .. }) => "Not every BIOS can start from a partition. A USB stick is the surest way.",
-            Some(Action::Update { .. }) => "Ready. Only the program's own files are replaced.",
-            Some(_) => "Ready. Not every BIOS can start from a partition; a USB stick is the surest way.",
-        },
-    );
+    say(STATUS, steps::status(t.map(|t| t.action).as_ref()));
 }
 
 fn package() -> Package {
@@ -422,13 +506,13 @@ fn package() -> Package {
 }
 
 fn make() {
-    if app(|a| a.working.get() || a.done.get()) {
+    if app(|a| a.working.get() || a.made.get().is_some()) {
         return;
     }
     let Some(target) = picked() else { return };
     let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     if !elevated() {
-        ask("Start this setup as administrator: without it, Windows does not let it set up a drive.", 0x30);
+        ask(t!("Start this setup as administrator: without it, Windows does not let it set up a drive."), 0x30);
         return;
     }
     let (question, risky) = steps::question(&target);
@@ -438,7 +522,7 @@ fn make() {
     }
     let package = package();
     app(|a| a.working.set(true));
-    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH] {
+    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE] {
         enable(id, false);
     }
     show(BAR, true);
@@ -458,30 +542,28 @@ fn finished(result: Result<Made, String>) {
     app(|a| a.working.set(false));
     show(BAR, false);
     enable(CLOSE, true);
+    enable(LANGUAGE, true);
     match result {
         Err(e) => {
             for id in [LIST, AGAIN, PLAIN, SECURE] {
                 enable(id, true);
             }
             show_amd(amd_now().is_some());
-            say(STATUS, "It did not work.");
-            ask(&format!("It did not work.\n\n{e}"), 0x10);
+            say(STATUS, t!("It did not work."));
+            ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
             look();
         }
         Ok(made) => {
-            app(|a| a.done.set(true));
+            app(|a| a.made.set(Some(made)));
             // The other half for these cards: without it, the window would be there for nothing.
             if let Some((names, amd::State::Off)) = amd_now() {
-                say(STATUS, "It is ready. One more thing, for your AMD card.");
+                say(STATUS, t!("It is ready. One more thing, for your AMD card."));
                 switch_amd(&names, true);
             }
-            let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
-            let text = steps::next(&pc, made.package, made.stick, made.letter, amd_now().map(|n| n.1));
             for id in [ABOUT, PLAIN, SECURE, AMD, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
                 show(id, false);
             }
-            say(HEAD1, "Done. What to do now:");
-            say(TEXT, &text);
+            last_page(made);
             show(TEXT, true);
             unsafe {
                 SetFocus(control(CLOSE));
@@ -489,6 +571,13 @@ fn finished(result: Result<Made, String>) {
             }
         }
     }
+}
+
+/// What to do next.
+fn last_page(made: Made) {
+    let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
+    say(HEAD1, t!("Done. What to do now:"));
+    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, amd_now().map(|n| n.1)));
 }
 
 unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
@@ -540,8 +629,18 @@ unsafe fn paint(h: HWND) {
             DrawTextW(dc, wide(text).as_ptr(), -1, &mut r, 0x20 | 0x800);
             SelectObject(dc, before);
         };
-        line("Scorpion's Rebar", 14, fonts[2], 0xff_ff_ff);
-        line(concat!("Setup ", env!("CARGO_PKG_VERSION"), "   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed"), 48, fonts[0], 0xc0_c0_c0);
+        // In another language there is a third line.
+        let up = if lang::now() == Lang::English { 0 } else { 8 };
+        line("Scorpion's Rebar", 14 - up, fonts[2], 0xff_ff_ff);
+        line(
+            &t!("Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed", env!("CARGO_PKG_VERSION")),
+            48 - up,
+            fonts[0],
+            0xc0_c0_c0,
+        );
+        if up != 0 {
+            line(&lang::unchecked(), 59, fonts[0], 0x70_c0_f0);
+        }
         EndPaint(h, &p);
     }
 }
@@ -573,6 +672,11 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 }
                 (PLAIN | SECURE, 0) => app(|a| a.chosen.set(true)),
                 (LIST, 1) => selected(),
+                (LANGUAGE, 1) => {
+                    if let Some(l) = LANGS.get(send(LANGUAGE, 0x147, 0, 0) as usize) {
+                        speak(*l);
+                    }
+                }
                 _ => (),
             },
             // Something was plugged in or out: look when it has settled.
@@ -597,7 +701,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
             FINISHED => finished(*Box::from_raw(l as *mut Result<Made, String>)),
             WM_CLOSE => {
                 if app(|a| a.working.get()) {
-                    ask("It is still working. Please wait until it is done.", 0x40);
+                    ask(t!("It is still working. Please wait until it is done."), 0x40);
                 } else {
                     DestroyWindow(h);
                 }

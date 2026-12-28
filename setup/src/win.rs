@@ -157,6 +157,8 @@ unsafe extern "system" {
     pub fn GetDpiForSystem() -> u32;
     pub fn AdjustWindowRectExForDpi(r: *mut RECT, style: u32, menu: BOOL, ex: u32, dpi: u32) -> BOOL;
     pub fn GetSysColor(i: i32) -> u32;
+    pub fn GetDC(h: HWND) -> HANDLE;
+    pub fn ReleaseDC(h: HWND, dc: HANDLE) -> i32;
     pub fn GetSysColorBrush(i: i32) -> HANDLE;
     pub fn SystemParametersInfoW(what: u32, n: u32, p: *mut c_void, f: u32) -> BOOL;
 }
@@ -179,6 +181,25 @@ unsafe extern "system" {
 /// A text as Windows takes it.
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
+}
+
+/// One of the window's fonts, this many pixels high.
+pub fn font(height: i32, weight: i32, face: &str) -> isize {
+    unsafe { CreateFontW(-height, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, wide(face).as_ptr()) as isize }
+}
+
+/// How much room a text takes in this font: on one line, or on several of this width.
+pub fn room(font: isize, text: &str, width: Option<i32>) -> (i32, i32) {
+    let mut r = RECT { right: width.unwrap_or(0), ..RECT::default() };
+    unsafe {
+        let dc = GetDC(std::ptr::null_mut());
+        let before = SelectObject(dc, font as HANDLE);
+        // Only measures; "&" as it is.
+        DrawTextW(dc, wide(text).as_ptr(), -1, &mut r, 0x400 | 0x800 | if width.is_some() { 0x10 } else { 0x20 });
+        SelectObject(dc, before);
+        ReleaseDC(std::ptr::null_mut(), dc);
+    }
+    (r.right, r.bottom)
 }
 
 /// A text as Windows gives it, up to its end mark.

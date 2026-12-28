@@ -2,6 +2,7 @@
 
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
+use crate::t;
 use crate::win::{BOOL, HANDLE, HWND, LPARAM, LRESULT, RECT, WPARAM, narrow, wide};
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
@@ -61,8 +62,6 @@ unsafe extern "system" {
     pub fn EmptyClipboard() -> BOOL;
     pub fn SetClipboardData(format: u32, data: HANDLE) -> HANDLE;
     pub fn CloseClipboard() -> BOOL;
-    pub fn GetDC(h: HWND) -> HANDLE;
-    pub fn ReleaseDC(h: HWND, dc: HANDLE) -> i32;
 }
 
 #[link(name = "gdi32")]
@@ -205,7 +204,7 @@ pub fn copy(h: HWND, text: &str) -> bool {
 /// Asks the person for a program.
 pub fn pick_program(owner: HWND) -> Option<String> {
     let mut name = [0u16; 1024];
-    let (filter, title) = (wide("Programs (*.exe)\0*.exe\0"), wide("Pick the game's program"));
+    let (filter, title) = (wide(&format!("{} (*.exe)\0*.exe\0", t!("Programs"))), wide(t!("Pick the game's program")));
     let mut o = OPENFILENAMEW {
         size: size_of::<OPENFILENAMEW>() as u32,
         owner,

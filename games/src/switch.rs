@@ -4,6 +4,7 @@
 //! The numbers are the ones NVIDIA Profile Inspector lists; NVIDIA's own header does not name them.
 
 use crate::store::{Before, Change, Store};
+use crate::t;
 
 /// 1: the driver lets the game use the big window.
 pub const ENABLE: u32 = 0x000f_00ba;
@@ -38,6 +39,17 @@ pub enum Level {
 pub const LEVELS: [Level; 4] = [Level::Off, Level::On, Level::More, Level::Full];
 
 impl Level {
+    /// Its name for people, in their language. It has to fit its place on the switch.
+    pub fn said(self) -> &'static str {
+        match self {
+            Level::Off => t!("Off"),
+            Level::On => t!("On"),
+            Level::More => self.name(),
+            Level::Full => t!("Full"),
+        }
+    }
+
+    /// Its name in the notes and in the results to send.
     pub fn name(self) -> &'static str {
         match self {
             Level::Off => "Off",

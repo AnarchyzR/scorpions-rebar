@@ -2,6 +2,7 @@
 //! ("event tracing", as PresentMon uses it). Nothing is put into the game and none of its memory is read.
 
 use crate::sys::QueryPerformanceFrequency;
+use crate::t;
 use crate::win::{HANDLE, wide};
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -191,7 +192,7 @@ pub fn measure(pid: u32, time: Duration, cancel: &AtomicBool) -> Result<Fps, Str
     let mut session = 0;
     let r = unsafe { StartTraceW(&mut session, name.as_ptr(), &mut *properties()) };
     if r != 0 {
-        return Err(format!("Windows did not let it measure (error {r})."));
+        return Err(t!("Windows did not let it measure (error {0}).", r));
     }
     for (guid, ids, group) in SOURCES {
         // Only the events that mean a frame, so that measuring costs the game nothing.
@@ -233,7 +234,7 @@ pub fn measure(pid: u32, time: Duration, cancel: &AtomicBool) -> Result<Fps, Str
     let _ = reader.join();
     let c = unsafe { Box::from_raw(collector as *mut Collector) };
     if cancel.load(Ordering::Relaxed) {
-        return Err("Stopped.".into());
+        return Err(t!("Stopped.").into());
     }
     let mut per_second = 0;
     unsafe { QueryPerformanceFrequency(&mut per_second) };
@@ -243,5 +244,5 @@ pub fn measure(pid: u32, time: Duration, cancel: &AtomicBool) -> Result<Fps, Str
             let most = c.frames.iter().filter(|f| f.0.0 == s).max_by_key(|f| f.1.len())?;
             rate(most.1, per_second)
         })
-        .ok_or_else(|| "It saw too few frames. Is the game's picture moving?".into())
+        .ok_or_else(|| t!("It saw too few frames. Is the game's picture moving?").into())
 }

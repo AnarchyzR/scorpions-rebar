@@ -1,12 +1,14 @@
 //! The rules that keep people's files safe, each one on made-up drives.
 
 use crate::disks::{gpt_behind, layout};
+use crate::lang::{self, LANGS, Lang, parse};
 use crate::package::Package;
 use crate::pc::Pc;
 use crate::steps;
 use crate::targets::*;
-use crate::win::{Key, Value, failing_write, private_registry};
+use crate::win::{Key, Value, failing_write, font, private_registry, room};
 use crate::{amd, amd::State};
+use std::collections::{BTreeSet, HashMap};
 
 fn volume(letter: char, fs: &str, contents: Contents) -> Volume {
     Volume { letter, label: String::new(), fs: fs.into(), free: 100 * GB, in_use: false, encrypted: Some(false), asleep: false, contents }
@@ -623,4 +625,213 @@ fn the_next_steps_fit_an_amd_card() {
     }
     // The button's words are the ones the texts speak of.
     assert_eq!([State::Off, State::On].map(|s| steps::amd("X", s).1), ["Turn it on", "Turn it off"]);
+}
+
+// The languages.
+
+/// Every `t!("...")` in the setup and in the Games program, as the program sees it.
+fn texts_in_the_code() -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    for folder in ["src", "../games/src"] {
+        for file in std::fs::read_dir(format!("{}/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+            let path = file.unwrap().path();
+            if path.ends_with("tests.rs") {
+                continue;
+            }
+            let code = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
+            let code: Vec<&str> = code.lines().filter(|l| !l.trim_start().starts_with("//")).collect();
+            let code = code.join("\n");
+            for (at, _) in code.match_indices("t!(") {
+                // Not the end of `format!(` or `assert!(`.
+                if code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') {
+                    continue;
+                }
+                let Some(rest) = code[at + 3..].trim_start().strip_prefix('"') else { continue };
+                let (mut text, mut chars) = (String::new(), rest.chars());
+                loop {
+                    match chars.next().unwrap() {
+                        '"' => break,
+                        '\\' => match chars.next().unwrap() {
+                            'n' => text.push('\n'),
+                            '"' => text.push('"'),
+                            c => panic!("\\{c} in a text of {}", path.display()),
+                        },
+                        c => text.push(c),
+                    }
+                }
+                found.insert(text);
+            }
+        }
+    }
+    found
+}
+
+/// `{0}` and so on in a text, and its other numbers.
+fn numbers(text: &str) -> (BTreeSet<String>, BTreeSet<String>) {
+    let (mut places, mut others) = (BTreeSet::new(), BTreeSet::new());
+    let mut rest = text;
+    while let Some(at) = rest.find(|c: char| c.is_ascii_digit()) {
+        let end = rest[at..].find(|c: char| !c.is_ascii_digit()).map_or(rest.len(), |n| at + n);
+        let place = rest[..at].ends_with('{') && rest[end..].starts_with('}');
+        if place { &mut places } else { &mut others }.insert(rest[at..end].to_string());
+        rest = &rest[end..];
+    }
+    (places, others)
+}
+
+#[test]
+fn every_text_is_in_every_language() {
+    let code = texts_in_the_code();
+    assert!(code.len() > 250, "{}", code.len());
+    for l in &LANGS[1..] {
+        let mut seen = BTreeSet::new();
+        for (en, text) in parse(l.file(), l.code()) {
+            assert!(code.contains(&en), "{}: no such text in the program: {en}", l.code());
+            assert!(seen.insert(en.clone()), "{}: there twice: {en}", l.code());
+            assert!(!text.is_empty() && text.trim() == text, "{}: {en}", l.code());
+        }
+        let missing: Vec<&String> = code.difference(&seen).collect();
+        assert!(missing.is_empty(), "{} lacks: {missing:#?}", l.code());
+        // Each `en:` line has its pair, so none was lost to a slip of the pen.
+        assert_eq!(l.file().lines().filter(|t| t.starts_with("en: ")).count(), seen.len(), "{}", l.code());
+    }
+}
+
+/// What a translation must not lose: what the program puts in, numbers, line breaks, and names.
+#[test]
+fn the_translations_keep_the_facts() {
+    let names = [
+        "Scorpion's Rebar", "Secure Boot", "BIOS", "CSM", "Above 4G Decoding", "BitLocker", "USB", "FAT32", "UEFI:", "NVIDIA", "AMD", "AMD Software",
+        "Smart Access Memory", "Resizable BAR", "GPU-Z", "Advanced", "Ctrl+Alt+B", "Windows", "VSync", "fps", "ProgramData", "bcdboot", "diskpart",
+        "Scorpions-Rebar-Games.exe", "scorpions-rebar.cer", "scorpions-rebar-games.txt", "READ ME FIRST.txt", "account.microsoft.com/devices/recoverykey",
+        "RX 400", "RX 500", "RX Vega", "Radeon VII", ".exe",
+        // The blue screens speak English.
+        "Security Violation", "Press any key", "Enroll key from disk", "View key 0", "\"Continue\"", "\"No\"", "\"Yes\"", "\"Reboot\"", "Enter", "F12", "F11", "F8", "F9",
+    ];
+    // What a button is called in a text, and what stands on it.
+    let buttons = [
+        ("Find the best", "Find the best"), ("\"Turn it on\"", "Turn it on"), ("\"Turn it off\"", "Turn it off"), ("Undo everything", "Undo everything"),
+        ("ress Stop", "Stop"), ("Use Copy", "Copy"), ("set it to Off", "Off"), ("On: as", "On"), ("and Full:", "Full"), ("On. Not", "On"), ("Off. NVIDIA", "Off"),
+        ("Off, although", "Off"), ("These stay off", "Off"),
+    ];
+    let mut faults = Vec::new();
+    for l in &LANGS[1..] {
+        let all: HashMap<String, String> = parse(l.file(), l.code()).into_iter().collect();
+        for (en, text) in &all {
+            let mut wrong = |what: &str| faults.push(format!("{}: {what}: {en:?}: {text:?}", l.code()));
+            if numbers(en) != numbers(text) {
+                wrong("another number or {0}");
+            }
+            if en.matches('\n').count() != text.matches('\n').count() {
+                wrong("another number of new lines");
+            }
+            for name in names.iter().filter(|n| en.contains(**n)) {
+                // A quoted name takes the language's own marks, and "USB stick" is one word in some.
+                if !text.contains(name.trim_matches('"')) && !(*name == "USB" && ["U 盘", "endrive", "лешк"].iter().any(|s| text.contains(s))) {
+                    wrong(name);
+                }
+            }
+            for (said, button) in buttons.iter().filter(|b| en.contains(b.0)) {
+                if !text.contains(&all[*button]) {
+                    wrong(&format!("the button {said:?} has another name"));
+                }
+            }
+            if en.contains("Performance, Tuning") && !text.contains("(Performance > Tuning)") {
+                wrong("AMD's own words for its menu");
+            }
+        }
+        for b in ["Turn it on", "Turn it off"] {
+            assert!(all[&format!("{b} for all games")].starts_with(&all[b]), "{}: {b}", l.code());
+        }
+        assert_ne!(all["Close"], all["Turn it off"], "{}", l.code());
+    }
+    assert!(faults.is_empty(), "{faults:#?}");
+}
+
+#[test]
+fn a_language_is_found_and_filled_in() {
+    for (id, l) in [
+        (0x0409, Lang::English), (0x0407, Lang::English), (0x0804, Lang::Chinese), (0x1004, Lang::Chinese), (0x0404, Lang::English), (0x0c04, Lang::English),
+        (0x0c0a, Lang::Spanish), (0x080a, Lang::Spanish), (0x0416, Lang::Portuguese), (0x0816, Lang::Portuguese), (0x0419, Lang::Russian), (0x041f, Lang::Turkish),
+    ] {
+        assert_eq!(Lang::of_windows(id), l, "{id:#x}");
+    }
+    assert!(LANGS.iter().all(|l| Lang::of_code(l.code()) == Some(*l) && LANGS[*l as usize] == *l) && Lang::of_code("").is_none());
+    assert_eq!(lang::fill("{1} and {0}, {0}", &[&"a{1}", &7]), "7 and a{1}, a{1}");
+    assert_eq!(lang::fill("{2} {x} { {0}", &[&1]), "{2} {x} { 1");
+    // A text that a language lacks is in English, and what is no pair does no harm.
+    assert_eq!(parse("# en: x\nen: a\nen: b\nes: B\\nC \nes: D\n\nen: e\n", "es"), [("b".to_string(), "B\nC".to_string())]);
+    lang::set(Lang::Spanish);
+    assert_eq!(lang::text("Close"), "Cerrar");
+    assert_eq!(lang::text("no such text"), "no such text");
+}
+
+/// The question before a stick is erased says so in every language, with what is on it, and never twice.
+#[test]
+fn the_warning_is_there_in_every_language() {
+    for l in LANGS {
+        lang::set(l);
+        let t = &targets(&[stick(3, files())], &RULES)[0];
+        let (text, risky) = steps::question(t);
+        assert!(risky && text.contains("Photos") && text.contains("Stick") && text.contains("29 GB") && text.contains('3'), "{text}");
+        let erased = lang::text("The whole stick is ERASED.");
+        assert!(t.detail.starts_with(erased) && !text.contains(erased), "{text}");
+        // The words of Windows' own button in that language.
+        let yes = ["click Yes", "点击“是”", "en «Sí»", "em “Sim”", "«Да»", "“Evet”"][l as usize];
+        let gone = ["cannot be brought back", "无法恢复", "no se podrá recuperar", "não poderá ser recuperado", "без возможности восстановления", "geri getirilemez"][l as usize];
+        assert!(text.contains(yes) && text.contains(gone), "{text}");
+    }
+}
+
+/// Every text has the room it needs in the window.
+#[test]
+fn the_texts_fit_the_window() {
+    let mut wrong = Vec::new();
+    for l in LANGS {
+        lang::set(l);
+        let (plain, bold) = (font(13, 400, l.font()), font(15, 600, l.font()));
+        let mut fits = |what: &str, text: &str, (w, h): (i32, i32)| {
+            let needs = room(plain, text, Some(w)).1;
+            if needs > h {
+                wrong.push(format!("{} {what}: {needs} of {h}: {text}", l.code()));
+            }
+        };
+        let more = lang::more();
+        for bits in 0..8 {
+            let pc = Pc { uefi: Some(true), secure_boot: bits & 1 != 0, old_disk: bits & 2 != 0, encrypted: bits & 4 != 0, maker: String::new() };
+            fits("about", &steps::about(&pc), (steps::ABOUT_ROOM.0, steps::ABOUT_ROOM.1 + more));
+        }
+        for nothing in [false, true] {
+            fits("hint", &steps::hint(nothing), (steps::HINT_ROOM.0, steps::HINT_ROOM.1 + more));
+        }
+        let button = |text: &str, least: i32| least.max(room(plain, text, None).0 + 23);
+        for state in [State::On, State::Off, State::NoDriver] {
+            let (text, b) = steps::amd("Radeon RX 580 Series", state);
+            fits("amd", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
+        }
+        let status = (steps::STATUS_ROOM.0, steps::STATUS_ROOM.1 + more);
+        for a in [None, Some(Action::Stick { size: 0 }), Some(Action::Create { shrink: None }), Some(Action::Update { letter: 'E' }), Some(Action::Fill { letter: 'E' })] {
+            fits("status", steps::status(a.as_ref()), status);
+        }
+        for text in texts_in_the_code().iter().filter(|t| t.ends_with("...")) {
+            let text = l.texts().get(text).unwrap_or(text);
+            fits("status", &lang::fill(text, &[&"512", &"C", &"Smart"]), status);
+        }
+        let t = lang::text;
+        let mut row = |what: &str, needs: i32, has: i32| {
+            if needs > has {
+                wrong.push(format!("{} {what}: {needs} of {has}", l.code()));
+            }
+        };
+        let of = |s| button(t(s), 100);
+        row("versions", button(t("Plain version: Secure Boot off"), 250) + 10 + button(t("Secure Boot version: Secure Boot on"), 0), 580);
+        row("buttons", of("Make it") + 10 + of("Close"), 580 - 350);
+        row("place", room(bold, t("2.  Where should it go?"), None).0 + 10 + of("Look again"), 580);
+        let line = lang::fill(t("Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed"), &[&"1.10.0"]);
+        row("title", room(plain, &line, None).0, 620 - 98 - 4);
+        if l != Lang::English {
+            row("unchecked", room(plain, &lang::unchecked(), None).0, 620 - 98 - 4);
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

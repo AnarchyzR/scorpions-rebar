@@ -1,55 +1,88 @@
 //! What people read: the question before the work, and what to do after it.
 
 use crate::amd::State;
+use crate::lang::join;
 use crate::package::Package;
 use crate::pc::Pc;
+use crate::t;
 use crate::targets::*;
 
 /// The lines about this PC at the top of the window.
 pub fn about(pc: &Pc) -> String {
-    let mut t = String::new();
-    t += if pc.secure_boot { "Secure Boot is on, so the Secure Boot version fits." } else { "Secure Boot is off, so the plain version fits." };
+    let mut all = vec![if pc.secure_boot {
+        t!("Secure Boot is on, so the Secure Boot version fits.")
+    } else {
+        t!("Secure Boot is off, so the plain version fits.")
+    }];
     if pc.old_way() {
-        t += " Windows was installed the old way: its new-way start files are added for you.";
+        all.push(t!("Windows was installed the old way: its new-way start files are added for you."));
     }
     if pc.encrypted {
-        t += " Windows' drive is encrypted (BitLocker or device encryption): have your recovery key ready before you restart.";
+        all.push(t!("Windows' drive is encrypted (BitLocker or device encryption): have your recovery key ready before you restart."));
     }
-    t
+    join(&all)
+}
+
+/// The room in the window for the texts that take more than one line: width and height. A test checks that
+/// they fit in every language.
+pub const ABOUT_ROOM: (i32, i32) = (580, 54);
+pub const AMD_ROOM: (i32, i32) = (444, 40);
+pub const HINT_ROOM: (i32, i32) = (580, 36);
+pub const STATUS_ROOM: (i32, i32) = (350, 52);
+
+/// The line below the list.
+pub fn hint(nothing: bool) -> String {
+    let hint = t!(
+        "Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives."
+    );
+    if nothing { join(&[t!("Nothing to put it on yet."), hint]) } else { hint.into() }
+}
+
+/// What stands beside "Make it" for the picked place.
+pub fn status(picked: Option<&Action>) -> &'static str {
+    match picked {
+        None => t!("Pick a place above first."),
+        Some(Action::Stick { .. }) => t!("The whole stick gets erased. You are asked once more before that."),
+        Some(Action::Create { .. }) => t!("Not every BIOS can start from a partition. A USB stick is the surest way."),
+        Some(Action::Update { .. }) => t!("Ready. Only the program's own files are replaced."),
+        Some(_) => t!("Ready. Not every BIOS can start from a partition; a USB stick is the surest way."),
+    }
 }
 
 /// The last question before anything is changed.
 pub fn question(t: &Target) -> (String, bool) {
     match &t.action {
         Action::Stick { .. } => (
-            format!(
-                "ERASE this USB stick?\n\n{}\n{}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.",
+            t!(
+                "ERASE this USB stick?\n\n{0}\n{1}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.",
                 t.title,
-                t.detail.trim_start_matches("The whole stick is ERASED. ")
+                t.detail.strip_prefix(t!("The whole stick is ERASED.")).unwrap_or(&t.detail).trim_start()
             ),
             true,
         ),
         Action::Format { letter } => (
-            format!(
-                "Format this partition?\n\n{}\n\nIt is empty now. After this, {letter}: is for Scorpion's Rebar. No other partition is changed.",
-                t.title
+            t!(
+                "Format this partition?\n\n{0}\n\nIt is empty now. After this, {1}: is for Scorpion's Rebar. No other partition is changed.",
+                t.title,
+                letter
             ),
             true,
         ),
         Action::Create { shrink: Some(l) } => (
-            format!(
-                "Make a new partition?\n\n{}\n\n{l}: keeps all its files and gets {} smaller. As before any change to a drive: have a copy of the files you cannot lose, and do not switch the PC off while it works.",
+            t!(
+                "Make a new partition?\n\n{0}\n\n{1}: keeps all its files and gets {2} smaller. As before any change to a drive: have a copy of the files you cannot lose, and do not switch the PC off while it works.",
                 t.title,
+                l,
                 size(NEW)
             ),
             true,
         ),
         Action::Create { shrink: None } => {
-            (format!("Make a new partition?\n\n{}\n\nIt uses free space that no partition has. Your other partitions stay as they are.", t.title), false)
+            (t!("Make a new partition?\n\n{0}\n\nIt uses free space that no partition has. Your other partitions stay as they are.", t.title), false)
         }
-        Action::Fill { .. } => (format!("Put Scorpion's Rebar here?\n\n{}\n\nNothing is erased.", t.title), false),
+        Action::Fill { .. } => (t!("Put Scorpion's Rebar here?\n\n{0}\n\nNothing is erased.", t.title), false),
         Action::Update { .. } => {
-            (format!("Replace Scorpion's Rebar here?\n\n{}\n\nOnly its own files are replaced. Nothing else is changed.", t.title), false)
+            (t!("Replace Scorpion's Rebar here?\n\n{0}\n\nOnly its own files are replaced. Nothing else is changed.", t.title), false)
         }
     }
 }
@@ -57,9 +90,9 @@ pub fn question(t: &Target) -> (String, bool) {
 /// The line about an AMD card that needs a setting in Windows, and what the button beside it says.
 pub fn amd(names: &str, state: State) -> (String, &'static str) {
     match state {
-        State::Off => (format!("{names}: AMD's Windows driver leaves the big window unused until a setting is changed."), "Turn it on"),
-        State::On => (format!("{names}: AMD's setting for the big window is on. A new driver can undo it: then look here again."), "Turn it off"),
-        State::NoDriver => (format!("{names}: AMD's driver is not installed. Install it first, then start this setup again."), "Turn it on"),
+        State::Off => (t!("{0}: AMD's Windows driver leaves the big window unused until a setting is changed.", names), t!("Turn it on")),
+        State::On => (t!("{0}: AMD's setting for the big window is on. A new driver can undo it: then look here again.", names), t!("Turn it off")),
+        State::NoDriver => (t!("{0}: AMD's driver is not installed. Install it first, then start this setup again.", names), t!("Turn it on")),
     }
 }
 
@@ -69,73 +102,99 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     let mut steps: Vec<String> = Vec::new();
     if pc.encrypted {
         steps.push(
-            "Windows' drive is encrypted. Have your BitLocker recovery key ready first (account.microsoft.com/devices/recoverykey): Windows may ask for it."
+            t!("Windows' drive is encrypted. Have your BitLocker recovery key ready first (account.microsoft.com/devices/recoverykey): Windows may ask for it.")
                 .into(),
         );
     }
-    let mut bios = String::from("In the BIOS setup, turn Above 4G Decoding ON.");
-    match package {
-        Package::Plain if pc.secure_boot => bios += " Turn Secure Boot OFF: this version needs that.",
-        Package::Plain => bios += " Secure Boot stays off.",
-        Package::Secure if pc.secure_boot => bios += " Secure Boot stays on.",
+    let mut bios = vec![t!("In the BIOS setup, turn Above 4G Decoding ON.")];
+    bios.push(match package {
+        Package::Plain if pc.secure_boot => t!("Turn Secure Boot OFF: this version needs that."),
+        Package::Plain => t!("Secure Boot stays off."),
+        Package::Secure if pc.secure_boot => t!("Secure Boot stays on."),
         Package::Secure if pc.old_way() => {
-            bios += " Turn CSM OFF and Secure Boot ON. With CSM off, Windows starts only through this, until you turn Secure Boot off and CSM on again."
+            t!("Turn CSM OFF and Secure Boot ON. With CSM off, Windows starts only through this, until you turn Secure Boot off and CSM on again.")
         }
-        Package::Secure => bios += " Turn Secure Boot ON.",
-    }
+        Package::Secure => t!("Turn Secure Boot ON."),
+    });
     if pc.old_way() && package == Package::Plain {
-        bios += " Leave CSM as it is.";
+        bios.push(t!("Leave CSM as it is."));
     }
-    steps.push(bios);
+    steps.push(join(&bios));
 
-    let key = match pc.menu_key() {
-        Some(k) => format!("press {k} again and again while the PC starts"),
-        None => "press your board's boot menu key while the PC starts (often F12, F11, F8 or F9)".into(),
-    };
-    let place = if stick { "Leave the stick in. Restart" } else { "Restart" };
-    let pick = if stick { "pick the stick's \"UEFI:\" line" } else { "pick the \"UEFI:\" line with this drive's name" };
-    steps.push(format!("{place} and {key}. In the menu, {pick}."));
+    let mut start = Vec::new();
+    if stick {
+        start.push(t!("Leave the stick in.").to_string());
+    }
+    start.push(match pc.menu_key() {
+        Some(k) => t!("Restart and press {0} again and again while the PC starts.", k),
+        None => t!("Restart and press your board's boot menu key while the PC starts (often F12, F11, F8 or F9).").into(),
+    });
+    start.push(
+        if stick {
+            t!("In the menu, pick the stick's \"UEFI:\" line.")
+        } else {
+            t!("In the menu, pick the \"UEFI:\" line with this drive's name.")
+        }
+        .into(),
+    );
+    steps.push(join(&start));
     if !stick {
-        steps.push("No such line? Not every BIOS lists a partition there. Then use a USB stick instead: start this setup again.".into());
+        steps.push(t!("No such line? Not every BIOS lists a partition there. Then use a USB stick instead: start this setup again.").into());
     }
     if package == Package::Secure {
-        steps.push(
-            "The first time only, in the blue screens: at \"Security Violation\" press Enter. At \"Press any key\" press a key within 10 seconds. \
-             Pick \"Enroll key from disk\", then the drive, then scorpions-rebar.cer. Under \"View key 0\" the fingerprint must be\r\n\
-             \x20       d6 a7 e5 2c 84 6c a2 80 67 7f\r\n\
-             \x20       ed 4c 03 9e 1a f9 ba b5 de 8d\r\n\
-             \x20   If it is not, pick \"Continue\", then \"No\". If it is: Enter, \"Continue\", \"Yes\", \"Reboot\". Then open the boot menu again."
-                .into(),
-        );
+        // The key's fingerprint is no text for a language's file.
+        steps.push(format!(
+            "{}\r\n        d6 a7 e5 2c 84 6c a2 80 67 7f\r\n        ed 4c 03 9e 1a f9 ba b5 de 8d\r\n    {}",
+            t!(
+                "The first time only, in the blue screens: at \"Security Violation\" press Enter. At \"Press any key\" press a key within 10 seconds. Pick \"Enroll key from disk\", then the drive, then scorpions-rebar.cer. Under \"View key 0\" the fingerprint must be"
+            ),
+            t!("If it is not, pick \"Continue\", then \"No\". If it is: Enter, \"Continue\", \"Yes\", \"Reboot\". Then open the boot menu again.")
+        ));
     }
-    steps.push("Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.".into());
+    steps.push(t!("Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.").into());
 
-    let games = format!(
-        "Then, in Windows, open Scorpions-Rebar-Games.exe on {}. With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. \
-         There you turn it on for all your games with one click, and \"Find the best\" measures a game and leaves it at the best setting: faster, or as fast and smoother. \
-         With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.",
-        if stick { "the stick".into() } else { format!("{letter}:") }
-    );
-    let look = "Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts.";
+    let games = || {
+        join(&[
+            if stick {
+                t!("Then, in Windows, open Scorpions-Rebar-Games.exe on the stick.").into()
+            } else {
+                t!("Then, in Windows, open Scorpions-Rebar-Games.exe on {0}:.", letter)
+            },
+            t!("With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. There you turn it on for all your games with one click, and \"Find the best\" measures a game and leaves it at the best setting: faster, or as fast and smoother.").into(),
+            t!("With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.").into(),
+        ])
+    };
     steps.push(match amd {
-        None => games,
-        Some(State::On) => format!(
-            "AMD's setting in Windows is on for your card: there is nothing more to do. {look} \
-             After you install a new AMD driver, start this setup again and see if the setting is still on."
-        ),
-        Some(State::Off) => "AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click \"Turn it on\".".into(),
+        None => games(),
+        Some(State::On) => join(&[
+            t!("AMD's setting in Windows is on for your card: there is nothing more to do."),
+            t!("Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts."),
+            t!("After you install a new AMD driver, start this setup again and see if the setting is still on."),
+        ]),
+        Some(State::Off) => t!("AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click \"Turn it on\".").into(),
         Some(State::NoDriver) => {
-            "Install AMD's driver, start this setup again and click \"Turn it on\", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.".into()
+            t!("Install AMD's driver, start this setup again and click \"Turn it on\", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.").into()
         }
     });
 
-    let mut text = String::from("Take a photo of this page with your phone: you cannot see it while the PC restarts.\r\n\r\n");
+    let mut text = format!("{}\r\n\r\n", t!("Take a photo of this page with your phone: you cannot see it while the PC restarts."));
     for (i, s) in steps.iter().enumerate() {
         text += &format!("{}.  {s}\r\n\r\n", i + 1);
     }
-    let back = if stick { "without the stick" } else { "without the boot menu" };
-    let end = if pc.old_way() && package == Package::Secure { "" } else { &format!("Restart {back} and the PC is as before. ") };
-    let setting = if amd == Some(State::On) { "AMD's setting stays on until you click \"Turn it off\" in this setup. " } else { "" };
-    text += &format!("The window stays until you restart. {end}{setting}These steps are also on {letter}: in READ ME FIRST.txt.");
-    text
+    let mut end = vec![t!("The window stays until you restart.").to_string()];
+    if !(pc.old_way() && package == Package::Secure) {
+        end.push(
+            if stick {
+                t!("Restart without the stick and the PC is as before.")
+            } else {
+                t!("Restart without the boot menu and the PC is as before.")
+            }
+            .into(),
+        );
+    }
+    if amd == Some(State::On) {
+        end.push(t!("AMD's setting stays on until you click \"Turn it off\" in this setup.").into());
+    }
+    end.push(t!("These steps are also on {0}: in READ ME FIRST.txt.", letter));
+    text + &join(&end)
 }
