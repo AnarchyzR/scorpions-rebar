@@ -15,7 +15,7 @@ const SETTING: Setting = Setting {
     class: "{4d36e968-e325-11ce-bfc1-08002be10318}",
     below: "",
     names: &NAMES,
-    on: || Value::number(1),
+    on: |_| Value::number(1),
     plain: || None,
     saved: r"SOFTWARE\Scorpions Rebar\AMD",
     made_for: |id| device_of(id).map(|d| format!("pci\\ven_1002&dev_{d:04x}")),
@@ -94,6 +94,6 @@ pub fn done(on: bool) -> &'static str {
 #[cfg(any(test, debug_assertions))]
 pub fn made_up(root: isize, number: &str, device: u16, name: &str, matching: &str) -> Card {
     let id = format!("PCI\\VEN_1002&DEV_{device:04X}&SUBSYS_E3661DA2&REV_E7\\4&2283F625&0&00{number}");
-    let c = SETTING.made_up(root, number, &id, name, matching);
+    let c = SETTING.made_up(root, number, &id, name, matching, "31.0.21921.1000");
     card(root, name, &id, &c.key)
 }

@@ -1,6 +1,7 @@
 //! What people read: the question before the work, and what to do after it.
 
 use crate::amd::State;
+use crate::awake::Now;
 use crate::lang::join;
 use crate::package::Package;
 use crate::pc::Pc;
@@ -107,17 +108,20 @@ pub fn amd(names: &str, state: State) -> (String, &'static str) {
 }
 
 /// The same about a laptop's NVIDIA card, which is better kept awake.
-pub fn awake(names: &str, state: State) -> (String, &'static str) {
-    match state {
-        State::On => (t!("{0} stays awake. A new driver can undo it: then look here again.", names), t!("Let it sleep")),
-        _ => (t!("{0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.", names), t!("Keep it awake")),
-    }
+pub fn awake(names: &str, now: Now) -> (String, &'static str) {
+    let line = match now {
+        Now::Off => return (t!("{0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.", names), t!("Keep it awake")),
+        Now::Waits => t!("{0} stays awake from the next restart on. Open this setup again then: it checks that.", names),
+        Now::Awake => t!("{0} stays awake. A new driver can undo it: then look here again.", names),
+        Now::Asleep => t!("{0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.", names),
+    };
+    (line, t!("Let it sleep"))
 }
 
 /// What to do now, for this PC, this version and this place. `amd`: there is an AMD card that needs a
 /// setting in Windows, and how that is; `awake`: there is a laptop's NVIDIA card, and whether it is kept
 /// awake.
-pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>, awake: Option<State>) -> String {
+pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>, awake: Option<Now>) -> String {
     let mut steps: Vec<String> = Vec::new();
     if pc.encrypted {
         steps.push(
@@ -196,8 +200,15 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
         }
     });
 
-    if awake == Some(State::Off) {
-        steps.push(t!("Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click \"Keep it awake\".").into());
+    match awake {
+        None | Some(Now::Awake) => {}
+        Some(Now::Off) => {
+            steps.push(t!("Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click \"Keep it awake\".").into())
+        }
+        Some(Now::Waits) => steps.push(t!("On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.").into()),
+        Some(Now::Asleep) => {
+            steps.push(t!("This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.").into())
+        }
     }
     if pc.laptop {
         steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.").into());
@@ -221,7 +232,7 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     if amd == Some(State::On) {
         end.push(t!("AMD's setting stays on until you click \"Turn it off\" in this setup.").into());
     }
-    if awake == Some(State::On) {
+    if matches!(awake, Some(Now::Waits | Now::Awake)) {
         end.push(t!("The graphics card stays awake until you click \"Let it sleep\" in this setup.").into());
     }
     end.push(t!("These steps are also on {0}: in READ ME FIRST.txt.", letter));

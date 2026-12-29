@@ -83,8 +83,20 @@ zh-CN: 让显卡保持唤醒吗？\n\n{0}\n\n没有程序使用这张显卡时�
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 zh-CN: 允许显卡再次休眠吗？\n\n{0}\n\nWindows 注册表中的两个值会恢复为原来的值。下次重启后生效。之后使用大窗口时，Windows 可能再次蓝屏崩溃。
 
-en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
-zh-CN: 从下次重启起，显卡将保持唤醒。\n\n如果没有帮助：请不插 U 盘启动 Windows，再次打开本程序，然后点击“允许休眠”。
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+zh-CN: {0} 从下次重启起保持唤醒。重启后请再次打开本安装程序：它会检查是否生效。
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+zh-CN: {0} 仍然会休眠，设置没有起作用。使用大窗口时可能蓝屏：请在 GitHub 上告诉我们。
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+zh-CN: 从下次重启起，显卡将保持唤醒。重启后请再次打开本程序：它会检查该设置对您的驱动是否有效。\n\n如果 Windows 出现问题：请不插 U 盘启动 Windows，再次打开本程序，然后点击“允许休眠”。
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+zh-CN: 在这台笔记本电脑上，第一次请按 N，进入 Windows 后再次打开本安装程序：它会检查显卡是否真的保持唤醒。如果是，从下次启动起请按 Enter。
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+zh-CN: 尽管已更改设置，这台笔记本电脑的显卡仍会休眠，因此使用大窗口时 Windows 可能蓝屏崩溃。目前请先按 N，并在 GitHub 上告诉我们。
 
 en: The card can sleep again from the next restart on.
 zh-CN: 从下次重启起，显卡可以再次休眠。

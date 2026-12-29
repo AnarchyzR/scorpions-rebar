@@ -613,13 +613,39 @@ fn cards() -> (Vec<Card>, Vec<Card>) {
         if std::env::args().any(|a| a == "--laptop") {
             // Made once: later it is only looked at again.
             static MADE: std::sync::OnceLock<Card> = std::sync::OnceLock::new();
-            let c = MADE.get_or_init(|| awake::made_up(registry(), "0001", "NVIDIA GeForce RTX 2060", r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092"));
+            let c = MADE.get_or_init(|| {
+                let c = awake::made_up(registry(), "0001", "NVIDIA GeForce RTX 2060", r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092", "1.4.6.6");
+                if made_up_asleep() {
+                    awake::switch(registry(), std::slice::from_ref(&c), true).unwrap();
+                    setup::setting::restarted(registry());
+                }
+                c
+            });
             return (Vec::new(), vec![awake::card(registry(), &c.name, &c.id, &c.key)]);
         }
         let driver = if std::env::args().any(|a| a == "--amd-no-driver") { r"PCI\CC_0300" } else { r"PCI\VEN_1002&DEV_67DF&REV_E7" };
         return (vec![amd::made_up(registry(), "0001", 0x67df, "Radeon RX 580 Series", driver)], Vec::new());
     }
     (amd::cards(), awake::cards())
+}
+
+/// In a test build with `--laptop --asleep`: the setting is on, and the card sleeps all the same.
+#[cfg(debug_assertions)]
+fn made_up_asleep() -> bool {
+    std::env::args().any(|a| a == "--asleep")
+}
+
+/// How it is with a laptop's card.
+fn awake_now() -> Option<awake::Now> {
+    app(|a| {
+        let found = a.found.borrow();
+        let cards = &found.as_ref()?.awake;
+        #[cfg(debug_assertions)]
+        if made_up_asleep() {
+            return awake::now_with(registry(), cards, |_| true);
+        }
+        awake::now(registry(), cards)
+    })
 }
 
 /// The two settings this setup knows. There is one line for them: AMD's goes first, as without it the
@@ -652,7 +678,7 @@ fn show_setting(before: bool) {
     if let Some((which, names, state)) = now {
         let (line, button) = match which {
             Which::Amd => steps::amd(&names, state),
-            Which::Awake => steps::awake(&names, state),
+            Which::Awake => steps::awake(&names, awake_now().unwrap_or(awake::Now::Off)),
         };
         say(SETTING, &line);
         if said(SWITCH) != button {
@@ -787,8 +813,8 @@ fn finished(result: Result<Made, String>) {
 fn last_page(made: Made) {
     let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     say(HEAD1, t!("Done. What to do now:"));
-    let state = |w| setting_now().filter(|n| n.0 == w).map(|n| n.2);
-    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, state(Which::Amd), state(Which::Awake)));
+    let amd = setting_now().filter(|n| n.0 == Which::Amd).map(|n| n.2);
+    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, amd, awake_now()));
 }
 
 unsafe fn draw_row(d: &DRAWITEMSTRUCT) {

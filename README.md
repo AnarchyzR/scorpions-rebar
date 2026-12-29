@@ -281,13 +281,18 @@ power, Windows switches a laptop's graphics card off when nothing uses it, and i
 forgets the big window while Windows still counts on it.
 
 **The way around it** is to keep the card awake. Windows only switches the card off when all of its parts
-sleep, and NVIDIA's sound driver lets the card's sound part sleep after 4 seconds. With that time at 0 it stays
+sleep, and NVIDIA's sound driver lets the card's sound part sleep after 4 seconds. Without that time it stays
 awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReBar/issues/82)
 [people](https://github.com/terminatorul/NvStrapsReBar/issues/69) say that this ended their blue screens.
 
 - **From 1.9.1 on, the setup does it for you:** on a laptop with an NVIDIA card it asks, or click
-  **Keep it awake**. It sets `ConservationIdleTime` and `PerformanceIdleTime` of NVIDIA's sound driver to 0 in
-  Windows' registry, and nothing else. It counts from the next restart.
+  **Keep it awake**. It sets `ConservationIdleTime` and `PerformanceIdleTime` of NVIDIA's sound driver in
+  Windows' registry, and nothing else: to 0, which is never, or to a week with version 1.4.6 of that driver and
+  newer, as those [are said to ignore the 0](https://github.com/Pieloth/Asus-G713PV-fix-media-powersettings/releases/tag/v1.17.0).
+  It counts from the next restart.
+- **Open the setup again after that restart, before you use the big window:** it asks Windows whether the
+  card's sound part is really awake, and says so if your driver lets it sleep all the same. For that first
+  time, press **N** on the stick.
 - **Off again:** click **Let it sleep**. The setup noted what was there before, and puts that back.
 - **It costs battery:** one user saw the card take up to 15 watts.
 - **After a new NVIDIA driver,** look in the setup whether it is still on.
@@ -624,6 +629,8 @@ This stands on what others found out. No code of theirs is used in the program.
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
   sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
   switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).
+  [Pieloth](https://github.com/Pieloth) found that NVIDIA's newer sound drivers need a long time instead of a 0
+  ([their tool for Asus laptops](https://github.com/Pieloth/Asus-G713PV-fix-media-powersettings)).
 - [gajiujiu](https://github.com/gajiujiu) sent the first report from an AMD card, and read and corrected
   the Chinese texts ([issue #4](../../issues/4)).
 - The [PCI ID Repository](https://pci-ids.ucw.cz/) lists which device numbers belong to which chip.

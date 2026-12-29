@@ -83,8 +83,20 @@ tr: Ekran kartı uyanık tutulsun mu?\n\n{0}\n\nWindows, hiçbir şey kullanmad�
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 tr: Ekran kartının yeniden uyumasına izin verilsin mi?\n\n{0}\n\nWindows kayıt defterindeki iki değer önceki hâline döner. Bir sonraki yeniden başlatmadan itibaren geçerlidir. Büyük pencereyle Windows yine mavi ekranla çökebilir.
 
-en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
-tr: Kart, bir sonraki yeniden başlatmadan itibaren uyanık kalır.\n\nBu işe yaramazsa: Windows'u USB bellek olmadan başlatın, bu programı yeniden açın ve “Uyumasına izin ver” düğmesine tıklayın.
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+tr: {0} yeniden başlatmadan sonra uyanık kalır. Denetlemek için bu programı o zaman yeniden açın.
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+tr: {0} ayara rağmen uyuyor. Büyük pencereyle mavi ekran çıkabilir: lütfen bize GitHub'da bildirin.
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+tr: Kart, bir sonraki yeniden başlatmadan itibaren uyanık kalır. Sonra bu programı yeniden açın: sürücünüzle işe yarayıp yaramadığını denetler.\n\nWindows sorun çıkarırsa: onu USB bellek olmadan başlatın, bu programı yeniden açın ve “Uyumasına izin ver” düğmesine tıklayın.
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+tr: Bu dizüstü bilgisayarda ilk seferinde N tuşuna basın ve Windows'ta bu kurulum programını yeniden açın: ekran kartının gerçekten uyanık kalıp kalmadığını denetler. Uyanık kalıyorsa bir sonraki başlatmadan itibaren Enter tuşuna basın.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+tr: Bu dizüstü bilgisayarın ekran kartı ayara rağmen uyuyor, bu yüzden büyük pencereyle Windows mavi ekranla çökebilir. Şimdilik N tuşuna basın ve bize GitHub'da bildirin.
 
 en: The card can sleep again from the next restart on.
 tr: Kart, bir sonraki yeniden başlatmadan itibaren yeniden uyuyabilir.

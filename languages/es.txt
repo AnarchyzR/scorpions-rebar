@@ -83,8 +83,20 @@ es: ¿Mantener despierta la tarjeta gráfica?\n\n{0}\n\nWindows apaga esta tarje
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 es: ¿Dejar que la tarjeta gráfica vuelva a dormir?\n\n{0}\n\nLos dos valores del Registro de Windows vuelven a ser los de antes. Cuenta a partir del próximo reinicio. Con la ventana grande, Windows puede volver a fallar con una pantalla azul.
 
-en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
-es: La tarjeta se mantiene despierta a partir del próximo reinicio.\n\nSi eso no ayuda: inicia Windows sin la memoria USB, abre otra vez este programa y haz clic en «Dejar dormir».
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+es: {0} se mantiene despierta a partir del próximo reinicio. Abre entonces otra vez este instalador: lo comprueba.
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+es: {0} se duerme a pesar del ajuste. Con la ventana grande puede salir una pantalla azul: avísanos en GitHub.
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+es: La tarjeta se mantiene despierta a partir del próximo reinicio. Abre entonces otra vez este programa: comprueba si funciona con tu controlador.\n\nSi Windows tiene problemas: inícialo sin la memoria USB, abre otra vez este programa y haz clic en «Dejar dormir».
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+es: En este portátil, pulsa N la primera vez y abre otra vez este instalador en Windows: comprueba si la tarjeta gráfica se mantiene despierta de verdad. Si es así, pulsa Enter a partir del próximo arranque.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+es: La tarjeta gráfica de este portátil se duerme a pesar del ajuste, así que Windows puede fallar con una pantalla azul con la ventana grande. Por ahora pulsa N, y avísanos en GitHub.
 
 en: The card can sleep again from the next restart on.
 es: La tarjeta puede volver a dormir a partir del próximo reinicio.

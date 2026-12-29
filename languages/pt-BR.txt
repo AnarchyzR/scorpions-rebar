@@ -83,8 +83,20 @@ pt-BR: Manter a placa de vídeo acordada?\n\n{0}\n\nO Windows desliga esta placa
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 pt-BR: Deixar a placa de vídeo dormir de novo?\n\n{0}\n\nOs dois valores no Registro do Windows voltam a ser o que eram antes. Vale a partir da próxima reinicialização. Com a janela grande, o Windows pode voltar a travar com uma tela azul.
 
-en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
-pt-BR: A placa fica acordada a partir da próxima reinicialização.\n\nSe isso não ajudar: inicie o Windows sem o pendrive, abra este programa de novo e clique em “Deixar dormir”.
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+pt-BR: {0} fica acordada após a próxima reinicialização. Depois, abra este instalador de novo para verificar.
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+pt-BR: {0} dorme apesar do ajuste. Com a janela grande pode aparecer uma tela azul: avise a gente no GitHub.
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+pt-BR: A placa fica acordada a partir da próxima reinicialização. Abra este programa de novo depois dela: ele verifica se isso funciona com o seu driver.\n\nSe o Windows tiver problemas: inicie-o sem o pendrive, abra este programa de novo e clique em “Deixar dormir”.
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+pt-BR: Neste notebook, aperte N na primeira vez e abra este instalador de novo no Windows: ele verifica se a placa de vídeo fica mesmo acordada. Se ficar, aperte Enter a partir da próxima inicialização.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+pt-BR: A placa de vídeo deste notebook dorme apesar do ajuste, então o Windows pode travar com uma tela azul com a janela grande. Por enquanto, aperte N e avise a gente no GitHub.
 
 en: The card can sleep again from the next restart on.
 pt-BR: A placa pode dormir de novo a partir da próxima reinicialização.

@@ -22,8 +22,8 @@ pub struct Setting {
     /// Where the values are, behind the driver's key.
     pub below: &'static str,
     pub names: &'static [&'static str],
-    /// What each of them is when the setting is on, and as the driver comes.
-    pub on: fn() -> Value,
+    /// What each of them is when the setting is on, with this version of the driver, and as it comes.
+    pub on: fn(version: &str) -> Value,
     pub plain: fn() -> Option<Value>,
     /// What was there before, one key for each card. Only an administrator can write there.
     pub saved: &'static str,
@@ -75,16 +75,16 @@ impl Setting {
         let mut c = Card { name: name.trim().into(), id: id.into(), key: key.into(), state: State::NoDriver };
         c.state = match self.key(root, &c, false) {
             Err(_) => State::NoDriver,
-            Ok(k) if self.names.iter().all(|n| k.get(n).ok().flatten() == Some((self.on)())) => State::On,
+            Ok((k, on)) if self.names.iter().all(|n| k.get(n).ok().flatten().as_ref() == Some(&on)) => State::On,
             Ok(_) => State::Off,
         };
         c
     }
 
-    /// The key with the values, of exactly this card. Never another one's: Windows notes in each
-    /// driver's key which device it is for, and it has to be this one. With Windows' own stand-in
-    /// driver it is not.
-    fn key(&self, root: isize, card: &Card, write: bool) -> Result<Key, String> {
+    /// The key with the values, of exactly this card, and what they are there when the setting is on.
+    /// Never another card's: Windows notes in each driver's key which device it is for, and it has to be
+    /// this one. With Windows' own stand-in driver it is not.
+    fn key(&self, root: isize, card: &Card, write: bool) -> Result<(Key, Value), String> {
         let number = card.key.to_lowercase().strip_prefix(self.class).and_then(|n| n.strip_prefix('\\')).map(str::to_string);
         if !number.is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit())) {
             return Err(t!("Windows has no driver key for this card.").into());
@@ -92,11 +92,13 @@ impl Setting {
         let path = format!("{DRIVERS}\\{}", card.key);
         let unopened = |e| failed(t!("The driver's key could not be opened"), e);
         let key = Key::open(root, &path, write).map_err(unopened)?;
-        let its = key.get("MatchingDeviceId").ok().flatten().map(|v| v.text().to_lowercase()).unwrap_or_default();
-        if !(self.made_for)(&card.id).is_some_and(|w| its.starts_with(&w)) {
+        let text = |name| key.get(name).ok().flatten().map(|v| v.text().to_lowercase()).unwrap_or_default();
+        if !(self.made_for)(&card.id).is_some_and(|w| text("MatchingDeviceId").starts_with(&w)) {
             return Err((self.no_driver)().into());
         }
-        if self.below.is_empty() { Ok(key) } else { Key::open(root, &format!("{path}\\{}", self.below), write).map_err(unopened) }
+        let on = (self.on)(&text("DriverVersion"));
+        let key = if self.below.is_empty() { key } else { Key::open(root, &format!("{path}\\{}", self.below), write).map_err(unopened)? };
+        Ok((key, on))
     }
 
     fn saved_path(&self, card: &Card) -> String {
@@ -130,9 +132,9 @@ impl Setting {
 
     /// Turns the setting on for this card, from the next restart on.
     pub fn turn_on(&self, root: isize, card: &Card) -> Result<(), String> {
-        let key = self.key(root, card, true)?;
+        let (key, on) = self.key(root, card, true)?;
         let before = self.read(&key)?;
-        let on = Some((self.on)());
+        let on = Some(on);
         if before.iter().all(|v| *v == on) {
             return Ok(());
         }
@@ -167,7 +169,7 @@ impl Setting {
     /// Puts back what was there before. Without a note of it (somebody set the values by hand), they
     /// become what the driver comes with.
     pub fn turn_off(&self, root: isize, card: &Card) -> Result<(), String> {
-        let key = self.key(root, card, true)?;
+        let (key, _) = self.key(root, card, true)?;
         let before = self.read(&key)?;
         let old = match Key::open(root, &self.saved_path(card), false) {
             Ok(saved) => self.names.iter().map(|n| saved.get(n)).collect::<Result<Values, i32>>().map_err(|e| failed(t!("The note of what was there before could not be read"), e))?,
@@ -211,11 +213,12 @@ impl Setting {
 
     /// A made-up card in a registry of its own, as Windows has them.
     #[cfg(any(test, debug_assertions))]
-    pub fn made_up(&self, root: isize, number: &str, id: &str, name: &str, matching: &str) -> Card {
+    pub fn made_up(&self, root: isize, number: &str, id: &str, name: &str, matching: &str, version: &str) -> Card {
         let key = format!("{}\\{number}", self.class);
         let k = Key::create(root, &format!("{DRIVERS}\\{key}")).unwrap();
-        let text = matching.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect();
-        k.set("MatchingDeviceId", &Value { kind: 1, data: text }).unwrap();
+        for (n, text) in [("MatchingDeviceId", matching), ("DriverVersion", version)] {
+            k.set(n, &Value { kind: 1, data: text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect() }).unwrap();
+        }
         if !self.below.is_empty() {
             let k = Key::create(root, &format!("{DRIVERS}\\{key}\\{}", self.below)).unwrap();
             for n in self.names {
@@ -231,6 +234,32 @@ impl Setting {
 /// Whether one was switched since Windows started: until the next restart, the driver does as before.
 pub fn waits_for_restart(root: isize) -> bool {
     Key::open(root, WAITS, false).is_ok()
+}
+
+/// As after a restart, in a registry of its own.
+#[cfg(any(test, debug_assertions))]
+pub fn restarted(root: isize) {
+    remove_key(root, WAITS);
+}
+
+/// Whether Windows let this device go to sleep: `None` if it does not say. It only asks Windows, which
+/// wakes nothing.
+pub fn asleep(id: &str) -> Option<bool> {
+    let (mut dev, mut kind, mut b, mut len) = (0, 0, [0u32; 16], 64);
+    unsafe {
+        if CM_Locate_DevNodeW(&mut dev, wide(id).as_ptr(), 0) != 0 {
+            return None;
+        }
+        // CM_POWER_DATA: its size, then the state: 1 is D0, awake, and 2 to 4 are D1 to D3.
+        if CM_Get_DevNode_Registry_PropertyW(dev, 0x1f, &mut kind, b.as_mut_ptr().cast(), &mut len, 0) != 0 || len < 8 {
+            return None;
+        }
+    }
+    match b[1] {
+        1 => Some(false),
+        2..=4 => Some(true),
+        _ => None,
+    }
 }
 
 /// The devices of a class that are in the PC now.

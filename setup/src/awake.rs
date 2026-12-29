@@ -4,15 +4,26 @@
 //! that time at 0 it never does, and the card stays on: mvildosolae found that this ends the blue screens,
 //! and two more people said so. It costs battery.
 //!
+//! From 1.4.6 on, that driver is said to ignore the 0 and to let the card sleep as before (a tool for Asus
+//! laptops found it with 1.4.6.3: Pieloth/Asus-G713PV-fix-media-powersettings, release 1.17.0). So there it
+//! is a week. And whatever a driver does: after the restart, `now` asks Windows whether the sound part is
+//! really awake.
+//!
 //! What the two values mean: Microsoft's "Audio Device Class Inactivity Timer Implementation".
 
 use crate::setting::Setting;
 pub use crate::setting::{Card, State, names, state};
+use crate::setting::{asleep, waits_for_restart};
 use crate::t;
 use crate::win::*;
 
 /// Seconds without a sound until the sound part sleeps, on battery and on mains; 0 is never.
 pub const NAMES: [&str; 2] = ["ConservationIdleTime", "PerformanceIdleTime"];
+
+/// The first version of NVIDIA's sound driver that may not take 0 for never.
+const NO_NEVER: [u32; 3] = [1, 4, 6];
+/// In its place. In milliseconds it still fits into 31 bits, should a driver count in them.
+const WEEK: u32 = 7 * 24 * 60 * 60;
 
 const DISPLAY: &str = "{4d36e968-e325-11ce-bfc1-08002be10318}";
 const SOUND: &str = r"hdaudio\func_01&ven_10de";
@@ -21,7 +32,7 @@ const SETTING: Setting = Setting {
     class: "{4d36e96c-e325-11ce-bfc1-08002be10318}",
     below: "PowerSettings",
     names: &NAMES,
-    on: || seconds(0),
+    on: never,
     plain: || Some(seconds(4)),
     saved: r"SOFTWARE\Scorpions Rebar\NVIDIA sound",
     made_for: |id| id.to_lowercase().starts_with(SOUND).then(|| SOUND.into()),
@@ -31,6 +42,12 @@ const SETTING: Setting = Setting {
 /// As the sound driver has them: four bytes, not a number.
 pub fn seconds(n: u32) -> Value {
     Value { kind: 3, data: n.to_le_bytes().into() }
+}
+
+/// The time that keeps the sound part awake with this version of the driver, `1.4.5.7`.
+pub fn never(version: &str) -> Value {
+    let version: Option<Vec<u32>> = version.split('.').map(|n| n.parse().ok()).collect();
+    seconds(if version.is_some_and(|v| v[..] < NO_NEVER[..]) { 0 } else { WEEK })
 }
 
 /// The cards of NVIDIA's that the program on the stick knows, from RTX 20 and GTX 16 on: a test
@@ -72,6 +89,33 @@ pub fn switch(root: isize, cards: &[Card], on: bool) -> Result<(), String> {
     SETTING.switch(root, cards, on)
 }
 
+/// How it is with a laptop's card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Now {
+    /// Windows may switch it off.
+    Off,
+    /// It is set, and counts from the next restart.
+    Waits,
+    Awake,
+    /// It is set, and the sound part sleeps all the same: this driver does something else.
+    Asleep,
+}
+
+/// How it is now, as Windows says.
+pub fn now(root: isize, cards: &[Card]) -> Option<Now> {
+    now_with(root, cards, |id| asleep(id) == Some(true))
+}
+
+/// The same with somebody else's word for which of them sleep.
+pub fn now_with(root: isize, cards: &[Card], sleeps: impl Fn(&str) -> bool) -> Option<Now> {
+    Some(match state(cards)? {
+        State::On if waits_for_restart(root) => Now::Waits,
+        State::On if cards.iter().any(|c| sleeps(&c.id)) => Now::Asleep,
+        State::On => Now::Awake,
+        _ => Now::Off,
+    })
+}
+
 /// The question before that.
 pub fn question(names: &str, on: bool) -> String {
     if on {
@@ -90,7 +134,9 @@ pub fn question(names: &str, on: bool) -> String {
 /// When it is done.
 pub fn done(on: bool) -> &'static str {
     if on {
-        t!("The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click \"Let it sleep\".")
+        t!(
+            "The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click \"Let it sleep\"."
+        )
     } else {
         t!("The card can sleep again from the next restart on.")
     }
@@ -98,7 +144,7 @@ pub fn done(on: bool) -> &'static str {
 
 /// A made-up laptop's card in a registry of its own.
 #[cfg(any(test, debug_assertions))]
-pub fn made_up(root: isize, number: &str, name: &str, matching: &str) -> Card {
+pub fn made_up(root: isize, number: &str, name: &str, matching: &str, version: &str) -> Card {
     let id = format!("HDAUDIO\\FUNC_01&VEN_10DE&DEV_0092&SUBSYS_1A582002&REV_1001\\5&2283F625&0&{number}");
-    SETTING.made_up(root, number, &id, name, matching)
+    SETTING.made_up(root, number, &id, name, matching, version)
 }
