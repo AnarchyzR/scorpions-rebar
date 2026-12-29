@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- how-it-works.png is made from this page, 1080 pixels wide and at twice the size, with a browser
+     that has no window: headless, hide-scrollbars, force-device-scale-factor=2, screenshot.
+     The addresses and register values are those of the report in issue 3 (an RTX 2080 Super). The two
+     values written, 0x610 and 0xbc0, follow from it by what `open` in src/launch.rs does. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Scorpion's Rebar works</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1080px; background: #0e0304; color: #efe4e4; font: 18px/1.4 "Segoe UI", sans-serif; }
+  main { padding: 30px 40px 28px;
+         background: linear-gradient(#ff3b3410 1px, transparent 1px) 0 -1px / 24px 24px,
+                     linear-gradient(90deg, #ff3b3410 1px, transparent 1px) -1px 0 / 24px 24px; }
+  h1, h2 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; }
+  code, .addr, .chain small { font-family: Consolas, monospace; }
+  header { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
+  header img { width: 84px; height: 84px; mix-blend-mode: lighten; }
+  h1 { font-size: 30px; line-height: 1.2; }
+  h1 b, .hot { color: #ff5148; }
+  h2 { font-size: 22px; margin-bottom: 16px; }
+  h2 b { letter-spacing: .06em; }
+  .before h2 { color: #c9b3b3; }
+  .after h2 { color: #ff5148; }
+  section { border-top: 1px solid #5c1c1e; padding-top: 20px; }
+  .dim { color: #bda6a6; }
+
+  .before { display: grid; grid-template-columns: 236px 1fr; column-gap: 40px; padding-bottom: 24px; }
+  .before h2 { grid-column: 1 / 3; }
+  .chain div { border: 1.5px solid #7a5557; border-radius: 4px; background: #1d0a0b; text-align: center; padding: 9px 6px; }
+  .chain small { display: block; font-size: 15px; color: #bda6a6; }
+  .chain .card { border-color: #ff4a42; background: #3a0d0f; font-weight: 600; }
+  .chain .card small { font-weight: 400; color: #f0c9c7; }
+  .chain svg { display: block; margin: 0 auto; width: 20px; height: 30px; }
+  .before p + p { margin-top: 5px; }
+  .space { display: flex; gap: 26px; margin: 8px 0 18px; }
+
+  .win { display: flex; height: 56px; border: 2px solid #a08080; border-radius: 4px; background: #1d0a0b; }
+  .win div { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .old { flex: 256; background: #6b5354; font-weight: 600; }
+  .rest { flex: 33; background: repeating-linear-gradient(135deg, #3d2526 0 6px, #2a1617 6px 12px); border-left: 2px solid #a08080; }
+  .addr { display: flex; justify-content: space-between; font-size: 15px; color: #bda6a6; margin-top: 4px; }
+  .small { width: 390px; }
+  .free { flex: 1; height: 56px; border: 1.5px dashed #7a5557; border-radius: 4px; color: #bda6a6; font-size: 16px;
+          line-height: 1.3; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .log { display: inline-block; border: 1px solid #5c1c1e; border-radius: 4px; background: #1d0a0b; padding: 5px 12px;
+         margin: 7px 0 8px; font-size: 17px; }
+
+  ol { list-style: none; padding: 0; }
+  li { display: grid; grid-template-columns: 40px 1fr auto; align-items: baseline; padding: 6px 0; column-gap: 4px; }
+  .n { width: 27px; height: 27px; border-radius: 4px; background: #e0211e; color: #fff; font: 600 17px Bahnschrift, sans-serif;
+       display: inline-flex; align-items: center; justify-content: center; }
+  li code { font-size: 17px; color: #d9c3c3; white-space: pre; }
+  li code b { color: #ff6a61; }
+  .big { margin: 14px 0 16px 44px; }
+  .big .win { border-color: #ff6a61; box-shadow: 0 0 22px #ff2a2240; }
+  .new { flex: 1; background: linear-gradient(#e8332c, #b51512); color: #fff; font-weight: 600; font-size: 20px; }
+  .big .rest { flex: none; width: 14px; border-color: #ff6a61; }
+  .end { margin: 8px 0 0 44px; font-weight: 600; }
+  footer { margin-top: 20px; border-top: 1px solid #5c1c1e; padding-top: 14px; font-size: 16px; color: #bda6a6; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="scorpion.webp" alt="">
+    <h1>RTX 20 and GTX 16: why the VRAM window is stuck at 256 MB, and what Scorpion's <b>Rebar</b> does</h1>
+  </header>
+
+  <section class="before">
+    <h2><b>BEFORE</b> / every normal start</h2>
+    <div class="chain">
+      <div>Processor</div>
+      <svg viewBox="0 0 20 30"><path d="M10 0v20" stroke="#a08080" stroke-width="2"/><path d="M4 18h12l-6 10z" fill="#a08080"/></svg>
+      <div>PCIe slot (root port)<small>00:01.0</small></div>
+      <svg viewBox="0 0 20 30"><path d="M10 0v20" stroke="#a08080" stroke-width="2"/><path d="M4 18h12l-6 10z" fill="#a08080"/></svg>
+      <div class="card">Graphics card<small>01:00.0, 8 GB VRAM</small></div>
+    </div>
+    <div>
+      <p>The slot's memory window, as the BIOS laid it out:</p>
+      <div class="space">
+        <div class="small">
+          <div class="win"><div class="old">BAR1: 256 MB</div><div class="rest"></div></div>
+          <div class="addr"><span>0xd0000000</span><span>0xe20fffff</span></div>
+        </div>
+        <div class="free">above 4 GB: room for 8 GB,<br>but nothing asks for it</div>
+      </div>
+      <p>The card tells the BIOS which sizes BAR1 can have:</p>
+      <code class="log">0xbbc = 0x00001c00  (64, 128 or 256 MB)</code>
+      <p><b>So BAR1 stays at 256 MB. The processor sees 1/32 of the VRAM at a time.</b></p>
+    </div>
+  </section>
+
+  <section class="after">
+    <h2><b>AFTER</b> / Scorpion's Rebar, from the USB stick, before Windows or Linux starts</h2>
+    <ol>
+      <li><span class="n">1</span><span>Find free addresses above 4 GB for the whole window</span><code><b>0x2c00000000</b></code></li>
+      <li><span class="n">2</span><span>Mark the first pixel in VRAM through the old window</span><code>write <b>0x005aa55c</b></code></li>
+      <li><span class="n">3</span><span>Make the card list its big sizes, up to 8 GB here</span><code>0x610: 0x00001001 → <b>0x00001b81</b></code></li>
+      <li><span class="n">4</span><span>Set BAR1 to 8 GB, then move it and the slot's window</span><code>0xbc0: 0x00000801 → <b>0x00000d01</b></code></li>
+    </ol>
+    <div class="big">
+      <div class="win"><div class="new">BAR1: 8 GB, all of the VRAM</div><div class="rest"></div></div>
+      <div class="addr"><span>0x2c00000000</span><span>0x2e020fffff</span></div>
+    </div>
+    <ol>
+      <li><span class="n">5</span><span>Read the mark through the new window</span><code>read <b>0x005aa55c</b></code></li>
+    </ol>
+    <p class="end"><span class="hot">Same value: Windows or Linux starts with the full window.</span> Anything else: every register is put back.</p>
+  </section>
+
+  <footer>
+    <p>Real values from an RTX 2080 Super on a Gigabyte H110 board. Hatched: the card's other BARs, 33 MB, which move along. Bars not to scale.</p>
+    <p>RTX 30 to 50 and AMD cards list the big sizes themselves, so step 3 is skipped. Nothing is flashed, and a restart clears it all.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -51,6 +51,12 @@ Download it from [Releases](../../releases).
 > take the stick out and start the PC as always. Save your work first, and if you use BitLocker, have
 > your recovery key ready. Please read [Before you start](#before-you-start).
 
+## How it works
+
+![How Scorpion's Rebar works, with the values from an RTX 2080 Super. Before: the BIOS gives the card's BAR1 256 MB, as the card lists no bigger size, so the processor sees 1/32 of the VRAM at a time. After: the stick finds free addresses above 4 GB, marks a pixel, makes the card list its big sizes, sets BAR1 to 8 GB, moves it there with the slot's window, and reads the mark back. Only if it is right does Windows or Linux start with the full window; otherwise every register is put back.](logo/how-it-works.png)
+
+The same in more detail: [What it does](#what-it-does).
+
 ## Does it work on my card?
 
 | Card | Window | Status |
