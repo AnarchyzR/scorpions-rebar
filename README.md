@@ -58,7 +58,8 @@ Download it from [Releases](../../releases).
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2060 Super (TU106), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2080 Ti (TU102), Titan RTX | 16 GB, 32 GB | 🟡 Same family, not tried yet |
+| RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5) |
+| Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
 | GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟡 Same chip as the 1650 Super, not tried yet |
 | GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
@@ -85,16 +86,16 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | Windows 11 | ✅ Works: on our RTX 2060 6 GB the window is 8192 MB (256 without it), 8160 MB of it open to programs |
 | Windows 10 | ✅ Works, with the same numbers |
 | Linux that starts through UEFI (shim, GRUB or systemd-boot), installed or from a live stick | 🟡 Started the same way, with the window already open; not tried yet. On RTX 20 and GTX 16 cards, the register this program uses works under Linux ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
-| Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on an Intel PC with an RTX 2070 ([issue #2](../../issues/2)): Secure Boot on, the window 8192 MB |
+| Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB) |
 | Linux with Secure Boot on, through the Secure Boot stick | 🟡 Started the same way; not tried yet |
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
 | A board without UEFI (roughly before 2011), or Linux installed the old way | ❌ Not possible: the program needs UEFI, and so does the system it starts |
 
 Our test PC: Ryzen 5 5600X, Gigabyte B450M DS3H, NVIDIA driver 610.47, Windows installed the old
 way. It works with CSM on and Secure Boot off (the plain stick), and with CSM off and Secure Boot on
-(the Secure Boot stick). Four Intel boards work as well, as their owners reported: three with Secure
-Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), and [issue #1](../../issues/1) with a key
-of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
+(the Secure Boot stick). Five Intel boards work as well, as their owners reported: four with Secure
+Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../../issues/5), and
+[issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)). Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.

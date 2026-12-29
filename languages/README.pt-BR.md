@@ -22,7 +22,7 @@ Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não c
 
 | Situação | Placa |
 |---|---|
-| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2080 Super, AMD RX 6750 GRE 12 GB |
+| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB |
 | 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII |
 | ❌ Não é possível | GTX 10 e anteriores; AMD R9, R7 e anteriores; vídeo integrado ao processador; placas-mãe sem UEFI |
 

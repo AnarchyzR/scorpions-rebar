@@ -22,7 +22,7 @@
 
 | 状态 | 显卡 |
 |---|---|
-| ✅ 可用（我们测试过或用户报告过） | GTX 1650、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2080 Super、AMD RX 6750 GRE 12 GB |
+| ✅ 可用（我们测试过或用户报告过） | GTX 1650、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2080 Super、RTX 2080 Ti、AMD RX 6750 GRE 12 GB |
 | 🟡 尚未测试，请告诉我们结果 | 其他 RTX 20 和 GTX 16；主板 BIOS 没有 Resizable BAR 选项时的 RTX 30、40、50 以及 AMD RX 400 至 RX 9000、RX Vega、Radeon VII |
 | ❌ 不可用 | GTX 10 及更早；AMD R9、R7 及更早；处理器自带的核显；没有 UEFI 的主板 |
 
