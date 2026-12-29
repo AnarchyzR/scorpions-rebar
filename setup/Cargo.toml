@@ -2,7 +2,7 @@
 name = "scorpions-rebar-setup"
 version = "1.9.0"
 edition = "2024"
-license-file = "../LICENSE.md"
+license = "GPL-3.0-only"
 description = "Puts Scorpion's Rebar on a USB stick or an empty partition, from Windows"
 repository = "https://github.com/Wallsy19/scorpions-rebar"
 publish = false

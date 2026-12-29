@@ -1,5 +1,9 @@
 //! The window of Scorpion's Rebar Setup: what it found, where it should go, "Make it", and then
 //! what to do next.
+//!
+//! Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
+//! Copyright (C) 2026 Wallsy. GNU General Public License, version 3 (LICENSE.md), with additional
+//! terms under its section 7 (CREDIT.md): the line above stays in every copy and changed version.
 
 #![windows_subsystem = "windows"]
 

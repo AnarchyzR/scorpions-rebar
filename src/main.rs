@@ -4,8 +4,9 @@
 //! series on with the sizes the card lists itself. Started from a USB stick or a small partition, through the PC's one-time boot menu. It
 //! flashes nothing and installs nothing; a restart without it is a normal start.
 //!
-//! Copyright (C) 2026 Wallsy. PolyForm Strict License 1.0.0 plus the right to share exact copies
-//! (LICENSE.md): under this name, with the credit, no sale. Changes only through this repository.
+//! Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
+//! Copyright (C) 2026 Wallsy. GNU General Public License, version 3 (LICENSE.md), with additional
+//! terms under its section 7 (CREDIT.md): the line above stays in every copy and changed version.
 //!
 //! uefi.rs: the firmware's interface; pc.rs: the PC as the firmware shows it; card.rs: the card and
 //! its registers; place.rs: where the window can go; launch.rs: the only part that changes

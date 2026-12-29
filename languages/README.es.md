@@ -86,7 +86,7 @@ Más detalles en la página en inglés: [tarjetas AMD](../README.md#amd-cards), 
 
 ## Licencia
 
-Puedes usarlo gratis y compartirlo tal como es: sin cambios, con su propio nombre y con el crédito. No se permite publicar versiones modificadas, cambiarle el nombre ni venderlo. Lo que vale es el texto de la [licencia](../LICENSE.md) en inglés. Al compartirlo, incluye la licencia o un enlace a ella, y esta línea:
+Es código abierto bajo la [GNU GPL, versión 3](../LICENSE.md): puedes usarlo gratis, compartirlo, modificarlo y publicar tu propia versión, siempre con la misma licencia y con el código fuente. El [crédito](../CREDIT.md) debe conservarse en cada copia y en cada versión modificada, y una versión modificada debe indicar que lo es. Lo que vale son los textos en inglés. El crédito es esta línea:
 
 ```
 Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar

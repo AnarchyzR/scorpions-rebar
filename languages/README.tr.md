@@ -86,7 +86,7 @@ Ayrıntılar İngilizce sayfada: [AMD kartları](../README.md#amd-cards), [Secur
 
 ## Lisans
 
-Ücretsiz kullanabilir ve olduğu gibi paylaşabilirsiniz: değiştirmeden, kendi adıyla ve kaynağını belirterek. Değiştirilmiş sürüm yayımlamak, adını değiştirmek veya satmak yasaktır. Geçerli olan İngilizce [lisans metnidir](../LICENSE.md). Paylaşırken lisansı veya bağlantısını ve şu satırı ekleyin:
+[GNU GPL sürüm 3](../LICENSE.md) lisanslı açık kaynaklı bir programdır: ücretsiz kullanabilir, paylaşabilir, değiştirebilir ve kendi sürümünüzü yayımlayabilirsiniz; ancak aynı lisansla ve kaynak koduyla birlikte. [Kaynak gösterme satırı](../CREDIT.md) her kopyada ve her değiştirilmiş sürümde kalmalı, değiştirilmiş bir sürüm de değiştirildiğini belirtmelidir. Geçerli olan İngilizce metinlerdir. Kaynak gösterme satırı şudur:
 
 ```
 Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar

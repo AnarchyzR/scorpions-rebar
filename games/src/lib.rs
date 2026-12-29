@@ -1,6 +1,10 @@
 //! Scorpion's Rebar Games: Windows shows here whether the card's big window is open, which games
 //! NVIDIA's or AMD's driver lets use it, and what that does to their frame rate. The window itself is in
 //! `main.rs`; this is all that is behind it.
+//!
+//! Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
+//! Copyright (C) 2026 Wallsy. GNU General Public License, version 3 (LICENSE.md), with additional
+//! terms under its section 7 (CREDIT.md): the line above stays in every copy and changed version.
 
 pub mod card;
 pub mod driver;

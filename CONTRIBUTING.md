@@ -40,6 +40,7 @@ A change fits if it
 - is your own work, not code copied from another project;
 - adds no other crates.
 
-The [licence](LICENSE.md) allows changes for this only, not for a version of your own. By sending in
-a change you agree to what it says about them: you keep the copyright in your change, and Wallsy may
-use, change, share and license it as part of the program.
+This is about what goes into this project. A version of your own needs nobody's approval: the
+[licence](LICENSE.md) allows it, as long as you keep [the credit](CREDIT.md). By sending in a change you
+put it under the same licence and terms. You keep the copyright in your change, and Wallsy may use,
+change, share and license it as part of the program.

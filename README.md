@@ -589,27 +589,27 @@ Made for [Scorpion EMU](https://github.com/Wallsy19/scorpion-emu), but it does n
 
 ## Licence
 
-Copyright (C) 2026 Wallsy. **Free to use, and free to share as it is: unchanged, under its own name
-and with the credit.** The [licence](LICENSE.md) is the PolyForm Strict License 1.0.0 plus the right
-to share exact copies and to send in changes. In short (the licence text counts):
+Copyright (C) 2026 Wallsy. **Open source under the [GNU General Public License, version 3](LICENSE.md),
+and the credit has to stay.** In short (the licence texts count):
 
-| You may | You may not |
+| You may | You have to |
 |---|---|
-| ✅ use it privately, for free | ❌ give it another name, or offer it as your own |
-| ✅ copy, share and upload it, unchanged and with the credit | ❌ take the credit off |
-| ✅ read the code, learn how it works and build it for yourself | ❌ share a changed version of your own, or put its code into something else |
-| ✅ link to this page | ❌ sell it or use it for anything commercial |
-| ✅ [send in a change](CONTRIBUTING.md#sending-in-a-change), approved beforehand | |
+| ✅ use it for free, for anything | keep [the credit](CREDIT.md) in every copy and every changed version |
+| ✅ copy, share and upload it | pass it on under the same licence, with the licence text |
+| ✅ change it, and share your own version | say that it is changed, and share its source code too |
+| ✅ use its code in another project under this licence | not offer it as your own work |
+| ✅ [send in a change](CONTRIBUTING.md#sending-in-a-change) to this project | ask first |
 
-**The credit** goes with every copy, together with the licence text or a link to it:
+**The credit** is this line. [CREDIT.md](CREDIT.md) has the exact terms:
 
 ```
 Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
 ```
 
-This goes for every earlier release too, whatever the older licence text in its zip says. shim, on
-the Secure Boot stick, keeps its own licence. For anything else, ask first by opening an issue. The
-only official downloads are on this repository's Releases page.
+The name *Scorpion's Rebar* and the scorpion logo stay this project's: please give a changed version a
+name of its own. The licence goes for every earlier release too, whatever the older licence text in its
+zip says. shim, on the Secure Boot stick, keeps its own licence. The only official downloads are on this
+repository's Releases page.
 
 Not made, supported or approved by NVIDIA or AMD. NVIDIA, GeForce, RTX and GTX are trademarks of
 NVIDIA Corporation; AMD and Radeon are trademarks of Advanced Micro Devices, Inc.
