@@ -63,6 +63,44 @@ zh-CN: AMD 的设置已开启。下次重启后生效。\n\n如果之后 Windows
 en: AMD's setting is off again. It counts from the next restart.
 zh-CN: AMD 的设置已重新关闭。下次重启后生效。
 
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+zh-CN: {0} 保持唤醒。新驱动可能会撤销此设置：届时请再来这里查看。
+
+en: Let it sleep
+zh-CN: 允许休眠
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+zh-CN: {0}：在笔记本电脑上，Windows 关闭显卡时，大窗口可能导致蓝屏。
+
+en: Keep it awake
+zh-CN: 保持唤醒
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
+zh-CN: 让显卡保持唤醒吗？\n\n{0}\n\n没有程序使用这张显卡时，Windows 会将其关闭。此时大窗口可能丢失，Windows 会蓝屏崩溃。此操作会更改 Windows 注册表中 NVIDIA 声音驱动的两个值，使显卡保持开启。原来的值会被记录下来，点击这里的“允许休眠”即可恢复。\n\n电池续航会缩短：有用户发现显卡耗电最高达 15 瓦。类似工具的用户表示这样做有效；我们尚未在真实的笔记本电脑上试过。下次重启后生效。
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+zh-CN: 允许显卡再次休眠吗？\n\n{0}\n\nWindows 注册表中的两个值会恢复为原来的值。下次重启后生效。之后使用大窗口时，Windows 可能再次蓝屏崩溃。
+
+en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
+zh-CN: 从下次重启起，显卡将保持唤醒。\n\n如果没有帮助：请不插 U 盘启动 Windows，再次打开本程序，然后点击“允许休眠”。
+
+en: The card can sleep again from the next restart on.
+zh-CN: 从下次重启起，显卡可以再次休眠。
+
+en: It is ready. One more thing, for your laptop.
+zh-CN: 已准备好。还有一件事，与您的笔记本电脑有关。
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+zh-CN: Windows 为省电而关闭这台笔记本电脑的显卡时，可能会蓝屏崩溃。请再次启动本安装程序，然后点击“保持唤醒”。
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
+zh-CN: 大窗口开启期间，请勿让笔记本电脑进入睡眠，也不要合上盖子：请改为关机。
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+zh-CN: 显卡会一直保持唤醒，直到您在本安装程序中点击“允许休眠”。
+
 ## The setup: drives
 
 en: deleted files in the Recycle Bin
@@ -108,8 +146,8 @@ zh-CN: 3.  制作
 en: Make it
 zh-CN: 制作
 
-en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
-zh-CN: 请以管理员身份启动本安装程序：否则 Windows 不允许它更改 AMD 的设置。
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+zh-CN: 请以管理员身份启动本安装程序：否则 Windows 不允许它更改此设置。
 
 en: It did not work.
 zh-CN: 没有成功。

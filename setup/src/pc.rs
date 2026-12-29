@@ -14,6 +14,7 @@ pub struct Pc {
     pub encrypted: bool,
     /// The board's maker, for its boot menu key.
     pub maker: String,
+    pub laptop: bool,
 }
 
 impl Pc {
@@ -35,6 +36,7 @@ impl Pc {
             old_disk: home.is_some_and(|(d, _)| matches!(d.style, Style::Mbr(_))),
             encrypted: home.is_some_and(|(_, v)| v.encrypted == Some(true)),
             maker: registry_text(r"HARDWARE\DESCRIPTION\System\BIOS", "BaseBoardManufacturer").unwrap_or_default(),
+            laptop: crate::awake::laptop(),
         }
     }
 

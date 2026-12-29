@@ -8,7 +8,7 @@ use crate::steps;
 use crate::targets::*;
 use crate::update::{self, Program, Version};
 use crate::win::{HANDLE, Key, Value, failing_write, font, private_registry, room, system_folder, wide};
-use crate::{amd, amd::State};
+use crate::{amd, amd::State, awake};
 use std::collections::{BTreeSet, HashMap};
 
 fn volume(letter: char, fs: &str, contents: Contents) -> Volume {
@@ -397,20 +397,20 @@ fn copying_changes_only_our_files() {
 
 #[test]
 fn the_next_steps_fit_the_pc() {
-    let pc = |uefi, secure_boot, old_disk, encrypted, maker: &str| Pc { uefi: Some(uefi), secure_boot, old_disk, encrypted, maker: maker.into() };
+    let pc = |uefi, secure_boot, old_disk, encrypted, maker: &str| Pc { uefi: Some(uefi), secure_boot, old_disk, encrypted, maker: maker.into(), laptop: false };
     let new = pc(true, false, false, false, "ASUSTeK COMPUTER INC.");
-    let t = steps::next(&new, Package::Plain, true, 'E', None);
+    let t = steps::next(&new, Package::Plain, true, 'E', None, None);
     assert!(t.contains("Scorpions-Rebar-Games.exe on the stick"));
     assert!(t.contains("press F8") && t.contains("Secure Boot stays off") && !t.contains("CSM") && !t.contains("Enroll"));
-    let t = steps::next(&new, Package::Secure, true, 'E', None);
+    let t = steps::next(&new, Package::Secure, true, 'E', None, None);
     assert!(t.contains("Turn Secure Boot ON") && t.contains("Enroll key from disk") && t.contains("d6 a7 e5 2c"));
     let old = pc(false, false, true, true, "Gigabyte Technology Co., Ltd.");
     assert!(old.old_way() && !new.old_way());
     assert!(pc(true, true, true, false, "").old_way(), "started through such a stick already");
-    let t = steps::next(&old, Package::Plain, false, 'D', None);
+    let t = steps::next(&old, Package::Plain, false, 'D', None, None);
     assert!(t.contains("Scorpions-Rebar-Games.exe on D:."));
     assert!(t.contains("F12") && t.contains("Leave CSM as it is") && t.contains("recovery key") && t.contains("Not every BIOS"));
-    let t = steps::next(&old, Package::Secure, true, 'D', None);
+    let t = steps::next(&old, Package::Secure, true, 'D', None, None);
     assert!(t.contains("Turn CSM OFF") && !t.contains("the PC is as before"), "with CSM off it is not");
     assert_eq!(pc(true, false, false, false, "HP").menu_key(), Some("F9"));
     assert_eq!(pc(true, false, false, false, "Someone").menu_key(), None);
@@ -615,8 +615,8 @@ fn the_cards_that_need_amds_setting() {
 
 #[test]
 fn the_next_steps_fit_an_amd_card() {
-    let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new() };
-    let next = |amd| steps::next(&pc, Package::Plain, true, 'E', amd);
+    let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new(), laptop: false };
+    let next = |amd| steps::next(&pc, Package::Plain, true, 'E', amd, None);
     assert!(next(None).contains("With an AMD card: it says") && !next(None).contains("AMD's setting"));
     let on = next(Some(State::On));
     assert!(on.contains("AMD's setting in Windows is on") && on.contains("stays on until you click \"Turn it off\"") && !on.contains("NVIDIA"));
@@ -626,6 +626,117 @@ fn the_next_steps_fit_an_amd_card() {
     }
     // The button's words are the ones the texts speak of.
     assert_eq!([State::Off, State::On].map(|s| steps::amd("X", s).1), ["Turn it on", "Turn it off"]);
+}
+
+// A laptop's card, kept awake.
+
+const SOUND: &str = r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092";
+const SOUNDS: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}";
+
+/// The sound driver's three values as they are: this program changes the first two alone.
+fn times(root: isize, number: &str) -> Vec<Option<Value>> {
+    let k = Key::open(root, &format!("{SOUNDS}\\{number}\\PowerSettings"), false).unwrap();
+    awake::NAMES.iter().chain(&["IdlePowerState"]).map(|n| k.get(n).unwrap()).collect()
+}
+
+fn set_times(root: isize, values: &[Option<Value>]) {
+    let k = Key::open(root, &format!("{SOUNDS}\\0001\\PowerSettings"), true).unwrap();
+    for (n, v) in awake::NAMES.iter().chain(&["IdlePowerState"]).zip(values) {
+        match v {
+            Some(v) => k.set(n, v).unwrap(),
+            None => k.remove(n).unwrap(),
+        }
+    }
+}
+
+#[test]
+fn a_laptops_card_stays_awake_and_sleeps_again() {
+    let root = private_registry("awake");
+    // The board's own sound at 0000, as on many laptops.
+    awake::made_up(root, "0000", "Realtek", r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897");
+    let card = awake::made_up(root, "0001", "NVIDIA GeForce RTX 2060", SOUND);
+    let look = || awake::card(root, &card.name, &card.id, &card.key);
+    let s = |n| Some(awake::seconds(n));
+    assert_eq!((card.state, awake::seconds(4)), (State::Off, Value { kind: 3, data: vec![4, 0, 0, 0] }));
+    let realtek = times(root, "0000");
+    // As NVIDIA's driver comes, with times of somebody's own, half done, and without any.
+    for before in [vec![s(4), s(4), s(3)], vec![s(30), s(300), s(3)], vec![s(0), s(4), s(3)], vec![None, None, None]] {
+        set_times(root, &before);
+        awake::switch(root, &[look()], true).unwrap();
+        assert_eq!((times(root, "0001"), look().state), (vec![s(0), s(0), before[2].clone()], State::On));
+        awake::switch(root, &[look()], true).unwrap();
+        awake::switch(root, &[look()], false).unwrap();
+        assert_eq!((times(root, "0001"), look().state), (before, State::Off));
+        assert_eq!(Key::open(root, r"SOFTWARE\Scorpions Rebar", false).err(), Some(2), "nothing of ours is left");
+        // Every write can fail: then it is as it was, or it says what is wrong.
+        for on in [true, false] {
+            for n in 0.. {
+                let was = times(root, "0001");
+                failing_write(Some(n));
+                let r = awake::switch(root, &[look()], on);
+                if failing_write(None) {
+                    r.unwrap();
+                    break;
+                }
+                assert!(r.is_err() && times(root, "0001") == was, "write {n}");
+            }
+        }
+        assert_eq!(times(root, "0000"), realtek);
+    }
+    // Set by hand or by another tool before: off is then what NVIDIA's driver comes with.
+    set_times(root, &[s(0), s(0), s(3)]);
+    assert_eq!(look().state, State::On);
+    awake::switch(root, &[look()], false).unwrap();
+    assert_eq!(times(root, "0001"), [s(4), s(4), s(3)]);
+}
+
+#[test]
+fn only_nvidias_sound_driver_is_changed() {
+    let root = private_registry("awake-right-card");
+    let mut wrong = vec![
+        awake::made_up(root, "0000", "", r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897"),
+        // Windows' own driver for every sound part.
+        awake::made_up(root, "0001", "", r"HDAUDIO\FUNC_01"),
+    ];
+    let right = awake::made_up(root, "0002", "RTX", SOUND);
+    for key in ["", r"{4d36e96c-e325-11ce-bfc1-08002be10318}", r"{4d36e96c-e325-11ce-bfc1-08002be10318}\0009", r"{4d36e968-e325-11ce-bfc1-08002be10318}\0002"] {
+        wrong.push(awake::Card { key: key.into(), ..right.clone() });
+    }
+    wrong.push(awake::Card { id: r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897\1".into(), ..right.clone() });
+    let before: Vec<_> = ["0000", "0001", "0002"].map(|n| times(root, n)).into();
+    for c in &wrong {
+        assert_eq!(awake::card(root, &c.name, &c.id, &c.key).state, State::NoDriver, "{c:?}");
+        for state in [State::On, State::Off] {
+            let c = awake::Card { state, ..c.clone() };
+            assert!(awake::switch(root, &[c.clone()], state == State::Off).is_err(), "{c:?}");
+        }
+    }
+    assert_eq!(["0000", "0001", "0002"].map(|n| times(root, n)).to_vec(), before);
+    // The cards: every one of NVIDIA's that the program on the stick knows, and none before them.
+    let mut known = 0;
+    let source = include_str!("../../src/card.rs");
+    for line in source.lines().map(str::trim).filter(|l| l.starts_with("0x") && (l.ends_with(", Strap),") || l.ends_with(", Native),"))) {
+        for d in line.split(" => ").next().unwrap().split("..=") {
+            assert!(awake::needs(&format!("PCI\\VEN_10DE&DEV_{}&SUBSYS_1", d.trim_start_matches("0x"))), "{line}");
+            known += 1;
+        }
+    }
+    assert!(known >= 40, "{known}");
+    for other in [r"PCI\VEN_10DE&DEV_1D81&SUBSYS_1", r"PCI\VEN_10DE&DEV_1B80", r"PCI\VEN_1002&DEV_73DF", r"PCI\VEN_10DE&DEV_1", ""] {
+        assert!(!awake::needs(other), "{other}");
+    }
+}
+
+#[test]
+fn the_next_steps_fit_a_laptop() {
+    let pc = |laptop| Pc { uefi: Some(true), secure_boot: true, old_disk: false, encrypted: false, maker: "Razer".into(), laptop };
+    let next = |laptop, awake| steps::next(&pc(laptop), Package::Secure, true, 'E', None, awake);
+    assert!(!next(false, None).contains("laptop") && !next(false, None).contains("awake"));
+    assert!(next(true, None).contains("leave the lid open") && !next(true, None).contains("awake"));
+    assert!(next(true, Some(State::Off)).contains("click \"Keep it awake\"") && !next(true, Some(State::Off)).contains("stays awake"));
+    assert!(next(true, Some(State::On)).contains("stays awake until you click \"Let it sleep\""));
+    assert_eq!([State::Off, State::On].map(|s| steps::awake("X", s).1), ["Keep it awake", "Let it sleep"]);
+    assert!(awake::question("X", true).contains("battery") && awake::question("X", false).contains("blue screen"));
 }
 
 // Newer versions.
@@ -898,7 +1009,7 @@ fn the_translations_keep_the_facts() {
     ];
     // What a button is called in a text, and what stands on it.
     let buttons = [
-        ("Find the best", "Find the best"), ("\"Turn it on\"", "Turn it on"), ("\"Turn it off\"", "Turn it off"), ("Undo everything", "Undo everything"),
+        ("Find the best", "Find the best"), ("\"Turn it on\"", "Turn it on"), ("\"Turn it off\"", "Turn it off"), ("\"Keep it awake\"", "Keep it awake"), ("\"Let it sleep\"", "Let it sleep"), ("Undo everything", "Undo everything"),
         ("ress Stop", "Stop"), ("Use Copy", "Copy"), ("set it to Off", "Off"), ("On: as", "On"), ("and Full:", "Full"), ("On. Not", "On"), ("Off. NVIDIA", "Off"),
         ("Off, although", "Off"), ("These stay off", "Off"),
     ];
@@ -986,7 +1097,7 @@ fn the_texts_fit_the_window() {
         };
         let more = lang::more();
         for bits in 0..8 {
-            let pc = Pc { uefi: Some(true), secure_boot: bits & 1 != 0, old_disk: bits & 2 != 0, encrypted: bits & 4 != 0, maker: String::new() };
+            let pc = Pc { uefi: Some(true), secure_boot: bits & 1 != 0, old_disk: bits & 2 != 0, encrypted: bits & 4 != 0, maker: String::new(), laptop: false };
             fits("about", &steps::about(&pc), (steps::ABOUT_ROOM.0, steps::ABOUT_ROOM.1 + more));
         }
         for nothing in [false, true] {
@@ -996,6 +1107,8 @@ fn the_texts_fit_the_window() {
         for state in [State::On, State::Off, State::NoDriver] {
             let (text, b) = steps::amd("Radeon RX 580 Series", state);
             fits("amd", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
+            let (text, b) = steps::awake("NVIDIA GeForce RTX 2080 with Max-Q Design", state);
+            fits("awake", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
         }
         let status = (steps::STATUS_ROOM.0, steps::STATUS_ROOM.1 + more);
         for a in [None, Some(Action::Stick { size: 0 }), Some(Action::Create { shrink: None }), Some(Action::Update { letter: 'E' }), Some(Action::Fill { letter: 'E' })] {

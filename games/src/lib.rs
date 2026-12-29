@@ -19,6 +19,8 @@ pub mod sys;
 /// AMD's setting for the older cards, as the setup turns it.
 #[path = "../../setup/src/amd.rs"]
 pub mod amd;
+#[path = "../../setup/src/setting.rs"]
+pub mod setting;
 /// The languages, as in the setup.
 #[path = "../../setup/src/lang.rs"]
 pub mod lang;

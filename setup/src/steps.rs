@@ -106,9 +106,18 @@ pub fn amd(names: &str, state: State) -> (String, &'static str) {
     }
 }
 
+/// The same about a laptop's NVIDIA card, which is better kept awake.
+pub fn awake(names: &str, state: State) -> (String, &'static str) {
+    match state {
+        State::On => (t!("{0} stays awake. A new driver can undo it: then look here again.", names), t!("Let it sleep")),
+        _ => (t!("{0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.", names), t!("Keep it awake")),
+    }
+}
+
 /// What to do now, for this PC, this version and this place. `amd`: there is an AMD card that needs a
-/// setting in Windows, and how that is.
-pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>) -> String {
+/// setting in Windows, and how that is; `awake`: there is a laptop's NVIDIA card, and whether it is kept
+/// awake.
+pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>, awake: Option<State>) -> String {
     let mut steps: Vec<String> = Vec::new();
     if pc.encrypted {
         steps.push(
@@ -187,6 +196,13 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
         }
     });
 
+    if awake == Some(State::Off) {
+        steps.push(t!("Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click \"Keep it awake\".").into());
+    }
+    if pc.laptop {
+        steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.").into());
+    }
+
     let mut text = format!("{}\r\n\r\n", t!("Take a photo of this page with your phone: you cannot see it while the PC restarts."));
     for (i, s) in steps.iter().enumerate() {
         text += &format!("{}.  {s}\r\n\r\n", i + 1);
@@ -204,6 +220,9 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     }
     if amd == Some(State::On) {
         end.push(t!("AMD's setting stays on until you click \"Turn it off\" in this setup.").into());
+    }
+    if awake == Some(State::On) {
+        end.push(t!("The graphics card stays awake until you click \"Let it sleep\" in this setup.").into());
     }
     end.push(t!("These steps are also on {0}: in READ ME FIRST.txt.", letter));
     text + &join(&end)

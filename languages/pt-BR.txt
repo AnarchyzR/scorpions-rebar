@@ -63,6 +63,44 @@ pt-BR: O ajuste da AMD está ativado. Vale a partir da próxima reinicializaçã
 en: AMD's setting is off again. It counts from the next restart.
 pt-BR: O ajuste da AMD está desativado de novo. Vale a partir da próxima reinicialização.
 
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+pt-BR: {0} fica acordada. Um driver novo pode desfazer isso: então olhe aqui de novo.
+
+en: Let it sleep
+pt-BR: Deixar dormir
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+pt-BR: {0}: em um notebook, a janela grande pode acabar em tela azul quando o Windows desliga a placa.
+
+en: Keep it awake
+pt-BR: Manter acordada
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
+pt-BR: Manter a placa de vídeo acordada?\n\n{0}\n\nO Windows desliga esta placa quando nada a usa. A janela grande pode então se perder, e o Windows trava com uma tela azul. Isto muda dois valores do driver de som da NVIDIA no Registro do Windows, para que a placa continue ligada. O que havia antes fica anotado, e “Deixar dormir”, aqui mesmo, restaura.\n\nA bateria vai durar menos: um usuário viu a placa gastar até 15 watts. Usuários de uma ferramenta parecida dizem que ajuda; nós ainda não testamos em um notebook de verdade. Vale a partir da próxima reinicialização.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+pt-BR: Deixar a placa de vídeo dormir de novo?\n\n{0}\n\nOs dois valores no Registro do Windows voltam a ser o que eram antes. Vale a partir da próxima reinicialização. Com a janela grande, o Windows pode voltar a travar com uma tela azul.
+
+en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
+pt-BR: A placa fica acordada a partir da próxima reinicialização.\n\nSe isso não ajudar: inicie o Windows sem o pendrive, abra este programa de novo e clique em “Deixar dormir”.
+
+en: The card can sleep again from the next restart on.
+pt-BR: A placa pode dormir de novo a partir da próxima reinicialização.
+
+en: It is ready. One more thing, for your laptop.
+pt-BR: Está pronto. Falta mais uma coisa, para o seu notebook.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+pt-BR: O Windows pode travar com uma tela azul quando desliga a placa de vídeo deste notebook para economizar energia. Abra este instalador de novo e clique em “Manter acordada”.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
+pt-BR: Não deixe o notebook entrar em suspensão enquanto a janela grande estiver ativa, e deixe a tampa aberta: desligue-o em vez disso.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+pt-BR: A placa de vídeo fica acordada até você clicar em “Deixar dormir” neste instalador.
+
 ## The setup: drives
 
 en: deleted files in the Recycle Bin
@@ -108,8 +146,8 @@ pt-BR: 3.  Criar
 en: Make it
 pt-BR: Criar
 
-en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
-pt-BR: Inicie este instalador como administrador: sem isso, o Windows não o deixa mudar o ajuste da AMD.
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+pt-BR: Inicie este instalador como administrador: sem isso, o Windows não o deixa mudar este ajuste.
 
 en: It did not work.
 pt-BR: Não funcionou.

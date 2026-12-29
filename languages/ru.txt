@@ -63,6 +63,44 @@ ru: Настройка AMD включена. Начнёт действовать
 en: AMD's setting is off again. It counts from the next restart.
 ru: Настройка AMD снова выключена. Начнёт действовать после перезагрузки.
 
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+ru: {0} не засыпает. Новый драйвер может это отменить: тогда загляните сюда снова.
+
+en: Let it sleep
+ru: Разрешить сон
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+ru: {0}: на ноутбуке большое окно может привести к синему экрану, когда Windows отключает видеокарту.
+
+en: Keep it awake
+ru: Не давать спать
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
+ru: Не давать видеокарте засыпать?\n\n{0}\n\nWindows отключает эту видеокарту, когда её ничто не использует. Тогда большое окно может пропасть, и Windows аварийно завершается с синим экраном. Программа изменит два значения звукового драйвера NVIDIA в реестре Windows, чтобы видеокарта оставалась включённой. Прежние значения записываются, и «Разрешить сон» здесь же вернёт их.\n\nБатареи хватит на меньшее время: у одного пользователя видеокарта потребляла до 15 ватт. Пользователи похожей программы говорят, что это помогает; мы ещё не пробовали это на настоящем ноутбуке. Действует со следующей перезагрузки.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+ru: Снова разрешить видеокарте засыпать?\n\n{0}\n\nДва значения в реестре Windows станут такими, какими были раньше. Действует со следующей перезагрузки. С большим окном Windows снова может аварийно завершиться с синим экраном.
+
+en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
+ru: Видеокарта не будет засыпать со следующей перезагрузки.\n\nЕсли это не поможет: запустите Windows без флешки, снова откройте эту программу и нажмите «Разрешить сон».
+
+en: The card can sleep again from the next restart on.
+ru: Видеокарта снова сможет засыпать со следующей перезагрузки.
+
+en: It is ready. One more thing, for your laptop.
+ru: Готово. Осталось ещё одно, для вашего ноутбука.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+ru: Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии. Снова запустите эту программу установки и нажмите «Не давать спать».
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
+ru: Не переводите ноутбук в сон, пока большое окно включено, и не закрывайте крышку: лучше выключите его.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+ru: Видеокарта не засыпает, пока вы не нажмёте «Разрешить сон» в этой программе установки.
+
 ## The setup: drives
 
 en: deleted files in the Recycle Bin
@@ -108,8 +146,8 @@ ru: 3.  Создать
 en: Make it
 ru: Создать
 
-en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
-ru: Запустите эту программу установки от имени администратора: иначе Windows не даст ей изменить настройку AMD.
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+ru: Запустите эту программу установки от имени администратора: иначе Windows не даст ей изменить эту настройку.
 
 en: It did not work.
 ru: Не получилось.

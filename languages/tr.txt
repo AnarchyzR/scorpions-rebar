@@ -63,6 +63,44 @@ tr: AMD'nin ayarı açık. Bir sonraki yeniden başlatmadan itibaren geçerlidir
 en: AMD's setting is off again. It counts from the next restart.
 tr: AMD'nin ayarı yeniden kapalı. Bir sonraki yeniden başlatmadan itibaren geçerlidir.
 
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+tr: {0} uyanık kalıyor. Yeni bir sürücü bunu geri alabilir: o zaman buraya yeniden bakın.
+
+en: Let it sleep
+tr: Uyumasına izin ver
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+tr: {0}: dizüstü bilgisayarda Windows kartı kapattığında büyük pencere mavi ekrana yol açabilir.
+
+en: Keep it awake
+tr: Uyanık tut
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
+tr: Ekran kartı uyanık tutulsun mu?\n\n{0}\n\nWindows, hiçbir şey kullanmadığında bu kartı kapatır. O zaman büyük pencere kaybolabilir ve Windows mavi ekranla çöker. Bu işlem, kart açık kalsın diye Windows kayıt defterinde NVIDIA'nın ses sürücüsünün iki değerini değiştirir. Önceki değerler not edilir ve buradaki “Uyumasına izin ver” bunları geri koyar.\n\nPil daha kısa dayanır: bir kullanıcı, kartın 15 watt'a kadar çektiğini gördü. Benzer bir aracın kullanıcıları işe yaradığını söylüyor; biz henüz gerçek bir dizüstü bilgisayarda denemedik. Bir sonraki yeniden başlatmadan itibaren geçerlidir.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+tr: Ekran kartının yeniden uyumasına izin verilsin mi?\n\n{0}\n\nWindows kayıt defterindeki iki değer önceki hâline döner. Bir sonraki yeniden başlatmadan itibaren geçerlidir. Büyük pencereyle Windows yine mavi ekranla çökebilir.
+
+en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
+tr: Kart, bir sonraki yeniden başlatmadan itibaren uyanık kalır.\n\nBu işe yaramazsa: Windows'u USB bellek olmadan başlatın, bu programı yeniden açın ve “Uyumasına izin ver” düğmesine tıklayın.
+
+en: The card can sleep again from the next restart on.
+tr: Kart, bir sonraki yeniden başlatmadan itibaren yeniden uyuyabilir.
+
+en: It is ready. One more thing, for your laptop.
+tr: Hazır. Dizüstü bilgisayarınız için bir şey daha var.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+tr: Windows, güç tasarrufu için bu dizüstü bilgisayarın ekran kartını kapattığında mavi ekranla çökebilir. Bu kurulum programını yeniden başlatın ve “Uyanık tut” düğmesine tıklayın.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
+tr: Büyük pencere açıkken dizüstü bilgisayarı uyku moduna almayın ve kapağını açık bırakın: bunun yerine bilgisayarı kapatın.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+tr: Ekran kartı, bu kurulum programında “Uyumasına izin ver” düğmesine tıklayana kadar uyanık kalır.
+
 ## The setup: drives
 
 en: deleted files in the Recycle Bin
@@ -108,8 +146,8 @@ tr: 3.  Oluştur
 en: Make it
 tr: Oluştur
 
-en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
-tr: Bu kurulum programını yönetici olarak başlatın: yoksa Windows, AMD'nin ayarını değiştirmesine izin vermez.
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+tr: Bu kurulum programını yönetici olarak başlatın: yoksa Windows bu ayarı değiştirmesine izin vermez.
 
 en: It did not work.
 tr: Olmadı.

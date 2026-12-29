@@ -13,7 +13,8 @@ use setup::pc::Pc;
 use setup::targets::{Action, RULES, Target, targets};
 use setup::update::{self, Offer, Program, Version};
 use setup::win::*;
-use setup::{amd, disks, steps, t};
+use setup::setting::{Card, State};
+use setup::{amd, awake, disks, steps, t};
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
 
@@ -59,7 +60,7 @@ const HEAD1: usize = 20;
 const HEAD2: usize = 21;
 const HEAD3: usize = 22;
 const TEXT: usize = 23;
-const AMD: usize = 24;
+const SETTING: usize = 24;
 const SWITCH: usize = 25;
 const LANGUAGE: usize = 30;
 const UPDATE: usize = 31;
@@ -73,7 +74,9 @@ struct Found {
     pc: Pc,
     targets: Vec<Target>,
     /// The AMD cards that need a setting in Windows.
-    amd: Vec<amd::Card>,
+    amd: Vec<Card>,
+    /// A laptop's NVIDIA card, which is better kept awake.
+    awake: Vec<Card>,
     /// A stick or partition with an older version on it.
     older: Option<Older>,
 }
@@ -197,8 +200,9 @@ fn main() {
         // Only in a test build: the last page, without any work before it.
         #[cfg(debug_assertions)]
         if std::env::args().any(|a| a == "--last-page") {
-            let pc = Pc { uefi: Some(false), secure_boot: false, old_disk: true, encrypted: true, maker: "Gigabyte".into() };
-            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd: cards(), older: None }));
+            let pc = Pc { uefi: Some(false), secure_boot: false, old_disk: true, encrypted: true, maker: "Gigabyte".into(), laptop: !cards().1.is_empty() };
+            let (amd, awake) = cards();
+            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd, awake, older: None }));
             finished(Ok(Made { letter: 'E', package: Package::Secure, stick: true }));
         }
 
@@ -253,7 +257,7 @@ fn speak(l: Lang) {
         send(LIST, 0x184, 0, 0);
         enable(MAKE, false);
         say(ABOUT, t!("Looking at this PC..."));
-        show_amd(amd_now().is_some());
+        show_setting(setting_now().is_some());
         look();
     }
     place_controls();
@@ -289,8 +293,8 @@ unsafe fn make_controls(instance: HANDLE) {
         // Automatic radio buttons, one group.
         (PLAIN, "BUTTON", 9 | TAB | GROUP, 0),
         (SECURE, "BUTTON", 9, 0),
-        // Only with an AMD card that needs a setting in Windows.
-        (AMD, "STATIC", 0x80 | GROUP, 0),
+        // Only with a card that needs a setting in Windows.
+        (SETTING, "STATIC", 0x80 | GROUP, 0),
         (SWITCH, "BUTTON", TAB, 0),
         (HEAD2, "STATIC", GROUP, 0),
         (AGAIN, "BUTTON", TAB, 0),
@@ -328,7 +332,7 @@ unsafe fn make_controls(instance: HANDLE) {
     show(BAR, false);
     show(TEXT, false);
     enable(MAKE, false);
-    for id in [AMD, SWITCH, UPDATE] {
+    for id in [SETTING, SWITCH, UPDATE] {
         show(id, false);
     }
     for id in [PLAIN, SECURE] {
@@ -363,19 +367,19 @@ fn place_controls() {
         let (make, close, plain) = (wide_enough(MAKE, 100), wide_enough(CLOSE, 100), wide_enough(PLAIN, 250));
         let (about, hint, status) = (steps::ABOUT_ROOM, steps::HINT_ROOM, steps::STATUS_ROOM);
         let (left, wide_) = (20, WIDTH - 40);
-        // The line about an AMD card takes the place of one row of the list.
-        let amd = if app(|a| a.found.borrow().as_ref().is_some_and(|f| !f.amd.is_empty())) { ROW } else { 0 };
+        // The line about a card's setting takes the place of one row of the list.
+        let line = if setting_now().is_some() { ROW } else { 0 };
         let places: [(usize, i32, i32, i32, i32); 18] = [
             (HEAD1, left, BAND + 12, wide_ - update.filter(|_| !done).map_or(0, |u| u + 10), 22),
             (UPDATE, WIDTH - 20 - update.unwrap_or(0), BAND + 7, update.unwrap_or(0), 26),
             (ABOUT, left, BAND + 36, about.0, about.1 + more),
             (PLAIN, left, BAND + 92 + more, plain, 22),
             (SECURE, left + plain + 10, BAND + 92 + more, wide_ - plain - 10, 22),
-            (AMD, left, BAND + 124 + more, wide_ - switch - 16, steps::AMD_ROOM.1),
+            (SETTING, left, BAND + 124 + more, wide_ - switch - 16, steps::AMD_ROOM.1),
             (SWITCH, WIDTH - 20 - switch, BAND + 126 + more, switch, 26),
-            (HEAD2, left, BAND + 126 + more + amd, wide_ - again - 10, 22),
-            (AGAIN, WIDTH - 20 - again, BAND + 122 + more + amd, again, 26),
-            (LIST, left, BAND + 152 + more + amd, wide_, 4 * ROW + 4 - amd),
+            (HEAD2, left, BAND + 126 + more + line, wide_ - again - 10, 22),
+            (AGAIN, WIDTH - 20 - again, BAND + 122 + more + line, again, 26),
+            (LIST, left, BAND + 152 + more + line, wide_, 4 * ROW + 4 - line),
             (HINT, left, BAND + 346 + more, hint.0, hint.1 + more),
             (HEAD3, left, BAND + 390 + 2 * more, wide_, 22),
             (STATUS, left, BAND + 414 + 2 * more, status.0, status.1 + more),
@@ -428,7 +432,8 @@ fn look() {
         let older = targets.iter().find_map(older);
         #[cfg(debug_assertions)]
         let older = made_up_older().or(older);
-        let found = Box::new(Found { pc: Pc::read(&disks), targets, amd: cards(), older });
+        let (amd, awake) = cards();
+        let found = Box::new(Found { pc: Pc::read(&disks), targets, amd, awake, older });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
 }
@@ -494,8 +499,8 @@ fn found(new: Found) {
     }
     let rows: Vec<String> = new.targets.iter().map(|t| format!("{}. {}", t.title, t.detail)).collect();
     let again = picked.and_then(|p| new.targets.iter().position(|t| *t == p));
-    let before = app(|a| a.found.borrow_mut().replace(new)).is_some_and(|f| !f.amd.is_empty());
-    show_amd(before);
+    let before = app(|a| a.found.borrow_mut().replace(new)).is_some_and(|f| !f.amd.is_empty() || !f.awake.is_empty());
+    show_setting(before);
     if !same || rows.is_empty() {
         send(LIST, 0x184, 0, 0);
         for r in &rows {
@@ -590,69 +595,99 @@ fn loaded(data: Result<Vec<u8>, String>) {
     }
 }
 
-/// Where Windows keeps the settings: in a test build with `--amd` a file of its own, with a made-up
-/// card in it.
+/// Where Windows keeps the settings: in a test build with `--amd` or `--laptop` a file of its own, with a
+/// made-up card in it.
 fn registry() -> isize {
     #[cfg(debug_assertions)]
-    if std::env::args().any(|a| a.starts_with("--amd")) {
+    if std::env::args().any(|a| a.starts_with("--amd") || a == "--laptop") {
         static OWN: std::sync::OnceLock<isize> = std::sync::OnceLock::new();
         return *OWN.get_or_init(|| private_registry("window"));
     }
     LOCAL_MACHINE
 }
 
-fn cards() -> Vec<amd::Card> {
+/// The AMD cards that need a setting, and a laptop's NVIDIA card.
+fn cards() -> (Vec<Card>, Vec<Card>) {
     #[cfg(debug_assertions)]
     if registry() != LOCAL_MACHINE {
+        if std::env::args().any(|a| a == "--laptop") {
+            // Made once: later it is only looked at again.
+            static MADE: std::sync::OnceLock<Card> = std::sync::OnceLock::new();
+            let c = MADE.get_or_init(|| awake::made_up(registry(), "0001", "NVIDIA GeForce RTX 2060", r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092"));
+            return (Vec::new(), vec![awake::card(registry(), &c.name, &c.id, &c.key)]);
+        }
         let driver = if std::env::args().any(|a| a == "--amd-no-driver") { r"PCI\CC_0300" } else { r"PCI\VEN_1002&DEV_67DF&REV_E7" };
-        return vec![amd::made_up(registry(), "0001", 0x67df, "Radeon RX 580 Series", driver)];
+        return (vec![amd::made_up(registry(), "0001", 0x67df, "Radeon RX 580 Series", driver)], Vec::new());
     }
-    amd::cards()
+    (amd::cards(), awake::cards())
 }
 
-/// The names of the AMD cards that need the setting, and how it is.
-fn amd_now() -> Option<(String, amd::State)> {
-    app(|a| a.found.borrow().as_ref().and_then(|f| Some((amd::names(&f.amd), amd::state(&f.amd)?))))
+/// The two settings this setup knows. There is one line for them: AMD's goes first, as without it the
+/// window is there for nothing.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Which {
+    Amd,
+    Awake,
 }
 
-/// The line about them; `before`: it was there already.
-fn show_amd(before: bool) {
-    let now = amd_now();
+/// The setting for this PC's card, the card's name, and how it is.
+fn setting_now() -> Option<(Which, String, State)> {
+    app(|a| {
+        let found = a.found.borrow();
+        let f = found.as_ref()?;
+        let one = |w, cards: &[Card]| Some((w, setup::setting::names(cards), setup::setting::state(cards)?));
+        one(Which::Amd, &f.amd).or_else(|| one(Which::Awake, &f.awake))
+    })
+}
+
+/// The line about it; `before`: it was there already.
+fn show_setting(before: bool) {
+    let now = setting_now();
     if before != now.is_some() {
         place_controls();
     }
-    for id in [AMD, SWITCH] {
+    for id in [SETTING, SWITCH] {
         show(id, now.is_some());
     }
-    if let Some((names, state)) = now {
-        let (line, button) = steps::amd(&names, state);
-        say(AMD, &line);
+    if let Some((which, names, state)) = now {
+        let (line, button) = match which {
+            Which::Amd => steps::amd(&names, state),
+            Which::Awake => steps::awake(&names, state),
+        };
+        say(SETTING, &line);
         if said(SWITCH) != button {
             say(SWITCH, button);
             place_controls();
         }
-        enable(SWITCH, state != amd::State::NoDriver);
+        enable(SWITCH, state != State::NoDriver);
     }
 }
 
-/// Asks, then turns AMD's setting on or off. The new state is in `found` afterwards.
-fn switch_amd(names: &str, on: bool) {
+/// Asks, then turns the setting on or off. The new state is in `found` afterwards.
+fn switch_setting(which: Which, names: &str, on: bool) {
     if registry() == LOCAL_MACHINE && !elevated() {
-        ask(t!("Start this setup as administrator: without it, Windows does not let it change AMD's setting."), 0x30);
+        ask(t!("Start this setup as administrator: without it, Windows does not let it change this setting."), 0x30);
         return;
     }
-    if ask(&amd::question(names, on), 4 | 0x100 | 0x20) != 6 {
+    let question = match which {
+        Which::Amd => amd::question(names, on),
+        Which::Awake => awake::question(names, on),
+    };
+    if ask(&question, 4 | 0x100 | 0x20) != 6 {
         return;
     }
-    let cards_now = cards();
-    let result = amd::switch(registry(), &cards_now, on);
+    let now = cards();
+    let (result, done) = match which {
+        Which::Amd => (amd::switch(registry(), &now.0, on), amd::done(on)),
+        Which::Awake => (awake::switch(registry(), &now.1, on), awake::done(on)),
+    };
     app(|a| {
         if let Some(f) = a.found.borrow_mut().as_mut() {
-            f.amd = cards();
+            (f.amd, f.awake) = cards();
         }
     });
     match result {
-        Ok(()) => ask(amd::done(on), 0x40),
+        Ok(()) => ask(done, 0x40),
         Err(e) => ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10),
     };
 }
@@ -719,7 +754,7 @@ fn finished(result: Result<Made, String>) {
             for id in [LIST, AGAIN, PLAIN, SECURE, UPDATE] {
                 enable(id, true);
             }
-            show_amd(amd_now().is_some());
+            show_setting(setting_now().is_some());
             say(STATUS, t!("It did not work."));
             ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
             look();
@@ -727,11 +762,14 @@ fn finished(result: Result<Made, String>) {
         Ok(made) => {
             app(|a| a.made.set(Some(made)));
             // The other half for these cards: without it, the window would be there for nothing.
-            if let Some((names, amd::State::Off)) = amd_now() {
-                say(STATUS, t!("It is ready. One more thing, for your AMD card."));
-                switch_amd(&names, true);
+            if let Some((which, names, State::Off)) = setting_now() {
+                say(STATUS, match which {
+                    Which::Amd => t!("It is ready. One more thing, for your AMD card."),
+                    Which::Awake => t!("It is ready. One more thing, for your laptop."),
+                });
+                switch_setting(which, &names, true);
             }
-            for id in [UPDATE, ABOUT, PLAIN, SECURE, AMD, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
+            for id in [UPDATE, ABOUT, PLAIN, SECURE, SETTING, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
                 show(id, false);
             }
             last_page(made);
@@ -749,7 +787,8 @@ fn finished(result: Result<Made, String>) {
 fn last_page(made: Made) {
     let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     say(HEAD1, t!("Done. What to do now:"));
-    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, amd_now().map(|n| n.1)));
+    let state = |w| setting_now().filter(|n| n.0 == w).map(|n| n.2);
+    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, state(Which::Amd), state(Which::Awake)));
 }
 
 unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
@@ -838,9 +877,9 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 (AGAIN, 0) => look(),
                 (UPDATE, 0) => update_now(),
                 (SWITCH, 0) => {
-                    if let Some((names, state)) = amd_now() {
-                        switch_amd(&names, state == amd::State::Off);
-                        show_amd(true);
+                    if let Some((which, names, state)) = setting_now() {
+                        switch_setting(which, &names, state == State::Off);
+                        show_setting(true);
                     }
                 }
                 (PLAIN | SECURE, 0) => app(|a| a.chosen.set(true)),

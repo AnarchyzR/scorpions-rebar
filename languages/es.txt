@@ -63,6 +63,44 @@ es: El ajuste de AMD está activado. Cuenta a partir del próximo reinicio.\n\nS
 en: AMD's setting is off again. It counts from the next restart.
 es: El ajuste de AMD está desactivado otra vez. Cuenta a partir del próximo reinicio.
 
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+es: {0} se mantiene despierta. Un controlador nuevo puede deshacerlo: entonces mira aquí otra vez.
+
+en: Let it sleep
+es: Dejar dormir
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+es: {0}: en un portátil, puede salir una pantalla azul con la ventana grande si Windows apaga la tarjeta.
+
+en: Keep it awake
+es: Mantener despierta
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
+es: ¿Mantener despierta la tarjeta gráfica?\n\n{0}\n\nWindows apaga esta tarjeta cuando nada la usa. Entonces la ventana grande puede perderse y Windows falla con una pantalla azul. Esto cambia dos valores del controlador de sonido de NVIDIA en el Registro de Windows, para que la tarjeta siga encendida. Lo que había antes queda anotado, y «Dejar dormir», aquí mismo, lo restaura.\n\nLa batería durará menos: un usuario vio que la tarjeta gastaba hasta 15 vatios. Usuarios de una herramienta parecida dicen que ayuda; nosotros aún no lo hemos probado en un portátil real. Cuenta a partir del próximo reinicio.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+es: ¿Dejar que la tarjeta gráfica vuelva a dormir?\n\n{0}\n\nLos dos valores del Registro de Windows vuelven a ser los de antes. Cuenta a partir del próximo reinicio. Con la ventana grande, Windows puede volver a fallar con una pantalla azul.
+
+en: The card stays awake from the next restart on.\n\nIf that does not help: start Windows without the stick, open this program again and click "Let it sleep".
+es: La tarjeta se mantiene despierta a partir del próximo reinicio.\n\nSi eso no ayuda: inicia Windows sin la memoria USB, abre otra vez este programa y haz clic en «Dejar dormir».
+
+en: The card can sleep again from the next restart on.
+es: La tarjeta puede volver a dormir a partir del próximo reinicio.
+
+en: It is ready. One more thing, for your laptop.
+es: Está listo. Falta una cosa más, para tu portátil.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+es: Windows puede fallar con una pantalla azul cuando apaga la tarjeta gráfica de este portátil para ahorrar energía. Abre otra vez este instalador y haz clic en «Mantener despierta».
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
+es: No dejes que el portátil se suspenda mientras la ventana grande está activa, y deja la tapa abierta: mejor apágalo.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+es: La tarjeta gráfica se mantiene despierta hasta que hagas clic en «Dejar dormir» en este instalador.
+
 ## The setup: drives
 
 en: deleted files in the Recycle Bin
@@ -108,8 +146,8 @@ es: 3.  Crear
 en: Make it
 es: Crear
 
-en: Start this setup as administrator: without it, Windows does not let it change AMD's setting.
-es: Inicia este instalador como administrador: si no, Windows no le deja cambiar el ajuste de AMD.
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+es: Inicia este instalador como administrador: si no, Windows no le deja cambiar este ajuste.
 
 en: It did not work.
 es: No funcionó.

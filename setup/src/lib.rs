@@ -6,10 +6,12 @@
 //! terms under its section 7 (CREDIT.md): the line above stays in every copy and changed version.
 
 pub mod amd;
+pub mod awake;
 pub mod disks;
 pub mod lang;
 pub mod package;
 pub mod pc;
+pub mod setting;
 pub mod steps;
 pub mod targets;
 pub mod update;

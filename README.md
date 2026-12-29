@@ -143,6 +143,8 @@ Know this first:
   program's stick, and pick Linux from the list. The screen may stay dark until Linux's own graphics
   driver has started.
 - **Not tried yet:** sleep and hibernation with the window open. Shut down or restart instead.
+- **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
+  first.
 
 ## The easy way: the setup
 
@@ -156,7 +158,8 @@ Windows 10 and 11. Nothing to format, unpack or type:
    installed [the old way](#windows-installed-the-old-way), it adds Windows' start files as well.
 3. Pick where it should go and press **Make it**. It then says what to do next on your PC.
 4. With an RX 400, RX 500, RX Vega or Radeon VII it asks one thing more: whether to turn on
-   [the setting AMD's driver needs](#amd-cards). Click **Yes**.
+   [the setting AMD's driver needs](#amd-cards). Click **Yes**. On a laptop with an NVIDIA card it asks
+   whether to [keep the card awake](#laptops).
 
 | You can pick | What happens to it |
 |---|---|
@@ -265,6 +268,35 @@ and nothing in the BIOS or on the card.
   stays dark even so, do it in Windows' safe mode.
 - AMD does not support this on these cards, and it has not been tried on a real one with this setup yet:
   please [tell us](../../issues/new/choose) how it went.
+
+## Laptops
+
+> **Not tried on a real laptop with this program yet.** Press **R** first, that report changes nothing, and
+> please [send it to us](../../issues/new/choose).
+
+The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
+people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
+of them got **blue screens** (*video memory management internal*, *video scheduler internal error*). To save
+power, Windows switches a laptop's graphics card off when nothing uses it, and it seems that the card then
+forgets the big window while Windows still counts on it.
+
+**The way around it** is to keep the card awake. Windows only switches the card off when all of its parts
+sleep, and NVIDIA's sound driver lets the card's sound part sleep after 4 seconds. With that time at 0 it stays
+awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReBar/issues/82)
+[people](https://github.com/terminatorul/NvStrapsReBar/issues/69) say that this ended their blue screens.
+
+- **From 1.9.1 on, the setup does it for you:** on a laptop with an NVIDIA card it asks, or click
+  **Keep it awake**. It sets `ConservationIdleTime` and `PerformanceIdleTime` of NVIDIA's sound driver to 0 in
+  Windows' registry, and nothing else. It counts from the next restart.
+- **Off again:** click **Let it sleep**. The setup noted what was there before, and puts that back.
+- **It costs battery:** one user saw the card take up to 15 watts.
+- **After a new NVIDIA driver,** look in the setup whether it is still on.
+- **It needs the card's sound part.** Some laptops hide it: then the setup does not offer this.
+- **Do not let the laptop sleep** while the window is open, and leave the lid open: shut it down instead. The
+  switch does not help there, as sleep turns every part off.
+
+A blue screen loses what you have not saved, so save your work often. A restart without the stick ends it: the
+window is gone then, and the PC is as before.
 
 ## Windows installed the old way
 
@@ -534,7 +566,8 @@ cargo build --release
 ```
 
 The result is `setup\target\release\scorpions-rebar-setup.exe`. `cargo test` tries its rules on
-made-up drives, and AMD's setting on a made-up card in a registry file of its own.
+made-up drives, and the settings for AMD's cards and for laptops on made-up cards in a registry file of its
+own.
 [`setup/examples/virtual_disk.rs`](setup/examples/virtual_disk.rs) does the real work on a virtual disk,
 as administrator. Its icon is made by [`logo/icon.py`](logo/icon.py).
 
@@ -588,6 +621,9 @@ This stands on what others found out. No code of theirs is used in the program.
 - [guamlauncher-commits](https://github.com/guamlauncher-commits) found why the program refused the
   RTX 2060 in a Razer Blade 15: the BIOS leaves the card's memory access off there. The fix, to switch
   it on, read the card and put it back, was their idea too ([issue #6](../../issues/6)).
+- [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
+  sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
+  switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).
 - [gajiujiu](https://github.com/gajiujiu) sent the first report from an AMD card, and read and corrected
   the Chinese texts ([issue #4](../../issues/4)).
 - The [PCI ID Repository](https://pci-ids.ucw.cz/) lists which device numbers belong to which chip.
