@@ -146,6 +146,8 @@ pub mod model {
         /// Where configuration space is in memory, if ACPI says so; and whether the firmware refuses
         /// everything from 0x100 on, or shows ones there.
         pub config: Option<u64>,
+        /// The profile in ACPI's FADT: 2 is a laptop.
+        pub profile: u8,
         pub refuses_far: bool,
         pub ones_far: bool,
         /// The card's registers were read while it, or a bridge above it, was off.
@@ -1135,7 +1137,7 @@ pub mod model {
 
 /// ACPI's tables, saying that configuration space is at `config` in memory: the firmware's list has
 /// another table first, and so has ACPI's.
-fn acpi(config: u64) -> &'static [ConfigurationTable] {
+fn acpi(config: u64, profile: u8) -> &'static [ConfigurationTable] {
     fn keep(b: Vec<u8>) -> u64 {
         Box::leak(b.into_boxed_slice()).as_ptr() as u64
     }
@@ -1146,6 +1148,8 @@ fn acpi(config: u64) -> &'static [ConfigurationTable] {
         b.extend(rest);
         keep(b)
     }
+    let mut fadt = [0; 40];
+    fadt[9] = profile;
     let mut mcfg = vec![0u8; 8];
     // Segment 1 first, which is not ours.
     for (base, segment) in [(0x9000_0000u64, 1u16), (config, 0)] {
@@ -1153,7 +1157,7 @@ fn acpi(config: u64) -> &'static [ConfigurationTable] {
         mcfg.extend(segment.to_le_bytes());
         mcfg.extend([0, 0xff, 0, 0, 0, 0]);
     }
-    let list: Vec<u8> = [table(b"FACP", &[0; 40]), table(b"MCFG", &mcfg)].iter().flat_map(|a| a.to_le_bytes()).collect();
+    let list: Vec<u8> = [table(b"FACP", &fadt), table(b"MCFG", &mcfg)].iter().flat_map(|a| a.to_le_bytes()).collect();
     let mut root = b"RSD PTR ".to_vec();
     root.resize(24, 0);
     root.extend(table(b"XSDT", &list).to_le_bytes());
@@ -1218,7 +1222,7 @@ fn boot(m: M) -> (M, M, u64) {
                 (&raw mut (*run).set_variable).write(set_variable);
                 (&raw mut (*run).reset_system).write(reset);
             }
-            let tables = with(|m| m.config.map_or(&[][..], acpi));
+            let tables = with(|m| if m.config.is_some() || m.profile != 0 { acpi(m.config.unwrap_or(0), m.profile) } else { &[][..] });
             let vendor: &[u16] = Box::leak("Simulated".encode_utf16().chain([0]).collect::<Vec<_>>().into_boxed_slice());
             let st = SystemTable {
                 hdr: head(),
@@ -1987,6 +1991,7 @@ fn a_card_the_firmware_left_off_gets_its_window() {
 fn the_laptop_of_issue_6_gets_its_window() {
     // Its size register reads 0, where every other card's says 0x1001: only the size bits change.
     let mut m = pc(Board::IntelLaptop, CARDS[14]);
+    m.profile = 2;
     let (g, s) = (m.gpu, m.slot);
     m.f[g].switch_off();
     m.f[g].cfg.insert(0x610, 0);
@@ -2000,6 +2005,41 @@ fn the_laptop_of_issue_6_gets_its_window() {
     let r = report(&after);
     assert!(r.contains("memory access of 00:01.0: on, command 0x0006, power state D0"), "{r}");
     assert!(r.contains("memory access of 01:00.0: off, command 0x0000, power state D0"), "{r}");
+}
+
+#[test]
+fn a_laptop_gets_a_warning_and_a_desktop_does_not() {
+    // Unspecified, desktop, laptop, workstation, tablet; with and without configuration space.
+    for (profile, warned) in [(0, false), (1, false), (2, true), (3, false), (8, true)] {
+        for config in [None, Some(0xf000_0000)] {
+            let mut m = pc(Board::Intel, mine());
+            (m.profile, m.config) = (profile, config);
+            let (_, after, _) = boot(m);
+            clean(&after);
+            assert!(after.big_when_started, "{profile}: {}", after.text);
+            assert_eq!(shown(&after).contains("Save your work often."), warned, "{profile}: {}", after.text);
+            assert_eq!(report(&after).contains("the PC says it is a laptop"), warned, "{profile}");
+        }
+    }
+}
+
+#[test]
+fn a_card_without_an_address_is_left_alone() {
+    for (name, mut m) in [false, true].into_iter().flat_map(left_off) {
+        // Neither its big window nor its registers got one.
+        let g = m.gpu;
+        // The low halves keep what kind they are.
+        let low: &[u32] = if m.radeon.is_some() { &[0x10, 0x18, 0x20, 0x24] } else { &[0x10, 0x14, 0x1c, 0x24] };
+        for off in (0x10..=0x24).step_by(4) {
+            if let Some(v) = m.f[g].cfg.get_mut(&off) {
+                *v &= if low.contains(&off) { 0xf } else { 0 };
+            }
+        }
+        let (before, after, frame) = boot(m);
+        assert!(shown(&after).contains("the BIOS gave the card's window no address"), "{name}:\n{}", after.text);
+        assert_eq!((after.writes, after.started), (0, Some(1)), "{name}:\n{}", after.text);
+        untouched(&before, &after, frame);
+    }
 }
 
 #[test]

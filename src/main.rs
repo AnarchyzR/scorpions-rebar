@@ -165,6 +165,11 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                 if p.cards().iter().any(|o| o.card.kind.needs_setting()) {
                     let _ = writeln!(Both(&mut out, &mut screen), "AMD's Windows driver uses it on this card only after a setting in Windows: Scorpion's Rebar Setup turns it on.");
                 }
+                if pc.mobile {
+                    // Reported with NvStrapsReBar on a Razer Blade of 2019 (its issue #69).
+                    screen.paint(YELLOW);
+                    let _ = writeln!(Both(&mut out, &mut screen), "A laptop: Windows can switch the card off to save power. The window can get lost then, and a blue screen is possible. Save your work often.");
+                }
                 screen.paint(YELLOW);
                 for (name, why) in p.alone() {
                     let _ = writeln!(Both(&mut out, &mut screen), "Card: {name}: left alone, {why}.");

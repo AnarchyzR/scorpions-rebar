@@ -400,6 +400,7 @@ unsafe fn register(bs: &BootServices, io: *mut PciIo, bar: u32, offset: u64) -> 
 
 const SECOND: &str = "the card sits behind a second bridge (a chipset slot, a riser with a switch, an external box); only a slot wired to the processor works so far";
 const ELSEWHERE: &str = "the card's window is not where the slot's window is";
+const NO_ADDRESS: &str = "the BIOS gave the card's window no address";
 const STAYS: &str = "another part of the card lies in the same window and cannot move";
 const ASLEEP: &str = "the BIOS left the card in a power-saving state";
 const NOT_STARTED: &str = "the BIOS left the card off, and its memory does not answer either when it is switched on";
@@ -691,7 +692,10 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         nmovers: 0,
     };
     let home = Range { base: c.home(), limit: c.home().wrapping_add(c.own_size).wrapping_sub(1) };
-    if lo & 7 != 4 || home.base == 0 || !c.ports().iter().all(|p| p.window.holds(&home)) {
+    if home.base == 0 {
+        return Err(NO_ADDRESS);
+    }
+    if lo & 7 != 4 || !c.ports().iter().all(|p| p.window.holds(&home)) {
         return Err(ELSEWHERE);
     }
     if off && memory.is_none() {

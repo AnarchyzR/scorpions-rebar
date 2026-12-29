@@ -265,10 +265,12 @@ pub struct Pc {
     pub memory_end: u64,
     /// Where configuration space is in memory, and the first and the last bus of it.
     pub config: Option<(u64, u8, u8)>,
+    /// The PC says it is a laptop or a tablet.
+    pub mobile: bool,
 }
 
 impl Pc {
-    pub const NEW: Pc = Pc { devs: [Dev::NONE; 256], n: 0, roots: Ranges::NONE, kept: Ranges::NONE, memory_end: 0, config: None };
+    pub const NEW: Pc = Pc { devs: [Dev::NONE; 256], n: 0, roots: Ranges::NONE, kept: Ranges::NONE, memory_end: 0, config: None, mobile: false };
 
     pub fn functions(&self) -> &[Dev] {
         &self.devs[..self.n]
@@ -297,12 +299,11 @@ impl Pc {
     }
 }
 
-/// Where the processor has configuration space in memory: ACPI's MCFG table says it (its entry for
-/// segment 0: the base, the first and the last bus).
+/// The first of ACPI's tables with this name for which `f` has an answer; `f` gets its place and length.
 ///
 /// # Safety
 /// `st` is the firmware's.
-unsafe fn config_space(st: &SystemTable) -> Option<(u64, u8, u8)> {
+unsafe fn acpi<T>(st: &SystemTable, name: &[u8; 4], f: impl Fn(u64, u64) -> Option<T>) -> Option<T> {
     // The tables lie in the firmware's memory, not always on even addresses.
     let there = |at: u64, len: u64| at != 0 && mapped(at) && mapped(at + len - 1);
     // SAFETY: the firmware's tables, each read only where the page tables have it and as far as it
@@ -323,19 +324,39 @@ unsafe fn config_space(st: &SystemTable) -> Option<(u64, u8, u8)> {
         };
         let xsdt = read_unaligned((root + 24) as *const u64);
         let len = table(xsdt, b"XSDT")?;
-        for i in 0..(len - 36) / 8 {
+        (0..(len - 36) / 8).find_map(|i| {
             let at = read_unaligned((xsdt + 36 + 8 * i) as *const u64);
-            let Some(len) = table(at, b"MCFG") else { continue };
-            for k in 0..len.saturating_sub(44) / 16 {
-                let e = at + 44 + 16 * k;
-                let base = read_unaligned(e as *const u64);
-                if read_unaligned((e + 8) as *const u16) == 0 && base != 0 && base & 0xf_ffff == 0 {
-                    return Some((base, read_unaligned((e + 10) as *const u8), read_unaligned((e + 11) as *const u8)));
-                }
-            }
-        }
+            f(at, table(at, name)?)
+        })
     }
-    None
+}
+
+/// Where the processor has configuration space in memory: ACPI's MCFG table says it (its entry for
+/// segment 0: the base, the first and the last bus).
+///
+/// # Safety
+/// `st` is the firmware's.
+unsafe fn config_space(st: &SystemTable) -> Option<(u64, u8, u8)> {
+    // SAFETY: as the caller says; read as far as the table goes.
+    unsafe {
+        acpi(st, b"MCFG", |at, len| {
+            (0..len.saturating_sub(44) / 16).map(|k| at + 44 + 16 * k).find_map(|e| {
+                let base = read_unaligned(e as *const u64);
+                let ours = read_unaligned((e + 8) as *const u16) == 0 && base != 0 && base & 0xf_ffff == 0;
+                ours.then(|| (base, read_unaligned((e + 10) as *const u8), read_unaligned((e + 11) as *const u8)))
+            })
+        })
+    }
+}
+
+/// Whether the PC says that it runs on a battery: the profile in ACPI's FADT, 2 for a laptop and 8
+/// for a tablet.
+///
+/// # Safety
+/// `st` is the firmware's.
+unsafe fn mobile(st: &SystemTable) -> bool {
+    // SAFETY: as the caller says; read only if the table goes that far.
+    unsafe { acpi(st, b"FACP", |at, len| (len > 45).then(|| read_unaligned((at + 45) as *const u8))) }.is_some_and(|p| matches!(p, 2 | 8))
 }
 
 /// Reads the PC into `pc` and the report.
@@ -430,6 +451,10 @@ pub unsafe fn look(st: &SystemTable, out: &mut Out, pc: &mut Pc) {
         }
         memory(bs, out, pc);
         pc.config = config_space(st);
+        pc.mobile = mobile(st);
+        if pc.mobile {
+            let _ = writeln!(out, "the PC says it is a laptop or a tablet");
+        }
         if let Some((base, first, last)) = pc.config {
             let _ = writeln!(out, "configuration space in memory: {base:#x}, buses {first:02x}-{last:02x}");
         }
