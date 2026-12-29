@@ -23,7 +23,19 @@ then starts Windows or Linux.
 [Hardware Premium](https://www.hardwarepremium.com/noticias/101237/scorpion-s-rebar-resizable-bar-scorpions-rtx-20-gtx-16-usb/) (Spanish),
 [BlogSpan](https://www.blogspan.net/resizable-bar-usb-stick-rtx-20-gtx-16/) (German),
 [Bytepoint](https://www.bytepoint.hu/scorpions-rebar-rtx-20-gtx-16-bios-flash-nelkul-usb/) (Hungarian),
-[Cibersistemas](https://cibersistemas.pt/hardware/scorpions-rebar-ativa-resizable-bar-por-pen-drive-sem-flashar-bios/) (Portuguese)
+[Cibersistemas](https://cibersistemas.pt/hardware/scorpions-rebar-ativa-resizable-bar-por-pen-drive-sem-flashar-bios/) (Portuguese),
+[Adrenaline](https://www.adrenaline.com.br/nvidia/como-ativar-resizable-bar-rtx-20-gtx-16-sem-modificar-bios/) (Portuguese),
+[ANTI/HYPE](https://antihype.com.br/c/hardware/resizable-bar-rtx-20-gtx-16-scorpions-rebar-sem-bios/) (Portuguese),
+[Fanáticos del Hardware](https://fanaticosdelhardware.com/scorpions-rebar-activa-resizable-bar-en-las-nvidia-rtx-20-y-gtx-16-sin-modificar-la-bios/) (Spanish),
+[XanxoGaming](https://xanxogaming.com/noticias/scorpion-s-rebar-activa-resizable-bar-rtx-20/) (Spanish),
+[Pause Hardware](https://pausehardware.com/resizable-bar-rtx-20-gtx-16/) (French),
+[FPSNews](https://www.fpsnews.net/hardware/scorpion-s-rebar-le-resizable-bar-sur-rtx-20-et-gtx-16/) (French),
+[OMGPU](https://www.omgpu.com/scorpions-rebar-loutil-gratuit-dope-les-performances-dun-rtx-2070-de-17-via-sa-cle-usb/) (French),
+[ShiftDelete.Net](https://shiftdelete.net/nvidia-rtx-20-gtx-16-resizable-bar-bios-yazmadan-scorpions-rebar) (Turkish),
+[Overclockers.ru](https://overclockers.ru/blog/breaking-news/show/270073/Neoficial-naya-utilita-aktiviruet-Resizable-BAR-na-staryh-videokartah-dlya-rosta-fps-bez-pereproshivki) (Russian),
+[Techora](https://techora.ru/news/scorpion-s-rebar-vklyuchaet-rebar-na-2026-12-29) (Russian),
+[Digital Focus](https://www.digitalfocus.news/news/articleView.html?idxno=27049) (Korean),
+[Joho Todai](https://joho-todai.com/rtx-20-gtx-16-resizable-bar-scorpions-rebar/) (Japanese)
 
 - **NVIDIA:** RTX 20 and GTX 16 on any board, and RTX 30, 40 and 50 on boards whose BIOS has no
   Resizable BAR setting.
