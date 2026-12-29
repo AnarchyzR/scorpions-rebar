@@ -1,5 +1,7 @@
 ![Scorpion's Rebar: from 256 MB to the full window, for NVIDIA and AMD cards](logo/banner.png)
 
+[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on-Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/wallsy24)
+
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
 **English** · [简体中文](languages/README.zh-CN.md) · [Español](languages/README.es.md) · [Português (Brasil)](languages/README.pt-BR.md) · [Русский](languages/README.ru.md) · [Türkçe](languages/README.tr.md)
@@ -584,8 +586,6 @@ New here, and as far as we know not done before: a loader that does it before **
 **Linux** starts, with nothing flashed.
 
 Made for [Scorpion EMU](https://github.com/Wallsy19/scorpion-emu), but it does not need it.
-
-If it helps you, you can [support it on Ko-fi](https://ko-fi.com/wallsy24). It stays free either way.
 
 ## Licence
 
