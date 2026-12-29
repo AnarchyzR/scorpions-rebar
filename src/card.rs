@@ -1,8 +1,9 @@
 //! The graphics cards: is each one this program knows, how much memory does it have, and are its
-//! registers laid out as they must be. Everything here only reads.
+//! registers laid out as they must be. Everything here only reads; but a card whose memory access the
+//! firmware left off is switched on for one read, and off again ([`read_off`]).
 
 use crate::cpu::mapped;
-use crate::pc::{Dev, FOUR_GB, Pc, Range, bars, bridge_window, cfg};
+use crate::pc::{Dev, FOUR_GB, Pc, Range, bars, bridge_window, cfg, command_write, power};
 use crate::report::{Hex, Out, Size, mb};
 use crate::uefi::*;
 use core::fmt::Write;
@@ -118,10 +119,12 @@ pub struct Port {
     /// Its prefetchable window as the firmware left it, as registers and as a range.
     pub pref: [u32; 3],
     pub window: Range,
+    /// Its command register as the firmware left it.
+    pub command: u16,
 }
 
 impl Port {
-    const NONE: Port = Port { dev: Dev::NONE, pref: [0; 3], window: Range { base: 0, limit: 0 } };
+    const NONE: Port = Port { dev: Dev::NONE, pref: [0; 3], window: Range { base: 0, limit: 0 }, command: 0 };
 }
 
 /// The slot's bridge and the two a card can carry itself.
@@ -398,6 +401,58 @@ unsafe fn register(bs: &BootServices, io: *mut PciIo, bar: u32, offset: u64) -> 
 const SECOND: &str = "the card sits behind a second bridge (a chipset slot, a riser with a switch, an external box); only a slot wired to the processor works so far";
 const ELSEWHERE: &str = "the card's window is not where the slot's window is";
 const STAYS: &str = "another part of the card lies in the same window and cannot move";
+const ASLEEP: &str = "the BIOS left the card in a power-saving state";
+const NOT_STARTED: &str = "the BIOS left the card off, and its memory does not answer either when it is switched on";
+
+/// The card's memory register `at` (in the BAR at `registers`) where the firmware left the card's
+/// memory access off, as it does with a card that runs no screen (a laptop's beside the processor's
+/// graphics): switched on for that read, on the bridges above the card as well, and off again.
+/// guamlauncher-commits found this on a Razer Blade 15 and proposed the way around it (issue #6). `None` if the card has no place there, or does not answer.
+///
+/// # Safety
+/// `bs` is the firmware's; `gpu` and the `bridges` above it, the slot's first, what it showed.
+unsafe fn read_off(bs: &BootServices, out: &mut Out, gpu: &Dev, bridges: &[Dev], bar: u32, (registers, at): (u32, u64)) -> Result<Option<u32>, &'static str> {
+    let mut commands = [0u16; PORTS + 1];
+    let mut asleep = false;
+    let chain = || bridges.iter().chain([gpu]);
+    for (d, c) in chain().zip(&mut commands) {
+        let Some(v) = d.read(4).filter(|&v| v != u32::MAX) else { return Err("the card's registers could not be read") };
+        *c = v as u16;
+        let state = power(d);
+        asleep |= state.is_some_and(|s| s != 0);
+        let _ = write!(out, "memory access of {:02x}:{:02x}.{}: {}, command {c:#06x}, power state ", d.bus, d.dev, d.func, if *c & 2 == 0 { "off" } else { "on" });
+        let _ = match state {
+            Some(s) => writeln!(out, "D{s}"),
+            None => writeln!(out, "not said"),
+        };
+    }
+    if asleep {
+        return Err(ASLEEP);
+    }
+    // Only where the firmware gave the card its places, inside every window above it.
+    let (Some(lo), Some(hi), Some(own)) = (gpu.read(bar), gpu.read(bar + 4), gpu.read(registers)) else { return Ok(None) };
+    let home = u64::from(hi) << 32 | u64::from(lo & 0xffff_fff0);
+    let held = |b: &Dev| bridge_window(b.io).is_some_and(|w| w.holds(&Range { base: home, limit: home }));
+    if home == 0 || own & 0xffff_fff0 == 0 || !bridges.iter().all(held) {
+        return Ok(None);
+    }
+    // SAFETY: as the caller says; the timer work is held while the card is on.
+    let (v, same) = unsafe {
+        let level = (bs.raise_tpl)(HELD);
+        for (d, c) in chain().zip(&commands).filter(|(_, c)| **c & 2 == 0) {
+            command_write(d.io, c | 2);
+        }
+        let v = register(bs, gpu.io, registers, at);
+        for (d, c) in [gpu].into_iter().chain(bridges.iter().rev()).zip(commands[..=bridges.len()].iter().rev()).filter(|(_, c)| **c & 2 == 0) {
+            command_write(d.io, *c);
+        }
+        let same = chain().zip(&commands).all(|(d, c)| d.read(4).is_some_and(|v| v as u16 == *c));
+        (bs.restore_tpl)(level);
+        (v, same)
+    };
+    let _ = writeln!(out, "switched on to read the card's memory size ({}), and off again: {}", Hex(v), if same { "as it was" } else { "NOT as it was" });
+    if same { Ok(v) } else { Err("the card's memory access did not go back to how it was; a restart puts it back") }
+}
 
 /// The bridges above the card, the slot's first. AMD's cards from Vega on carry two themselves: they
 /// count only if they are the ones known to be on such cards, with nothing else on their buses.
@@ -547,10 +602,17 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         let _ = write!(out, " {off:#x}={}", Hex(g.read(off)));
     }
     let (registers, at) = fam.kind.memory_at();
-    // SAFETY: as the caller says.
-    let raw = unsafe { register(bs, g.io, registers, at) };
+    let _ = writeln!(out);
+    let off = g.read(4).is_some_and(|c| c & 2 == 0);
+    let read = match &bridges {
+        // SAFETY: as the caller says.
+        Ok((b, n)) if off => unsafe { read_off(bs, out, g, &b[..*n], bar, (registers, at)) },
+        // SAFETY: as the caller says.
+        _ => Ok(unsafe { register(bs, g.io, registers, at) }),
+    };
+    let raw = read.unwrap_or(None);
     let memory = raw.and_then(|v| fam.kind.memory(v));
-    let _ = writeln!(out, "\nthe card's memory: {} MB (register {})", memory.map_or(0, mb), Hex(raw));
+    let _ = writeln!(out, "the card's memory: {} MB (register {})", memory.map_or(0, mb), Hex(raw));
     let (bridges, nports) = bridges?;
     let mut ports = [Port::NONE; PORTS];
     for (k, (p, d)) in ports.iter_mut().zip(&bridges[..nports]).enumerate() {
@@ -570,8 +632,10 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
             Hex(cfg(d.io, 0x3c))
         );
         let [Some(p0), Some(p1), Some(p2)] = pref else { return Err("the slot's window could not be read") };
-        *p = Port { dev: *d, pref: [p0, p1, p2], window: Range::default() };
+        let Some(command) = cfg(d.io, 4) else { return Err("the slot's window could not be read") };
+        *p = Port { dev: *d, pref: [p0, p1, p2], window: Range::default(), command: command as u16 };
     }
+    read?;
 
     let Some((sizes_at, control_at)) = entry else {
         return Err("the card has no Resizable BAR entry for its big window");
@@ -627,8 +691,11 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         nmovers: 0,
     };
     let home = Range { base: c.home(), limit: c.home().wrapping_add(c.own_size).wrapping_sub(1) };
-    if command & 2 == 0 || lo & 7 != 4 || home.base == 0 || !c.ports().iter().all(|p| p.window.holds(&home)) {
+    if lo & 7 != 4 || home.base == 0 || !c.ports().iter().all(|p| p.window.holds(&home)) {
         return Err(ELSEWHERE);
+    }
+    if off && memory.is_none() {
+        return Err(NOT_STARTED);
     }
     if c.own_size >= (1 << 20) << c.wanted() {
         return Err("the card already has a window as big as its memory: Resizable BAR is on already");

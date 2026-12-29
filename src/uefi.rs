@@ -180,6 +180,9 @@ pub struct PciIo {
     pub rom_image: *mut c_void,
 }
 
+/// The task priority at which the firmware's timer work waits (TPL_NOTIFY).
+pub const HELD: usize = 16;
+
 /// EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL, for its address windows only.
 #[repr(C)]
 pub struct RootBridgeIo {

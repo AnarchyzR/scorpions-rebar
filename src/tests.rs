@@ -36,6 +36,9 @@ pub mod model {
         pub fn on(&self) -> bool {
             self.cfg[&4] & 2 != 0
         }
+        pub fn switch_off(&mut self) {
+            *self.cfg.get_mut(&4).unwrap() &= !7;
+        }
     }
 
     #[derive(Clone, Default)]
@@ -145,6 +148,8 @@ pub mod model {
         pub config: Option<u64>,
         pub refuses_far: bool,
         pub ones_far: bool,
+        /// The card's registers were read while it, or a bridge above it, was off.
+        pub read_while_off: bool,
         /// ACPI is wrong by one bus.
         pub config_off: bool,
         /// Tenths of a second to wait, then the key.
@@ -258,7 +263,7 @@ pub mod model {
         fn reach(&self, at: u64) -> Option<(usize, u32, u64)> {
             for g in self.gpus() {
                 // Through every bridge above it.
-                let passed = g.ports().iter().all(|&p| self.f[p].window().holds(&Range { base: at, limit: at }));
+                let passed = g.ports().iter().all(|&p| self.f[p].on() && self.f[p].window().holds(&Range { base: at, limit: at }));
                 if !passed || (g.dead && at >= FOUR_GB) {
                     continue;
                 }
@@ -456,7 +461,7 @@ pub mod model {
             let bar = m.f[i].bars.iter().any(|&(o, _)| o == off || o + 4 == off);
             match off {
                 0x610 if i == g.gpu && g.native.is_none() => {
-                    if v & !0xf80 != 0x1001 {
+                    if v & !0xf80 != m.f[i].cfg[&off] & !0xf80 {
                         m.bad.push(format!("0x610 = {v:#x}: more than its size bits"));
                     }
                     if !(m.stuck && v >> 11 & 1 == 0) {
@@ -485,11 +490,15 @@ pub mod model {
     pub unsafe extern "efiapi" fn mem_read(io: *mut PciIo, _w: u32, bar: u8, off: u64, _n: usize, p: *mut c_void) -> Status {
         let v = with(|m| {
             let g = m.gpu_number(who(io)).map(|k| m.gpus()[k]).expect("only a card's BAR0 is read");
+            // Nothing answers with the card or a bridge above it off.
+            if !m.f[g.gpu].on() || !g.ports().iter().all(|&p| m.f[p].on()) {
+                m.read_while_off = true;
+                return u32::MAX;
+            }
             if let Some(r) = g.radeon {
                 // The firmware counts AMD's BARs from the card's own: BAR5 is the fourth here.
                 let f = &m.f[g.gpu];
                 assert_eq!((f.bars[usize::from(bar)].0, off), (0x24, r.memory_at), "only the memory size is read there");
-                assert!(f.on(), "the card's registers read while it does not answer");
                 return if m.register_lies { u32::MAX } else { r.says.unwrap_or(g.card_mb as u32) };
             }
             let at = if g.native.is_some() { 0x11_83a4 } else { 0x10_0ce0 };
@@ -995,7 +1004,8 @@ pub mod model {
                         bad.push(format!("the system gets two windows over each other at {r:x?}"));
                     }
                 }
-                if !f.on() {
+                // One left alone stays as the firmware left it.
+                if big && !f.on() {
                     bad.push("the system gets a card that does not answer".into());
                 }
                 if m.memory.get(&M::key(k, 0)) == Some(&MARK) {
@@ -1896,7 +1906,11 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
         ("another vendor block", |m| set(m, 0x604, 0x0241_0002), "does not have the size register"),
         ("no Resizable BAR entry", |m| set(m, 0xbb0, 0), "no Resizable BAR entry"),
         ("the size register in use", |m| set(m, 0x610, 0x1a81), "already in use"),
-        ("decoding off", |m| set(m, 4, 0x0010_0004), "not where the slot's window is"),
+        ("the card's window outside the slot's", |m| {
+            let s = m.slot;
+            m.f[s].cfg.insert(0x28, 1);
+            m.f[s].cfg.insert(0x2c, 1);
+        }, "not where the slot's window is"),
         ("behind a second bridge", |m| {
             let s = m.slot;
             m.f[s].at = (3, 0, 0);
@@ -1920,10 +1934,129 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
         let mut m = pc(Board::RyzenLow, mine());
         change(&mut m);
         let (before, after, frame) = boot(m);
-        assert!(after.bad.iter().all(|b| name == "decoding off" && b.contains("does not answer")), "{name}: {:#?}\n{}", after.bad, after.text);
+        assert!(after.bad.iter().all(|b| name.starts_with("the card's window outside") && b.contains("outside the slot's")), "{name}: {:#?}\n{}", after.bad, after.text);
         assert!(shown(&after).contains(says), "{name}:\n{}", after.text);
         assert_eq!((after.writes, after.started), (0, Some(1)), "{name}:\n{}", after.text);
         untouched(&before, &after, frame);
+    }
+}
+
+/// The PCs of issue #6: the screen runs on the processor's graphics, and the firmware left the card
+/// off; `slot` as well as the card.
+fn left_off(slot: bool) -> Vec<(String, M)> {
+    let mut all = vec![];
+    for board in BOARDS {
+        let pcs = [
+            ("RTX 2060 laptop", pc(board, CARDS[14])),
+            ("GTX 1650 laptop", pc(board, CARDS[18])),
+            ("RTX 4060 laptop", native_pc(board, NATIVE[17])),
+            ("RX 6750 GRE", amd_pc(board, *AMD.iter().find(|c| c.0 == 0x73df).unwrap())),
+        ];
+        for (name, mut m) in pcs {
+            m.screen_at = None;
+            let g = m.gpus()[0];
+            m.f[g.gpu].switch_off();
+            for p in g.ports().into_iter().filter(|_| slot) {
+                m.f[p].switch_off();
+            }
+            all.push((format!("{board:?}, {name}, slot off: {slot}"), m));
+        }
+    }
+    all
+}
+
+#[test]
+fn a_card_the_firmware_left_off_gets_its_window() {
+    for (name, m) in [false, true].into_iter().flat_map(left_off) {
+        let (before, after, _) = boot(m);
+        assert!(after.bad.is_empty(), "{name}: {:#?}\n{}", after.bad, after.text);
+        assert_eq!(after.started, Some(1), "{name}: Windows did not start\n{}", after.text);
+        assert!(after.big_when_started && !after.read_while_off, "{name}\n{}", after.text);
+        // 36 address bits have no room for 16 GB beside everything else.
+        let least = after.card_mb.next_power_of_two() / if name.starts_with("IntelOld") { 4 } else { 1 };
+        assert!(after.bar1_size() >> 20 >= least, "{name}\n{}", after.text);
+        let g = after.gpus()[0];
+        assert!(after.f[g.gpu].on() && g.ports().iter().all(|&p| after.f[p].on()), "{name}: Windows gets it switched off");
+        let r = report(&after);
+        assert!(r.contains(": off, command 0x0000, power state not said") && r.contains("and off again: as it was"), "{name}:\n{r}");
+        steps_stay_inside(&before, &after);
+    }
+}
+
+#[test]
+fn the_laptop_of_issue_6_gets_its_window() {
+    // Its size register reads 0, where every other card's says 0x1001: only the size bits change.
+    let mut m = pc(Board::IntelLaptop, CARDS[14]);
+    let (g, s) = (m.gpu, m.slot);
+    m.f[g].switch_off();
+    m.f[g].cfg.insert(0x610, 0);
+    // Both say that they are on, in the second of their capabilities.
+    for i in [g, s] {
+        m.f[i].cfg.extend([(0x34, 0x60), (0x60, 0x6805), (0x68, 0x1), (0x6c, 0x8)]);
+    }
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert_eq!((after.f[g].cfg[&0x610], after.bar1_size() >> 20), (0xb80, 8192), "{}", after.text);
+    let r = report(&after);
+    assert!(r.contains("memory access of 00:01.0: on, command 0x0006, power state D0"), "{r}");
+    assert!(r.contains("memory access of 01:00.0: off, command 0x0000, power state D0"), "{r}");
+}
+
+#[test]
+fn a_card_left_off_that_fails_is_off_again() {
+    type Change = fn(&mut M);
+    let ways: [(&str, Change); 2] = [("the card lists no bigger size", |m| m.no_size = true), ("Windows comes back", |m| m.comes_back = true)];
+    for (name, m) in [false, true].into_iter().flat_map(left_off) {
+        for (way, change) in ways {
+            let mut m = m.clone();
+            change(&mut m);
+            if m.no_size && (m.native.is_some() || m.radeon.is_some()) {
+                continue;
+            }
+            let (before, after, frame) = boot(m);
+            assert!(after.bad.is_empty(), "{name}, {way}: {:#?}\n{}", after.bad, after.text);
+            assert!(shown(&after).contains("Everything was put back"), "{name}, {way}:\n{}", after.text);
+            untouched(&before, &after, frame);
+        }
+    }
+}
+
+#[test]
+fn a_card_left_off_that_does_not_wake_is_left_alone() {
+    type Change = fn(&mut M);
+    let ways: [(&str, Change, &str, bool); 3] = [
+        ("its memory does not answer", |m| m.register_lies = true, "its memory does not answer either", true),
+        ("the card sleeps", |m| {
+            let g = m.gpu;
+            m.f[g].cfg.extend([(0x34, 0x60), (0x60, 0x1), (0x64, 0xb)]);
+        }, "power-saving state", false),
+        ("the slot sleeps", |m| {
+            let s = m.slot;
+            m.f[s].cfg.extend([(0x34, 0x80), (0x80, 0x1), (0x84, 0x3)]);
+        }, "power-saving state", false),
+    ];
+    for (name, m) in [false, true].into_iter().flat_map(left_off) {
+        for (way, change, says, tried) in ways {
+            let mut m = m.clone();
+            change(&mut m);
+            let (before, after, frame) = boot(m);
+            assert!(after.bad.is_empty(), "{name}, {way}: {:#?}\n{}", after.bad, after.text);
+            assert!(shown(&after).contains(says), "{name}, {way}:\n{}", after.text);
+            assert_eq!((after.writes > 0, after.started), (tried, Some(1)), "{name}, {way}:\n{}", after.text);
+            untouched(&before, &after, frame);
+        }
+    }
+}
+
+#[test]
+fn the_report_leaves_a_card_off_that_was_off() {
+    for (name, mut m) in [false, true].into_iter().flat_map(left_off) {
+        m.keys.push_back((2, 'r'));
+        let (before, after, frame) = boot(m);
+        clean(&after);
+        untouched(&before, &after, frame);
+        assert_eq!(after.started, None, "{name}");
+        assert!(report(&after).contains("A window of"), "{name}:\n{}", report(&after));
     }
 }
 

@@ -16,8 +16,6 @@ use core::ptr::null_mut;
 
 /// What is put on the first pixel for a moment, to know the card's memory when it is read again.
 pub const MARK: u32 = 0x005a_a55c;
-/// The task priority that holds the firmware's timer work.
-const HELD: usize = 16;
 /// Bridge control (the dword at 0x3c): the slot passes the old VGA addresses on; the slot's reset.
 const VGA: u32 = 1 << 19;
 const RESET: u32 = 1 << 22;
@@ -345,12 +343,13 @@ impl core::fmt::Display for Tag {
     }
 }
 
-/// Decoding on or off, on the card and on every function that moves.
+/// Decoding on or off, on the card and on every function that moves. On also where the firmware left
+/// it off: the system gets a card that answers.
 fn decode(card: &Card, movers: &[Mover], on: bool) {
     for m in movers.iter().filter(|m| m.io != card.gpu.io) {
         command_write(m.io, if on { m.command | 2 } else { m.command & !2 });
     }
-    command_write(card.gpu.io, if on { card.command } else { card.command & !2 });
+    command_write(card.gpu.io, if on { card.command | 2 } else { card.command & !2 });
 }
 
 /// Gives each card its window and calls `start`, which hands over to `os`. In order:
@@ -520,6 +519,9 @@ unsafe fn open(o: &Open, s: &mut Moving) {
     let movers = s.movers;
     let movers = &movers[..s.n];
     s.tried = true;
+    for p in card.ports().iter().filter(|p| p.command & 2 == 0) {
+        command_write(p.dev.io, p.command | 2);
+    }
     decode(card, movers, true);
     // SAFETY: every BAR at home, decoding on, mapped; nothing draws while the timer work is held.
     unsafe {
@@ -612,10 +614,14 @@ unsafe fn close(o: &Open, s: &Moving) -> bool {
         for m in movers.iter().filter(|m| m.io != gpu.io) {
             command_write(m.io, m.command);
         }
-        command_write(gpu.io, card.command);
         if !s.there() {
-            // SAFETY: the card's memory and the window are at home again.
+            command_write(gpu.io, card.command | 2);
+            // SAFETY: the card's memory and the window are at home again, decoding on.
             unsafe { poke(card.home(), s.under) };
+        }
+        command_write(gpu.io, card.command);
+        for p in card.ports().iter().filter(|p| p.command & 2 == 0) {
+            command_write(p.dev.io, p.command);
         }
     }
     same

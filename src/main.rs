@@ -378,7 +378,7 @@ impl Plan {
 const NO_PLACE: &str = "no free place above 4 GB that the firmware reaches; is Above 4G Decoding on in the BIOS setup?";
 
 /// Every card with the place and the size of its window, or why none gets one (then why the first
-/// card does not). Only reads.
+/// card does not). Only reads (but see [`card::find`] for a card the firmware left off).
 ///
 /// # Safety
 /// `bs` is the firmware's, `pc` what it showed.

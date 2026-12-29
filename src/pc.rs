@@ -199,6 +199,24 @@ pub fn command_write(io: *mut PciIo, mut v: u16) -> bool {
     unsafe { ((*io).pci_write)(io, WIDTH_U16, 4, 1, (&raw mut v).cast()) == 0 }
 }
 
+/// The power state a function is in, from 0 (on) to 3, as its power management capability says; `None`
+/// without one.
+pub fn power(d: &Dev) -> Option<u32> {
+    // The list of capabilities starts at 0x34. It has room for 48.
+    let mut at = d.read(0x34)? & 0xfc;
+    for _ in 0..48 {
+        if at < 0x40 {
+            return None;
+        }
+        let head = d.read(at)?;
+        if head & 0xff == 1 {
+            return d.read(at + 4).filter(|&v| v != u32::MAX).map(|v| v & 3);
+        }
+        at = head >> 8 & 0xfc;
+    }
+    None
+}
+
 /// A bridge's prefetchable window, if it is a 64-bit one (empty windows: `None`).
 pub fn bridge_window(io: *mut PciIo) -> Option<Range> {
     let (low, base_hi, limit_hi) = (cfg(io, 0x24)?, cfg(io, 0x28)?, cfg(io, 0x2c)?);
