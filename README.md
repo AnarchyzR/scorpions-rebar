@@ -43,9 +43,11 @@ What you get:
 
 Download it from [Releases](../../releases).
 
-> [!WARNING]
-> This is new. It changes how the graphics card is set up while the PC starts. Use it at your own
-> risk, and have your work saved. Please read [Before you start](#before-you-start).
+> [!NOTE]
+> Nothing is flashed, so there's no bad flash that can kill your board. I've had no problems with it on
+> my own PC, and nobody has reported any damage so far. If a start goes wrong, hold the power button,
+> take the stick out and start the PC as always. Save your work first, and if you use BitLocker, have
+> your recovery key ready. Please read [Before you start](#before-you-start).
 
 ## Does it work on my card?
 

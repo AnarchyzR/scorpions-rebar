@@ -15,8 +15,8 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 
 **[Descargar la última versión](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
-> [!WARNING]
-> Esto es nuevo. Cambia la configuración de la tarjeta gráfica mientras el PC arranca. Úsalo bajo tu propia responsabilidad y guarda antes tu trabajo.
+> [!NOTE]
+> No se flashea nada, así que ningún flasheo fallido puede dejar inservible tu placa base. En mi propio PC no he tenido ningún problema, y hasta ahora nadie ha informado de daños. Si un arranque sale mal, mantén pulsado el botón de encendido, saca la memoria USB y enciende el PC como siempre. Guarda antes tu trabajo y, si usas BitLocker, ten a mano tu clave de recuperación. Lee [Antes de empezar](#antes-de-empezar).
 
 ## ¿Funciona con mi tarjeta?
 

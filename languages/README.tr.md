@@ -15,8 +15,8 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 
 **[En son sürümü indirin](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
-> [!WARNING]
-> Bu yeni bir programdır. Bilgisayar açılırken ekran kartının ayarlanma şeklini değiştirir. Riski size ait olmak üzere kullanın ve önce çalışmalarınızı kaydedin.
+> [!NOTE]
+> Hiçbir şey flaşlanmaz, bu yüzden hatalı bir flaşlama anakartınızı bozamaz. Kendi bilgisayarımda hiçbir sorun yaşamadım ve şimdiye kadar kimse bir hasar bildirmedi. Bir başlatma ters giderse güç düğmesini basılı tutun, USB belleği çıkarın ve bilgisayarı her zamanki gibi açın. Önce çalışmalarınızı kaydedin; BitLocker kullanıyorsanız kurtarma anahtarınızı hazır bulundurun. Lütfen [Başlamadan önce](#başlamadan-önce) bölümünü okuyun.
 
 ## Benim kartımda çalışır mı?
 

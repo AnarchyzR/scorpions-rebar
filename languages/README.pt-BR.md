@@ -15,8 +15,8 @@ Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não c
 
 **[Baixar a versão mais recente](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
-> [!WARNING]
-> Isto é novo. Ele muda a configuração da placa de vídeo enquanto o PC inicia. Use por sua conta e risco e salve seu trabalho antes.
+> [!NOTE]
+> Nada é flasheado, então nenhum flash malsucedido pode inutilizar sua placa-mãe. No meu próprio PC não tive nenhum problema, e até agora ninguém relatou danos. Se uma inicialização der errado, segure o botão de ligar, tire o pendrive e ligue o PC como sempre. Salve seu trabalho antes e, se você usa o BitLocker, tenha sua chave de recuperação em mãos. Leia [Antes de começar](#antes-de-começar).
 
 ## Funciona na minha placa?
 
