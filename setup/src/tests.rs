@@ -785,9 +785,11 @@ fn only_what_the_project_signed_is_taken() {
     let good = maker.list(&list_text("2.0.1", b"games", b"the setup"));
     for (program, data) in [(Program::Games, &b"games"[..]), (Program::Setup, b"the setup")] {
         let o = update::read(&good, &key, program).unwrap();
-        assert_eq!((o.program, o.version, o.size), (program, Version([2, 0, 1]), data.len()));
+        assert_eq!((o.program, o.version, o.size), (program, Version::new([2, 0, 1]), data.len()));
         assert!(o.is(data) && !o.is(b"gamez") && !o.is(b"") && !o.is(b"games and more"));
     }
+    // A test is for those who ask for it: signed or not, nobody is offered one.
+    assert!(update::read(&maker.list(&list_text("2.0.1-test.1", b"games", b"the setup")), &key, Program::Games).is_none());
     // One other bit anywhere, a byte less or more, or lines that somebody added.
     for i in 0..good.len() {
         for bit in [1, 0x20] {
@@ -835,6 +837,13 @@ fn only_what_the_project_signed_is_taken() {
 fn versions_are_compared_as_numbers() {
     let v = |t| Version::read(t).unwrap();
     assert!(v("1.10.0") > v("1.9.9") && v("2.0.0") > v("1.99.99") && v("1.8.0") == v("1.8.0") && v("1.8.1") > v("1.8.0"));
+    // A test comes before the version it is for, and after the one before that.
+    let order = ["1.9.0", "1.9.1-test.1", "1.9.1-test.2", "1.9.1-test.10", "1.9.1", "1.9.2-test.1", "1.9.2"].map(v);
+    assert!(order.is_sorted_by(|a, b| a < b), "{order:?}");
+    assert_eq!(order.map(|v| v.to_string())[2..5], ["1.9.1-test.2", "1.9.1-test.10", "1.9.1"]);
+    for bad in ["1.9.1-test", "1.9.1-test.", "1.9.1-test.x", "1.9.1-test.1.2", "1.9.1-test.1-test.2", "1.9.1-beta.1", "1.9-test.1", "-test.1", "1.9.1-test.4294967295"] {
+        assert_eq!(Version::read(bad), None, "{bad}");
+    }
     for bad in ["", "1", "1.2", "1.2.3.4", "1.2.x", "1.2.-3", "1.2.+3", " 1.2.3", "1.2.3 ", "1..3", "1.2.99999999999", "v1.2.3"] {
         assert_eq!(Version::read(bad), None, "{bad}");
     }
@@ -913,8 +922,8 @@ fn a_running_program_can_be_replaced() {
 #[test]
 fn an_older_stick_is_seen() {
     let of = |t: &str| Package::on_stick(t.as_bytes());
-    assert_eq!(of("SCORPION'S REBAR 1.0.0\r\nResizable"), Some((Version([1, 0, 0]), Package::Plain)));
-    assert_eq!(of("SCORPION'S REBAR 1.5.0, FOR PCS WITH SECURE BOOT ON\n"), Some((Version([1, 5, 0]), Package::Secure)));
+    assert_eq!(of("SCORPION'S REBAR 1.0.0\r\nResizable"), Some((Version::new([1, 0, 0]), Package::Plain)));
+    assert_eq!(of("SCORPION'S REBAR 1.5.0, FOR PCS WITH SECURE BOOT ON\n"), Some((Version::new([1, 5, 0]), Package::Secure)));
     for no in ["", "SCORPION'S REBAR\n1.0.0", "SCORPION'S REBAR x", "Something else 1.0.0", "\nSCORPION'S REBAR 1.0.0"] {
         assert_eq!(of(no), None, "{no}");
     }

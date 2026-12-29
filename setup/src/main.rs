@@ -476,7 +476,7 @@ fn made_up_older() -> Option<Older> {
         dynamic: false,
     };
     let target = targets(&[disk], &RULES).remove(0);
-    Some(Older { target, letter: '?', version: Version([1, 5, 0]), package: Package::Secure })
+    Some(Older { target, letter: '?', version: Version::new([1, 5, 0]), package: Package::Secure })
 }
 
 fn found(new: Found) {

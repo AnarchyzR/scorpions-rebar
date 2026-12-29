@@ -33,27 +33,41 @@ const AFTER: &str = "--updated=";
 
 // Versions.
 
+/// Three numbers, and the number of a test before that version: its tests are older than itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Version(pub [u32; 3]);
+pub struct Version([u32; 3], u32);
+
+/// In place of a test's number: the version itself.
+const FINISHED: u32 = u32::MAX;
 
 impl Version {
-    /// `1.9.0`, and nothing else.
+    pub const fn new(numbers: [u32; 3]) -> Version {
+        Version(numbers, FINISHED)
+    }
+
+    /// `1.9.0` or `1.9.1-test.2`, and nothing else.
     pub fn read(text: &str) -> Option<Version> {
-        let mut n = text.split('.').map(|n| if n.bytes().all(|b| b.is_ascii_digit()) { n.parse().ok() } else { None });
-        let v = Version([n.next()??, n.next()??, n.next()??]);
+        let number = |n: &str| if n.bytes().all(|b| b.is_ascii_digit()) { n.parse().ok() } else { None };
+        let (text, test) = match text.split_once("-test.") {
+            Some((text, n)) => (text, number(n).filter(|&n| n != FINISHED)?),
+            None => (text, FINISHED),
+        };
+        let mut n = text.split('.').map(number);
+        let v = Version([n.next()??, n.next()??, n.next()??], test);
         n.next().is_none().then_some(v)
     }
 
     /// This program's own.
     pub fn mine() -> Version {
-        Version::read(env!("CARGO_PKG_VERSION")).expect("the version in Cargo.toml has three numbers")
+        Version::read(env!("CARGO_PKG_VERSION")).expect("the version in Cargo.toml is one of ours")
     }
 }
 
 impl fmt::Display for Version {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let [a, b, c] = self.0;
-        write!(f, "{a}.{b}.{c}")
+        write!(f, "{a}.{b}.{c}")?;
+        if self.1 == FINISHED { Ok(()) } else { write!(f, "-test.{}", self.1) }
     }
 }
 
@@ -102,7 +116,8 @@ pub fn read(list: &[u8], key: &Key, program: Program) -> Option<Offer> {
     if lines.next()? != HEAD {
         return None;
     }
-    let version = Version::read(lines.next()?.strip_prefix("version ")?)?;
+    // Nobody is offered a test.
+    let version = Version::read(lines.next()?.strip_prefix("version ")?).filter(|v| v.1 == FINISHED)?;
     let (size, sha256) = lines.find_map(|l| l.strip_prefix(program.name())?.strip_prefix(' '))?.split_once(' ')?;
     let size = size.parse().ok().filter(|s| (1..=BIGGEST).contains(s))?;
     Some(Offer { program, version, size, sha256: hex(sha256)?.try_into().ok()? })
