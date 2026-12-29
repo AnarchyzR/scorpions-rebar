@@ -4,7 +4,7 @@
 
 > 这是简短版本。[英文页面](../README.md)内容最全，也总是最新的。从 1.8.0 版起，安装程序和 Games 程序会使用 Windows 的语言；您也可以在右上角的列表中选择其他语言。U 盘自身的启动画面是英文的。
 
-**您会说中文吗？欢迎帮忙！** 本页还没有经过中文母语者检查，我们无法确定所有内容都正确。如果您愿意，请[帮我们改正](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml)：把有问题的句子和更好的说法发给我们就行，不需要会编程。
+**您会说中文吗？欢迎帮忙！** 一位用户已经检查并改正过本页（[issue #4](https://github.com/Wallsy19/scorpions-rebar/issues/4)），但仍可能有错误。如果您愿意，请[帮我们改正](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml)：把有问题的句子和更好的说法发给我们就行，不需要会编程。
 
 只需一个 U 盘，就能在 BIOS 做不到的情况下，为 **NVIDIA** 和 **AMD** 显卡打开 Resizable BAR，**不需要刷写任何东西**：不修改 BIOS，也不改动显卡。U 盘上的小程序会先打开显存大窗口，然后启动 Windows 或 Linux（Linux 尚未实测）。
 
@@ -50,6 +50,8 @@
    | **N** | 像平时一样启动 |
    | **R** | 只生成一份报告，不改变任何东西 |
 
+   如果电脑上有多个系统（例如 Windows 和 Linux），它接着会询问启动哪一个：按下对应的数字键。不按键的话，15 秒后启动第一个。
+
 5. 屏幕可能会黑一两分钟。如果 5 分钟后仍然没有画面：长按电源键关机，拔掉 U 盘，然后正常开机。
 6. 进入 Windows 后，打开 U 盘上的 `Scorpions-Rebar-Games.exe`。NVIDIA 显卡：点击 **为我的所有游戏开启**，否则 NVIDIA 驱动不会在大多数游戏中使用大窗口。AMD 显卡：它会显示 AMD 驱动是否在使用大窗口。
 
@@ -86,7 +88,7 @@ U 盘上的程序不会读写任何游戏的文件或内存，也不安装驱动
 
 ## 许可
 
-本程序是开源软件，采用 [GNU GPL 第 3 版](../LICENSE.md)许可：您可以免费使用、分享、修改，也可以发布自己的版本，但必须使用相同的许可并提供源代码。每份副本和每个修改版都必须保留[署名](../CREDIT.md)，修改版还必须注明经过修改。以英文文本为准。署名就是这一行：
+本程序是开源软件，采用 [GNU GPL 第 3 版](../LICENSE.md)许可：您可以免费使用、分享、修改，也可以发布自己的版本，但必须使用相同的许可并提供源代码。每份副本和每个修改版都必须保留[署名](../CREDIT.md)，修改版还必须注明经过修改。*Scorpion's Rebar* 这个名称和蝎子标志仍属于本项目，修改版请另取名称。以英文文本为准。署名就是这一行：
 
 ```
 Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar

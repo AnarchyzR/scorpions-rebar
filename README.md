@@ -6,9 +6,9 @@
 
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
-The pages in other languages are short versions, and **no native speaker has checked them yet**, so we cannot
-be sure that everything in them is right. Do you speak one of these languages? If you like,
-[help us correct it](../../issues/new?template=translation.yml): no code needed.
+The pages in other languages are short versions. A user has read and corrected the Chinese one, but **no
+native speaker has checked the others yet**, so we cannot be sure that everything in them is right. Do you
+speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
 They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
@@ -77,7 +77,7 @@ The same in more detail: [What it does](#what-it-does).
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 10 and older | | ❌ Not possible: NVIDIA's Windows driver does not take it |
-| **AMD** RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4) |
+| **AMD** RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4). That board turned out to have a Resizable BAR setting too, so it does not need the stick |
 | **AMD** RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not tried with this program yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | **AMD** RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | **AMD** the other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
@@ -583,6 +583,11 @@ This stands on what others found out. No code of theirs is used in the program.
   a frame, and checked our frame rates.
 - [nouveau](https://nouveau.freedesktop.org/) documents where the cards say how much memory they
   have.
+- [guamlauncher-commits](https://github.com/guamlauncher-commits) found why the program refused the
+  RTX 2060 in a Razer Blade 15: the BIOS leaves the card's memory access off there. The fix, to switch
+  it on, read the card and put it back, was their idea too ([issue #6](../../issues/6)).
+- [gajiujiu](https://github.com/gajiujiu) sent the first report from an AMD card, and read and corrected
+  the Chinese texts ([issue #4](../../issues/4)).
 - The [PCI ID Repository](https://pci-ids.ucw.cz/) lists which device numbers belong to which chip.
 - [shim](https://github.com/rhboot/shim), in [Fedora](https://fedoraproject.org/)'s build that
   Microsoft signed, starts the Secure Boot stick. It is on that stick unchanged, under its own

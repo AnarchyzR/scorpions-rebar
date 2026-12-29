@@ -144,7 +144,7 @@ en: Windows' drive is encrypted (BitLocker or device encryption): have your reco
 zh-CN: Windows 所在的驱动器已加密（BitLocker 或设备加密）：重启之前请准备好恢复密钥。
 
 en: Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives.
-zh-CN: 插入 U 盘后，它会自动出现在这里。以下位置永远不会列出：有文件的分区、Windows 正在使用的分区，以及 USB 移动硬盘。
+zh-CN: 插入 U 盘后，它会自动出现在这里。以下位置永远不会列出：有文件的分区、Windows 所在的分区，以及 USB 移动硬盘。
 
 en: Nothing to put it on yet.
 zh-CN: 目前还没有可用的位置。
@@ -388,7 +388,7 @@ en: The stick is probably erased by now.
 zh-CN: U 盘很可能已经被清空。
 
 en: Taking {0} MB from {1}:'s free space. This can take a few minutes...
-zh-CN: 正在从 {1}: 的空闲空间中取出 {0} MB。这可能需要几分钟...
+zh-CN: 正在从 {1}: 的空闲空间中划出 {0} MB。这可能需要几分钟...
 
 en: No partition was made, and your files are untouched.
 zh-CN: 没有创建分区，您的文件没有变动。
@@ -439,7 +439,7 @@ en: What was there before is still there.
 zh-CN: 原来的内容仍然在。
 
 en: {0}: {1}. Is it open? Close it and try again. Nothing was changed.
-zh-CN: {0}：{1}。它是不是打开着？请关闭它再试一次。没有做任何更改。
+zh-CN: {0}：{1}。它是否还开着？请关闭它再试一次。没有做任何更改。
 
 en: {0}: {1}. It may not start now: please run this setup again before you restart.
 zh-CN: {0}：{1}。现在可能无法启动：请在重启之前再次运行本安装程序。
@@ -459,7 +459,7 @@ zh-CN: Windows 的 diskpart 工具报告：{0}
 ## The Games program: NVIDIA's driver
 
 en: NVIDIA's driver does not know this function.
-zh-CN: NVIDIA 驱动不认识这个功能。
+zh-CN: NVIDIA 驱动不支持这个功能。
 
 en: NVIDIA's driver was not found.
 zh-CN: 没有找到 NVIDIA 驱动。
@@ -609,16 +609,16 @@ en: There is no game left to turn on.
 zh-CN: 没有可以开启的游戏了。
 
 en: Turn it on for {0}?
-zh-CN: 要为 {0}开启吗？
+zh-CN: 要为 {0} 开启吗？
 
 en: It counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.
 zh-CN: 从每个游戏下次启动时生效。如果某个游戏运行变差，把它设为“关”，或者点击“全部还原”。
 
 en: Done: it is on for {0} more. Restart those that are running.
-zh-CN: 完成：又为 {0}开启了。请重新启动正在运行的游戏。
+zh-CN: 完成：又为 {0} 开启了。请重新启动正在运行的游戏。
 
 en: It stopped after {0}.
-zh-CN: 处理完 {0}后停止了。
+zh-CN: 处理完 {0} 后停止了。
 
 en: 1 game
 zh-CN: 1 个游戏
@@ -627,7 +627,7 @@ en: {0} games
 zh-CN: {0} 个游戏
 
 en: Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.
-zh-CN: 要把 {0}的 NVIDIA 设置恢复成原来的样子吗？\n\n您的测量结果会保留。
+zh-CN: 要把 {0} 的 NVIDIA 设置恢复成原来的样子吗？\n\n您的测量结果会保留。
 
 en: Done. NVIDIA's settings are as they were.
 zh-CN: 完成。NVIDIA 的设置已恢复原样。
@@ -848,16 +848,16 @@ en: Downloading: {0}%
 zh-CN: 正在下载：{0}%
 
 en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
-zh-CN: 新版本 {0} 已发布。当前版本是 {1}。\n\n现在更新吗？新版本来自本项目的 GitHub 页面，会替换当前程序并自动打开。你的设置保持不变。
+zh-CN: 新版本 {0} 已发布。当前版本是 {1}。\n\n现在更新吗？新版本来自本项目的 GitHub 页面，会替换当前程序并自动打开。您的设置保持不变。
 
 en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
-zh-CN: 现在是版本 {0}。\n\n你的 U 盘没有变化，可以继续使用。如果也想在 U 盘上使用最新的文件，请打开安装程序：它会先更新自己，再更新 U 盘。
+zh-CN: 现在是版本 {0}。\n\n您的 U 盘没有变化，可以继续使用。如果也想在 U 盘上使用最新的文件，请打开安装程序：它会先更新自己，再更新 U 盘。
 
 en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
 zh-CN: {0}: 上仍是 Scorpion's Rebar 版本 {1}。本安装程序带有版本 {2}。\n\n现在把较新的文件放上去吗？包括启动程序（UEFI 文件）和 Games 程序。只替换 Scorpion's Rebar 自己的文件，其他内容不变。
 
 en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
-zh-CN: 更新没有成功，什么都没有更改。\n\n{0}\n\n你也可以自己下载新版本：{1}
+zh-CN: 更新没有成功，什么都没有更改。\n\n{0}\n\n您也可以自己下载新版本：{1}
 
 en: GitHub could not be reached ({0}).
 zh-CN: 无法连接 GitHub（{0}）。
