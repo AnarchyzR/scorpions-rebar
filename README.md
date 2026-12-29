@@ -475,6 +475,8 @@ their partitions. No serial numbers and none of your files. The report stays on 
 1. Reads the PC's PCI devices, the card's memory size and its registers, and the systems the PC can
    start: the firmware's own list (*BootOrder*) first, then Windows' and Linux's start programs on
    the PC's EFI partitions, and Linux live sticks.
+   On some laptops the BIOS leaves the card's memory access off. From 1.9.1 on, the program switches it
+   on to read the memory size, and off again. If the card does not answer then, it is left alone.
 2. Looks for free addresses above 4 GB: on AMD processors from their routing registers, elsewhere
    beside what the firmware uses there already.
 3. On RTX 20 and GTX 16: sets the size bits in the card's register `0x610`, so that its own
