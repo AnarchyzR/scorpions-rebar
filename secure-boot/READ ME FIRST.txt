@@ -44,7 +44,8 @@ tried this on a real one yet. Read "Intel Arc cards" on the page, press R
 first and send us the report.
 
 A LAPTOP? Windows can end in a blue screen there. Read "Laptops" on the
-page first. The program waits for your key there.
+page first. The program waits for your key there, unless "Try it" or
+"Every time" of the setup started it.
 
 THEN, IN WINDOWS, WITH AN NVIDIA CARD: open Scorpions-Rebar-Games.exe on
 this stick. NVIDIA's driver uses the big window only for the games on its

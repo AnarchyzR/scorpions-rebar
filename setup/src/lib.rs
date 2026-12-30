@@ -12,6 +12,7 @@ pub mod disks;
 pub mod lang;
 pub mod package;
 pub mod pc;
+pub mod rest;
 pub mod setting;
 pub mod sleep;
 pub mod steps;

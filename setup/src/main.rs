@@ -764,11 +764,14 @@ fn made_up_boot() -> Option<Option<Boot>> {
         "window" => (Now::Out, Some(Hurdle::Window)),
         "several" => (Now::Out, Some(Hurdle::Several)),
         "files" => (Now::Out, Some(Hurdle::Files('E'))),
+        "card" => (Now::Out, Some(Hurdle::Card)),
+        "sleep" => (Now::Out, Some(Hurdle::Sleep(setup::rest::Rest { alone: true, lid: true, button: true }))),
+        "first-card" => (Now::First { through: true }, Some(Hurdle::Card)),
         "none" => return Some(None),
         _ => (Now::Out, None),
     };
     let place = Place { letter: 'E', title: "E: \"REBAR\" USB stick, 28.6 GB, on a made-up stick".into(), entry: Vec::new() };
-    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true, open: false }))
+    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true, open: false, laptop: registry() != LOCAL_MACHINE }))
 }
 
 fn boot_now() -> Option<Boot> {
@@ -799,8 +802,8 @@ fn show_boot(before: bool) {
 fn change_boot() {
     let Some(b) = boot_now() else { return };
     let act = b.act();
-    if act == Act::HowFast {
-        ask(boot::how_fast(), 0x40);
+    if let Some(how) = boot::how(act) {
+        ask(&how, 0x40);
         return;
     }
     if act == Act::Not {

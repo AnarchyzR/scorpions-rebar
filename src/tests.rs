@@ -2404,13 +2404,74 @@ fn by_itself_without_a_clock_or_a_note_there_is_no_window() {
     assert!(boot(make(&[(3, '\r')])).1.big_when_started);
 }
 
+/// A laptop whose boot list starts the program by itself: the setup only does that where the card stays awake.
+fn on_a_laptop(m: M) -> M {
+    M { profile: 2, ..m }
+}
+
 #[test]
-fn a_laptop_waits_for_a_key_in_any_case() {
-    let first = boot(M { keys: VecDeque::from([(3, '\r')]), ..once(Board::IntelLaptop) }).1;
-    let mut m = M { profile: 2, clock: Some(at(6)), ..once(Board::IntelLaptop) };
-    m.parts = first.parts;
+fn a_laptop_waits_for_a_key_unless_the_setups_entry_started_it() {
+    // Somebody chose the stick, put its line first in the BIOS setup, or Windows' own entry started it.
+    let mut alone = on_a_laptop(every(Board::IntelLaptop));
+    alone.vars.insert("Boot0007".into(), load_option(true, "UEFI: USB stick", &[hd_node(0), end_node()], &[]));
+    let mut windows = on_a_laptop(every(Board::IntelLaptop));
+    windows.vars.insert("BootCurrent".into(), vec![0, 0]);
+    for m in [on_a_laptop(pc(Board::IntelLaptop, mine())), alone, windows] {
+        let (_, after, _) = boot(m);
+        assert!(after.waiting && after.writes == 0 && shown(&after).contains("save your work often.") && !shown(&after).contains("Without a key"), "{}", after.text);
+    }
+    // The setup's try: the warning, 10 seconds, and the big window.
+    let (_, after, _) = boot(on_a_laptop(once(Board::IntelLaptop)));
+    clean(&after);
+    assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE) && after.beeps == [800], "{}", after.text);
+    assert!(shown(&after).contains("save your work often.") && shown(&after).contains("Without a key, the big window in 10 seconds."), "{}", after.text);
+    // Every time: nothing to see, and N is there as on every PC.
+    let (_, after, _) = boot(on_a_laptop(every(Board::IntelLaptop)));
+    clean(&after);
+    assert!(after.big_when_started && silent(&after) && after.beeps == [800], "{}", after.text);
+    let (before, after, frame) = boot(M { keys: VecDeque::from([(3, 'n')]), ..on_a_laptop(every(Board::IntelLaptop)) });
+    clean(&after);
+    assert!(after.writes == 0 && after.started_file.as_deref() == Some(WINDOWS_FILE) && silent(&after), "{}", after.text);
+    untouched(&before, &after, frame);
+}
+
+/// A blue screen soon after the start: the next one goes to Windows as always, without a key.
+#[test]
+fn on_a_laptop_one_bad_start_is_enough() {
+    for make in [once as fn(Board) -> M, every] {
+        let first = boot(on_a_laptop(make(Board::IntelLaptop))).1;
+        assert!(first.big_when_started);
+        let next = |minutes: i32, keys: &[(u32, char)]| {
+            let mut m = M { clock: Some(at(minutes)), keys: keys.iter().copied().collect(), ..on_a_laptop(make(Board::IntelLaptop)) };
+            m.parts = first.parts.clone();
+            m
+        };
+        for minutes in [5, 9, 14, -3] {
+            let (before, after, frame) = boot(next(minutes, &[]));
+            clean(&after);
+            assert_eq!((after.writes, after.started_file.as_deref(), &after.beeps[..]), (0, Some(WINDOWS_FILE), &[150, 150][..]), "{}", after.text);
+            assert!(shown(&after).contains("just wait: this time the PC starts as always") && shown(&after).contains("Without a key, Windows as always in 10 seconds."), "{}", after.text);
+            untouched(&before, &after, frame);
+        }
+        // All was well: Enter. And later it comes by itself again.
+        assert!(boot(next(9, &[(20, '\r')])).1.big_when_started && boot(next(20, &[])).1.big_when_started);
+        // The setup saw Windows with the big window.
+        let mut m = next(9, &[]);
+        m.parts[0].files.get_mut(REPORT_FILE).unwrap().extend(b"\r\nWindows came up with the big window.\r\n");
+        assert!(boot(m).1.big_when_started);
+    }
+    // Windows does not start: everything back, a restart by itself, and from then on Windows as always.
+    let (before, after, frame) = boot(M { comes_back: true, ..on_a_laptop(every(Board::IntelLaptop)) });
+    clean(&after);
+    assert!(after.reset && !after.waiting && after.parts[0].files.contains_key(FAILED_FILE), "{}", after.text);
+    untouched(&before, &after, frame);
+    let mut m = M { clock: Some(at(60)), ..on_a_laptop(every(Board::IntelLaptop)) };
+    m.parts = after.parts;
     let (_, after, _) = boot(m);
-    assert!(after.waiting && after.writes == 0 && !shown(&after).contains("minutes ago"), "{}", after.text);
+    assert!(after.writes == 0 && !after.waiting && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+    // No clock: a hang would not be noticed.
+    let (_, after, _) = boot(M { clock: None, ..on_a_laptop(every(Board::IntelLaptop)) });
+    assert!(after.writes == 0 && !after.waiting && shown(&after).contains("does not tell the time"), "{}", after.text);
 }
 
 /// Nothing was shown, and the screen is as the firmware left it.
@@ -2487,9 +2548,6 @@ fn the_menu_stays_where_there_is_something_to_choose() {
         let (_, after, _) = boot(m);
         assert!(!silent(&after) && after.beeps.is_empty() && after.big_when_started);
     }
-    // A laptop waits for a key.
-    let (_, after, _) = boot(M { profile: 2, ..every(Board::IntelLaptop) });
-    assert!(after.waiting && after.writes == 0 && shown(&after).contains("A laptop"), "{}", after.text);
 }
 
 #[test]

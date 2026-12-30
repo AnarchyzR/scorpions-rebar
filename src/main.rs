@@ -146,16 +146,18 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let failed = own.is_some_and(|p| files::there(bs, p, FAILED));
         let clock = Clock::now(&*st.runtime);
         let when = When(clock);
-        // A laptop waits for a key in any case.
+        // A laptop waits for a key when somebody chose the stick, as the warning has to be read first. The
+        // setup makes its entry there only where Windows says that the card stays awake.
         let laptop = pc::mobile(st);
         let soon = by_itself && !failed && clock.zip(last).is_some_and(|(now, (last, _))| now.soon_after(last));
         // After a start by itself that failed or may have hung, the system starts as always by itself.
         // Where it worked before, Windows' own quick restarts are more likely than a hang: there the
-        // second one in a row counts, and the first one shows itself and leaves time for N.
+        // second one in a row counts, and the first one shows itself and leaves time for N. On a laptop a
+        // blue screen is more likely than that, and the first one counts.
         let again = last.is_some_and(|(_, again)| again);
-        let careful = by_itself && !laptop && (failed || clock.is_none() || soon && (start == Start::Once || again));
+        let careful = by_itself && (failed || clock.is_none() || soon && (start == Start::Once || again || laptop));
         if screen.quiet {
-            let talk = failed || careful || soon || laptop || !room || own.is_none() || list.len() != 1;
+            let talk = failed || careful || soon || !room || own.is_none() || list.len() != 1;
             match if talk { Some(0) } else { held(st) } {
                 None => {}
                 Some(b'N') => return plain(image, st, &mut screen, list, ""),
@@ -175,12 +177,11 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             screen.paint(YELLOW);
             let _ = writeln!(screen, "This BIOS does not tell the time, so a start that hangs would not be noticed. That is why the big window does not come by itself here.\n");
             screen.paint(PLAIN);
-        } else if soon && !laptop {
+        } else if soon {
             screen.paint(YELLOW);
             let _ = writeln!(screen, "The last start with the big window was less than 10 minutes ago. If it did not work, press N now. Or switch the PC off and on once more: then it starts as always by itself.\n");
             screen.paint(PLAIN);
         }
-        // On a laptop neither: the warning has to be read first.
         if laptop {
             // Reported with NvStrapsReBar on a Razer Blade of 2019 (its issue #69).
             screen.paint(YELLOW);
@@ -192,7 +193,7 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         }
         let key = if screen.quiet {
             None
-        } else if laptop || failed && !careful {
+        } else if laptop && !by_itself || failed && !careful {
             let _ = writeln!(screen, "Press one of these keys.");
             ask(st, &mut screen, None, format_args!(""))
         } else if careful {

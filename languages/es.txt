@@ -1017,6 +1017,9 @@ es: ¿Quitar Scorpion's Rebar de la lista de arranque del PC?\n\nSolo se va su p
 en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
 es: La unidad de Windows está cifrada: ten a mano tu clave de recuperación de BitLocker, Windows puede pedírtela.
 
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+es: Esto es un portátil, y nadie lo ha probado aún en uno. No dejes que se suspenda mientras la ventana grande está abierta: en el menú Inicio elige Apagar o Reiniciar, nunca Suspender ni Hibernar. Un arranque menos de 10 minutos después del anterior va por sí solo a Windows como siempre, porque puede haber habido una pantalla azul. Después de un controlador nuevo de NVIDIA, abre este instalador y mira si la tarjeta sigue despierta.
+
 en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
 es: La prueba está lista. Reinicia el PC sin el menú de arranque y deja puesta la memoria USB. Luego abre otra vez este instalador: dice si ha funcionado.
 
@@ -1028,6 +1031,18 @@ es: Ya no está en la lista de arranque del PC.
 
 en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
 es: El inicio rápido de Windows pone a dormir una parte de Windows cuando apagas el PC y la despierta en el próximo arranque. Nadie ha probado aún cómo va eso con la ventana grande, así que primero tiene que estar desactivado.\n\nPara desactivarlo, abre el Panel de control: Hardware y sonido, Opciones de energía, «Elegir el comportamiento de los botones de inicio/apagado», «Cambiar la configuración actualmente no disponible». Quita la marca de «Activar inicio rápido» y guarda. Después haz clic aquí en «Buscar otra vez».
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+es: Este portátil todavía se suspende:\n{0}\n\nAl suspenderse, la tarjeta olvida la ventana grande, y la pantalla puede quedarse negra hasta que mantengas pulsado el botón de encendido. Para los portátiles aún no hay solución, así que primero hay que desactivar la suspensión.\n\nAbre el Panel de control: Hardware y sonido, Opciones de energía. En «Elegir el comportamiento del cierre de la tapa», elige «No hacer nada» o «Apagar» para la tapa y los botones. En «Cambiar la frecuencia con la que el equipo entra en estado de suspensión», pon «Poner al equipo en estado de suspensión» en «Nunca». Haz ambas cosas para batería y para corriente, y haz clic aquí en «Buscar otra vez». Si sigue diciéndolo: «Cambiar la configuración avanzada de energía», Suspender, «Hibernar tras», también en «Nunca».\n\nCon «No hacer nada», el portátil sigue encendido cuando lo cierras: no lo metas así en una bolsa, se calienta.
+
+en: by itself, after a while
+es: por sí solo, al cabo de un rato
+
+en: when you close the lid
+es: cuando cierras la tapa
+
+en: with its power or sleep button
+es: con el botón de encendido o el de suspensión
 
 en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
 es: Algo ha cambiado en este PC desde que abriste esta ventana. No se hizo nada: vuelve a mirar la línea.
@@ -1050,6 +1065,12 @@ es: La lista de arranque del PC tiene una entrada para una memoria USB o partici
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 es: El PC arranca solo con la ventana grande, pero el inicio rápido de Windows vuelve a estar activado: desactívalo o quita esto.
 
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+es: El PC arranca solo con la ventana grande, pero ahora no es seguro que la tarjeta gráfica siga despierta: mira la línea de arriba o quita esto.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+es: El PC arranca solo con la ventana grande, pero este portátil vuelve a suspenderse. Desactiva eso o quita esto.
+
 en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
 es: El PC arranca por sí solo con la ventana grande. Mantén pulsada N mientras arranca para Windows como siempre.
 
@@ -1058,6 +1079,12 @@ es: Está primero en la lista de arranque del PC, pero este Windows se inició d
 
 en: Start with it every time? Windows' Fast Startup has to be off for that.
 es: ¿Arrancar siempre así? Para eso el inicio rápido de Windows tiene que estar desactivado.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+es: ¿Arrancar siempre así? Para eso este portátil no debe suspenderse solo ni al cerrarlo.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+es: ¿Arrancar siempre así? Primero la tarjeta gráfica tiene que seguir despierta: mira la línea de arriba. Luego mira aquí otra vez.
 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 es: ¿Arrancar siempre así? Primero arranca una vez con la ventana grande desde el menú de arranque. Luego mira aquí otra vez.

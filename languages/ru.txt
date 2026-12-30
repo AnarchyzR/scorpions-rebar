@@ -1017,6 +1017,9 @@ ru: Убрать Scorpion's Rebar из списка загрузки ПК?\n\nУ
 en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
 ru: Диск Windows зашифрован: приготовьте ключ восстановления BitLocker, Windows может его запросить.
 
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+ru: Это ноутбук, а на ноутбуках этого ещё никто не проверял. Не переводите его в сон, пока большое окно открыто: в меню «Пуск» выбирайте «Завершение работы» или «Перезагрузка», но не «Спящий режим» и не «Гибернация». Запуск менее чем через 10 минут после предыдущего сам идёт в Windows как обычно: возможно, был синий экран. После установки нового драйвера NVIDIA откройте эту программу и посмотрите, по-прежнему ли видеокарта не засыпает.
+
 en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
 ru: Проба подготовлена. Перезагрузите ПК без меню загрузки и не вынимайте флешку. Затем снова откройте эту программу установки: она скажет, сработало ли.
 
@@ -1028,6 +1031,18 @@ ru: Программы больше нет в списке загрузки ПК
 
 en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
 ru: Быстрый запуск Windows при выключении ПК усыпляет часть Windows и будит её при следующем запуске. Как это работает с большим окном, ещё никто не проверял, поэтому сначала его нужно отключить.\n\nЧтобы отключить его, откройте Панель управления: «Оборудование и звук», «Электропитание», «Действия кнопок питания», «Изменение параметров, которые сейчас недоступны». Снимите флажок «Включить быстрый запуск» и сохраните. Затем нажмите здесь «Искать снова».
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+ru: Этот ноутбук всё ещё уходит в сон:\n{0}\n\nВо сне видеокарта забывает большое окно, и экран может оставаться чёрным, пока вы не выключите ноутбук долгим нажатием кнопки питания. Для ноутбуков решения пока нет, поэтому сначала сон нужно отключить.\n\nОткройте Панель управления: «Оборудование и звук», «Электропитание». В «Действия при закрытии крышки» выберите для крышки и кнопок «Действие не требуется» или «Завершение работы». В «Настройка перехода в спящий режим» поставьте «Переводить компьютер в спящий режим» на «Никогда». Сделайте и то и другое для работы от батареи и от сети, затем нажмите здесь «Искать снова». Если сообщение осталось: «Изменить дополнительные параметры питания», «Сон», «Гибернация после», тоже «Никогда».\n\nС «Действие не требуется» закрытый ноутбук продолжает работать: не кладите его так в сумку, он нагревается.
+
+en: by itself, after a while
+ru: сам, через некоторое время
+
+en: when you close the lid
+ru: когда вы закрываете крышку
+
+en: with its power or sleep button
+ru: кнопкой питания или кнопкой сна
 
 en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
 ru: С тех пор как вы открыли это окно, на этом ПК что-то изменилось. Ничего не сделано: посмотрите на строку ещё раз.
@@ -1050,6 +1065,12 @@ ru: В списке загрузки ПК есть запись для флеш�
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 ru: ПК сам запускается с большим окном, но быстрый запуск Windows снова включён: отключите его или уберите запись.
 
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+ru: ПК сам запускается с большим окном, но сейчас нет уверенности, что видеокарта не засыпает: смотрите строку выше или уберите запись.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+ru: ПК сам запускается с большим окном, но этот ноутбук снова уходит в сон. Отключите это или уберите запись.
+
 en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
 ru: ПК сам запускается с большим окном. Удерживайте N при запуске, чтобы запустить Windows как обычно.
 
@@ -1058,6 +1079,12 @@ ru: Она первая в списке загрузки ПК, но эта Windo
 
 en: Start with it every time? Windows' Fast Startup has to be off for that.
 ru: Всегда запускать так? Для этого быстрый запуск Windows должен быть отключён.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+ru: Всегда запускать так? Для этого ноутбук не должен уходить в сон сам или при закрытии крышки.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+ru: Всегда запускать так? Сначала видеокарта должна перестать засыпать: смотрите строку выше. Затем загляните сюда снова.
 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 ru: Всегда запускать так? Сначала один раз запустите ПК с большим окном через меню загрузки. Затем загляните сюда снова.

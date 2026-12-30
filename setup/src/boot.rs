@@ -5,6 +5,7 @@
 //! What keeps that from going wrong:
 //!
 //! - It is only offered where it can work: `Hurdle` has what is in the way.
+//! - On a laptop only while Windows says that the graphics card stays awake, and once sleep is off.
 //! - First comes one try, through `BootNext`: the board forgets that before it starts anything, so if the try
 //!   hangs, the next start is as always. "Every time" is there only when the try came through.
 //! - No entry of anybody else is changed, removed or moved past another.
@@ -18,6 +19,7 @@ use crate::disks::Spot;
 use crate::lang::join;
 use crate::package::Package;
 use crate::pc::Pc;
+use crate::rest::{self, Rest};
 use crate::setting::failed;
 use crate::t;
 use crate::targets::*;
@@ -433,10 +435,14 @@ pub enum Hurdle {
     Secure(char),
     /// Where the partition is could not be found in the disk's table as a board would.
     Partition(char),
+    /// A laptop's card that Windows may switch off.
+    Card,
     /// This Windows runs without the big window, or it failed the last time.
     Window,
     /// Windows' Fast Startup: a part of Windows sleeps when the PC is switched off.
     Fast,
+    /// This laptop still goes to sleep.
+    Sleep(Rest),
 }
 
 /// A stick or partition with the program on it.
@@ -457,6 +463,7 @@ pub struct Boot {
     pub encrypted: bool,
     /// Windows runs with the big window.
     pub open: bool,
+    pub laptop: bool,
 }
 
 /// What the button beside the line does.
@@ -474,12 +481,15 @@ pub enum Act {
     TakeOut,
     /// Says how to turn Fast Startup off.
     HowFast,
+    /// Says how to turn sleep off.
+    HowSleep(Rest),
 }
 
 impl Boot {
     pub fn act(&self) -> Act {
         match (self.now, self.hurdle) {
             (Now::Out | Now::Worked | Now::Missed | Now::Behind, Some(Hurdle::Fast)) => Act::HowFast,
+            (Now::Out | Now::Worked | Now::Missed | Now::Behind, Some(Hurdle::Sleep(rest))) => Act::HowSleep(rest),
             (Now::Out, Some(_)) => Act::Not,
             (Now::Out, None) => Act::Try,
             (Now::Worked, None) => Act::EveryTime,
@@ -502,6 +512,9 @@ pub struct Around<'a> {
     pub open: bool,
     /// Fast Startup is on.
     pub fast: bool,
+    /// Whether a laptop's card surely stays awake; `None` where this setup cannot keep it awake.
+    pub card: Option<bool>,
+    pub rest: Rest,
     /// Where a disk's partition is in its table.
     pub spot: &'a dyn Fn(u32, u64) -> Option<Spot>,
     /// What a drive has on it: which start files, if they are this setup's own, and the note of a failure.
@@ -517,7 +530,14 @@ impl Around<'_> {
                 (id, biggest)
             })
             .collect();
-        Around { open: open(&cards), fast: fast(registry_number), spot: &crate::disks::spot, files: &|letter| on_it(&format!("{letter}:\\")) }
+        Around {
+            open: open(&cards),
+            fast: fast(registry_number),
+            card: crate::awake::surely(LOCAL_MACHINE, &crate::awake::cards()),
+            rest: rest::read(),
+            spot: &crate::disks::spot,
+            files: &|letter| on_it(&format!("{letter}:\\")),
+        }
     }
 }
 
@@ -575,12 +595,13 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
         }
     }
     let here: Vec<Vec<u8>> = places.iter().map(|p| p.0.entry.clone()).collect();
-    let answer = |now, hurdle, place| Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted, open: around.open });
+    let answer = |now, hurdle, place| Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted, open: around.open, laptop: pc.laptop });
+    // A laptop's card that nothing here can keep awake: a start by itself is not for that.
+    let not_here = count == 0 || pc.laptop && around.card.is_none();
     let now = match now(store, root, &here, around.open) {
-        // On a laptop the start program waits for a key in any case.
-        Ok(Now::Out) if count == 0 || pc.laptop => return None,
+        Ok(Now::Out) if not_here => return None,
         Ok(now) => now,
-        Err(_) if count == 0 || pc.laptop => return None,
+        Err(_) if not_here => return None,
         Err(_) => return answer(Now::Out, Some(Hurdle::List), None),
     };
     if now == Now::Out && count > 1 {
@@ -592,12 +613,19 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
     let place = mine.map(|i| places.swap_remove(i)).or_else(|| if now == Now::Out { places.pop() } else { None });
     if let Some((_, wrong)) = &place {
         hurdle = *wrong;
+        // Before the window: until then it is better not to open it.
+        if pc.laptop && around.card != Some(true) && matches!(hurdle, None | Some(Hurdle::Window)) {
+            hurdle = Some(Hurdle::Card);
+        }
         // Behind another one, or after the try, it is not there to be open.
         if hurdle.is_none() && !around.open && !matches!(now, Now::Behind | Now::Missed) {
             hurdle = Some(Hurdle::Window);
         }
         if hurdle.is_none() && around.fast {
             hurdle = Some(Hurdle::Fast);
+        }
+        if hurdle.is_none() && pc.laptop && around.rest.any() {
+            hurdle = Some(Hurdle::Sleep(around.rest));
         }
     }
     answer(now, hurdle, place.map(|p| p.0))
@@ -642,7 +670,14 @@ pub fn question(boot: &Boot) -> String {
         ),
         _ => t!("Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.").into(),
     };
-    if boot.encrypted && matches!(boot.act(), Act::Try | Act::Again | Act::EveryTime | Act::FirstAgain) {
+    let starts = matches!(boot.act(), Act::Try | Act::Again | Act::EveryTime | Act::FirstAgain);
+    if boot.laptop && starts {
+        text += "\n\n";
+        text += t!(
+            "This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake."
+        );
+    }
+    if boot.encrypted && starts {
         text += "\n\n";
         text += t!("Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.");
     }
@@ -662,6 +697,15 @@ pub fn how_fast() -> &'static str {
     t!(
         "Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, \"Choose what the power buttons do\", \"Change settings that are currently unavailable\". Take the tick away at \"Turn on fast startup\" and save. Then click \"Look again\" here."
     )
+}
+
+/// What the button "How?" says.
+pub fn how(act: Act) -> Option<String> {
+    match act {
+        Act::HowFast => Some(how_fast().into()),
+        Act::HowSleep(rest) => Some(rest::how(rest)),
+        _ => None,
+    }
 }
 
 /// A made-up board, for tests and for a look at the window: it can fail in the ways a real one can.

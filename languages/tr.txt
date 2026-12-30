@@ -1017,6 +1017,9 @@ tr: Scorpion's Rebar bilgisayarın önyükleme listesinden çıkarılsın mı?\n
 en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
 tr: Windows'un sürücüsü şifreli: BitLocker kurtarma anahtarınızı hazır bulundurun, Windows isteyebilir.
 
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+tr: Bu bir dizüstü bilgisayar ve bunu henüz kimse bir dizüstünde denemedi. Büyük pencere açıkken uyku moduna almayın: Başlat menüsünde Kapat ya da Yeniden başlat'ı seçin, Uyku ya da Hazırda beklet'i asla seçmeyin. Bir öncekinden 10 dakikadan kısa süre sonraki bir başlatma kendiliğinden her zamanki gibi Windows'a gider, çünkü mavi ekran çıkmış olabilir. Yeni bir NVIDIA sürücüsünden sonra bu kurulum programını açıp kartın hâlâ uyanık kalıp kalmadığına bakın.
+
 en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
 tr: Deneme hazır. Bilgisayarı önyükleme menüsü olmadan yeniden başlatın ve USB belleği takılı bırakın. Sonra bu kurulum programını yeniden açın: işe yarayıp yaramadığını söyler.
 
@@ -1028,6 +1031,18 @@ tr: Artık bilgisayarın önyükleme listesinde değil.
 
 en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
 tr: Windows'un hızlı başlatma özelliği, bilgisayarı kapattığınızda Windows'un bir bölümünü uyutur ve sonraki başlatmada uyandırır. Bunun büyük pencereyle nasıl çalıştığını henüz kimse denemedi, bu yüzden önce kapalı olması gerekir.\n\nKapatmak için Denetim Masası'nı açın: Donanım ve Ses, Güç Seçenekleri, “Güç düğmelerinin yapacaklarını seçin”, “Şu anda kullanılamayan ayarları değiştir”. “Hızlı başlatmayı aç” onayını kaldırın ve kaydedin. Sonra buradaki “Yeniden ara” düğmesine tıklayın.
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+tr: Bu dizüstü bilgisayar hâlâ uyku moduna geçiyor:\n{0}\n\nUykuda kart büyük pencereyi unutur ve ekran, güç düğmesini basılı tutana kadar siyah kalabilir. Dizüstü bilgisayarlar için bunun henüz bir çözümü yok, bu yüzden önce uykunun kapalı olması gerekir.\n\nDenetim Masası'nı açın: Donanım ve Ses, Güç Seçenekleri. “Kapağı kapatmanın ne yapacağını seçin” bölümünde kapak ve düğmeler için “Hiçbir şey yapma” ya da “Kapat” seçin. “Bilgisayarın uyku moduna geçme zamanını değiştir” bölümünde “Bilgisayarı uyku durumuna getir” ayarını “Hiçbir zaman” yapın. İkisini de hem pil hem prize takılı durum için yapın, sonra buradaki “Yeniden ara” düğmesine tıklayın. Hâlâ aynı şeyi söylüyorsa: “Gelişmiş güç ayarlarını değiştirin”, Uyku, “Şundan sonra hazırda beklet” ayarını da “Hiçbir zaman” yapın.\n\n“Hiçbir şey yapma” seçiliyken dizüstü bilgisayar kapağı kapansa da açık kalır: o hâlde çantaya koymayın, ısınır.
+
+en: by itself, after a while
+tr: kendiliğinden, bir süre sonra
+
+en: when you close the lid
+tr: kapağı kapattığınızda
+
+en: with its power or sleep button
+tr: güç ya da uyku düğmesiyle
 
 en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
 tr: Bu pencereyi açtığınızdan beri bu bilgisayarda bir şey değişti. Hiçbir şey yapılmadı: lütfen satıra yeniden bakın.
@@ -1050,6 +1065,12 @@ tr: Bilgisayarın önyükleme listesinde, şu anda takılı olmayan bir USB bell
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor, ama Windows'un hızlı başlatması yine açık: kapatın ya da bunu çıkarın.
 
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor, ama ekran kartının uyanık kaldığı şu an kesin değil: yukarıdaki satıra bakın ya da bunu çıkarın.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor, ama bu dizüstü yine uyku moduna geçiyor. Bunu kapatın ya da bunu çıkarın.
+
 en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
 tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor. Windows'u her zamanki gibi başlatmak için açılırken N'yi basılı tutun.
 
@@ -1058,6 +1079,12 @@ tr: Bilgisayarın önyükleme listesinde ilk sırada, ama bu Windows başka bir 
 
 en: Start with it every time? Windows' Fast Startup has to be off for that.
 tr: Her zaman böyle mi başlasın? Bunun için Windows'un hızlı başlatması kapalı olmalı.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+tr: Her zaman böyle mi başlasın? Bunun için bu dizüstü kendiliğinden ya da kapağı kapanınca uyumamalı.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+tr: Her zaman böyle mi başlasın? Önce ekran kartı uyanık kalmalı: yukarıdaki satıra bakın. Sonra buraya yeniden bakın.
 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 tr: Her zaman böyle mi başlasın? Önce önyükleme menüsünden bir kez büyük pencereyle başlatın. Sonra buraya yeniden bakın.

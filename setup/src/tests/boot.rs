@@ -3,6 +3,7 @@
 use super::*;
 use crate::boot::*;
 use crate::disks::{Spot, spot_in};
+use crate::rest::Rest;
 use crate::win::fast;
 
 const WINDOWS: &str = "Windows Boot Manager";
@@ -318,11 +319,23 @@ struct Scene {
     fast: bool,
     files: (Option<Package>, bool),
     seen: bool,
+    card: Option<bool>,
+    rest: Rest,
 }
 
 fn scene() -> Scene {
     let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new(), laptop: false };
-    Scene { pc, disks: vec![inside(0), stick(1, Contents::Ours)], open: true, fast: false, files: (Some(Package::Plain), false), seen: true }
+    Scene { pc, disks: vec![inside(0), stick(1, Contents::Ours)], open: true, fast: false, files: (Some(Package::Plain), false), seen: true, card: None, rest: TIRED }
+}
+
+/// It sleeps in every way: on a desktop that is no matter for a start by itself.
+const TIRED: Rest = Rest { alone: true, lid: true, button: true };
+
+/// A laptop whose card stays awake, with sleep off.
+fn laptop() -> Scene {
+    let mut s = scene();
+    (s.pc.laptop, s.card, s.rest) = (true, Some(true), Rest::default());
+    s
 }
 
 impl Scene {
@@ -332,6 +345,8 @@ impl Scene {
             fast: self.fast,
             spot: &|disk, offset| (self.seen && offset == MB).then(|| spot(6 + disk as u8)),
             files: &|_| self.files,
+            card: self.card,
+            rest: self.rest,
         };
         look(b, r, &self.disks, &targets(&self.disks, &RULES), &self.pc, &around)
     }
@@ -343,7 +358,7 @@ fn it_is_only_offered_where_it_can_work() {
     let good = scene().look(&b, r).unwrap();
     assert_eq!((good.now, good.hurdle, good.act()), (Now::Out, None, Act::Try));
     assert_eq!(good.place.unwrap().entry, entry(&spot(7)));
-    // Nothing to say: no stick of ours, or a laptop, where the start program waits for a key.
+    // Nothing to say: no stick of ours, or a laptop with a card that this setup cannot keep awake.
     for change in [(|s| s.disks[1] = stick(1, files())) as fn(&mut Scene), |s| s.pc.laptop = true] {
         let mut s = scene();
         change(&mut s);
@@ -389,6 +404,98 @@ fn it_is_only_offered_where_it_can_work() {
         (s.pc.secure_boot, s.files.0) = (on, Some(Package::Secure));
         assert_eq!(s.look(&b, r).unwrap().act(), Act::Try);
     }
+}
+
+#[test]
+fn a_laptop_gets_it_once_its_card_stays_awake_and_sleep_is_off() {
+    let (b, r) = (board(), root("laptop"));
+    let lid = Rest { lid: true, ..Rest::default() };
+    let ways: [(fn(&mut Scene), Option<Hurdle>, Act); 9] = [
+        (|_| {}, None, Act::Try),
+        (|s| s.card = Some(false), Some(Hurdle::Card), Act::Not),
+        (|s| s.rest.lid = true, Some(Hurdle::Sleep(lid)), Act::HowSleep(lid)),
+        (|s| s.rest = TIRED, Some(Hurdle::Sleep(TIRED)), Act::HowSleep(TIRED)),
+        // The first thing to do comes first: the card before the big window, and sleep last.
+        (|s| (s.card, s.open, s.rest) = (Some(false), false, TIRED), Some(Hurdle::Card), Act::Not),
+        (|s| (s.card, s.files.1) = (Some(false), true), Some(Hurdle::Card), Act::Not),
+        (|s| (s.open, s.rest) = (false, TIRED), Some(Hurdle::Window), Act::Not),
+        (|s| (s.fast, s.rest) = (true, TIRED), Some(Hurdle::Fast), Act::HowFast),
+        (|s| (s.card, s.files.0) = (Some(false), None), Some(Hurdle::Files('E')), Act::Not),
+    ];
+    for (i, (change, hurdle, act)) in ways.into_iter().enumerate() {
+        let mut s = laptop();
+        change(&mut s);
+        let got = s.look(&b, r).unwrap();
+        assert_eq!((got.now, got.hurdle, got.act(), got.laptop), (Now::Out, hurdle, act, true), "{i}");
+        if act != Act::Try {
+            work(&b, r, &got, act, &|_| Ok(())).unwrap();
+        }
+    }
+    assert!(b.written.borrow().is_empty(), "nothing was written by any of that");
+
+    // Every question before a start by itself says what is different on a laptop.
+    let told = |s: &Scene, act: Act| {
+        let boot = s.look(&b, r).unwrap();
+        assert_eq!(boot.act(), act);
+        let there = question(&boot).contains("Do not let it sleep");
+        assert!(!question(&Boot { laptop: false, ..boot.clone() }).contains("laptop"));
+        work(&b, r, &boot, act, &|_| Ok(())).unwrap();
+        there
+    };
+    assert!(told(&laptop(), Act::Try));
+    b.restart(|_| true);
+    // Between the try and "Every time" it may sleep again, or the card may.
+    let with = |card, rest| Scene { card: Some(card), rest, ..laptop() }.look(&b, r).unwrap();
+    assert_eq!((with(true, lid).now, with(true, lid).act()), (Now::Worked, Act::HowSleep(lid)));
+    assert_eq!((with(false, lid).hurdle, with(false, lid).act()), (Some(Hurdle::Card), Act::TakeOut));
+    assert!(told(&laptop(), Act::EveryTime));
+    // It is first, and a new driver lets the card sleep again, or somebody turned sleep on: said, and it can go.
+    for (card, rest, says) in [(true, Rest::default(), "Hold N"), (false, Rest::default(), "see the line above"), (false, TIRED, "see the line above"), (true, lid, "goes to sleep again")] {
+        let got = with(card, rest);
+        assert_eq!((got.now, got.act()), (Now::First { through: true }, Act::TakeOut));
+        assert!(crate::steps::boot(&got).0.contains(says), "{}", crate::steps::boot(&got).0);
+    }
+    // Also where the sound driver is gone altogether.
+    assert_eq!(Scene { card: None, ..laptop() }.look(&b, r).unwrap().act(), Act::TakeOut);
+    assert!(!told(&laptop(), Act::TakeOut));
+}
+
+#[test]
+fn a_laptop_that_still_sleeps_is_seen() {
+    use crate::rest::{Has, Setting, how};
+    let all = Has { power: true, sleep: true, lid: true, sleeps: true, hibernates: true };
+    // On battery, on mains.
+    let of = |has, set: &[(Setting, [u32; 2])]| Rest::of(has, |s, battery| set.iter().find(|x| x.0 == s).map(|x| x.1[usize::from(!battery)]));
+    let off = [(Setting::After, [0, 0]), (Setting::Hibernate, [0, 0]), (Setting::Lid, [0, 3]), (Setting::Power, [3, 0]), (Setting::Sleep, [4, 0])];
+    // Windows says nothing, or everything is off; what the lid and the buttons do besides is no sleep.
+    assert!(!of(all, &[]).any() && !of(all, &off).any());
+    let alone = Rest { alone: true, ..Rest::default() };
+    let lid = Rest { lid: true, ..Rest::default() };
+    let button = Rest { button: true, ..Rest::default() };
+    for (setting, values, want) in [
+        (Setting::After, [900, 0], alone),
+        (Setting::After, [0, 1800], alone),
+        (Setting::Hibernate, [0, 10800], alone),
+        (Setting::Lid, [1, 0], lid),
+        (Setting::Lid, [3, 2], lid),
+        (Setting::Power, [0, 1], button),
+        (Setting::Sleep, [2, 0], button),
+    ] {
+        let mut set = off.to_vec();
+        set.iter_mut().find(|x| x.0 == setting).unwrap().1 = values;
+        assert_eq!(of(all, &set), want, "{setting:?} {values:?}");
+        // One that it does not have does not count.
+        let none = Has { power: false, sleep: false, lid: false, sleeps: false, hibernates: false };
+        assert!(!of(none, &set).any(), "{setting:?}");
+    }
+    // It can hibernate and not sleep: only that counts.
+    let has = Has { sleeps: false, ..all };
+    assert!(!of(has, &[(Setting::Lid, [1, 1]), (Setting::After, [60, 60])]).any() && of(has, &[(Setting::Lid, [2, 2])]).lid);
+    // Only what is still on is in the list.
+    assert!(how(lid).contains("- when you close the lid\n") && !how(lid).contains("- by itself") && !how(lid).contains("- with its power"));
+    assert_eq!(how(TIRED).matches("\n- ").count(), 3);
+    // Windows can be asked for it here.
+    crate::rest::read();
 }
 
 #[test]
@@ -672,12 +779,12 @@ fn only_this_setups_own_files_count() {
 /// Every line and its button, in every way it can be.
 pub fn every_boot() -> Vec<Boot> {
     let nows = [Now::Out, Now::Waits, Now::Worked, Now::Missed, Now::First { through: true }, Now::First { through: false }, Now::Behind, Now::Elsewhere];
-    let hurdles = [None, Some(Hurdle::List), Some(Hurdle::Several), Some(Hurdle::Files('E')), Some(Hurdle::Secure('E')), Some(Hurdle::Partition('E')), Some(Hurdle::Window), Some(Hurdle::Fast)];
+    let hurdles = [None, Some(Hurdle::List), Some(Hurdle::Several), Some(Hurdle::Files('E')), Some(Hurdle::Secure('E')), Some(Hurdle::Partition('E')), Some(Hurdle::Window), Some(Hurdle::Fast), Some(Hurdle::Card), Some(Hurdle::Sleep(TIRED))];
     let mut all = Vec::new();
     for now in nows {
         for hurdle in hurdles {
             for fast in [false, true] {
-                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast, open: false });
+                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast, open: false, laptop: fast });
             }
         }
     }

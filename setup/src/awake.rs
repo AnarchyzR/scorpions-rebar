@@ -124,6 +124,18 @@ pub fn now_with(root: isize, cards: &[Card], sleeps: impl Fn(&str) -> bool) -> O
     })
 }
 
+/// Whether they surely stay awake: it is set, it counts, and Windows says that they are awake now. `None`
+/// if there is nothing to set.
+pub fn surely(root: isize, cards: &[Card]) -> Option<bool> {
+    surely_with(root, cards, asleep)
+}
+
+/// The same with somebody else's word for how each of them is; `None` where Windows does not say.
+pub fn surely_with(root: isize, cards: &[Card], sleeps: impl Fn(&str) -> Option<bool>) -> Option<bool> {
+    let now = now_with(root, cards, |id| sleeps(id) != Some(false))?;
+    Some(now == Now::Awake)
+}
+
 /// The question before that. `windows`: the driver is Windows' own.
 pub fn question(names: &str, on: bool, windows: bool) -> String {
     if on {

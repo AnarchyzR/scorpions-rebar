@@ -68,7 +68,7 @@ the reports stay in English.
   setting. It works on two real cards so far, an RX 6750 GRE ([issue #4](../../issues/4)) and an RX 560
   ([issue #10](../../issues/10)). **The others are not tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2) only.
+- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
 - **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
   **Nobody has tried it on a real PC yet:** please read
@@ -150,7 +150,7 @@ GTX 16 and RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -402,7 +402,8 @@ In Windows, `Scorpions-Rebar-Games.exe` says it too: if the window is not open, 
 and why. The whole report is `scorpions-rebar.txt` on the stick or partition.
 
 Not every BIOS can start from a partition: then use a stick and leave it in. On a laptop, read [Laptops](#laptops)
-first; from 1.9.1 on, the program waits for your key there, and the setup does not offer this.
+first: from 1.9.1 on, the program waits for your key there. *Try it* and *Every time* are on laptops too in a
+[test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) only.
 
 <details>
 <summary><b>What the setup changes, and what keeps it from going wrong</b></summary>
@@ -432,6 +433,7 @@ the big window, this stays after a restart, until you take it out, and it is onl
 - **Something else is first again,** as after a big update of Windows? Open the setup: it says so, and puts it
   first again if you want. Some BIOSes drop the entry while the stick is out: then begin with *Try it* again.
 - **BitLocker:** have your recovery key ready, Windows may ask for it.
+- **On a laptop** there is [more to it](#laptops).
 - **Windows installed the old way:** the setup can only do this while Windows was started through the stick.
 
 If you put it first in the BIOS setup yourself, the program cannot know that the PC started by itself. If it can't
@@ -541,7 +543,7 @@ and nothing in the BIOS or on the card.
 
 ## GTX 10 and Titan V
 
-> **This is a first try, in a test version only:** [1.9.3-test.2](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2). Nobody has tried it in Windows yet, as far
+> **This is a first try, in a test version only:** [1.9.3-test.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3). Nobody has tried it in Windows yet, as far
 > as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -569,7 +571,7 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is a first try, in a test version only:** [1.9.3-test.2](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2). So far it has only been tried on simulated PCs
+> **This is a first try, in a test version only:** [1.9.3-test.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3). So far it has only been tried on simulated PCs
 > and with the tables of real boards, not on a real PC. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -674,6 +676,29 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 
 **Do not let the laptop sleep** while the window is open, and leave the lid open. Shut it down instead, with
 **Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
+
+<details>
+<summary><b>Start with it every time, on a laptop too</b></summary>
+
+> **This is a first try, in a test version only:** [1.9.3-test.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3). Nobody has tried it on a real laptop yet.
+
+It works [as on a desktop PC](#start-with-it-every-time): no menu, straight to Windows with the big window, and **N**
+held for Windows as always. But then nobody is there to read a warning, so the setup only offers it when all of this
+is true, and says what is missing:
+
+- **The card stays awake.** Windows has to say so right now, with the big window open. So it is not for laptops with an
+  AMD card, or where there is no *Keep it awake*.
+- **Sleep is off:** by itself after a while, when you close the lid, and with the power or sleep button. The setup
+  only looks at Windows' settings, and tells you where to change them. Pick *Shut down* for the lid if you carry the
+  laptop around: with *Do nothing* it stays on in the bag and gets hot.
+- ***Fast Startup* is off,** as on every PC.
+
+**If Windows crashes** and the laptop starts again less than 10 minutes after the last start, it goes to Windows
+as always by itself. That also happens after a quick restart where nothing was wrong: press **Enter** in the menu
+then. A crash later than that is not noticed, so hold **N** at the next start. After a new NVIDIA driver, look in the
+setup whether the card still stays awake.
+
+</details>
 
 **No Above 4G Decoding in the BIOS setup?** Many laptops do not have it. Press **R** then: the report says
 whether the big window is possible. If it says *nothing lies above 4 GB*, this program cannot help: the
@@ -1146,7 +1171,7 @@ This stands on what others found out. No code of theirs is used in the program.
   RTX 2060 in a Razer Blade 15: the BIOS leaves the card's memory access off there. The fix, to switch
   it on, read the card and put it back, was their idea too ([issue #6](../../issues/6)). They were also the first
   to open the big window on a laptop, and found that the setup did not see the card's sound part there without
-  NVIDIA's own sound driver.
+  NVIDIA's own sound driver. The start without a menu is there for laptops because they wanted it.
 - [gosjpa](https://github.com/gosjpa) found why the program saw no free place on a Ryzen 5 2600 PC: it looked
   far above the addresses the processor has. They sent the exact numbers and said how to fix it, and the
   simulated PC has their board now ([issue #7](../../issues/7)).

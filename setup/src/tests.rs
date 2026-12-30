@@ -782,15 +782,21 @@ fn whether_it_is_really_awake() {
     let card = awake::made_up(root, "0001", "RTX", SOUND, NOT_0);
     let look = || awake::card(root, &card.name, &card.id, &card.key);
     let now = |sleeps: bool| awake::now_with(root, &[look()], |id| id == card.id && sleeps);
+    // For a start by itself, Windows has to say it: if it says nothing, that is not enough.
+    let surely = || [Some(true), None, Some(false)].map(|s| awake::surely_with(root, &[look()], |_| s));
+    let not = [Some(false); 3];
+    assert_eq!(surely(), not);
     assert_eq!((now(true), now(false)), (Some(Now::Off), Some(Now::Off)));
     awake::switch(root, &[look()], true).unwrap();
     assert_eq!((now(true), now(false)), (Some(Now::Waits), Some(Now::Waits)), "it sleeps until the restart");
+    assert_eq!(surely(), not);
     crate::setting::restarted(root);
     assert_eq!((now(true), now(false)), (Some(Now::Asleep { windows: false }), Some(Now::Awake)));
+    assert_eq!(surely(), [Some(false), Some(false), Some(true)]);
     awake::switch(root, &[look()], false).unwrap();
     crate::setting::restarted(root);
     assert_eq!((now(true), now(false)), (Some(Now::Off), Some(Now::Off)));
-    assert_eq!(awake::now(root, &[]), None);
+    assert_eq!((awake::now(root, &[]), awake::surely(root, &[])), (None, None));
     let card = awake::made_up(root, "0002", "RTX", WINDOWS.0, WINDOWS.1);
     awake::switch(root, &[card.clone()], true).unwrap();
     crate::setting::restarted(root);
@@ -852,10 +858,11 @@ fn the_next_steps_fit_a_laptop() {
     for now in [Now::Off, Now::Waits, Now::Awake, Now::Asleep { windows: false }, Now::Asleep { windows: true }] {
         assert!(!next(true, Some(now)).contains("cannot keep this card awake"), "{now:?}");
     }
-    // On a laptop the program waits for a key, so a start by itself is no help; and it may lack the setting.
-    for (laptop, awake) in [(false, None), (true, None), (true, Some(Now::Awake))] {
+    // A start by itself is only for a card that stays awake; and a laptop may lack the setting.
+    let states = [None, Some(Now::Off), Some(Now::Waits), Some(Now::Awake), Some(Now::Asleep { windows: false }), Some(Now::Asleep { windows: true })];
+    for (laptop, awake) in [(false, None)].into_iter().chain(states.map(|s| (true, s))) {
         let t = next(laptop, awake);
-        assert!(t.contains("click \"Try it\"") != laptop && t.contains("No such setting, as on many laptops?") == laptop && t.contains("No such setting? Go on without it") != laptop && t.contains("hold Shift"), "{t}");
+        assert!(t.contains("click \"Try it\"") == (!laptop || matches!(awake, Some(Now::Waits | Now::Awake))) && t.contains("No such setting, as on many laptops?") == laptop && t.contains("No such setting? Go on without it") != laptop && t.contains("hold Shift"), "{t}");
     }
     assert!(next(true, Some(Now::Off)).contains("click \"Keep it awake\"") && !next(true, Some(Now::Off)).contains("stays awake"));
     assert!(next(true, Some(Now::Waits)).contains("press N the first time"));

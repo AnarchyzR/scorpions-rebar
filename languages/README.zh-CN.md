@@ -23,7 +23,7 @@
 | 状态 | 显卡 |
 |---|---|
 | ✅ 可用（我们测试过或用户报告过） | GTX 1650、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
-| 🟡 尚未测试，请告诉我们结果 | 其他 RTX 20 和 GTX 16；主板 BIOS 没有 Resizable BAR 选项时的 RTX 30、40、50 以及 AMD RX 400 至 RX 9000、RX Vega、Radeon VII；GTX 10 和 Titan V（仅限[测试版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2)） |
+| 🟡 尚未测试，请告诉我们结果 | 其他 RTX 20 和 GTX 16；主板 BIOS 没有 Resizable BAR 选项时的 RTX 30、40、50 以及 AMD RX 400 至 RX 9000、RX Vega、Radeon VII；GTX 10 和 Titan V（仅限[测试版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3)） |
 | ❌ 不可用 | GTX 900 及更早；AMD R9、R7 及更早；处理器自带的核显；没有 UEFI 的主板 |
 
 显卡还没有测试过？第一次请先按 **R**：它只生成报告，不改变任何东西。请把报告[发给我们](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose)。
@@ -32,7 +32,7 @@
 
 ## 开始之前
 
-- 在 BIOS 设置中**开启 Above 4G Decoding**。没有这个设置？台式机可以试试[测试版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2)。
+- 在 BIOS 设置中**开启 Above 4G Decoding**。没有这个设置？台式机可以试试[测试版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3)。
 - 电脑需要能通过 UEFI 启动。如果 Windows 是用旧方式安装的（`msinfo32` 中的 BIOS 模式不是 *UEFI*），在大多数主板上也可以用：安装程序会补上所需的启动文件。
 - **BitLocker 或设备加密：** 请先准备好**恢复密钥**，Windows 可能会要求输入。
 - ⚠️ **如果在安装程序中选择 U 盘，U 盘上的所有内容都会被删除。**

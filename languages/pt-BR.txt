@@ -1017,6 +1017,9 @@ pt-BR: Remover o Scorpion's Rebar da lista de boot do PC?\n\nSó a entrada dele 
 en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
 pt-BR: A unidade do Windows está criptografada: tenha em mãos sua chave de recuperação do BitLocker, o Windows pode pedi-la.
 
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+pt-BR: Este é um notebook, e ninguém testou isso em um ainda. Não o deixe entrar em suspensão enquanto a janela grande estiver aberta: no menu Iniciar, escolha Desligar ou Reiniciar, nunca Suspender ou Hibernar. Uma inicialização menos de 10 minutos depois da anterior vai sozinha para o Windows como sempre, pois pode ter havido uma tela azul. Depois de um driver novo da NVIDIA, abra este instalador e veja se a placa continua acordada.
+
 en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
 pt-BR: O teste está pronto. Reinicie o PC sem o menu de boot e deixe o pendrive conectado. Depois abra este instalador de novo: ele diz se funcionou.
 
@@ -1028,6 +1031,18 @@ pt-BR: Ele não está mais na lista de boot do PC.
 
 en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
 pt-BR: A inicialização rápida do Windows põe uma parte do Windows para dormir quando você desliga o PC e a acorda na próxima inicialização. Ninguém testou ainda como isso funciona com a janela grande, por isso ela precisa estar desligada primeiro.\n\nPara desligá-la, abra o Painel de Controle: Hardware e Sons, Opções de Energia, “Escolher a função dos botões de energia”, “Alterar configurações não disponíveis no momento”. Desmarque “Ligar inicialização rápida” e salve. Depois clique aqui em “Procurar de novo”.
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+pt-BR: Este notebook ainda entra em suspensão:\n{0}\n\nNa suspensão, a placa esquece a janela grande, e a tela pode ficar preta até você segurar o botão de energia. Ainda não há solução para isso em notebooks, por isso a suspensão precisa estar desligada primeiro.\n\nAbra o Painel de Controle: Hardware e Sons, Opções de Energia. Em “Escolher a função do fechamento da tampa”, escolha “Nada a fazer” ou “Desligar” para a tampa e os botões. Em “Alterar quando o computador é suspenso”, coloque “Suspender atividade do computador” em “Nunca”. Faça as duas coisas para bateria e para tomada e depois clique aqui em “Procurar de novo”. Se ainda aparecer: “Alterar configurações de energia avançadas”, Suspender, “Hibernar após”, também em “Nunca”.\n\nCom “Nada a fazer”, o notebook continua ligado quando você o fecha: não o coloque assim em uma bolsa, ele esquenta.
+
+en: by itself, after a while
+pt-BR: sozinho, depois de um tempo
+
+en: when you close the lid
+pt-BR: quando você fecha a tampa
+
+en: with its power or sleep button
+pt-BR: com o botão de energia ou de suspensão
 
 en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
 pt-BR: Algo mudou neste PC desde que você abriu esta janela. Nada foi feito: olhe a linha de novo.
@@ -1050,6 +1065,12 @@ pt-BR: A lista de boot do PC tem uma entrada para um pendrive ou partição que 
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 pt-BR: O PC inicia sozinho com a janela grande, mas a inicialização rápida do Windows está ligada de novo: desligue-a ou remova isto.
 
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+pt-BR: O PC inicia sozinho com a janela grande, mas agora não é certo que a placa de vídeo fique acordada: veja a linha acima ou remova isto.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+pt-BR: O PC inicia sozinho com a janela grande, mas este notebook volta a entrar em suspensão. Desligue isso ou remova isto.
+
 en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
 pt-BR: O PC inicia sozinho com a janela grande. Segure N enquanto ele inicia para o Windows como sempre.
 
@@ -1058,6 +1079,12 @@ pt-BR: Está em primeiro na lista de boot do PC, mas este Windows foi iniciado d
 
 en: Start with it every time? Windows' Fast Startup has to be off for that.
 pt-BR: Iniciar sempre assim? Para isso, a inicialização rápida do Windows precisa estar desligada.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+pt-BR: Iniciar sempre assim? Para isso, este notebook não pode entrar em suspensão sozinho nem ao ser fechado.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+pt-BR: Iniciar sempre assim? Primeiro a placa de vídeo precisa ficar acordada: veja a linha acima. Depois olhe aqui de novo.
 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 pt-BR: Iniciar sempre assim? Primeiro inicie uma vez com a janela grande pelo menu de boot. Depois olhe aqui de novo.

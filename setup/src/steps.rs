@@ -126,12 +126,16 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
     let line = match (b.now, b.hurdle) {
         (boot::Now::Waits, _) => t!("The try is set: restart the PC, then open this setup again. It says whether it worked.").into(),
         (boot::Now::Missed, None) => t!("This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?").into(),
-        (boot::Now::Missed, h) if h != Some(Hurdle::Fast) => t!("This Windows was not started by the try, or not with the big window. Take it out, then you can try again.").into(),
+        (boot::Now::Missed, h) if !matches!(h, Some(Hurdle::Fast | Hurdle::Sleep(_))) => t!("This Windows was not started by the try, or not with the big window. Take it out, then you can try again.").into(),
         (boot::Now::Elsewhere, _) => t!("The PC's boot list has an entry for a stick or partition that is not there now.").into(),
+        (boot::Now::First { .. }, Some(Hurdle::Card)) => t!("The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.").into(),
         (boot::Now::First { .. }, _) if b.fast => t!("The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.").into(),
+        (boot::Now::First { .. }, Some(Hurdle::Sleep(_))) => t!("The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.").into(),
         (boot::Now::First { through: true }, _) => t!("The PC starts with the big window by itself. Hold N while it starts for Windows as always.").into(),
         (boot::Now::First { through: false }, _) => t!("It is first in the PC's boot list, but this Windows was started another way, or without the stick.").into(),
         (_, Some(Hurdle::Fast)) => t!("Start with it every time? Windows' Fast Startup has to be off for that.").into(),
+        (_, Some(Hurdle::Sleep(_))) => t!("Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.").into(),
+        (_, Some(Hurdle::Card)) => t!("Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.").into(),
         (_, Some(Hurdle::Window)) => t!("Start with it every time? First start once with the big window, from the boot menu. Then look here again.").into(),
         (_, Some(Hurdle::Several)) => t!("Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.").into(),
         (_, Some(Hurdle::Files(l))) => t!("Start with it every time? {0}: needs the files of this setup first: pick it below.", l),
@@ -148,7 +152,7 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
         Act::EveryTime => t!("Every time"),
         Act::FirstAgain => t!("Put it first"),
         Act::TakeOut => t!("Take it out"),
-        Act::HowFast => t!("How?"),
+        Act::HowFast | Act::HowSleep(_) => t!("How?"),
     };
     (line, button)
 }
@@ -260,8 +264,9 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     }
     if pc.laptop {
         steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open.").into());
-    } else {
-        // Not for a laptop: there the program waits for a key.
+    }
+    // On a laptop only where the card stays awake.
+    if !pc.laptop || matches!(awake, Some(Now::Waits | Now::Awake)) {
         steps.push(t!("Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click \"Try it\". After one try, the PC can start like that by itself every time.").into());
     }
     steps.push(t!("To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.").into());

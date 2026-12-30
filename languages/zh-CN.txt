@@ -1017,6 +1017,9 @@ zh-CN: 要把 Scorpion's Rebar 从电脑的启动列表中移除吗？\n\n只会
 en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
 zh-CN: Windows 所在的驱动器已加密：请准备好 BitLocker 恢复密钥，Windows 可能会要求输入。
 
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+zh-CN: 这是一台笔记本电脑，还没有人在笔记本电脑上试过这个功能。大窗口开启期间请勿让它睡眠：在“开始”菜单中请选择“关机”或“重启”，不要选择“睡眠”或“休眠”。如果距上次启动不到 10 分钟又再次启动，电脑会自动像平时一样进入 Windows，因为之前可能出现过蓝屏。安装新的 NVIDIA 驱动后，请打开本安装程序，查看显卡是否仍保持唤醒。
+
 en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
 zh-CN: 试用已设置好。请重启电脑，不用启动菜单，并让 U 盘一直插着。然后再次打开本安装程序：它会告诉您是否成功。
 
@@ -1028,6 +1031,18 @@ zh-CN: 它已从电脑的启动列表中移除。
 
 en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
 zh-CN: Windows 的快速启动会在您关机时让 Windows 的一部分休眠，并在下次启动时唤醒。还没有人试过它与大窗口一起使用的情况，所以需要先把它关闭。\n\n关闭方法：打开控制面板，依次进入“硬件和声音”、“电源选项”、“选择电源按钮的功能”、“更改当前不可用的设置”。取消勾选“启用快速启动”并保存。然后在这里点击“重新查找”。
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+zh-CN: 这台笔记本电脑仍会进入睡眠：\n{0}\n\n睡眠时显卡会丢失大窗口，屏幕可能一直黑屏，直到您长按电源按钮。目前笔记本电脑还没有解决办法，所以需要先关闭睡眠。\n\n打开控制面板，依次进入“硬件和声音”、“电源选项”。在“选择关闭盖子的功能”中，将盖子和按钮都设为“不采取任何操作”或“关机”。在“更改计算机睡眠时间”中，将“使计算机进入睡眠状态”设为“从不”。请对“用电池”和“接通电源”都这样设置，然后在这里点击“重新查找”。如果仍有此提示：在“更改高级电源设置”的“睡眠”中，将“在此时间后休眠”也设为“从不”。\n\n设为“不采取任何操作”后，合上盖子时电脑仍在运行：请不要这样放进包里，它会发热。
+
+en: by itself, after a while
+zh-CN: 闲置一段时间后自动睡眠
+
+en: when you close the lid
+zh-CN: 合上盖子时
+
+en: with its power or sleep button
+zh-CN: 按下电源按钮或睡眠按钮时
 
 en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
 zh-CN: 自您打开此窗口以来，这台电脑发生了变化。没有执行任何操作：请重新查看这一行。
@@ -1050,6 +1065,12 @@ zh-CN: 电脑的启动列表中有一项对应的 U 盘或分区现在不在。
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 zh-CN: 电脑会自动以大窗口启动，但 Windows 的快速启动又打开了：请将其关闭，或移除此项。
 
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+zh-CN: 电脑会自动以大窗口启动，但现在无法确定显卡是否保持唤醒：请查看上面一行，或移除此项。
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+zh-CN: 电脑会自动以大窗口启动，但这台笔记本电脑又会进入睡眠。请将其关闭，或移除此项。
+
 en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
 zh-CN: 电脑会自动以大窗口启动。启动时按住 N 可像平时一样启动 Windows。
 
@@ -1058,6 +1079,12 @@ zh-CN: 它在电脑启动列表的第一位，但当前的 Windows 是以其他�
 
 en: Start with it every time? Windows' Fast Startup has to be off for that.
 zh-CN: 每次都这样启动？需要先关闭 Windows 的快速启动。
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+zh-CN: 每次都这样启动？需要先让这台笔记本电脑不会自动睡眠，合上盖子时也不睡眠。
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+zh-CN: 每次都这样启动？需要先让显卡保持唤醒：请查看上面一行，然后再来这里查看。
 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 zh-CN: 每次都这样启动？请先通过启动菜单以大窗口启动一次，然后再来这里查看。
