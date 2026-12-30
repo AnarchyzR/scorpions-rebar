@@ -502,28 +502,48 @@ fn entry_name(number: u16) -> [u16; 9] {
     name
 }
 
+/// How this start came about.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Start {
+    /// Somebody chose the stick, or put it first in the BIOS setup.
+    Chosen,
+    /// Through [`OWN_ENTRY`], which is not the first in the list: the one try of the setup.
+    Once,
+    /// Through [`OWN_ENTRY`], the first in the list: it worked, and somebody wants it every time.
+    Every,
+}
+
 /// Whether the firmware started this program through [`OWN_ENTRY`]: then most likely nobody is
 /// waiting at the keyboard. It only reads.
 ///
 /// # Safety
 /// `rt` is the firmware's.
-pub unsafe fn by_own_entry(rt: &RuntimeServices) -> bool {
+pub unsafe fn by_own_entry(rt: &RuntimeServices) -> Start {
     let (mut number, mut size) = (0u16, 2usize);
     let mut buf = [0u64; 512];
     let mut len = size_of_val(&buf);
     // SAFETY: as the caller says; the variables are read into `number` and `buf`.
     let b = unsafe {
         if (rt.get_variable)(wide::<12>("BootCurrent").as_ptr(), &GLOBAL_VARIABLE, null_mut(), &mut size, (&raw mut number).cast()) != 0 || size != 2 {
-            return false;
+            return Start::Chosen;
         }
         if (rt.get_variable)(entry_name(number).as_ptr(), &GLOBAL_VARIABLE, null_mut(), &mut len, buf.as_mut_ptr().cast()) != 0 || len > size_of_val(&buf) {
-            return false;
+            return Start::Chosen;
         }
         core::slice::from_raw_parts(buf.as_ptr().cast::<u8>(), len)
     };
     // Its attributes and its path's length, then its name.
     let name = b.get(6..).unwrap_or(&[]).as_chunks::<2>().0.iter().map(|&c| u16::from_le_bytes(c)).take_while(|&c| c != 0);
-    name.eq(OWN_ENTRY.encode_utf16())
+    if !name.eq(OWN_ENTRY.encode_utf16()) {
+        return Start::Chosen;
+    }
+    let mut order = [0u16; 256];
+    let mut len = size_of_val(&order);
+    // SAFETY: as the caller says; read into `order`.
+    let status = unsafe { (rt.get_variable)(wide::<10>("BootOrder").as_ptr(), &GLOBAL_VARIABLE, null_mut(), &mut len, order.as_mut_ptr().cast()) };
+    let order = if status == 0 { &order[..(len / 2).min(256)] } else { &[] };
+    // Alone in the list, it is where a BIOS left it, and not where the setup put it.
+    if order.first() == Some(&number) && order.iter().any(|&n| n != number) { Start::Every } else { Start::Once }
 }
 
 /// The firmware's entry `Boot####` as a start program on one of `parts`, or why it is not one.

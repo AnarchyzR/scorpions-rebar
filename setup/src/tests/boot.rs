@@ -374,7 +374,7 @@ fn it_is_only_offered_where_it_can_work() {
         change(&mut s);
         let got = s.look(&b, r).unwrap();
         assert_eq!((got.now, got.hurdle, got.act()), (Now::Out, Some(hurdle), act), "{i}");
-        work(&b, r, &got).unwrap();
+        work(&b, r, &got, got.act(), &|_| Ok(())).unwrap();
     }
     let mut s = scene();
     two(&mut s);
@@ -400,7 +400,17 @@ fn the_button_does_what_it_says_all_the_way() {
         let boot = s.look(&b, r).unwrap();
         assert_eq!(boot.act(), act, "{boot:?}");
         assert!(!question(&boot).is_empty() && !done(act).is_empty());
-        work(&b, r, &boot).unwrap();
+        let before_this = vars(&b);
+        let told = std::cell::Cell::new(None);
+        let well = |letter| {
+            // Before the list is touched.
+            assert_eq!(vars(&b), before_this);
+            told.set(Some(letter));
+            Ok(())
+        };
+        work(&b, r, &boot, act, &well).unwrap();
+        // The big window is open: the start program hears that this start went well.
+        assert_eq!(told.get(), matches!(act, Act::Try | Act::EveryTime).then_some('E'));
         s.look(&b, r)
     };
     assert_eq!(click(&s, Act::Try).unwrap().now, Now::Waits);
@@ -409,6 +419,10 @@ fn the_button_does_what_it_says_all_the_way() {
     assert_eq!(vars(&b), before);
     click(&s, Act::Try);
     b.restart(|_| true);
+    // Newer files on it: back to the button. Not after another stick was made, or with no entry yet.
+    let worked = s.look(&b, r).unwrap();
+    assert!(worked.now == Now::Worked && worked.goes_on('E') && !worked.goes_on('F'));
+    assert!(!scene().look(&board(), root("no entry")).unwrap().goes_on('E'));
     // Fast Startup came on again: first that. Then every time.
     s.fast = true;
     assert_eq!(s.look(&b, r).unwrap().act(), Act::HowFast);
@@ -432,9 +446,108 @@ fn the_button_does_what_it_says_all_the_way() {
     b.restart(|_| true);
     s.open = false;
     assert_eq!(click(&s, Act::FirstAgain).unwrap().now, Now::First { through: false });
-    assert_eq!(click(&s, Act::TakeOut), scene().look(&b, r).map(|b| Boot { hurdle: Some(Hurdle::Window), ..b }));
+    assert_eq!(click(&s, Act::TakeOut), scene().look(&b, r).map(|b| Boot { hurdle: Some(Hurdle::Window), open: false, ..b }));
     b.vars.borrow_mut().remove("BootCurrent");
     assert_eq!(vars(&b), before);
+}
+
+/// The PC was restarted after the try, before the next click: no boot menu is needed to go on.
+#[test]
+fn another_try_needs_no_boot_menu() {
+    let (b, r) = (board(), root("another"));
+    let before = vars(&b);
+    let mut s = scene();
+    let told = std::cell::Cell::new(0);
+    let does = |s: &Scene, act: Act| work(&b, r, &s.look(&b, r).unwrap(), act, &|_| { told.set(told.get() + 1); Ok(()) }).unwrap();
+    does(&s, Act::Try);
+    assert_eq!(told.take(), 1);
+    assert_eq!((b.restart(|_| true), b.restart(|_| true)), (1, 0));
+    s.open = false;
+    let missed = s.look(&b, r).unwrap();
+    assert_eq!((missed.now, missed.hurdle, missed.act()), (Now::Missed, None, Act::Again));
+    // What the button does not stand for is not done.
+    let tried = vars(&b);
+    for act in [Act::Not, Act::Try, Act::EveryTime, Act::FirstAgain, Act::HowFast] {
+        does(&s, act);
+        assert_eq!(vars(&b), tried, "{act:?}");
+    }
+    // Once more: only the next start, and nothing says that this Windows has the big window.
+    does(&s, Act::Again);
+    assert_eq!((order(&b), told.get()), (vec![0, 3, 0x2001, 1], 0));
+    assert_eq!(s.look(&b, r).unwrap().now, Now::Waits);
+    assert_eq!(b.restart(|_| true), 1);
+    s.open = true;
+    does(&s, Act::EveryTime);
+    assert_eq!((order(&b)[0], told.take()), (1, 1));
+    does(&s, Act::TakeOut);
+
+    // With the big window from the boot menu in between, the start program hears of it.
+    does(&s, Act::Try);
+    assert_eq!((b.restart(|_| true), b.restart(|_| true)), (2, 0));
+    told.set(0);
+    does(&s, Act::Again);
+    assert_eq!(told.take(), 1);
+    assert_eq!((b.restart(|_| true), b.restart(|_| true)), (2, 0));
+    // Something is in the way: first that, or out.
+    let ways: [(fn(&mut Scene), Act); 5] = [
+        (|s| s.fast = true, Act::HowFast),
+        (|s| s.files.1 = true, Act::TakeOut),
+        (|s| s.files.0 = None, Act::TakeOut),
+        (|s| s.pc.secure_boot = true, Act::TakeOut),
+        (|s| s.disks.truncate(1), Act::TakeOut),
+    ];
+    for (i, (change, act)) in ways.into_iter().enumerate() {
+        let mut s = scene();
+        s.open = false;
+        change(&mut s);
+        assert_eq!(s.look(&b, r).unwrap().act(), act, "{i}");
+    }
+    // The other answer to the question.
+    does(&s, Act::TakeOut);
+    b.vars.borrow_mut().remove("BootCurrent");
+    assert_eq!(vars(&b), before);
+}
+
+#[test]
+fn the_report_says_once_that_windows_came_up() {
+    let dir = super::folder("well");
+    let root = format!("{}\\", dir.display());
+    let path = dir.join("scorpions-rebar.txt");
+    // No report: nothing to say, and no file made.
+    well(&root).unwrap();
+    assert!(!path.exists());
+    std::fs::write(&path, "Scorpion's Rebar 1\r\nbig window, by the PC's clock: 2026-12-31 15:05\r\n").unwrap();
+    well(&root).unwrap();
+    well(&root).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(text, "Scorpion's Rebar 1\r\nbig window, by the PC's clock: 2026-12-31 15:05\r\n\r\nWindows came up with the big window.\r\n");
+    // It cannot be written: said, and the boot list stays as it is.
+    std::fs::write(&path, "x").unwrap();
+    let mut p = std::fs::metadata(&path).unwrap().permissions();
+    p.set_readonly(true);
+    std::fs::set_permissions(&path, p.clone()).unwrap();
+    let why = well(&root).unwrap_err();
+    assert!(why.contains("scorpions-rebar.txt"), "{why}");
+    let (b, r) = (board(), super::boot::root("well"));
+    let before = vars(&b);
+    let got = scene().look(&b, r).unwrap();
+    assert_eq!(work(&b, r, &got, got.act(), &|_| Err(why.clone())), Err(why.clone()));
+    assert_eq!(vars(&b), before);
+    #[allow(clippy::permissions_set_readonly_false)]
+    p.set_readonly(false);
+    std::fs::set_permissions(&path, p).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// The start program looks for the same words.
+#[test]
+fn both_programs_know_the_same_words() {
+    let there = |file: &str, line: String| {
+        let text = std::fs::read_to_string(format!("{}/../src/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        assert!(text.contains(&line), "{file}: {line}");
+    };
+    there("clock.rs", format!("pub const WELL: &str = {WELL:?};"));
+    there("files.rs", format!("pub const REPORT: &str = {:?};", format!("\\{REPORT}")));
 }
 
 #[test]
@@ -564,7 +677,7 @@ pub fn every_boot() -> Vec<Boot> {
     for now in nows {
         for hurdle in hurdles {
             for fast in [false, true] {
-                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast });
+                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast, open: false });
             }
         }
     }

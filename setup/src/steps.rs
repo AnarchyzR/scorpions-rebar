@@ -124,10 +124,11 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
     let act = b.act();
     let line = match (b.now, b.hurdle) {
         (boot::Now::Waits, _) => t!("The try is set: restart the PC, then open this setup again. It says whether it worked.").into(),
-        (boot::Now::Missed, _) => t!("This Windows was not started by the try, or not with the big window. Take it out, then you can try again.").into(),
+        (boot::Now::Missed, None) => t!("This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?").into(),
+        (boot::Now::Missed, h) if h != Some(Hurdle::Fast) => t!("This Windows was not started by the try, or not with the big window. Take it out, then you can try again.").into(),
         (boot::Now::Elsewhere, _) => t!("The PC's boot list has an entry for a stick or partition that is not there now.").into(),
         (boot::Now::First { .. }, _) if b.fast => t!("The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.").into(),
-        (boot::Now::First { through: true }, _) => t!("The PC starts with the big window by itself. N at the start is for Windows as always.").into(),
+        (boot::Now::First { through: true }, _) => t!("The PC starts with the big window by itself. Hold N while it starts for Windows as always.").into(),
         (boot::Now::First { through: false }, _) => t!("It is first in the PC's boot list, but this Windows was started another way, or without the stick.").into(),
         (_, Some(Hurdle::Fast)) => t!("Start with it every time? Windows' Fast Startup has to be off for that.").into(),
         (_, Some(Hurdle::Window)) => t!("Start with it every time? First start once with the big window, from the boot menu. Then look here again.").into(),
@@ -142,6 +143,7 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
     };
     let button = match act {
         Act::Not | Act::Try => t!("Try it"),
+        Act::Again => t!("Try again"),
         Act::EveryTime => t!("Every time"),
         Act::FirstAgain => t!("Put it first"),
         Act::TakeOut => t!("Take it out"),

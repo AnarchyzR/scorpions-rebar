@@ -162,6 +162,15 @@ pub mod model {
         pub read_while_off: bool,
         /// ACPI is wrong by one bus.
         pub config_off: bool,
+        /// The code in ACPI's DSDT, and in an SSDT.
+        pub dsdt: Vec<u8>,
+        pub ssdt: Vec<u8>,
+        /// The firmware has nothing that takes a table, or does not take this one.
+        pub no_tables: bool,
+        pub table_fails: Status,
+        /// The tables that the system finds besides the firmware's own; how many there were at its start.
+        pub tables: Vec<Vec<u8>>,
+        pub tables_when_started: usize,
         /// Tenths of a second to wait, then the key.
         pub keys: VecDeque<(u32, char)>,
         // Ways to fail.
@@ -199,6 +208,15 @@ pub mod model {
         pub logo: bool,
         /// Lines of pixels drawn on the screen: the logo's.
         pub drawn: usize,
+        /// How often the screen was cleared: 0 is a start with nothing to see.
+        pub cleared: usize,
+        /// Microseconds that the program waited.
+        pub stalled: usize,
+        /// The speaker: its switches, what its timer was told, and each beep's length in milliseconds.
+        pub no_speaker: bool,
+        pub gate: u8,
+        pub timer: Vec<u8>,
+        pub beeps: Vec<usize>,
     }
 
     thread_local! {
@@ -627,8 +645,33 @@ pub mod model {
     pub unsafe extern "efiapi" fn wait(_n: usize, _e: *const *mut c_void, _i: *mut usize) -> Status {
         panic!("not used")
     }
-    pub unsafe extern "efiapi" fn stall(_n: usize) -> Status {
+    pub unsafe extern "efiapi" fn stall(n: usize) -> Status {
+        with(|m| {
+            m.stalled += n;
+            if m.gate & 3 == 3 {
+                *m.beeps.last_mut().unwrap() += n / 1000;
+            }
+        });
         0
+    }
+    /// The speaker's ports; the gate's upper bits only tell something, and two others are not ours.
+    pub unsafe fn port_in(port: u16) -> u8 {
+        assert_eq!(port, 0x61);
+        with(|m| if m.no_speaker { 0xff } else { m.gate | 0x34 })
+    }
+    pub unsafe fn port_out(port: u16, v: u8) {
+        calm("the speaker used");
+        with(|m| match port {
+            0x42 | 0x43 if m.gate & 3 == 0 => m.timer.push(v),
+            0x61 if v & 0xfc == 0x04 && !m.no_speaker => {
+                if v & 3 == 3 {
+                    assert!(m.timer.ends_with(&[0xb6, 0xa9, 0x04]));
+                    m.beeps.push(0);
+                }
+                m.gate = v;
+            }
+            _ => m.bad.push(format!("port {port:#x} written: {v:#x}")),
+        });
     }
     pub unsafe extern "efiapi" fn watchdog(_a: usize, _b: u64, _c: usize, _d: *const u16) -> Status {
         0
@@ -686,6 +729,33 @@ pub mod model {
             *n = list.len();
             *h = Box::leak(list.into_boxed_slice()).as_mut_ptr();
         }
+        0
+    }
+    pub unsafe extern "efiapi" fn the_one(g: *const Guid, _k: *mut c_void, p: *mut *mut c_void) -> Status {
+        assert!(unsafe { *g } == ACPI_TABLE);
+        if with(|m| m.no_tables) {
+            return NOT_FOUND;
+        }
+        unsafe { *p = Box::leak(Box::new(AcpiTable { install, uninstall })) as *mut AcpiTable as *mut c_void };
+        0
+    }
+    unsafe extern "efiapi" fn install(_t: *mut AcpiTable, at: *const c_void, len: usize, key: *mut usize) -> Status {
+        calm("a table handed over");
+        let t = unsafe { std::slice::from_raw_parts(at.cast::<u8>(), len) }.to_vec();
+        // As EDK2 checks it; the sum it would set itself.
+        assert_eq!(t[4..8], (len as u32).to_le_bytes());
+        assert_eq!(t.iter().fold(0u8, |s, &b| s.wrapping_add(b)), 0);
+        with(|m| {
+            if m.table_fails != 0 {
+                return m.table_fails;
+            }
+            m.tables.push(t);
+            unsafe { *key = 0x70 + m.tables.len() };
+            0
+        })
+    }
+    unsafe extern "efiapi" fn uninstall(_t: *mut AcpiTable, key: usize) -> Status {
+        with(|m| m.tables[key - 0x71].clear());
         0
     }
     pub unsafe extern "efiapi" fn protocol(h: Handle, g: *const Guid, p: *mut *mut c_void) -> Status {
@@ -1000,6 +1070,7 @@ pub mod model {
         };
         with(|m| {
             m.started = m.loaded.as_ref().map(|l| l.0);
+            m.tables_when_started = m.tables.iter().filter(|t| !t.is_empty()).count();
             m.started_file = m.loaded.as_ref().map(|l| l.1.clone());
             m.started_options = options;
             m.big_when_started = m.bar1_size() > 256 << 20;
@@ -1130,6 +1201,7 @@ pub mod model {
         0
     }
     pub unsafe extern "efiapi" fn clear(_t: *mut TextOutput) -> Status {
+        with(|m| m.cleared += 1);
         0
     }
     pub unsafe extern "efiapi" fn cursor(_t: *mut TextOutput, _on: u8) -> Status {
@@ -1169,7 +1241,7 @@ pub mod model {
 
 /// ACPI's tables, saying that configuration space is at `config` in memory: the firmware's list has
 /// another table first, and so has ACPI's.
-fn acpi(config: u64, profile: u8) -> &'static [ConfigurationTable] {
+fn acpi(config: u64, profile: u8, dsdt: &[u8], ssdt: &[u8]) -> &'static [ConfigurationTable] {
     fn keep(b: Vec<u8>) -> u64 {
         Box::leak(b.into_boxed_slice()).as_ptr() as u64
     }
@@ -1180,8 +1252,9 @@ fn acpi(config: u64, profile: u8) -> &'static [ConfigurationTable] {
         b.extend(rest);
         keep(b)
     }
-    let mut fadt = [0; 40];
+    let mut fadt = [0; 112];
     fadt[9] = profile;
+    fadt[104..].copy_from_slice(&table(b"DSDT", dsdt).to_le_bytes());
     let mut mcfg = vec![0u8; 8];
     // Segment 1 first, which is not ours.
     for (base, segment) in [(0x9000_0000u64, 1u16), (config, 0)] {
@@ -1189,7 +1262,7 @@ fn acpi(config: u64, profile: u8) -> &'static [ConfigurationTable] {
         mcfg.extend(segment.to_le_bytes());
         mcfg.extend([0, 0xff, 0, 0, 0, 0]);
     }
-    let list: Vec<u8> = [table(b"FACP", &fadt), table(b"MCFG", &mcfg)].iter().flat_map(|a| a.to_le_bytes()).collect();
+    let list: Vec<u8> = [table(b"FACP", &fadt), table(b"SSDT", &[]), table(b"SSDT", ssdt), table(b"MCFG", &mcfg)].iter().flat_map(|a| a.to_le_bytes()).collect();
     let mut root = b"RSD PTR ".to_vec();
     root.resize(24, 0);
     root.extend(table(b"XSDT", &list).to_le_bytes());
@@ -1250,12 +1323,13 @@ fn boot(m: M) -> (M, M, u64) {
                 (&raw mut (*boot).set_watchdog_timer).write(watchdog);
                 (&raw mut (*boot).disconnect_controller).write(let_go);
                 (&raw mut (*boot).locate_handle_buffer).write(locate);
+                (&raw mut (*boot).locate_protocol).write(the_one);
                 (&raw mut (*run).get_time).write(get_time);
                 (&raw mut (*run).get_variable).write(get_variable);
                 (&raw mut (*run).set_variable).write(set_variable);
                 (&raw mut (*run).reset_system).write(reset);
             }
-            let tables = with(|m| if m.config.is_some() || m.profile != 0 { acpi(m.config.unwrap_or(0), m.profile) } else { &[][..] });
+            let tables = with(|m| if m.config.is_some() || m.profile != 0 { acpi(m.config.unwrap_or(0), m.profile, &m.dsdt, &m.ssdt) } else { &[][..] });
             let vendor: &[u16] = Box::leak("Simulated".encode_utf16().chain([0]).collect::<Vec<_>>().into_boxed_slice());
             let st = SystemTable {
                 hdr: head(),
@@ -1960,6 +2034,7 @@ fn every_failure_puts_everything_back() {
             assert!(after.bad.is_empty(), "{board:?}, {name}: {:#?}\n{}", after.bad, after.text);
             assert!(shown(&after).contains(says), "{board:?}, {name}:\n{}", after.text);
             assert!(after.waiting, "{board:?}, {name}: it waits for a key, so that the text can be read");
+            assert!(after.beeps.is_empty(), "{board:?}, {name}: somebody is looking at the screen");
             untouched(&before, &after, frame);
             assert!(after.parts[0].files.contains_key(FAILED_FILE), "{board:?}, {name}: the next start must know");
         }
@@ -1989,16 +2064,24 @@ fn after_a_failure_nothing_happens_without_a_key() {
     assert!(!after.parts[0].files.contains_key(FAILED_FILE));
 }
 
-/// A PC whose boot list starts the program by itself: the setup's entry goes first, then Windows.
-fn by_itself(board: Board) -> M {
+/// A PC whose boot list starts the program by itself, for the one try of the setup: Windows goes first.
+fn once(board: Board) -> M {
     let mut m = pc(board, mine());
     let file = |part: usize, path: &str| vec![hd_node(part), file_node(path), end_node()];
     entries(&mut m, &[
-        (7, load_option(true, crate::files::OWN_ENTRY, &file(0, OWN_FILE), &[])),
         (0, load_option(true, "Windows Boot Manager", &file(1, WINDOWS_FILE), b"WINDOWS")),
+        (7, load_option(true, crate::files::OWN_ENTRY, &file(0, OWN_FILE), &[])),
     ]);
     m.vars.insert("BootCurrent".into(), vec![7, 0]);
     m.clock = Some(at(5));
+    m
+}
+
+/// The same after "Every time" in the setup: its entry goes first.
+fn every(board: Board) -> M {
+    let mut m = once(board);
+    m.vars.insert("BootOrder".into(), vec![7, 0, 0, 0]);
+    m.logo = true;
     m
 }
 
@@ -2010,19 +2093,23 @@ fn at(minutes: i32) -> crate::clock::Clock {
 
 #[test]
 fn started_by_the_pc_itself_it_opens_the_window_and_notes_the_time() {
-    let (_, after, _) = boot(by_itself(Board::RyzenHigh));
+    let (_, after, _) = boot(once(Board::RyzenHigh));
     clean(&after);
     assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
     assert_eq!(after.started_options, b"WINDOWS");
     assert!(shown(&after).contains("Without a key, the big window in 10 seconds."), "{}", after.text);
     assert!(report(&after).contains("big window, by the PC's clock: 2026-12-31 15:05"), "{}", report(&after));
+    assert!(report(&after).contains("RESULT: 2026-12-31 15:05, the big window is open"), "{}", report(&after));
+    // Whoever tries it hears what a good start sounds like; whoever chose the stick needs no beep.
+    assert_eq!(after.beeps, [800]);
+    assert!(after.cleared == 1 && boot(pc(Board::RyzenHigh, mine())).1.beeps.is_empty());
 }
 
 #[test]
 fn a_start_soon_after_the_last_one_goes_to_windows_as_always() {
-    let first = boot(by_itself(Board::RyzenHigh)).1;
+    let first = boot(once(Board::RyzenHigh)).1;
     let again = |m: i32, keys: &[(u32, char)]| {
-        let mut m = M { clock: Some(at(m)), keys: keys.iter().copied().collect(), ..by_itself(Board::RyzenHigh) };
+        let mut m = M { clock: Some(at(m)), keys: keys.iter().copied().collect(), ..once(Board::RyzenHigh) };
         m.parts = first.parts.clone();
         m
     };
@@ -2033,8 +2120,10 @@ fn a_start_soon_after_the_last_one_goes_to_windows_as_always() {
         assert_eq!((after.started_file.as_deref(), after.writes, after.big_when_started), (Some(WINDOWS_FILE), 0, false), "{minutes}: {}", after.text);
         assert!(shown(&after).contains("less than 10 minutes ago") && shown(&after).contains("Without a key, Windows as always in 10 seconds."), "{}", after.text);
         untouched(&before, &after, frame);
-        // The report of the start that hung is still there.
-        assert_eq!(report(&after), report(&first));
+        // The report of the start that hung is still there, with why this one went as always below it.
+        let text = report(&after);
+        let below = text.strip_prefix(report(&first).as_str()).unwrap();
+        assert!(below.starts_with("\r\nRESULT: ") && below.ends_with(", no big window: the start before was less than 10 minutes ago and may have hung\r\n"), "{below}");
     }
     // It did not hang: Enter opens the window, and the time is noted anew.
     let (_, after, _) = boot(again(9, &[(3, '\r')]));
@@ -2057,10 +2146,10 @@ fn a_start_soon_after_the_last_one_goes_to_windows_as_always() {
 #[test]
 fn a_report_or_an_ordinary_start_is_no_start_with_the_window() {
     // R: the report has no time in it, so the next start is not careful.
-    let (_, after, _) = boot(M { keys: VecDeque::from([(3, 'r')]), ..by_itself(Board::Intel) });
+    let (_, after, _) = boot(M { keys: VecDeque::from([(3, 'r')]), ..once(Board::Intel) });
     clean(&after);
     assert!(!report(&after).contains("by the PC's clock"), "{}", report(&after));
-    let mut m = M { clock: Some(at(6)), ..by_itself(Board::Intel) };
+    let mut m = M { clock: Some(at(6)), ..once(Board::Intel) };
     m.parts = after.parts;
     assert!(boot(m).1.big_when_started);
 }
@@ -2068,14 +2157,14 @@ fn a_report_or_an_ordinary_start_is_no_start_with_the_window() {
 #[test]
 fn by_itself_it_never_waits_for_a_key_after_a_failure() {
     // The window fails: everything back, and the PC restarts without a key.
-    let (before, after, frame) = boot(M { comes_back: true, ..by_itself(Board::RyzenLow) });
+    let (before, after, frame) = boot(M { comes_back: true, ..once(Board::RyzenLow) });
     clean(&after);
     assert!(after.reset && !after.waiting && shown(&after).contains("Without a key, the restart in 30 seconds."), "{}", after.text);
     untouched(&before, &after, frame);
     // The next starts, however late, go to Windows as always, until somebody has pressed a key.
     let mut parts = after.parts;
     for minutes in [6, 40] {
-        let mut m = M { clock: Some(at(minutes)), ..by_itself(Board::RyzenLow) };
+        let mut m = M { clock: Some(at(minutes)), ..once(Board::RyzenLow) };
         m.parts = parts;
         let (_, after, _) = boot(m);
         clean(&after);
@@ -2085,7 +2174,7 @@ fn by_itself_it_never_waits_for_a_key_after_a_failure() {
         parts = after.parts;
     }
     for (key, big) in [('\r', true), ('n', false)] {
-        let mut m = M { clock: Some(at(60)), keys: VecDeque::from([(3, key)]), ..by_itself(Board::RyzenLow) };
+        let mut m = M { clock: Some(at(60)), keys: VecDeque::from([(3, key)]), ..once(Board::RyzenLow) };
         m.parts = parts.clone();
         let (_, after, _) = boot(m);
         clean(&after);
@@ -2099,21 +2188,21 @@ fn by_itself_without_a_clock_or_a_note_there_is_no_window() {
     // No clock, or one that says nonsense.
     let odd = crate::clock::Clock { month: 13, ..at(0) };
     for clock in [None, Some(odd)] {
-        let (before, after, frame) = boot(M { clock, ..by_itself(Board::Intel) });
+        let (before, after, frame) = boot(M { clock, ..once(Board::Intel) });
         clean(&after);
         assert_eq!((after.started_file.as_deref(), after.writes), (Some(WINDOWS_FILE), 0), "{}", after.text);
         assert!(shown(&after).contains("does not tell the time"), "{}", after.text);
         untouched(&before, &after, frame);
         // With a key it is there.
-        assert!(boot(M { clock, keys: VecDeque::from([(3, '\r')]), ..by_itself(Board::Intel) }).1.big_when_started);
+        assert!(boot(M { clock, keys: VecDeque::from([(3, '\r')]), ..once(Board::Intel) }).1.big_when_started);
         // And without the entry it is as before.
-        let mut m = M { clock, ..by_itself(Board::Intel) };
+        let mut m = M { clock, ..once(Board::Intel) };
         m.vars.remove("BootCurrent");
         assert!(boot(m).1.big_when_started);
     }
     // The report cannot be saved: a start that hangs would come again and again.
     let make = |keys: &[(u32, char)]| {
-        let mut m = M { keys: keys.iter().copied().collect(), ..by_itself(Board::Intel) };
+        let mut m = M { keys: keys.iter().copied().collect(), ..once(Board::Intel) };
         m.parts[0].read_only = true;
         m
     };
@@ -2127,16 +2216,196 @@ fn by_itself_without_a_clock_or_a_note_there_is_no_window() {
 
 #[test]
 fn a_laptop_waits_for_a_key_in_any_case() {
-    let first = boot(M { keys: VecDeque::from([(3, '\r')]), ..by_itself(Board::IntelLaptop) }).1;
-    let mut m = M { profile: 2, clock: Some(at(6)), ..by_itself(Board::IntelLaptop) };
+    let first = boot(M { keys: VecDeque::from([(3, '\r')]), ..once(Board::IntelLaptop) }).1;
+    let mut m = M { profile: 2, clock: Some(at(6)), ..once(Board::IntelLaptop) };
     m.parts = first.parts;
     let (_, after, _) = boot(m);
     assert!(after.waiting && after.writes == 0 && !shown(&after).contains("minutes ago"), "{}", after.text);
 }
 
+/// Nothing was shown, and the screen is as the firmware left it.
+fn silent(m: &M) -> bool {
+    (m.text.as_str(), m.cleared, m.drawn) == ("", 0, 0)
+}
+
+#[test]
+fn every_time_there_is_nothing_to_see_and_one_long_beep() {
+    for board in BOARDS {
+        let (_, after, _) = boot(every(board));
+        clean(&after);
+        assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{board:?}: {}", after.text);
+        assert_eq!(after.started_options, b"WINDOWS");
+        assert!(silent(&after), "{board:?}: {}", after.text);
+        assert_eq!(after.beeps, [800]);
+        // A second for a key, and the beep.
+        assert!(after.stalled < 2_500_000, "{board:?}: {}", after.stalled);
+        for part in ["big window, by the PC's clock: 2026-12-31 15:05\r\n", "RESULT: 2026-12-31 15:05, the big window is open\r\n"] {
+            assert!(report(&after).contains(part), "{}", report(&after));
+        }
+    }
+    // A PC without a speaker is only silent.
+    let (_, after, _) = boot(M { no_speaker: true, ..every(Board::Intel) });
+    clean(&after);
+    assert!(after.big_when_started && after.beeps.is_empty() && after.timer.is_empty());
+}
+
+#[test]
+fn a_held_key_ends_the_silence() {
+    // N: as always, and as quiet.
+    for tenths in [0, 9] {
+        let (before, after, frame) = boot(M { keys: VecDeque::from([(tenths, 'n')]), ..every(Board::RyzenHigh) });
+        clean(&after);
+        assert_eq!((after.started_file.as_deref(), after.writes, after.beeps.len()), (Some(WINDOWS_FILE), 0, 0));
+        assert!(silent(&after), "{}", after.text);
+        untouched(&before, &after, frame);
+    }
+    // Another one, also one without a letter: the menu, with its 10 seconds.
+    for key in [' ', '\r', '\0', '\u{20ac}'] {
+        let (_, after, _) = boot(M { keys: VecDeque::from([(3, key)]), ..every(Board::RyzenHigh) });
+        clean(&after);
+        assert!(after.big_when_started && shown(&after).contains("Without a key, the big window in 10 seconds."), "{key:?}: {}", after.text);
+        assert!(after.drawn > 0 && after.cleared == 1);
+    }
+    let (_, after, _) = boot(M { keys: VecDeque::from([(3, ' '), (20, 'n')]), ..every(Board::RyzenHigh) });
+    assert_eq!((after.writes, after.big_when_started, after.beeps.len()), (0, false, 0));
+    let (_, after, _) = boot(M { keys: VecDeque::from([(3, ' '), (20, 'r')]), ..every(Board::RyzenHigh) });
+    assert!(after.waiting && after.writes == 0 && after.beeps.is_empty());
+}
+
+#[test]
+fn the_menu_stays_where_there_is_something_to_choose() {
+    // Two systems.
+    let mut m = every(Board::RyzenHigh);
+    linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]);
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(shown(&after).contains("Without a key, the big window in 10 seconds.") && after.big_when_started, "{}", after.text);
+    // Alone in the list, twice in it, or behind Windows: nobody asked for every time.
+    for (order, quiet) in [(&[7u8, 0][..], false), (&[7, 0, 7, 0], false), (&[0, 0, 7, 0], false), (&[7, 0, 0, 0], true), (&[7, 0, 9, 0, 0, 0], true), (&[], false)] {
+        let mut m = every(Board::RyzenHigh);
+        m.vars.insert("BootOrder".into(), order.into());
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert_eq!(silent(&after), quiet, "{order:?}: {}", after.text);
+        assert!(after.big_when_started);
+    }
+    // Somebody chose the stick itself, or Windows' entry started it.
+    for current in [None, Some(vec![0, 0]), Some(vec![9, 0])] {
+        let mut m = every(Board::RyzenHigh);
+        m.vars.remove("BootCurrent");
+        m.vars.extend(current.map(|c| ("BootCurrent".into(), c)));
+        let (_, after, _) = boot(m);
+        assert!(!silent(&after) && after.beeps.is_empty() && after.big_when_started);
+    }
+    // A laptop waits for a key.
+    let (_, after, _) = boot(M { profile: 2, ..every(Board::IntelLaptop) });
+    assert!(after.waiting && after.writes == 0 && shown(&after).contains("A laptop"), "{}", after.text);
+}
+
+#[test]
+fn every_time_the_second_quick_restart_in_a_row_goes_to_windows_as_always() {
+    let next = |parts: &Vec<Part>, minutes: i32, keys: &[(u32, char)]| {
+        let mut m = M { clock: Some(at(minutes)), keys: keys.iter().copied().collect(), ..every(Board::RyzenHigh) };
+        m.parts = parts.clone();
+        let (_, after, _) = boot(m);
+        clean(&after);
+        after
+    };
+    let first = boot(every(Board::RyzenHigh)).1;
+    // A restart after an update, or a hang: it shows itself, and N is there.
+    let second = next(&first.parts, 9, &[]);
+    assert!(second.big_when_started && shown(&second).contains("less than 10 minutes ago. If it did not work, press N now."), "{}", second.text);
+    assert!(shown(&second).contains("Without a key, the big window in 10 seconds.") && second.beeps == [800]);
+    assert!(report(&second).contains("15:09, soon after the one before\r\n"), "{}", report(&second));
+    let with_n = next(&first.parts, 9, &[(20, 'n')]);
+    assert_eq!((with_n.writes, with_n.started_file.as_deref(), with_n.beeps.len()), (0, Some(WINDOWS_FILE), 0));
+    // Once more: as always by itself, and two short beeps.
+    let third = next(&second.parts, 15, &[]);
+    assert_eq!((third.writes, third.started_file.as_deref()), (0, Some(WINDOWS_FILE)), "{}", third.text);
+    assert!(shown(&third).contains("Without a key, Windows as always in 10 seconds.") && third.beeps == [150, 150], "{}", third.text);
+    // What came of it stands below the report of the start before, which stays whole.
+    let lines = |m: &M| report(m).lines().filter(|l| l.starts_with("RESULT: ")).map(String::from).collect::<Vec<_>>();
+    assert!(report(&third).starts_with(report(&second).as_str()));
+    assert_eq!(lines(&third)[1..], ["RESULT: 2026-12-31 15:15, no big window: the start before was less than 10 minutes ago and may have hung"]);
+    // Somebody said that all is well: the count begins anew.
+    let told = next(&second.parts, 15, &[(20, '\r')]);
+    assert!(told.big_when_started && report(&told).contains("15:15\r\n"), "{}", report(&told));
+    assert!(next(&told.parts, 20, &[]).big_when_started);
+    // Later, or once the setup has seen Windows with the window, there is nothing to see again.
+    assert!(silent(&next(&second.parts, 19, &[])) && silent(&next(&third.parts, 30, &[])));
+    let mut parts = second.parts.clone();
+    parts[0].files.get_mut(REPORT_FILE).unwrap().extend(b"\r\nWindows came up with the big window.\r\n");
+    let after = next(&parts, 10, &[]);
+    assert!(silent(&after) && after.big_when_started && !report(&after).contains("came up"));
+}
+
+/// The setup's try comes minutes after a start from the boot menu: it is not taken for one after a hang.
+#[test]
+fn the_try_may_come_soon_after_the_setup_saw_windows() {
+    let first = boot(M { clock: Some(at(1)), ..pc(Board::Intel, mine()) }).1;
+    assert!(report(&first).contains("15:01"));
+    for (seen, big) in [(false, false), (true, true)] {
+        let mut m = once(Board::Intel);
+        m.parts = first.parts.clone();
+        if seen {
+            m.parts[0].files.get_mut(REPORT_FILE).unwrap().extend(b"\r\nWindows came up with the big window.\r\n");
+        }
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert_eq!((after.big_when_started, after.beeps), (big, if big { vec![800] } else { vec![150, 150] }), "{}", after.text);
+    }
+}
+
+#[test]
+fn every_time_a_failure_is_seen_and_heard() {
+    type Change = fn(&mut M);
+    // It was tried: everything back, a restart by itself, and then Windows as always.
+    let ways: [(Change, &str, &[usize]); 4] = [
+        (|m| m.no_size = true, "does not offer that size", &[150, 150]),
+        (|m| m.dead = true, "did not answer at the new address", &[150, 150]),
+        (|m| m.holds_on = true, "did not let go", &[150, 150]),
+        (|m| m.comes_back = true, "Windows did not start", &[800, 150, 150]),
+    ];
+    for (change, why, beeps) in ways {
+        let mut m = every(Board::RyzenLow);
+        change(&mut m);
+        let (before, after, frame) = boot(m);
+        clean(&after);
+        assert!(shown(&after).starts_with("github.com") && shown(&after).contains(why) && shown(&after).contains("the restart in 30 seconds"), "{}", after.text);
+        assert!(after.reset && !after.waiting && after.beeps == beeps, "{why}: {:?}", after.beeps);
+        untouched(&before, &after, frame);
+        let last = report(&after).lines().rfind(|l| l.starts_with("RESULT: ")).unwrap().to_string();
+        assert!(last.starts_with("RESULT: 2026-12-31 15:05, no big window: ") && last.contains(why), "{last}");
+        let mut m = M { clock: Some(at(60)), ..every(Board::RyzenLow) };
+        m.parts = after.parts;
+        let (_, after, _) = boot(m);
+        assert_eq!((after.writes, after.started_file.as_deref(), &after.beeps[..]), (0, Some(WINDOWS_FILE), &[150, 150][..]));
+        assert!(shown(&after).contains("did not work"), "{}", after.text);
+    }
+    // A register that does not go back: nothing is written to a screen that may be gone.
+    let (_, after, _) = boot(M { stuck: true, comes_back: true, ..every(Board::RyzenLow) });
+    clean(&after);
+    assert!(after.reset && silent(&after) && after.parts[0].files.contains_key(FAILED_FILE), "{}", after.text);
+    // It cannot be tried: why is there for 5 seconds, then Windows as always.
+    let ways: [(Change, &str, bool); 2] = [
+        (|m| m.parts[0].read_only = true, "a start that hangs would not be noticed", false),
+        (|m| m.f[m.gpu].cfg.insert(0, 0x1b80_10de).map_or((), |_| ()), "No big window on this PC", true),
+    ];
+    for (change, why, saved) in ways {
+        let mut m = every(Board::RyzenLow);
+        change(&mut m);
+        let (before, after, frame) = boot(m);
+        clean(&after);
+        assert_eq!((after.writes, after.started_file.as_deref(), &after.beeps[..]), (0, Some(WINDOWS_FILE), &[150, 150][..]), "{}", after.text);
+        assert!(shown(&after).contains(why) && after.stalled > 6_000_000, "{}: {}", after.stalled, after.text);
+        assert!(!saved || report(&after).contains("RESULT: 2026-12-31 15:05, no big window: "));
+        untouched(&before, &after, frame);
+    }
+}
+
 #[test]
 fn the_clock_counts_over_every_border() {
-    let c = |text: &str| crate::clock::Clock::in_report(format!("x\r\nbig window, by the PC's clock: {text}\r\ny").as_bytes());
+    let c = |text: &str| crate::clock::Clock::in_report(format!("x\r\nbig window, by the PC's clock: {text}\r\ny").as_bytes()).map(|(c, _)| c);
     for (a, b) in [
         ("2026-12-31 23:55", "2027-01-01 00:04"),
         ("2028-02-28 23:59", "2028-02-29 00:00"),
@@ -3830,5 +4099,150 @@ fn intels_arc_cards_are_known_and_others_are_not() {
     // Laptops', the Pro cards, graphics inside processors, the cards' own bridges and sound.
     for id in [0x5690, 0x5693, 0x56b1, 0xe211, 0xe212, 0x3e98, 0xa780, 0x64a0, 0x4fa0, 0xe2ff, 0x4f90] {
         assert!(family(0x8086, id).is_none(), "{id:#x}");
+    }
+}
+
+/// A device of ACPI's, as a board has them for its slots.
+fn acpi_device(name: &[u8; 4], adr: u32, inside: &[u8]) -> Vec<u8> {
+    let body = [&name[..], b"\x08_ADR\x0c", &adr.to_le_bytes(), inside].concat();
+    let len = body.len() + 2;
+    [&[0x5b, 0x82, 0x40 | (len & 0xf) as u8, (len >> 4) as u8][..], &body].concat()
+}
+
+/// What the setup notes for the card of [`mine`] in the slot of [`Board::RyzenHigh`].
+const SLEEP_NOTE: &str = "\\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89\r\n";
+
+/// The table for that, byte for byte as ACPICA's own interpreter ran it (acpiexec 20261217, with the tables of
+/// the first real PC and a model of the card): it waited for the card, then wrote 4, 0x610 and 0xbc0.
+const SLEEP_TABLE: &str = concat!(
+    "535344544b010000026f57414c4c5359535245424152202001000000574c5359010000001046125c2f035f53425f50434930",
+    "475050385b82431153524252085f414452005b8052435244000c000060f00a045b810b524352440352494453205b8052434d",
+    "44000c040060f00a025b810b52434d440252434f4d105b8052535452000c100660f00a045b810b5253545203524f5652205b",
+    "8052424152000cbc0b60f00a085b811052424152035253495a205243544c20144e085f50533008700a6460a2149060929352",
+    "4944530cde10891e5b220a0a7660700a0a60a2490690609093524944530cde10891e92937b5243544c0c003f0000000c000d",
+    "00005b220a327b52434f4d0cfdff000052434f4d7d524f56520c800b0000524f5652a0217b5253495a0c00000200007d7b52",
+    "43544c0cffc0ffff000c000d00005243544c5b220a32766014065f50533308",
+);
+
+/// A PC whose Windows can be told how to wake the card.
+fn sleeper() -> M {
+    let mut m = pc(Board::RyzenHigh, mine());
+    m.config = Some(0xf000_0000);
+    m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"GPP7", 0x3_0000, &[]), acpi_device(b"GPP8", 0x3_0001, b"\x5b\x82\x0cD012\x08_ADR\x0a\xff")].concat();
+    let id = m.f[m.gpu].cfg[&0] >> 16;
+    m.parts[0].files.insert(crate::wake::NOTE.into(), SLEEP_NOTE.replace("1e89", &format!("{id:04x}")).into_bytes());
+    m
+}
+
+#[test]
+fn windows_gets_a_table_that_sets_the_card_up_again() {
+    let (_, after, _) = boot(sleeper());
+    clean(&after);
+    assert!(after.big_when_started && after.tables_when_started == 1, "{}", report(&after));
+    assert!(report(&after).contains("sets the card up again when the PC wakes"), "{}", report(&after));
+    let t = &after.tables[0];
+    assert_eq!(t.iter().map(|b| format!("{b:02x}")).collect::<String>(), SLEEP_TABLE);
+    // A slot in one of the board's other tables, and the shorter path.
+    let mut m = sleeper();
+    m.ssdt = std::mem::take(&mut m.dsdt);
+    assert_eq!(boot(m).1.tables_when_started, 1);
+    // It is there before the one long beep and the start; where Windows comes back, it is taken back.
+    let (before, after, frame) = boot(M { comes_back: true, ..sleeper() });
+    assert!(after.bad.is_empty() && after.tables_when_started == 1 && after.tables == [vec![]], "{:?}", after.bad);
+    untouched(&before, &after, frame);
+}
+
+#[test]
+fn without_certainty_there_is_no_table_and_all_else_is_as_before() {
+    type Change = fn(&mut M);
+    let note = |m: &mut M, text: &str| _ = m.parts[0].files.insert(crate::wake::NOTE.into(), text.into());
+    let id = |m: &M| format!("{:04x}", m.f[m.gpu].cfg[&0] >> 16);
+    let ways: [(&str, Change); 10] = [
+        ("no note of the setup", |m| _ = m.parts[0].files.remove(crate::wake::NOTE)),
+        ("do not fit the setup's note", |m| m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"GPP8", 0x3_0000, &[])].concat()),
+        ("do not fit the setup's note", |m| m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0001, &[])].concat()),
+        // The slot is there, but not what it is in: the note of another PC.
+        ("do not fit the setup's note", |m| m.dsdt = [acpi_device(b"PC00", 0, &[]), acpi_device(b"GPP8", 0x3_0001, &[])].concat()),
+        // A device for the card already.
+        ("do not fit the setup's note", |m| m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"GPP8", 0x3_0001, &acpi_device(b"PEGP", 0, &[]))].concat()),
+        ("do not fit the setup's note", |m| m.dsdt = [&acpi_device(b"PCI0", 0, &[])[..], &acpi_device(b"GPP8", 0x3_0001, &[])[..12]].concat()),
+        ("this BIOS takes no table", |m| m.no_tables = true),
+        ("the BIOS did not take it", |m| m.table_fails = 9),
+        ("not to be found in memory", |m| m.config_off = true),
+        ("not to be found in memory", |m| m.hole = Some(crate::pc::Range { base: 0xf060_0000, limit: 0xf060_0fff })),
+    ];
+    let notes: [(&str, &str); 8] = [
+        ("for another card or slot", "\\_SB_.PCI0.GPP8 03.1 07:00.0 10de:ID"),
+        ("for another card or slot", "\\_SB_.PCI0.GPP8 01.1 06:00.0 10de:ID"),
+        ("for another card or slot", "\\_SB_.PCI0.GPP8 03.1 06:00.0 10de:2489"),
+        ("for another card or slot", "\\_SB_.PCI0.GPP8"),
+        ("not to be understood", "\\_SB_.PCI0.GPP 03.1 06:00.0 10de:ID"),
+        ("not to be understood", "\\_SB_.PCI0.gpp8 03.1 06:00.0 10de:ID"),
+        ("not to be understood", "\\_GPE.PCI0.GPP8 03.1 06:00.0 10de:ID"),
+        ("no note of the setup", "_SB_.PCI0.GPP8 03.1 06:00.0 10de:ID"),
+    ];
+    let mut all: Vec<(&str, M)> = ways.iter().map(|(says, change)| {
+        let mut m = sleeper();
+        change(&mut m);
+        (*says, m)
+    }).collect();
+    all.extend(notes.iter().map(|(says, text)| {
+        let mut m = sleeper();
+        let id = id(&m);
+        note(&mut m, &text.replace("ID", &id));
+        (*says, m)
+    }));
+    for (says, m) in all {
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started && after.tables.is_empty(), "{says}: {}", report(&after));
+        assert!(report(&after).contains(says), "{says}: {}", report(&after));
+    }
+    // Nothing of it without the big window, and none on a laptop.
+    let mut m = sleeper();
+    m.keys.push_back((3, 'N'));
+    let (_, after, _) = boot(m);
+    assert!(after.started == Some(1) && after.tables.is_empty());
+    let mut m = sleeper();
+    m.profile = 2;
+    m.keys.push_back((3, '\r'));
+    let (_, after, _) = boot(m);
+    assert!(after.big_when_started && after.tables.is_empty() && report(&after).contains("no table for waking: this is a laptop"));
+}
+
+#[test]
+fn a_newer_card_gets_no_table_as_it_needs_none() {
+    let mut m = native_pc(Board::RyzenHigh, rtx_3080());
+    let id = m.f[m.gpu].cfg[&0] >> 16;
+    m.config = Some(0xf000_0000);
+    m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"GPP8", 0x3_0001, &[])].concat();
+    m.parts[0].files.insert(crate::wake::NOTE.into(), format!("Some words\n\\_SB_.PCI0.GPP8 03.1 06:00.0 10de:{id:04x}").into_bytes());
+    let (_, after, _) = boot(m);
+    clean(&after);
+    // Not a word that Scorpion's Rebar Games would warn of.
+    assert!(after.big_when_started && after.tables.is_empty());
+    assert!(report(&after).contains("no table needed") && !report(&after).contains(crate::wake::NO_TABLE), "{}", report(&after));
+}
+
+#[test]
+fn a_slot_is_found_in_acpis_code_only_as_a_whole() {
+    let slot = acpi_device(b"GPP8", 0x3_0001, &[]);
+    let has = |code: &[u8]| crate::pc::device_in(code, b"GPP8", Some(0x3_0001));
+    assert!(has(&slot) && has(&[b"\x5b\x82".as_slice(), &slot, b"\x5b"].concat()));
+    // Its own address comes first; every other length and number.
+    assert!(has(b"\x5b\x82\x0fGPP8\x08_ADR\x0c\x01\x00\x03\x00"));
+    assert!(crate::pc::device_in(b"\x5b\x82\x0bGPP8\x08_ADR\x01", b"GPP8", Some(1)));
+    // Its name with the way to it, and a name alone.
+    let long: [&[u8]; 4] = [b"\\.PCI0GPP8", b"^GPP8", b"\\/\x03_SB_PCI0GPP8", b"\\^^GPP8"];
+    for name in long {
+        let code = [&[0x5b, 0x82, (name.len() + 11) as u8][..], name, b"\x08_ADR\x0c\x01\x00\x03\x00"].concat();
+        assert!(has(&code) && crate::pc::device_in(&code, b"GPP8", None) && !crate::pc::device_in(&code, b"PCI0", None), "{name:?}");
+    }
+    for name in [&b"/"[..], b"/\x00GPP8", b"/\x09GPP8", b".GPP8", b"\\"] {
+        assert!(!crate::pc::device_in(&[&[0x5b, 0x82, (name.len() + 1) as u8][..], name].concat(), b"GPP8", None), "{name:?}");
+    }
+    assert!(!has(b"") && !has(b"\x5b\x82") && !has(b"\x5b\x82\xff\xff\xff\xffGPP8"));
+    for n in 0..slot.len() {
+        assert!(!has(&slot[..n]), "{n}");
     }
 }

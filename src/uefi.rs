@@ -19,6 +19,8 @@ pub const DEVICE_PATH: Guid = Guid(0x0957_6e91, 0x6d3f, 0x11d2, [0x8e, 0x39, 0x0
 pub const GRAPHICS_OUTPUT: Guid = Guid(0x9042_a9de, 0x23dc, 0x4a38, [0x96, 0xfb, 0x7a, 0xde, 0xd0, 0x80, 0x51, 0x6a]);
 /// Where ACPI's tables are (from ACPI 2.0 on), in the firmware's list of tables.
 pub const ACPI: Guid = Guid(0x8868_e871, 0xe4f1, 0x11d3, [0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81]);
+/// Takes a table of ACPI's from a program: in memory, until the next restart.
+pub const ACPI_TABLE: Guid = Guid(0xffe0_6bdd, 0x6107, 0x46a6, [0x7b, 0xb2, 0x5a, 0x9c, 0x7e, 0xc5, 0x27, 0x5c]);
 /// The firmware's own variables, `BootOrder` and `Boot####` among them. Only read.
 pub const GLOBAL_VARIABLE: Guid = Guid(0x8be4_df61, 0x93ca, 0x11d2, [0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c]);
 
@@ -137,6 +139,14 @@ pub struct BootServices {
     pub open_protocol_information: usize,
     pub protocols_per_handle: usize,
     pub locate_handle_buffer: unsafe extern "efiapi" fn(u32, *const Guid, *mut c_void, *mut usize, *mut *mut Handle) -> Status,
+    pub locate_protocol: unsafe extern "efiapi" fn(*const Guid, *mut c_void, *mut *mut c_void) -> Status,
+}
+
+/// EFI_ACPI_TABLE_PROTOCOL: a table and its length, and the key to take it back with.
+#[repr(C)]
+pub struct AcpiTable {
+    pub install: unsafe extern "efiapi" fn(*mut AcpiTable, *const c_void, usize, *mut usize) -> Status,
+    pub uninstall: unsafe extern "efiapi" fn(*mut AcpiTable, usize) -> Status,
 }
 
 /// EFI_TIME.

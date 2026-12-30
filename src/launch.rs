@@ -375,7 +375,7 @@ fn decode(card: &Card, movers: &[Mover], on: bool) {
 /// # Safety
 /// `bs` is the firmware's, each card what it showed, each place one [`crate::place::choose`]
 /// found, none over another; at most [`MAX`] cards.
-pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
+pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
     let many = cards.len() > 1;
     let tag = |k: usize| Tag(many.then_some(k));
     let mut all = [Moving::NONE; MAX];
@@ -489,6 +489,7 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, k
     let mut why = cards.iter().zip(state.iter()).find(|(_, s)| !s.there()).map_or("the card did not answer at the new address", |(o, s)| s.why(o.give));
     if there {
         let _ = writeln!(out, "step: the system is started with the window in place");
+        let _ = writeln!(out, "\n{opened}");
         keep(out);
         let status = start();
         // SAFETY: watched just before.

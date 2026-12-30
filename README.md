@@ -16,24 +16,33 @@ not work, an [issue](../../issues/new/choose) is still the best place: others wi
 **In the news:** [Wccftech](https://wccftech.com/enable-resizable-bar-rtx-20-gtx-16-without-bios-flash/),
 [Pro-Gamer](https://pro-gamer.gg/scorpions-rebar-rtx-20-gtx-16-usb/),
 [Hardware Premium](https://www.hardwarepremium.com/noticias/101237/scorpion-s-rebar-resizable-bar-scorpions-rtx-20-gtx-16-usb/) (Spanish)
-and 15 more.
+and 24 more.
 
 <details>
-<summary><b>The other 15 articles</b></summary>
+<summary><b>The other 24 articles</b></summary>
 
+[PC Central](https://pccentral.net/scorpions-rebar-resizable-bar-nvidia-turing-usb-tool/),
 [BlogSpan](https://www.blogspan.net/resizable-bar-usb-stick-rtx-20-gtx-16/) (German),
 [Bytepoint](https://www.bytepoint.hu/scorpions-rebar-rtx-20-gtx-16-bios-flash-nelkul-usb/) (Hungarian),
 [Cibersistemas](https://cibersistemas.pt/hardware/scorpions-rebar-ativa-resizable-bar-por-pen-drive-sem-flashar-bios/) (Portuguese),
 [Adrenaline](https://www.adrenaline.com.br/nvidia/como-ativar-resizable-bar-rtx-20-gtx-16-sem-modificar-bios/) (Portuguese),
 [ANTI/HYPE](https://antihype.com.br/c/hardware/resizable-bar-rtx-20-gtx-16-scorpions-rebar-sem-bios/) (Portuguese),
+[TudoCelular](https://www.tudocelular.com/tech/noticias/n270503/nvidia-rtx-20-resizable-bar-gratis.html) (Portuguese),
+[Mobile Bit](https://www.mobilebit.com.br/tecnologia/2026/12/29/resizable-bar-rtx-pendrive/) (Portuguese),
+[MW Consultoria](https://www.mwconsultoria.net/post/resizable-bar-rtx-20-gtx-16-pendrive) (Portuguese),
+[HD Tecnología](https://www.hd-tecnologia.com/resizable-bar-rtx-2060-gtx-1650-pendrive/) (Spanish),
 [Fanáticos del Hardware](https://fanaticosdelhardware.com/scorpions-rebar-activa-resizable-bar-en-las-nvidia-rtx-20-y-gtx-16-sin-modificar-la-bios/) (Spanish),
 [XanxoGaming](https://xanxogaming.com/noticias/scorpion-s-rebar-activa-resizable-bar-rtx-20/) (Spanish),
+[Pro-Gamer.fr](https://pro-gamer.fr/scorpions-rebar-resizable-bar-rtx-20-usb/) (French),
 [Pause Hardware](https://pausehardware.com/resizable-bar-rtx-20-gtx-16/) (French),
 [FPSNews](https://www.fpsnews.net/hardware/scorpion-s-rebar-le-resizable-bar-sur-rtx-20-et-gtx-16/) (French),
 [OMGPU](https://www.omgpu.com/scorpions-rebar-loutil-gratuit-dope-les-performances-dun-rtx-2070-de-17-via-sa-cle-usb/) (French),
 [ShiftDelete.Net](https://shiftdelete.net/nvidia-rtx-20-gtx-16-resizable-bar-bios-yazmadan-scorpions-rebar) (Turkish),
+[Ajans04](https://www.ajans04.net/eski-nvidia-kartlara-resizable-bar-destegi-geldi) (Turkish),
+[PlayGround.ru](https://www.playground.ru/misc/news/novaya_besplatnaya_utilita_pozvolyaet_vklyuchit_resizable_bar_na_geforce_rtx_20_i_gtx_16_bez_pereproshivki_bios-1904401) (Russian),
 [Overclockers.ru](https://overclockers.ru/blog/breaking-news/show/270073/Neoficial-naya-utilita-aktiviruet-Resizable-BAR-na-staryh-videokartah-dlya-rosta-fps-bez-pereproshivki) (Russian),
 [Techora](https://techora.ru/news/scorpion-s-rebar-vklyuchaet-rebar-na-2026-12-29) (Russian),
+[MyDrivers](https://news.mydrivers.com/1/1176/1176943.htm) (Chinese),
 [Digital Focus](https://www.digitalfocus.news/news/articleView.html?idxno=27049) (Korean),
 [Joho Todai](https://joho-todai.com/rtx-20-gtx-16-resizable-bar-scorpions-rebar/) (Japanese)
 
@@ -59,7 +68,7 @@ the reports stay in English.
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.5) knows the A310 to A770, B570 and B580.
+- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.8) knows the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
 What you get:
@@ -68,7 +77,7 @@ What you get:
   starts. It stays open for everything until you restart.
 - **You don't need the boot menu every time.** Leave the stick in, or let the setup put the program on a
   small partition of your drive. Every start can then open the big window by itself: the setup of the
-  [test version](../../releases/tag/v1.9.1-test.5) has a button for it. [How that works](#start-with-it-every-time).
+  [test version](../../releases/tag/v1.9.1-test.8) has a button for it. [How that works](#start-with-it-every-time).
 - **Easy to use in Windows.** With an NVIDIA card, NVIDIA's driver uses the window for the games on
   its own list. The stick brings [a window for your games](#choose-your-games) that turns it on for
   all of them with one click, and finds the best setting for a game. With an AMD card, that window says
@@ -120,11 +129,11 @@ been tried yet, and neither have Intel's Arc cards (only in a [test version](#in
 | GTX 1650 (TU117, `10de:1f82`) | 4 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime B660, Core i5-12600KF), [reported in issue #1](../../issues/1) |
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
-| GTX 1650 (TU106, `10de:1f0a`) | 4 GB | 🟠 Nearly: on the first one, in a Ryzen 5 2600 PC, a test version opened the window and started Windows, but Windows then had 256 MB again. We are [looking into it](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
+| GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works with the [test version](../../releases/tag/v1.9.1-test.8) on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.5) has the fix, and nobody has tried it on a real PC yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.8) has the fix. It works on another Ryzen 5 2600 PC, with a GTX 1650, but this card has not been tried with it yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -163,7 +172,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 
 | Card | Window | Status |
 |---|---|---|
-| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.5), not tried on a real card yet |
+| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.8), not tried on a real card yet |
 | Arc A750, A580, A380 | 8 GB | 🟡 The same |
 | Arc A310 | 4 GB | 🟡 The same |
 | Arc B580, B570 | 16 GB | 🟡 The same |
@@ -198,10 +207,10 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
 ([issue #5](../../issues/5)). On two AMD boards with a Ryzen 5 2600, 1.9.0 does not work
-([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.5) has a fix. With it, the window
-opened on one of them, an MSI B450M-A PRO MAX, but Windows did not keep it yet. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
-cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
-helps the most.
+([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.8) has a fix, and with it one of
+them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried it yet. Other Intel and AMD
+boards, Linux, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
+simulation, so a report from such a PC helps the most.
 
 </details>
 
@@ -226,8 +235,12 @@ Know this first:
   turned off or the PC starts another way. Have the key, or suspend BitLocker first.
 - **Restart, don't shut down:** click *Restart* before you start from the stick, or hold **Shift** while you click
   *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows into
-  hibernation and wakes it at the next start, and it may then have the small window it had before. Sleep and
-  hibernation with the window open are not tried yet either.
+  hibernation and wakes it at the next start, with the small window it had before. That happened to an owner
+  in [issue #7](../../issues/7).
+- **Sleep:** the card forgets the big window then, and the screen can stay black until you switch the PC off. The
+  [test version](../../releases/tag/v1.9.1-test.8) has a fix for some PCs. Before you know that yours is one of
+  them, set sleep to *Never* in Windows' power settings, as many PCs go to sleep by themselves. The screen can
+  still turn off. [More about sleep](#sleep).
 - **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
   first.
 
@@ -343,16 +356,33 @@ rather than the one it has.
 
 ### Start with it every time
 
-Has it worked a few times from the boot menu? Then you can skip the menu. The PC then always starts through this
-program: it waits 10 seconds and goes on with the big window. **Enter** skips the wait, **N** starts Windows as
-always. There are two ways:
+Has it worked a few times from the boot menu? Then you don't have to see it any more. There are two ways:
 
-- **With the setup** (new in the [test version](../../releases/tag/v1.9.1-test.5), not tried on a real PC yet): start
-  with the big window, open the setup in Windows and click **Try it**. Restart, and the next start goes through
-  the program by itself, once. Did it work? Then open the setup again and click **Every time**. **Take it out**
-  ends it again.
-- **In the BIOS setup:** put the stick's or the partition's `UEFI:` line first in the boot order. Our own test PC
-  starts like this, from a small partition on its drive.
+- **With the setup** (new in the [test version](../../releases/tag/v1.9.1-test.8); so far it has worked on one PC, our
+  own): start with the big window, open the setup in Windows and click **Try it**. Restart, and the next start goes
+  through the program by itself, once, with its menu and the 10 seconds. Did it work? Then open the setup again
+  and click **Every time**. From then on the PC goes straight to Windows with the big window: no menu, no waiting.
+  **Take it out** ends it again.
+- **In the BIOS setup:** put the stick's or the partition's `UEFI:` line first in the boot order. The menu then comes
+  at every start and goes on after 10 seconds. **Enter** skips the wait.
+
+With *Every time*, you can still choose. Hold a key while the PC starts:
+
+| Key | What it does |
+|---|---|
+| **N** | Windows as always |
+| the space bar, or any other key | The menu |
+
+And you hear what came of it, if your PC has a speaker on its board (many don't: a small one for the board's
+*SPEAKER* pins is enough). The try beeps too:
+
+| Beep | What it means |
+|---|---|
+| **One long** | The big window is open, and Windows starts |
+| **Two short** | It did not open. Windows starts as always, or the PC restarts first |
+
+In Windows, `Scorpions-Rebar-Games.exe` says it too: if the window is not open, it shows what came of the last start
+and why. The whole report is `scorpions-rebar.txt` on the stick or partition.
 
 Not every BIOS can start from a partition: then use a stick and leave it in. On a laptop, read [Laptops](#laptops)
 first; from 1.9.1 on, the program waits for your key there, and the setup does not offer this.
@@ -366,15 +396,21 @@ the setup adds Scorpion's Rebar in the same way. That is one entry (`Boot####`),
 the big window, this stays after a restart, until you take it out, and it is only there if you ask for it.
 
 - **First one try.** The board forgets that note as soon as it starts. If Windows does not come up, hold the power
-  button and switch the PC on again: it starts as always. *Every time* is only there after a try that worked.
-- **Only where it can work.** The big window has to be open right now, and the stick has to have the setup's own
-  files, in the version that fits your Secure Boot. Windows' *Fast Startup* has to be off, as nobody has tried
-  that with the big window yet. The setup says what is missing, and how to turn *Fast Startup* off.
+  button and switch the PC on again: it starts as always. *Every time* is only there after a try that worked. Did
+  you restart before you clicked it? Then the setup offers another try, without the boot menu.
+- **Only where it can work.** For the first try, the big window has to be open right now, and the stick has to have
+  the setup's own files, in the version that fits your Secure Boot. Windows' *Fast Startup* has to be off, as nobody
+  has tried that with the big window yet. The setup says what is missing, and how to turn *Fast Startup* off.
 - **Nobody else's entry is changed or removed.** Windows stays right behind. The setup reads back everything it
   writes, and puts the old list back if anything is off.
-- **A start that hangs does not come again and again.** If the PC starts through its entry less than 10 minutes
-  after the last start with the big window, the program starts Windows as always, without a key. It also does that
-  after a start where the window could not be opened, until you press a key there.
+- **A start that hangs does not come again and again.** Did Windows not come up? Switch the PC off and on again. If
+  that is less than 10 minutes after the last start with the big window, the menu comes back for once: press **N**
+  there. Without a key it tries the big window once more, as it may only have been a quick restart. After that, the
+  program starts Windows as always by itself. During the try it does so right away. It also does that after a start
+  where the window could not be opened, until you press a key there.
+- **The menu comes back where it is needed:** with two systems on the PC, and when there is something to tell you.
+- **Windows' own list stays.** If you have to pick between two Windows at every start, that still comes, as it is
+  Windows' own. Is one of them long gone? Then take it off the list: `msconfig`, *Boot*.
 - **Without the stick,** the PC starts Windows directly.
 - **Something else is first again,** as after a big update of Windows? Open the setup: it says so, and puts it
   first again if you want. Some BIOSes drop the entry while the stick is out: then begin with *Try it* again.
@@ -383,6 +419,45 @@ the big window, this stays after a restart, until you take it out, and it is onl
 
 If you put it first in the BIOS setup yourself, the program cannot know that the PC started by itself. If it can't
 open the window, it waits for your key at the next start. If Windows itself doesn't come up, press **N** next time.
+
+</details>
+
+### Sleep
+
+In sleep the card has no power and forgets the size of its window, but Windows still counts on the big one. Our own
+PC woke up with a black screen, and only switching it off helped. What you can do depends on your card:
+
+- **RTX 20 and GTX 16:** with the [test version](../../releases/tag/v1.9.1-test.8), Windows can set the card up again
+  when the PC wakes. **So far that has worked on one PC, our own,** three times out of three. The longest sleep was
+  about two minutes. It does not fit every board: of the ones we could look up, about half of those for AMD
+  processors, and hardly any for Intel's yet.
+- **Is yours one of them?** Put the files on the stick with the setup, on the PC that has the card in it: the setup
+  notes what your board calls the slot. A stick made by hand does not have that note. Start with the big window and
+  open `Scorpions-Rebar-Games.exe`. It says *The PC can sleep* or *Do not let the PC sleep now*. If it says neither,
+  don't. Save everything before the first time, and please [tell us](../../issues/new/choose) how it went.
+- **RTX 30 and RX 6000:** they mostly wake up fine, as
+  [ReBarUEFI's users report](https://github.com/xCuri0/ReBarUEFI/issues/11) who got the big window with a modified
+  BIOS. Nobody has tried it with this program, so save everything before the first time. The same goes for all other
+  cards, of which we know less.
+- **Laptops:** [no sleep](#laptops) with the big window.
+- **Hibernation** has not been tried yet.
+
+<details>
+<summary><b>How the fix works, and how to leave it out</b></summary>
+
+Before it starts Windows, the program hands it a small table of about 330 bytes, in the PC's memory alone, in the
+way a BIOS does (ACPI). A restart forgets it. Windows runs it when the card gets its power back: it waits until the
+card answers, looks at the size of its window, and sets it again if it is wrong. That comes before Windows gives the
+card its addresses back and before NVIDIA's driver uses it.
+
+A table with a wrong name in it could keep Windows from starting. So there is only one where everything fits: the
+setup's note (`scorpions-rebar-sleep.txt`, beside the program) has to be for this card in this slot, the board's own
+tables have to know the slot by that name, and must not have anything for the card already. Many boards for Intel
+processors have something there, and need another way. If anything is in doubt, the start goes on without the table.
+The report says why, under *Sleep*.
+
+**To leave it out,** delete `scorpions-rebar-sleep.txt` from the stick or partition. The setup writes it again when it
+puts files there.
 
 </details>
 
@@ -445,7 +520,7 @@ and nothing in the BIOS or on the card.
 
 ## Intel Arc cards
 
-> **A first test.** The [test version](../../releases/tag/v1.9.1-test.5) knows the Arc A310, A380, A580, A750, A770, B570
+> **A first test.** The [test version](../../releases/tag/v1.9.1-test.8) knows the Arc A310, A380, A580, A750, A770, B570
 > and B580. We have no Arc card, so it has only been tried on a simulated one. Press **R** first: that report
 > changes nothing. Please [send it to us](../../issues/new/choose), and tell us how it went.
 
@@ -478,7 +553,7 @@ and nothing in the BIOS or on the card.
 > **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
 > Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
 > please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
-> [test version](../../releases/tag/v1.9.1-test.5) for now: 1.9.0 does not have it.
+> [test version](../../releases/tag/v1.9.1-test.8) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -707,8 +782,8 @@ only from an administrator. What follows is for NVIDIA cards; [AMD's are below](
   you delete the program, if you want them back.
 - **Results to send...** shows what you measured, to copy or save. Please
   [send it to us](../../issues/new/choose): that is how we find out which games gain on which card.
-  It holds your card, processor, board, Windows and driver version, and the games you measured: no
-  names, no folders, no other games. The program itself never sends anything.
+  It holds your card, processor, board, Windows and driver version, what came of the last start through this
+  program, and the games you measured: no names, no folders, no other games. The program itself never sends anything.
 
 It uses the interface NVIDIA publishes for such settings, and Windows' own frame reports to measure.
 It puts nothing into a game and does not read its memory. It keeps its notes, and a copy of all NVIDIA
@@ -768,13 +843,15 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.5) has the fix. Please send the report if it says the same |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.8) has the fix. Please send the report if it says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
 | *the card does not have the size register* | This card cannot do it this way. Please send the report |
 | *the card itself offers no window bigger than 256 MB* | This card's own firmware has no Resizable BAR. The program never changes the card, so it cannot help here |
-| The program opened the window, but in Windows it is still 256 MB, or *GPU-Z* says *Disabled* | Did you shut the PC down before? With *Fast Startup* on, Windows then only wakes up, maybe with the old window. Click *Restart* in Windows and start from the stick again. Still small? Please [send us the report](../../issues/new/choose) |
+| The program opened the window, but in Windows it is still 256 MB, or *GPU-Z* says *Disabled* | Did you shut the PC down before? With *Fast Startup* on, Windows then only wakes up, with the old window. Click *Restart* in Windows and start from the stick again. Still small? Please [send us the report](../../issues/new/choose) |
+| The screen stays black after sleep | Hold the power button until the PC is off, and switch it on again. Then set sleep to *Never*, and please tell us: [Sleep](#sleep) |
+| Windows stops with a blue screen that says *ACPI*, only when it starts with the big window | It may be the table for sleep: start with **N**, delete `scorpions-rebar-sleep.txt` from the stick or partition, and please send the report |
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
 | Older AMD card: the window is there, but AMD's driver does not use it | Start the setup and look beside your card's name: is AMD's setting on? See [AMD cards](#amd-cards) |
@@ -822,7 +899,8 @@ their partitions. No serial numbers and none of your files. The report stays on 
 
 </details>
 
-All it changes are working registers and the firmware's working memory. They forget everything at a restart.
+All it changes are working registers and the firmware's working memory, where it can leave Windows a small table
+[for sleep](#sleep). They forget everything at a restart.
 The program on the stick writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or
 Linux. It writes only its own report on the stick, and a note there if a start failed. The setup for Windows can add
 the program to your board's boot list, only if you ask for it ([see above](#start-with-it-every-time)). On the Secure Boot stick, shim
@@ -836,6 +914,9 @@ of board, PCs with two cards (also a Turing card beside a newer one), Windows an
 two, Linux live sticks, a start program that changes the
 screen's mode, a start through shim, the firmware's own list of systems, and every failure we could
 think of. That proves its logic, not your hardware.
+
+The table for sleep also ran in the interpreter of [ACPICA](https://github.com/acpica/acpica), with our own PC's
+tables and a made-up card that wakes up late, never answers, or forgets its size again.
 
 The setup's tests ([`setup/src/tests`](setup/src/tests)) do the same for the boot list, on made-up boards: every
 write there fails in four ways, one after the other, and the list has to be as it was before.
@@ -938,7 +1019,7 @@ the project's key. The list, `Scorpions-Rebar-Update.txt`, goes into the release
 This stands on what others found out. No code of theirs is used in the program.
 
 <details>
-<summary><b>Who found what: noon-at-cgn, terminatorul, gosjpa, guamlauncher-commits, gajiujiu and more</b></summary>
+<summary><b>Who found what: noon-at-cgn, terminatorul, gosjpa, joaopbmarins, guamlauncher-commits, gajiujiu and more</b></summary>
 
 - [arc-rebar](https://github.com/RodBurlamaqui/Intel-ARC-Rebar) by RodBurlamaqui opens the window of Intel's Arc
   cards from inside Linux. It showed that 8 MB of registers of the card's own bridge are in the way, and
@@ -971,6 +1052,12 @@ This stands on what others found out. No code of theirs is used in the program.
 - [gosjpa](https://github.com/gosjpa) found why the program saw no free place on a Ryzen 5 2600 PC: it looked
   far above the addresses the processor has. They sent the exact numbers and said how to fix it, and the
   simulated PC has their board now ([issue #7](../../issues/7)).
+- [joaopbmarins](https://github.com/joaopbmarins) tried that fix on the first real PC, and their test showed that
+  Windows' *Fast Startup* brings the small window back ([issue #7](../../issues/7)).
+- NvStrapsReBar's users reported that RTX 20 cards do not survive sleep with the big window, xCuri0 saw that the
+  card has to be set up again on waking, and terminatorul built that in there
+  ([NvStrapsReBar's issue #7](https://github.com/terminatorul/NvStrapsReBar/issues/7)). Linux's nouveau driver
+  shows that such a card can answer before it is through with its own start.
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
   sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
   switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).

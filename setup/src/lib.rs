@@ -13,6 +13,7 @@ pub mod lang;
 pub mod package;
 pub mod pc;
 pub mod setting;
+pub mod sleep;
 pub mod steps;
 pub mod targets;
 pub mod update;

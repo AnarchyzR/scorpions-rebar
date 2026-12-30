@@ -299,13 +299,95 @@ impl Pc {
     }
 }
 
+/// Whether the processor has all of this. The tables lie in the firmware's memory, not always on even
+/// addresses.
+fn there(at: u64, len: u64) -> bool {
+    at != 0 && mapped(at) && mapped(at + len - 1)
+}
+
+/// The length of one of ACPI's tables, if it is the one asked for.
+///
+/// # Safety
+/// Something of the firmware's says that a table is `at`.
+unsafe fn table(at: u64, name: &[u8; 4]) -> Option<u64> {
+    // SAFETY: as the caller says; read only where the page tables have it.
+    unsafe {
+        if !there(at, 36) || read_unaligned(at as *const [u8; 4]) != *name {
+            return None;
+        }
+        let len = u64::from(read_unaligned((at + 4) as *const u32));
+        ((36..1 << 20).contains(&len) && there(at, len)).then_some(len)
+    }
+}
+
+/// Whether ACPI's tables have the devices of a path: one of each name, and the last of them for the function
+/// `adr` (`_ADR`: the device, then the function) of the bus it is on, with nothing in it for the function 0
+/// behind it. Not in the first of the tables alone: a board may have the slots in the DSDT or in an SSDT.
+///
+/// # Safety
+/// `st` is the firmware's.
+pub unsafe fn slot_in_acpi(st: &SystemTable, path: &[[u8; 4]], adr: u32) -> bool {
+    let Some((slot, above)) = path.split_last() else { return false };
+    // SAFETY: as the caller says; each table read as far as it says it goes.
+    let has = |name: &[u8; 4], adr: Option<u32>| unsafe {
+        let here = |at: u64, len: u64| device_in(core::slice::from_raw_parts((at + 36) as *const u8, len as usize - 36), name, adr).then_some(());
+        let main = |at: u64, len: u64| {
+            // The DSDT's place, in 64 bits where the FADT is long enough for that.
+            let far = if len >= 148 { read_unaligned((at + 140) as *const u64) } else { 0 };
+            let dsdt = if far != 0 { far } else { u64::from(read_unaligned((at + 40) as *const u32)) };
+            here(dsdt, table(dsdt, b"DSDT")?)
+        };
+        acpi(st, b"FACP", main).or_else(|| acpi(st, b"SSDT", here)).is_some()
+    };
+    above.iter().all(|name| has(name, None)) && has(slot, Some(adr))
+}
+
+/// The last part of a name in ACPI's code, and what is behind it. Before it can be `\`, some `^`, and how many
+/// parts there are.
+fn last_name(b: &[u8]) -> Option<(&[u8], &[u8])> {
+    let b = &b[b.iter().take_while(|b| matches!(b, b'\\' | b'^')).count()..];
+    let (n, b) = match *b.first()? {
+        0x2e => (2, &b[1..]),
+        0x2f => (usize::from(*b.get(1)?), &b[2..]),
+        _ => (1, b),
+    };
+    let (names, rest) = b.split_at_checked(4 * n)?;
+    Some((names.get(names.len().checked_sub(4)?..)?, rest))
+}
+
+/// [`slot_in_acpi`] in the code of one table: a device of that name, for `adr` if it matters. It looks for the
+/// bytes of it, and its first `_ADR` is its own.
+pub fn device_in(code: &[u8], name: &[u8; 4], adr: Option<u32>) -> bool {
+    let number = |b: &[u8]| -> Option<u32> {
+        let n = |k: usize| b.get(1..1 + k).map(|b| b.iter().rev().fold(0, |v, &b| v << 8 | u32::from(b)));
+        match b.first()? {
+            v @ (0 | 1) => Some(u32::from(*v)),
+            0x0a => n(1),
+            0x0b => n(2),
+            0x0c => n(4),
+            _ => None,
+        }
+    };
+    let device = |b: &[u8]| -> Option<bool> {
+        // How long it is, itself included: in the first byte alone, or its low four bits and up to three more.
+        let first = usize::from(*b.first()?);
+        let more = first >> 6;
+        let len = if more == 0 { first } else { b.get(1..=more)?.iter().rev().fold(0, |v, &b| v << 8 | usize::from(b)) << 4 | first & 0xf };
+        let (last, body) = last_name(b.get(1 + more..len)?)?;
+        if last != name || adr.is_none() {
+            return Some(last == name);
+        }
+        let mut all = body.windows(5).enumerate().filter(|(_, w)| *w == b"\x08_ADR").map(|(i, _)| number(&body[i + 5..]));
+        Some(all.next()? == adr && all.all(|a| a != Some(0)))
+    };
+    code.windows(2).enumerate().filter(|(_, w)| *w == [0x5b, 0x82]).any(|(i, _)| device(&code[i + 2..]) == Some(true))
+}
+
 /// The first of ACPI's tables with this name for which `f` has an answer; `f` gets its place and length.
 ///
 /// # Safety
 /// `st` is the firmware's.
 unsafe fn acpi<T>(st: &SystemTable, name: &[u8; 4], f: impl Fn(u64, u64) -> Option<T>) -> Option<T> {
-    // The tables lie in the firmware's memory, not always on even addresses.
-    let there = |at: u64, len: u64| at != 0 && mapped(at) && mapped(at + len - 1);
     // SAFETY: the firmware's tables, each read only where the page tables have it and as far as it
     // says it goes.
     unsafe {
@@ -314,14 +396,6 @@ unsafe fn acpi<T>(st: &SystemTable, name: &[u8; 4], f: impl Fn(u64, u64) -> Opti
         if !there(root, 36) || read_unaligned(root as *const [u8; 8]) != *b"RSD PTR " {
             return None;
         }
-        // A table's length, if it is the one asked for.
-        let table = |at: u64, name: &[u8; 4]| -> Option<u64> {
-            if !there(at, 36) || read_unaligned(at as *const [u8; 4]) != *name {
-                return None;
-            }
-            let len = u64::from(read_unaligned((at + 4) as *const u32));
-            ((36..1 << 20).contains(&len) && there(at, len)).then_some(len)
-        };
         let xsdt = read_unaligned((root + 24) as *const u64);
         let len = table(xsdt, b"XSDT")?;
         (0..(len - 36) / 8).find_map(|i| {

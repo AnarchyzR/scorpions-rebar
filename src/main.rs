@@ -11,11 +11,13 @@
 //! uefi.rs: the firmware's interface; pc.rs: the PC as the firmware shows it; card.rs: the card and
 //! its registers; place.rs: where the window can go; launch.rs: the only part that changes
 //! anything; files.rs: the report and the systems' start programs; report.rs: the report's text and
-//! the screen's; logo.rs: the scorpion and where things go on the screen; tests.rs: a simulated PC.
+//! the screen's; logo.rs: the scorpion and where things go on the screen; wake.rs: what
+//! Windows needs to wake the PC from sleep; tests.rs: a simulated PC.
 #![cfg_attr(not(test), no_std)]
 #![cfg_attr(not(test), no_main)]
 #![cfg_attr(test, allow(dead_code))]
 
+mod beep;
 mod card;
 mod clock;
 mod cpu;
@@ -28,14 +30,15 @@ mod report;
 #[cfg(test)]
 mod tests;
 mod uefi;
+mod wake;
 
-use clock::{Clock, STARTED};
+use clock::{AGAIN, Clock, STARTED, When};
 use core::ffi::c_void;
 use core::fmt::Write;
 use core::ptr::{null, null_mut};
-use files::{FAILED, NotSaved, REPORT, System};
+use files::{FAILED, NotSaved, REPORT, Start, System};
 use launch::Ended;
-use report::{Both, GREEN, LIGHT_RED, Out, PLAIN, RED, Screen, Size, WHITE, YELLOW, mb};
+use report::{Both, GREEN, LIGHT_RED, NONE, Out, PLAIN, RED, RESULT, Screen, Size, WHITE, YELLOW, mb};
 use uefi::*;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -98,12 +101,17 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let bs = &*st.boot;
         // The firmware restarts a boot option that runs 5 minutes; this one may wait for a key.
         (bs.set_watchdog_timer)(0, 0, 0, null());
+        // Started by the PC itself, through the entry that the setup made in its boot list: then nobody
+        // may be there to press a key, and a start that hangs must not come again and again.
+        let start = files::by_own_entry(&*st.runtime);
+        let by_itself = start != Start::Chosen;
+        // Where it worked and is wanted every time, there is nothing to see, unless there is something
+        // to say or somebody holds a key.
         let mut screen = Screen::new(st.con_out);
-        let layout = screen.start().map(|(cols, rows)| logo::layout(logo::pixels(st), cols, rows));
-        if let Some(at) = layout.and_then(|l| l.logo) {
-            logo::draw(st, at);
+        screen.quiet = start == Start::Every;
+        if !screen.quiet {
+            open(st, &mut screen);
         }
-        title(&mut screen, layout);
         let own = files::own_partition(bs, image);
 
         // The report from the start: the systems found go into it first.
@@ -127,20 +135,29 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         // After a try that ended badly nothing happens by itself, so that a stick left in the PC
         // cannot go round in circles.
         let failed = own.is_some_and(|p| files::there(bs, p, FAILED));
+        let clock = Clock::now(&*st.runtime);
+        let when = When(clock);
+        // A laptop waits for a key in any case.
+        let laptop = pc::mobile(st);
+        let soon = by_itself && !failed && clock.zip(last).is_some_and(|(now, (last, _))| now.soon_after(last));
+        // After a start by itself that failed or may have hung, the system starts as always by itself.
+        // Where it worked before, Windows' own quick restarts are more likely than a hang: there the
+        // second one in a row counts, and the first one shows itself and leaves time for N.
+        let again = last.is_some_and(|(_, again)| again);
+        let careful = by_itself && !laptop && (failed || clock.is_none() || soon && (start == Start::Once || again));
+        if screen.quiet {
+            let talk = failed || careful || soon || laptop || !room || own.is_none() || list.len() != 1;
+            match if talk { Some(0) } else { held(st) } {
+                None => {}
+                Some(b'N') => return plain(image, st, &mut screen, list, ""),
+                Some(_) => open(st, &mut screen),
+            }
+        }
         if failed {
             screen.paint(YELLOW);
             let _ = writeln!(screen, "The last start with the big window did not work (the report is in {REPORT}).\n");
             screen.paint(PLAIN);
         }
-        // Started by the PC itself, through the entry that the setup made in its boot list: then nobody
-        // may be there to press a key, and a start that hangs must not come again and again. After one
-        // that failed or may have hung, the system starts as always by itself.
-        let by_itself = files::by_own_entry(&*st.runtime);
-        let clock = Clock::now(&*st.runtime);
-        // A laptop waits for a key in any case.
-        let laptop = pc::mobile(st);
-        let soon = by_itself && !failed && clock.zip(last).is_some_and(|(now, last)| now.soon_after(last));
-        let careful = by_itself && !laptop && (failed || soon || clock.is_none());
         if soon && careful {
             screen.paint(YELLOW);
             let _ = writeln!(screen, "The last start with the big window was less than 10 minutes ago. If it did not work, just wait: this time the PC starts as always. If all was well, press Enter.\n");
@@ -148,6 +165,10 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         } else if careful && !failed {
             screen.paint(YELLOW);
             let _ = writeln!(screen, "This BIOS does not tell the time, so a start that hangs would not be noticed. That is why the big window does not come by itself here.\n");
+            screen.paint(PLAIN);
+        } else if soon && !laptop {
+            screen.paint(YELLOW);
+            let _ = writeln!(screen, "The last start with the big window was less than 10 minutes ago. If it did not work, press N now. Or switch the PC off and on once more: then it starts as always by itself.\n");
             screen.paint(PLAIN);
         }
         // On a laptop neither: the warning has to be read first.
@@ -157,8 +178,12 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             let _ = writeln!(screen, "A laptop: Windows can switch the graphics card off to save power. The big window can get lost then, and a blue screen is possible. With the big window, save your work often.\n");
             screen.paint(PLAIN);
         }
-        menu(&mut screen, list);
-        let key = if laptop || failed && !careful {
+        if !screen.quiet {
+            menu(&mut screen, list);
+        }
+        let key = if screen.quiet {
+            None
+        } else if laptop || failed && !careful {
             let _ = writeln!(screen, "Press one of these keys.");
             ask(st, &mut screen, None, format_args!(""))
         } else if careful {
@@ -171,10 +196,27 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         if failed && key.is_some() {
             let _ = files::save(bs, own, FAILED, None);
         }
+        // Nobody may be looking: a start by itself is heard. Not where somebody chose the ordinary one.
+        let fail = || {
+            if by_itself {
+                beep::bad(bs);
+            }
+        };
         if choice == Choice::Normal {
+            if key.is_none() {
+                fail();
+                // Below the last report, which may be that of a hang. After a failure it says why already.
+                if !failed && room && let Some(p) = own {
+                    out.len = files::read(bs, p, REPORT, out.buf, out.cap);
+                    let why = if soon { "the start before was less than 10 minutes ago and may have hung" } else { "this BIOS does not tell the time" };
+                    let _ = writeln!(out, "\n{RESULT}{when}{NONE}{why}");
+                    let _ = files::save(bs, own, REPORT, Some(&out));
+                }
+            }
             return plain(image, st, &mut screen, list, "");
         }
         if !room {
+            fail();
             screen.paint(LIGHT_RED);
             let _ = writeln!(screen, "No memory for the report.");
             screen.paint(PLAIN);
@@ -182,11 +224,16 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         }
 
         if choice == Choice::Big && let Some(now) = clock {
-            let _ = writeln!(out, "\n{STARTED}{now}");
+            let _ = writeln!(out, "\n{STARTED}{now}{}", if soon && key.is_none() { AGAIN } else { "" });
         }
         let mut pc = pc::Pc::NEW;
         pc::look(st, &mut out, &mut pc);
         let plan = plan(bs, &mut out, &pc);
+        // What ends a quiet start is there to be read.
+        let quiet = screen.quiet;
+        if quiet && plan.is_err() {
+            open(st, &mut screen);
+        }
         let _ = writeln!(Both(&mut out, &mut screen));
         match &plan {
             Ok(p) => {
@@ -218,6 +265,7 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             Err(why) => {
                 screen.paint(LIGHT_RED);
                 let _ = writeln!(Both(&mut out, &mut screen), "No big window on this PC: {why}.");
+                let _ = writeln!(out, "\n{RESULT}{when}{NONE}{why}");
             }
         }
         screen.paint(PLAIN);
@@ -229,8 +277,12 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             return restart(st, &mut screen);
         }
         if saved.is_err() && by_itself && key.is_none() {
+            if screen.quiet {
+                open(st, &mut screen);
+            }
+            fail();
             where_it_is(&mut screen, saved, &drive);
-            return plain(image, st, &mut screen, list, "Without it, a start that hangs would not be noticed, so the big window does not come by itself. Nothing was changed. ");
+            return plain_after(image, st, &mut screen, list, "Without it, a start that hangs would not be noticed, so the big window does not come by itself. Nothing was changed. ", quiet);
         }
         if saved.is_err() {
             where_it_is(&mut screen, saved, &drive);
@@ -239,7 +291,10 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         }
         let plan = match plan {
             Ok(p) => p,
-            Err(_) => return plain(image, st, &mut screen, list, "Nothing was changed. "),
+            Err(_) => {
+                fail();
+                return plain_after(image, st, &mut screen, list, "Nothing was changed. ", quiet);
+            }
         };
         // The system first: without it nothing is changed.
         let Some(target) = pick(st, &mut screen, list) else {
@@ -248,6 +303,12 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let program = match files::load(bs, image, &target) {
             Ok(h) => h,
             Err(why) => {
+                if screen.quiet {
+                    open(st, &mut screen);
+                }
+                fail();
+                let _ = writeln!(out, "\n{RESULT}{when}{NONE}{why}");
+                let _ = files::save(bs, own, REPORT, Some(&out));
                 screen.paint(LIGHT_RED);
                 let _ = writeln!(screen, "{} was not started: {why}. Nothing was changed.", target.title());
                 screen.paint(PLAIN);
@@ -262,11 +323,33 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let mut keep = |o: &Out| {
             let _ = files::save(bs, own, REPORT, Some(o));
         };
-        let mut start = || (bs.start_image)(program, null_mut(), null_mut());
-        let ended = launch::launch(bs, &mut out, plan.cards(), target.os, &mut keep, &mut start);
+        let mut start = || {
+            if by_itself {
+                beep::good(bs);
+            }
+            (bs.start_image)(program, null_mut(), null_mut())
+        };
+        // The note has Windows' names, and nobody has tried it with Linux.
+        let mut note = [0; 1024];
+        let tables = (target.os == files::Os::Windows).then(|| {
+            let len = own.map_or(0, |p| files::read(bs, p, wake::NOTE, note.as_mut_ptr(), note.len()));
+            wake::install(st, &mut out, &pc, &note[..len], plan.cards(), laptop)
+        });
+        let ended = launch::launch(bs, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start);
+        if let Some(t) = &tables {
+            t.take_back(&mut out);
+        }
         let _ = writeln!(out, "\nended: {ended:?}");
+        let (Ended::Untouched(why) | Ended::Back(why) | Ended::NotBack(why)) = ended;
+        let _ = writeln!(out, "\n{RESULT}{when}{NONE}{why}");
         let saved = files::save(bs, own, REPORT, Some(&out));
         let noted = files::save(bs, own, FAILED, Some(&out));
+        fail();
+        // Only text now, and none where the screen may be gone.
+        if screen.quiet && !matches!(ended, Ended::NotBack(_)) {
+            screen.start();
+            title(&mut screen, None);
+        }
         screen.paint(LIGHT_RED);
         match ended {
             Ended::Untouched(why) | Ended::Back(why) => {
@@ -314,6 +397,21 @@ fn next_time(screen: &mut Screen, noted: Result<(), NotSaved>) {
         screen.paint(YELLOW);
         let _ = writeln!(screen, "The next start cannot know about this either: take the stick out first, or press N there.");
         screen.paint(PLAIN);
+    }
+}
+
+/// The screen with the logo and the name.
+///
+/// # Safety
+/// `st` is the firmware's system table.
+unsafe fn open(st: &SystemTable, screen: &mut Screen) {
+    // SAFETY: as the caller says.
+    unsafe {
+        let layout = screen.start().map(|(cols, rows)| logo::layout(logo::pixels(st), cols, rows));
+        if let Some(at) = layout.and_then(|l| l.logo) {
+            logo::draw(st, at);
+        }
+        title(screen, layout);
     }
 }
 
@@ -492,6 +590,21 @@ unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card
     Err(if card.kind.all_or_nothing() { NO_PLACE_FOR_ALL } else { NO_PLACE })
 }
 
+/// As [`plain`], after a quiet start with time to read why.
+///
+/// # Safety
+/// As for [`run`].
+unsafe fn plain_after(image: Handle, st: &SystemTable, screen: &mut Screen, list: &[System], before: &str, quiet: bool) -> Status {
+    // SAFETY: as the caller says.
+    unsafe {
+        if quiet {
+            let _ = writeln!(screen, "{before}");
+            ((*st.boot).stall)(5_000_000);
+        }
+        plain(image, st, screen, list, if quiet { "" } else { before })
+    }
+}
+
 /// Starts a system with nothing changed.
 ///
 /// # Safety
@@ -515,10 +628,16 @@ unsafe fn plain(image: Handle, st: &SystemTable, screen: &mut Screen, list: &[Sy
         match files::load(bs, image, &target) {
             Ok(h) => {
                 let status = (bs.start_image)(h, null_mut(), null_mut());
+                if screen.quiet {
+                    open(st, screen);
+                }
                 screen.paint(LIGHT_RED);
                 let _ = writeln!(screen, "{} did not start: status {status:#x}.", target.title());
             }
             Err(why) => {
+                if screen.quiet {
+                    open(st, screen);
+                }
                 screen.paint(LIGHT_RED);
                 let _ = writeln!(screen, "{} was not started: {why}.", target.title());
             }
@@ -610,6 +729,26 @@ unsafe fn key(st: &SystemTable, seconds: Option<u32>, wanted: impl Fn(u8) -> boo
                     tick(s - tenths / 10);
                 }
             }
+        }
+    }
+    None
+}
+
+/// The key that somebody holds while the PC starts, or has pressed just before, in upper case; 0 for one
+/// without a letter. It takes a second to be sure that there is none: a held key repeats only after half
+/// of one.
+///
+/// # Safety
+/// `st` is the firmware's system table.
+unsafe fn held(st: &SystemTable) -> Option<u8> {
+    for _ in 0..10 {
+        let mut key = InputKey { scan_code: 0, unicode_char: 0 };
+        // SAFETY: as the caller says.
+        unsafe {
+            if ((*st.con_in).read_key_stroke)(st.con_in, &mut key) == 0 {
+                return Some(if key.unicode_char < 0x80 { (key.unicode_char as u8).to_ascii_uppercase() } else { 0 });
+            }
+            ((*st.boot).stall)(100_000);
         }
     }
     None

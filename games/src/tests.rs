@@ -6,6 +6,7 @@ use crate::find::{attribute, choose, gaming_root, is_helper, tidy, values};
 use crate::fps::rate;
 use crate::guide::Guide;
 use crate::lang::{self, LANGS, Lang};
+use crate::last::{self, Last};
 use crate::radeon::{Radeon, Sam, Way, is_card};
 use crate::report::{self, about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
 use crate::store::{Before, Change, Game, Run, Store};
@@ -538,13 +539,13 @@ fn the_results_say_what_was_measured_and_nothing_private() {
         assert!(t.contains(part), "{part} is not in:\n{t}");
     }
     assert!(!t.contains("secret") && !t.contains("Library") && !t.contains(r"E:\"));
-    assert!(about(Some(&card), false).contains("open, 8 GB"));
+    assert!(about(Some(&card), false, None, None).contains("open, 8 GB"));
     // Woken up by Fast Startup, Windows can have the small window again: said only where it is small.
-    assert!(!about(Some(&card), true).contains("Restart"));
+    assert!(!about(Some(&card), true, None, None).contains("Restart"));
     let closed = Card { window: 256, ..card };
-    assert!(about(Some(&closed), true).contains("click Restart, not Shut down"));
-    assert!(about(Some(&closed), false).contains("NOT open") && !about(Some(&closed), false).contains("Restart"));
-    assert!(about(None, false).contains("No NVIDIA, AMD or Intel Arc card"));
+    assert!(about(Some(&closed), true, None, None).contains("click Restart, not Shut down"));
+    assert!(about(Some(&closed), false, None, None).contains("NOT open") && !about(Some(&closed), false, None, None).contains("Restart"));
+    assert!(about(None, false, None, None).contains("No NVIDIA, AMD or Intel Arc card"));
 }
 
 /// 1.6.0 could not see the newer switch, and noted "nothing" for it where NVIDIA has a value: going back
@@ -612,13 +613,13 @@ fn what_an_amd_card_has_now_is_only_said_when_it_is_certain() {
         (Radeon { waits: true, ..r(Way::Setting(On), None) }, None, "Restart the PC first"),
     ] {
         let c = amd_card("1002:73df", 12272, 16384, radeon);
-        let text = about(Some(&c), false);
+        let text = about(Some(&c), false, None, None);
         assert_eq!(c.level(), level, "{radeon:?}");
         assert!(text.contains("open, 16 GB") && text.contains(words), "{text}");
         // Without the big window there is nothing to use, whatever is set.
         let closed = Card { window: 256, ..c };
         assert_eq!(closed.level(), Some(Level::Off));
-        let text = about(Some(&closed), false);
+        let text = about(Some(&closed), false, None, None);
         assert!(text.contains("NOT open") && text.contains("no game can use it"), "{text}");
     }
 }
@@ -733,8 +734,8 @@ fn an_arc_card_has_nothing_to_switch_and_is_compared_across_the_window() {
     let open = Card { name: "Intel Arc".into(), driver: "32.0.101.6127".into(), ..amd_card("8086:e20b", 12216, 16384, Radeon::ARC) };
     let closed = Card { window: 256, ..open.clone() };
     assert_eq!((open.level(), closed.level()), (Some(Level::On), Some(Level::Off)));
-    assert!(about(Some(&open), false).contains("open, 16 GB") && about(Some(&open), false).contains("Intel's driver uses it by itself"));
-    assert!(about(Some(&closed), false).contains("NOT open") && about(Some(&closed), false).contains("no game can use it"));
+    assert!(about(Some(&open), false, None, None).contains("open, 16 GB") && about(Some(&open), false, None, None).contains("Intel's driver uses it by itself"));
+    assert!(about(Some(&closed), false, None, None).contains("NOT open") && about(Some(&closed), false, None, None).contains("no game can use it"));
     assert!(!button_amd(Way::Itself).1);
     let detail = |runs: &[Run], c: &Card| detail_amd(Way::Itself, c.level(), runs, r"E:\y.exe", c.window);
     let mut runs = vec![run("y.exe", Level::On, 16384, 60.0)];
@@ -773,6 +774,79 @@ fn the_results_are_in_english_in_every_language() {
 
 /// Every text has the room it needs in the window.
 #[test]
+fn the_window_tells_what_came_of_the_last_start() {
+    let report = "Scorpion's Rebar 1.9.1\r\nx\r\n\r\nRESULT: 2026-12-31 15:05, the big window is open\r\nstep\r\n";
+    assert_eq!(last::result(report).as_deref(), Some("2026-12-31 15:05, the big window is open"));
+    // It came back: the last one counts.
+    let back = format!("{report}\r\nRESULT: 2026-12-31 15:05, no big window: Windows did not start\r\nlast\r\n");
+    let why = last::result(&back).unwrap();
+    assert_eq!(why, "2026-12-31 15:05, no big window: Windows did not start");
+    // An older version's report, another file of that name, nothing behind it.
+    for text in ["Scorpion's Rebar 1.9.0\r\nx\r\n", "RESULT: x\r\n", "", "Scorpion's Rebar 2\r\nRESULT: \r\n"] {
+        assert_eq!(last::result(text), None, "{text}");
+    }
+    let long = last::result(&format!("Scorpion's Rebar 2\nRESULT: \u{7}{}", "x\u{202e}".repeat(500))).unwrap();
+    assert_eq!(long, "x".repeat(150));
+
+    let closed = Card { name: "A card".into(), id: String::new(), memory: 8192, window: 256, driver: String::new(), amd: None };
+    // Fast Startup only where the report does not say another reason.
+    let text = about(Some(&closed), true, Some(&why), None);
+    assert!(text.contains("NOT open") && text.contains("Windows did not start") && !text.contains("Restart"), "{text}");
+    let text = about(Some(&closed), true, Some("2026-12-31 15:05, the big window is open"), None);
+    assert!(text.contains("the big window is open.") && text.contains("click Restart, not Shut down"), "{text}");
+    let open = Card { window: 8192, ..closed };
+    assert!(!about(Some(&open), true, Some(&why), None).contains("did not start"));
+}
+
+#[test]
+fn the_window_tells_whether_the_pc_can_sleep() {
+    let report = |sleep: &str, result: &str| format!("Scorpion's Rebar 1.9.1\r\n\r\n== Sleep ==\r\nTU104: {sleep}\r\n\r\nRESULT: 2026-12-31 15:05, {result}\r\n");
+    let read = |sleep: &str, result: &str| Last::read(&report(sleep, result), 'D').unwrap();
+    let open = "the big window is open";
+    let none = read("no table for waking: no note of the setup", open);
+    assert_eq!(none, Last { result: format!("2026-12-31 15:05, {open}"), drive: 'D', forgets: true });
+    let set = read("a table of 331 bytes sets the card up again when the PC wakes", open);
+    let needless = read("no table needed, as far as other tools' users report", open);
+    let closed = read("no table for waking: this is a laptop", "no big window: Windows did not start");
+    // What Windows has counts for a yes, never the report alone. With two cards, one that forgets is enough.
+    for (last, given, says) in [
+        (Some(&none), false, Some(false)),
+        (Some(&none), true, Some(false)),
+        (Some(&set), true, Some(true)),
+        (Some(&set), false, None),
+        (Some(&needless), false, None),
+        (Some(&closed), false, None),
+        (None, true, Some(true)),
+        (None, false, None),
+    ] {
+        assert_eq!(last::sleeps(last, given), says, "{last:?} {given}");
+    }
+    let card = Card { name: "A card".into(), id: String::new(), memory: 8192, window: 8192, driver: String::new(), amd: None };
+    let text = |c: &Card, sleeps| about(Some(c), false, None, sleeps);
+    assert!(text(&card, Some(true)).ends_with("The PC can sleep: the card is set up again when it wakes."));
+    assert!(text(&card, Some(false)).contains("Do not let the PC sleep") && !text(&card, None).contains("sleep"));
+    let arc = Card { amd: Some(Radeon::ARC), ..Card { name: "Another".into(), id: String::new(), driver: String::new(), ..card } };
+    assert_eq!(text(&arc, Some(false)), text(&arc, None));
+    let card = Card { amd: None, window: 256, ..arc };
+    assert!(!text(&card, Some(false)).contains("sleep") && !text(&card, Some(true)).contains("sleep"));
+    // This PC: whatever it says, it can be asked.
+    println!("SLEEP {:?} {}", last::look(), crate::sleep::given());
+}
+
+/// The start program writes what this one looks for.
+#[test]
+fn both_programs_know_the_same_words() {
+    let there = |file: &str, line: String| {
+        let text = std::fs::read_to_string(format!("{}/../src/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        assert!(text.contains(&line), "{file}: {line}");
+    };
+    there("files.rs", format!("pub const REPORT: &str = {:?};", format!(r"\{}", last::REPORT)));
+    there("report.rs", format!("pub const RESULT: &str = {:?};", last::RESULT));
+    there("report.rs", format!("pub const NONE: &str = {:?};", report::NONE));
+    there("wake.rs", format!("pub const NO_TABLE: &str = {:?};", last::NO_TABLE));
+}
+
+#[test]
 fn the_texts_fit_the_window() {
     let mut wrong = Vec::new();
     for l in LANGS {
@@ -792,11 +866,22 @@ fn the_texts_fit_the_window() {
                 amds.extend([false, true].map(|waits| Some(Radeon { way, sam, waits })));
             }
         }
-        fits("about", &about(None, false), report::ABOUT_ROOM);
+        fits("about", &about(None, false, None, None), report::ABOUT_ROOM);
         for amd in amds {
             for window in [256, 16384] {
                 let c = Card { name: "NVIDIA GeForce RTX 2080 Super".into(), id: String::new(), memory: 8192, window, driver: String::new(), amd };
-                fits("about", &about(Some(&c), true), report::ABOUT_ROOM);
+                fits("about", &about(Some(&c), true, None, None), report::ABOUT_ROOM);
+                for last in [
+                    "2026-12-31 15:05, the big window is open",
+                    "2026-12-31 15:05, no big window: the start before was less than 10 minutes ago and may have hung",
+                    // The longest that the start program says while the window is closed.
+                    "2026-12-31 15:05, no big window: the card's memory access did not go back to how it was; a restart puts it back",
+                ] {
+                    fits("about", &about(Some(&c), true, Some(last), None), report::ABOUT_ROOM);
+                }
+                for sleeps in [true, false] {
+                    fits("about", &about(Some(&c), true, None, Some(sleeps)), report::ABOUT_ROOM);
+                }
             }
         }
         fits("hint", report::hint(), report::HINT_ROOM);

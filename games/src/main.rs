@@ -13,8 +13,10 @@ use games::driver::Nvidia;
 use games::fps::{self, Fps};
 use games::guide::Guide;
 use games::lang::{self, LANGS, Lang, join};
+use games::last::{self, Last};
 use games::radeon::{Radeon, Way};
 use games::report;
+use games::sleep;
 use games::store::{Game, Run, Store};
 use games::switch::{self, LEVELS, Level, State, file};
 use games::sys::{self, *};
@@ -104,6 +106,8 @@ struct Found {
     /// `None`: nothing can be switched.
     card: Option<Card>,
     rows: Vec<Row>,
+    last: Option<Last>,
+    sleeps: Option<bool>,
 }
 
 struct Measured {
@@ -119,6 +123,10 @@ struct App {
     fonts: Cell<[isize; 4]>,
     icon: Cell<isize>,
     card: RefCell<Option<Card>>,
+    /// What came of the last start through Scorpion's Rebar.
+    last: RefCell<Option<Last>>,
+    /// Whether the PC can sleep with the big window open, where that is known.
+    sleeps: Cell<Option<bool>>,
     rows: RefCell<Vec<Row>>,
     store: RefCell<Store>,
     looking: Cell<bool>,
@@ -316,12 +324,17 @@ fn speak(l: Lang) {
     unsafe { SetWindowPos(window(), null_mut(), 0, 0, w, h, 0x16) };
     label();
     if !app(|a| a.looking.get()) {
-        say(ABOUT, &app(|a| report::about(a.card.borrow().as_ref(), fast(registry_number))));
+        app(|a| about(a.card.borrow().as_ref()));
         fill(None);
     }
     say(STATUS, &status());
     page(app(|a| a.results.get()));
     place_controls();
+}
+
+fn about(card: Option<&Card>) {
+    let (last, sleeps) = app(|a| (a.last.borrow().as_ref().map(|l| l.result.clone()), a.sleeps.get()));
+    say(ABOUT, &report::about(card, fast(registry_number), last.as_deref(), sleeps));
 }
 
 /// The texts that stay as they are.
@@ -533,7 +546,9 @@ fn look() {
             let state = amd.clone().or_else(|| Some(switch::state(driver.as_ref().ok()?, &game.path))).unwrap_or_default();
             Row { game, state }
         });
-        let found = Box::new(Found { rows: rows.collect(), card });
+        let last = last::look();
+        let sleeps = last::sleeps(last.as_ref(), sleep::given());
+        let found = Box::new(Found { rows: rows.collect(), card, last, sleeps });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
 }
@@ -543,7 +558,11 @@ fn found(new: Found) {
     if app(|a| a.look_again.replace(false)) {
         return look();
     }
-    say(ABOUT, &report::about(new.card.as_ref(), fast(registry_number)));
+    app(|a| {
+        *a.last.borrow_mut() = new.last;
+        a.sleeps.set(new.sleeps);
+    });
+    about(new.card.as_ref());
     let first = app(|a| {
         *a.rows.borrow_mut() = new.rows;
         a.card.replace(new.card).is_none()
@@ -719,7 +738,7 @@ fn checked(card: Option<Card>) {
     if radeon().is_none() || app(|a| a.card.borrow().as_ref() == Some(&card)) {
         return;
     }
-    say(ABOUT, &report::about(Some(&card), fast(registry_number)));
+    about(Some(&card));
     app(|a| {
         for r in a.rows.borrow_mut().iter_mut() {
             r.state = all_alike(&card);
@@ -1234,7 +1253,10 @@ fn results() -> String {
             })
             .map(|r| (r.game.name.clone(), r.game.path.clone(), r.state.clone()))
             .collect();
-        report::log(VERSION, card.as_ref(), &card::pc(), &store, &switched)
+        let mut pc = card::pc();
+        pc.extend(a.last.borrow().as_ref().map(|l| ("Rebar", format!("{} ({} on {}:)", l.result, last::REPORT, l.drive))));
+        pc.extend(a.sleeps.get().map(|s| ("Sleep", if s { "Windows sets the card up again" } else { "the card forgets the big window" }.into())));
+        report::log(VERSION, card.as_ref(), &pc, &store, &switched)
     })
 }
 

@@ -147,7 +147,10 @@ fn fill(disk: u32, letter: char, package: Package, start_files: bool, update: bo
             }
         }
         tell(t!("Copying Scorpion's Rebar..."), 80);
-        copy(&root, package)
+        copy(&root, package)?;
+        // Only a hint for the start program: without it, all else works.
+        let _ = crate::sleep::note(&root);
+        Ok(())
     };
     let result = all();
     if result.is_err() && !update {

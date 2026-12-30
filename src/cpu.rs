@@ -4,7 +4,7 @@
 #[cfg(not(test))]
 pub use real::*;
 #[cfg(test)]
-pub use crate::tests::model::{amd_config, amd_processor, config_peek, config_poke, intel_processor, msr, page_entry_maps as mapped, peek, physical_bits, poke};
+pub use crate::tests::model::{amd_config, amd_processor, config_peek, config_poke, intel_processor, msr, page_entry_maps as mapped, peek, physical_bits, poke, port_in, port_out};
 
 #[cfg(not(test))]
 mod real {
@@ -49,6 +49,24 @@ mod real {
         // SAFETY: as the caller says; boot services run in ring 0.
         unsafe { asm!("rdmsr", in("ecx") n, out("eax") lo, out("edx") hi, options(nomem, nostack, preserves_flags)) };
         (u64::from(hi) << 32) | u64::from(lo)
+    }
+
+    /// A byte from one of the PC's old ports.
+    ///
+    /// # Safety
+    /// Reading this port changes nothing.
+    pub unsafe fn port_in(port: u16) -> u8 {
+        let v: u8;
+        // SAFETY: as the caller says; boot services run in ring 0.
+        unsafe { asm!("in al, dx", in("dx") port, out("al") v, options(nomem, nostack, preserves_flags)) };
+        v
+    }
+
+    /// # Safety
+    /// This port may be written.
+    pub unsafe fn port_out(port: u16, v: u8) {
+        // SAFETY: as the caller says; boot services run in ring 0.
+        unsafe { asm!("out dx, al", in("dx") port, in("al") v, options(nomem, nostack, preserves_flags)) };
     }
 
     const FRAME: u64 = 0x000f_ffff_ffff_f000;

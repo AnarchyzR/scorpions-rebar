@@ -987,11 +987,11 @@ es: La entrada de la prueba ya no está en la lista de arranque del PC. No se ca
 en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
 es: El PC ya no arranca con él por sí solo. Solo queda su entrada, que no hace nada:
 
-en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
-es: ¿Probarlo una vez?\n\n{0}\n\nWindows y Linux tienen una entrada en la lista de arranque del PC, y Scorpion's Rebar también recibe una, al final. No se cambia ninguna otra entrada. Solo el próximo arranque va a ella: a los 10 segundos la ventana grande viene por sí sola.\n\nSi entonces Windows no arranca, mantén pulsado el botón de encendido hasta que el PC se apague y vuelve a encenderlo: arranca como siempre.
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+es: ¿Probarlo una vez?\n\n{0}\n\nWindows y Linux tienen una entrada en la lista de arranque del PC, y Scorpion's Rebar también recibe una, al final. No se cambia ninguna otra entrada. Solo el próximo arranque va a ella: a los 10 segundos la ventana grande viene por sí sola. Un pitido largo significa que está abierta; dos cortos, que no lo está. Muchos PC no tienen altavoz para eso.\n\nSi entonces Windows no arranca, mantén pulsado el botón de encendido hasta que el PC se apague y vuelve a encenderlo: arranca como siempre.
 
-en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
-es: ¿Arrancar siempre con la ventana grande?\n\n{0}\n\nSu entrada pasa al principio de la lista de arranque del PC, y la de Windows queda detrás. Cada arranque espera 10 segundos a una tecla y luego la ventana grande viene por sí sola. N inicia Windows como siempre. Sin la memoria USB o la partición, el PC inicia Windows directamente.\n\nSi un arranque sale mal, apaga y enciende el PC: un arranque menos de 10 minutos después del último va a Windows como siempre.\n\nEsto se mantiene hasta que hagas clic aquí en «Quitar».
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+es: ¿Arrancar siempre con la ventana grande?\n\n{0}\n\nSu entrada pasa al principio de la lista de arranque del PC, y la de Windows queda detrás. Cada arranque va entonces directo a Windows con la ventana grande, sin menú. Un pitido largo significa que está abierta; dos cortos, que no lo está. Muchos PC no tienen altavoz para eso: Scorpion's Rebar Games también lo dice. Con dos sistemas en el PC, el menú sigue apareciendo. Sin la memoria USB o la partición, el PC inicia Windows directamente.\n\nMantén pulsada N mientras arranca el PC para Windows como siempre, o la barra espaciadora para el menú.\n\nSi un arranque sale mal, apaga y enciende el PC: aparece el menú, pulsa N ahí. Si lo apagas y enciendes una vez más, inicia Windows como siempre por sí solo.\n\nEsto se mantiene hasta que hagas clic aquí en «Quitar».
 
 en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
 es: ¿Ponerlo otra vez en primer lugar?\n\n{0}\n\nAhora hay otra cosa al principio de la lista de arranque del PC: puede ser por una actualización de Windows o por la BIOS. No se cambia ninguna otra entrada.
@@ -1020,6 +1020,12 @@ es: Algo ha cambiado en este PC desde que abriste esta ventana. No se hizo nada:
 en: The try is set: restart the PC, then open this setup again. It says whether it worked.
 es: La prueba está lista: reinicia el PC y abre otra vez este instalador. Dice si ha funcionado.
 
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+es: Este Windows no lo inició la prueba, o no con la ventana grande. ¿Probar otra vez, sin el menú de arranque?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+es: ¿Probarlo una vez más?\n\n{0}\n\nSí: el próximo arranque va a él por sí solo, una vez, sin el menú de arranque. A los 10 segundos viene la ventana grande. Si entonces Windows no arranca, mantén pulsado el botón de encendido hasta que el PC se apague y vuelve a encenderlo: arranca como siempre.\n\nNo: su entrada se quita de la lista de arranque del PC. Elige esto si Windows no arrancó en la última prueba.
+
 en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
 es: Este Windows no lo inició la prueba, o no con la ventana grande. Quítalo y podrás probar otra vez.
 
@@ -1029,8 +1035,8 @@ es: La lista de arranque del PC tiene una entrada para una memoria USB o partici
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 es: El PC arranca solo con la ventana grande, pero el inicio rápido de Windows vuelve a estar activado: desactívalo o quita esto.
 
-en: The PC starts with the big window by itself. N at the start is for Windows as always.
-es: El PC arranca por sí solo con la ventana grande. Con N al arrancar, Windows se inicia como siempre.
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+es: El PC arranca por sí solo con la ventana grande. Mantén pulsada N mientras arranca para Windows como siempre.
 
 en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
 es: Está primero en la lista de arranque del PC, pero este Windows se inició de otra forma o sin la memoria USB.
@@ -1080,5 +1086,17 @@ es: Quitar
 en: How?
 es: ¿Cómo?
 
+en: {0}: has the files of this setup now.
+es: {0}: ya tiene los archivos de este instalador.
+
+en: The last start through Scorpion's Rebar: {0}.
+es: El último arranque con Scorpion's Rebar: {0}.
+
 en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
 es: ¿Ya lo hiciste? El inicio rápido de Windows está activado: entonces haz clic en Reiniciar, no en Apagar.
+
+en: The PC can sleep: the card is set up again when it wakes.
+es: El PC puede suspenderse: la tarjeta se configura de nuevo al despertar.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+es: No dejes que el PC se suspenda ahora: la pantalla puede quedarse en negro después.

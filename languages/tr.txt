@@ -987,11 +987,11 @@ tr: Denemenin kaydı artık bilgisayarın önyükleme listesinde yok. Hiçbir ş
 en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
 tr: Bilgisayar artık onunla kendiliğinden başlamıyor. Yalnızca kaydı duruyor ve hiçbir şey yapmıyor:
 
-en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
-tr: Bir kez denensin mi?\n\n{0}\n\nWindows ve Linux'un bilgisayarın önyükleme listesinde bir kaydı vardır; Scorpion's Rebar da en sona bir kayıt alır. Başka hiçbir kayıt değişmez. Yalnızca bir sonraki başlatma ona gider: 10 saniye sonra büyük pencere kendiliğinden gelir.\n\nWindows açılmazsa bilgisayar kapanana kadar güç düğmesini basılı tutun ve yeniden açın: her zamanki gibi başlar.
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+tr: Bir kez denensin mi?\n\n{0}\n\nWindows ve Linux'un bilgisayarın önyükleme listesinde bir kaydı vardır; Scorpion's Rebar da en sona bir kayıt alır. Başka hiçbir kayıt değişmez. Yalnızca bir sonraki başlatma ona gider: 10 saniye sonra büyük pencere kendiliğinden gelir. Bir uzun bip açık olduğunu, iki kısa bip açık olmadığını gösterir. Birçok bilgisayarda bunun için hoparlör yoktur.\n\nWindows açılmazsa bilgisayar kapanana kadar güç düğmesini basılı tutun ve yeniden açın: her zamanki gibi başlar.
 
-en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
-tr: Her zaman büyük pencereyle mi başlatılsın?\n\n{0}\n\nKaydı, bilgisayarın önyükleme listesinin başına geçer; Windows'unki onun arkasında kalır. Her başlatma bir tuş için 10 saniye bekler, sonra büyük pencere kendiliğinden gelir. N, Windows'u her zamanki gibi başlatır. USB bellek ya da bölüm yoksa bilgisayar doğrudan Windows'u başlatır.\n\nBir başlatma ters giderse bilgisayarı kapatıp yeniden açın: öncekinden sonra 10 dakika geçmeden yapılan başlatma her zamanki gibi Windows'a gider.\n\nBuradaki “Çıkar” düğmesine tıklayana kadar böyle kalır.
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+tr: Her zaman büyük pencereyle mi başlatılsın?\n\n{0}\n\nKaydı, bilgisayarın önyükleme listesinin başına geçer; Windows'unki onun arkasında kalır. Bundan sonra her başlatma, menü olmadan, büyük pencereyle doğrudan Windows'a gider. Bir uzun bip açık olduğunu, iki kısa bip açık olmadığını gösterir. Birçok bilgisayarda bunun için hoparlör yoktur: Scorpion's Rebar Games de bunu söyler. Bilgisayarda iki sistem varsa menü yine gelir. USB bellek ya da bölüm yoksa bilgisayar doğrudan Windows'u başlatır.\n\nWindows'u her zamanki gibi başlatmak için bilgisayar açılırken N tuşunu, menü için boşluk tuşunu basılı tutun.\n\nBir başlatma ters giderse bilgisayarı kapatıp yeniden açın: menü gelir, orada N'ye basın. Bir kez daha kapatıp açarsanız Windows'u kendiliğinden her zamanki gibi başlatır.\n\nBuradaki “Çıkar” düğmesine tıklayana kadar böyle kalır.
 
 en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
 tr: Yeniden ilk sıraya konsun mu?\n\n{0}\n\nBilgisayarın önyükleme listesinde şu anda başka bir şey ilk sırada: bunu bir Windows güncellemesi ya da BIOS yapmış olabilir. Başka hiçbir kayıt değişmez.
@@ -1020,6 +1020,12 @@ tr: Bu pencereyi açtığınızdan beri bu bilgisayarda bir şey değişti. Hiç
 en: The try is set: restart the PC, then open this setup again. It says whether it worked.
 tr: Deneme hazır: bilgisayarı yeniden başlatın, sonra bu programı yeniden açın. İşe yarayıp yaramadığını söyler.
 
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+tr: Bu Windows'u deneme başlatmadı ya da büyük pencere yok. Önyükleme menüsü olmadan yeniden denensin mi?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+tr: Bir kez daha denensin mi?\n\n{0}\n\nEvet: bir sonraki başlatma, önyükleme menüsü olmadan, bir kez kendiliğinden ona gider. 10 saniye sonra büyük pencere gelir. Windows açılmazsa bilgisayar kapanana kadar güç düğmesini basılı tutun ve yeniden açın: her zamanki gibi başlar.\n\nHayır: kaydı bilgisayarın önyükleme listesinden çıkar. Son denemede Windows açılmadıysa bunu seçin.
+
 en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
 tr: Bu Windows'u deneme başlatmadı ya da büyük pencere yok. Çıkarın, sonra yeniden deneyebilirsiniz.
 
@@ -1029,8 +1035,8 @@ tr: Bilgisayarın önyükleme listesinde, şu anda takılı olmayan bir USB bell
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor, ama Windows'un hızlı başlatması yine açık: kapatın ya da bunu çıkarın.
 
-en: The PC starts with the big window by itself. N at the start is for Windows as always.
-tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor. Başlangıçta N, Windows'u her zamanki gibi başlatır.
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor. Windows'u her zamanki gibi başlatmak için açılırken N'yi basılı tutun.
 
 en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
 tr: Bilgisayarın önyükleme listesinde ilk sırada, ama bu Windows başka bir yolla ya da USB bellek olmadan başlatıldı.
@@ -1080,5 +1086,17 @@ tr: Çıkar
 en: How?
 tr: Nasıl?
 
+en: {0}: has the files of this setup now.
+tr: {0}: artık bu kurulum programının dosyalarını içeriyor.
+
+en: The last start through Scorpion's Rebar: {0}.
+tr: Scorpion's Rebar ile son başlatma: {0}.
+
 en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
 tr: Bunu zaten yaptınız mı? Windows'un hızlı başlatması açık: o zaman Kapat'a değil, Yeniden başlat'a tıklayın.
+
+en: The PC can sleep: the card is set up again when it wakes.
+tr: Bilgisayar uyuyabilir: uyandığında kart yeniden ayarlanır.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+tr: Bilgisayarı şimdi uyku moduna almayın: ekran sonrasında siyah kalabilir.

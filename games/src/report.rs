@@ -278,23 +278,36 @@ pub fn size(mb: u64) -> String {
     if mb >= 1024 && mb.is_multiple_of(1024) { format!("{} GB", mb / 1024) } else { format!("{mb} MB") }
 }
 
+/// In what the start program says of a start without the big window (src/report.rs there).
+pub const NONE: &str = "no big window: ";
+
 /// The first lines of the window.
 /// `fast`: Windows' Fast Startup is on. After *Shut down*, Windows wakes up as it was then, with the small window.
-pub fn about(card: Option<&Card>, fast: bool) -> String {
+/// `last`: what came of the last start through Scorpion's Rebar, as its report says it.
+/// `sleeps`: whether the PC can sleep with the big window open, where that is known. AMD's and Intel's cards
+/// have no table for it, and no room left here; for laptops the start program's own screen says it.
+pub fn about(card: Option<&Card>, fast: bool, last: Option<&str>, sleeps: Option<bool>) -> String {
     let Some(c) = card else {
         return t!("No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.").into();
     };
     if c.window > SMALL {
         let open = t!("{0}: the big window is open, {1} (256 MB without it).", c.name, size(c.window));
-        join(&[open.as_str(), c.amd.map_or("", |r| about_amd(&r))])
+        let sleep = match sleeps.filter(|_| c.amd.is_none()) {
+            Some(true) => t!("The PC can sleep: the card is set up again when it wakes."),
+            Some(false) => t!("Do not let the PC sleep now: the screen can stay black after it."),
+            None => "",
+        };
+        join(&[open.as_str(), sleep, c.amd.map_or("", |r| about_amd(&r))])
     } else {
         let closed = t!("{0}: the big window is NOT open, it is {1}.", c.name, size(c.window));
-        let rest = if c.amd.is_some() {
-            t!("Start the PC through Scorpion's Rebar first: until then no game can use it.")
-        } else {
-            t!("Start the PC through Scorpion's Rebar first: until then the switches do nothing.")
+        let said = last.map(|l| t!("The last start through Scorpion's Rebar: {0}.", l));
+        let rest = match &said {
+            Some(l) => l,
+            None if c.amd.is_some() => t!("Start the PC through Scorpion's Rebar first: until then no game can use it."),
+            None => t!("Start the PC through Scorpion's Rebar first: until then the switches do nothing."),
         };
-        let woken = if fast { t!("Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.") } else { "" };
+        // Where it did not open, the report says why, and it is not this.
+        let woken = if fast && last.is_none_or(|l| !l.contains(NONE)) { t!("Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.") } else { "" };
         join(&[closed.as_str(), rest, woken])
     }
 }

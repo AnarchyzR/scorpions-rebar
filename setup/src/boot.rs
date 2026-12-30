@@ -30,6 +30,10 @@ pub const NAME: &str = "Scorpion's Rebar";
 const FILE: &str = r"\EFI\BOOT\BOOTX64.EFI";
 /// The start program's note that the big window failed.
 const FAILED: &str = "scorpions-rebar-failed.txt";
+/// The report of the last start, and what goes below it when Windows runs with the big window: the start
+/// program then does not take the next start, however soon it comes, for one after a hang.
+pub const REPORT: &str = "scorpions-rebar.txt";
+pub const WELL: &str = "Windows came up with the big window";
 /// What this setup did, and the list as it was before that.
 const NOTE: &str = r"SOFTWARE\Scorpions Rebar\Boot list";
 const NOTES: &str = r"SOFTWARE\Scorpions Rebar";
@@ -451,6 +455,8 @@ pub struct Boot {
     pub fast: bool,
     /// BitLocker or device encryption on Windows' drive.
     pub encrypted: bool,
+    /// Windows runs with the big window.
+    pub open: bool,
 }
 
 /// What the button beside the line does.
@@ -459,6 +465,9 @@ pub enum Act {
     /// Nothing: it cannot be clicked.
     Not,
     Try,
+    /// Another try, or out of the list, as the person picks. The entry is only there because the big window
+    /// was open once, so it does not have to be open now, and nobody needs the boot menu for it.
+    Again,
     EveryTime,
     /// The same, after something else was put first.
     FirstAgain,
@@ -470,13 +479,20 @@ pub enum Act {
 impl Boot {
     pub fn act(&self) -> Act {
         match (self.now, self.hurdle) {
-            (Now::Out | Now::Worked | Now::Behind, Some(Hurdle::Fast)) => Act::HowFast,
+            (Now::Out | Now::Worked | Now::Missed | Now::Behind, Some(Hurdle::Fast)) => Act::HowFast,
             (Now::Out, Some(_)) => Act::Not,
             (Now::Out, None) => Act::Try,
             (Now::Worked, None) => Act::EveryTime,
+            (Now::Missed, None) => Act::Again,
             (Now::Behind, None) => Act::FirstAgain,
             _ => Act::TakeOut,
         }
+    }
+
+    /// Whether the entry is for this drive: newer files on it are no reason to explain the start from it
+    /// again, and what the button does comes next.
+    pub fn goes_on(&self, letter: char) -> bool {
+        self.now != Now::Out && self.place.as_ref().is_some_and(|p| p.letter == letter)
     }
 }
 
@@ -514,6 +530,18 @@ pub fn open(cards: &[(String, u64)]) -> bool {
     count.iter().any(|w| *w > 256 * MB)
 }
 
+/// Notes below the report in this folder that Windows came up, once. Without a report there is nothing to
+/// say.
+pub fn well(root: &str) -> Result<(), String> {
+    let path = format!("{root}{REPORT}");
+    let Ok(text) = std::fs::read(&path) else { return Ok(()) };
+    if text.windows(WELL.len()).any(|w| w == WELL.as_bytes()) {
+        return Ok(());
+    }
+    let add = |mut f: std::fs::File| std::io::Write::write_all(&mut f, format!("\r\n{WELL}.\r\n").as_bytes()).and_then(|()| f.sync_all());
+    std::fs::OpenOptions::new().append(true).open(&path).and_then(add).map_err(|e| format!("{path}: {e}"))
+}
+
 /// What is in this folder, for [`Around::files`].
 pub fn on_it(root: &str) -> (Option<Package>, bool) {
     (package(root), std::fs::exists(format!("{root}{FAILED}")).unwrap_or(false))
@@ -547,7 +575,7 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
         }
     }
     let here: Vec<Vec<u8>> = places.iter().map(|p| p.0.entry.clone()).collect();
-    let answer = |now, hurdle, place| Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted });
+    let answer = |now, hurdle, place| Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted, open: around.open });
     let now = match now(store, root, &here, around.open) {
         // On a laptop the start program waits for a key in any case.
         Ok(Now::Out) if count == 0 || pc.laptop => return None,
@@ -564,8 +592,8 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
     let place = mine.map(|i| places.swap_remove(i)).or_else(|| if now == Now::Out { places.pop() } else { None });
     if let Some((_, wrong)) = &place {
         hurdle = *wrong;
-        // Behind another one, it is not there to be open.
-        if hurdle.is_none() && !around.open && now != Now::Behind {
+        // Behind another one, or after the try, it is not there to be open.
+        if hurdle.is_none() && !around.open && !matches!(now, Now::Behind | Now::Missed) {
             hurdle = Some(Hurdle::Window);
         }
         if hurdle.is_none() && around.fast {
@@ -575,11 +603,17 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
     answer(now, hurdle, place.map(|p| p.0))
 }
 
-/// Does what the button says. `boot`: how it is right now.
-pub fn work(store: &dyn Store, root: isize, boot: &Boot) -> Result<(), String> {
+/// Does what the button says, or what the person picked instead. `boot`: how it is right now.
+pub fn work(store: &dyn Store, root: isize, boot: &Boot, act: Act, well: &dyn Fn(char) -> Result<(), String>) -> Result<(), String> {
+    if act != boot.act() && (boot.act(), act) != (Act::Again, Act::TakeOut) {
+        return Ok(());
+    }
     let entry = boot.place.as_ref().map(|p| &p.entry[..]);
-    match (boot.act(), entry) {
-        (Act::Try, Some(e)) => try_once(store, root, e),
+    if let (Act::Try | Act::Again | Act::EveryTime, Some(p), true) = (act, &boot.place, boot.open) {
+        well(p.letter)?;
+    }
+    match (act, entry) {
+        (Act::Try | Act::Again, Some(e)) => try_once(store, root, e),
         (Act::EveryTime | Act::FirstAgain, Some(e)) => every_time(store, root, e),
         (Act::TakeOut, _) => take_out(store, root),
         _ => Ok(()),
@@ -591,11 +625,15 @@ pub fn question(boot: &Boot) -> String {
     let place = boot.place.as_ref().map_or("", |p| &p.title);
     let mut text = match boot.act() {
         Act::Try => t!(
-            "Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.",
+            "Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.",
+            place
+        ),
+        Act::Again => t!(
+            "Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.",
             place
         ),
         Act::EveryTime => t!(
-            "Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click \"Take it out\" here.",
+            "Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click \"Take it out\" here.",
             place
         ),
         Act::FirstAgain => t!(
@@ -604,7 +642,7 @@ pub fn question(boot: &Boot) -> String {
         ),
         _ => t!("Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.").into(),
     };
-    if boot.encrypted && matches!(boot.act(), Act::Try | Act::EveryTime | Act::FirstAgain) {
+    if boot.encrypted && matches!(boot.act(), Act::Try | Act::Again | Act::EveryTime | Act::FirstAgain) {
         text += "\n\n";
         text += t!("Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.");
     }
@@ -614,7 +652,7 @@ pub fn question(boot: &Boot) -> String {
 /// When it is done.
 pub fn done(act: Act) -> &'static str {
     match act {
-        Act::Try => t!("The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked."),
+        Act::Try | Act::Again => t!("The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked."),
         Act::EveryTime | Act::FirstAgain => t!("From the next start on, the PC starts with the big window by itself."),
         _ => t!("It is out of the PC's boot list."),
     }

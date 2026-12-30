@@ -987,11 +987,11 @@ pt-BR: A entrada do teste não está mais na lista de boot do PC. Nada foi mudad
 en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
 pt-BR: O PC não inicia mais com ele sozinho. Só a entrada dele ainda está lá, e não faz nada:
 
-en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
-pt-BR: Testar uma vez?\n\n{0}\n\nO Windows e o Linux têm uma entrada na lista de boot do PC, e o Scorpion's Rebar também ganha uma, no fim. Nenhuma outra entrada é mudada. Só a próxima inicialização vai para ela: após 10 segundos a janela grande vem sozinha.\n\nSe o Windows não abrir, segure o botão de ligar até o PC desligar e ligue-o de novo: ele inicia como sempre.
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+pt-BR: Testar uma vez?\n\n{0}\n\nO Windows e o Linux têm uma entrada na lista de boot do PC, e o Scorpion's Rebar também ganha uma, no fim. Nenhuma outra entrada é mudada. Só a próxima inicialização vai para ela: após 10 segundos a janela grande vem sozinha. Um bipe longo significa que ela está aberta; dois curtos, que não está. Muitos PCs não têm alto-falante para isso.\n\nSe o Windows não abrir, segure o botão de ligar até o PC desligar e ligue-o de novo: ele inicia como sempre.
 
-en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
-pt-BR: Iniciar sempre com a janela grande?\n\n{0}\n\nA entrada dele vai para o topo da lista de boot do PC, e a do Windows fica logo atrás. Cada inicialização espera 10 segundos por uma tecla, e então a janela grande vem sozinha. N inicia o Windows como sempre. Sem o pendrive ou a partição, o PC inicia o Windows diretamente.\n\nSe uma inicialização der errado, desligue e ligue o PC: uma inicialização menos de 10 minutos depois da última vai para o Windows como sempre.\n\nIsto fica até você clicar aqui em “Remover”.
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+pt-BR: Iniciar sempre com a janela grande?\n\n{0}\n\nA entrada dele vai para o topo da lista de boot do PC, e a do Windows fica logo atrás. Cada inicialização vai então direto para o Windows com a janela grande, sem menu. Um bipe longo significa que ela está aberta; dois curtos, que não está. Muitos PCs não têm alto-falante para isso: o Scorpion's Rebar Games também diz. Com dois sistemas no PC, o menu continua aparecendo. Sem o pendrive ou a partição, o PC inicia o Windows diretamente.\n\nSegure N enquanto o PC inicia para o Windows como sempre, ou a barra de espaço para o menu.\n\nSe uma inicialização der errado, desligue e ligue o PC: o menu aparece, aperte N nele. Se você desligar e ligar mais uma vez, ele inicia o Windows como sempre sozinho.\n\nIsto fica até você clicar aqui em “Remover”.
 
 en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
 pt-BR: Colocar em primeiro lugar de novo?\n\n{0}\n\nAgora outra coisa está em primeiro lugar na lista de boot do PC: uma atualização do Windows pode fazer isso, ou a BIOS. Nenhuma outra entrada é mudada.
@@ -1020,6 +1020,12 @@ pt-BR: Algo mudou neste PC desde que você abriu esta janela. Nada foi feito: ol
 en: The try is set: restart the PC, then open this setup again. It says whether it worked.
 pt-BR: O teste está pronto: reinicie o PC e abra este instalador de novo. Ele diz se funcionou.
 
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+pt-BR: Este Windows não foi iniciado pelo teste, ou não com a janela grande. Testar de novo, sem o menu de boot?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+pt-BR: Testar mais uma vez?\n\n{0}\n\nSim: a próxima inicialização vai para ele sozinha, uma vez, sem o menu de boot. Após 10 segundos vem a janela grande. Se o Windows não abrir, segure o botão de ligar até o PC desligar e ligue-o de novo: ele inicia como sempre.\n\nNão: a entrada dele sai da lista de boot do PC. Escolha isto se o Windows não abriu no último teste.
+
 en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
 pt-BR: Este Windows não foi iniciado pelo teste, ou não com a janela grande. Remova e tente de novo.
 
@@ -1029,8 +1035,8 @@ pt-BR: A lista de boot do PC tem uma entrada para um pendrive ou partição que 
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 pt-BR: O PC inicia sozinho com a janela grande, mas a inicialização rápida do Windows está ligada de novo: desligue-a ou remova isto.
 
-en: The PC starts with the big window by itself. N at the start is for Windows as always.
-pt-BR: O PC inicia sozinho com a janela grande. N na inicialização é para o Windows como sempre.
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+pt-BR: O PC inicia sozinho com a janela grande. Segure N enquanto ele inicia para o Windows como sempre.
 
 en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
 pt-BR: Está em primeiro na lista de boot do PC, mas este Windows foi iniciado de outro jeito ou sem o pendrive.
@@ -1080,5 +1086,17 @@ pt-BR: Remover
 en: How?
 pt-BR: Como?
 
+en: {0}: has the files of this setup now.
+pt-BR: {0}: já tem os arquivos deste instalador.
+
+en: The last start through Scorpion's Rebar: {0}.
+pt-BR: A última inicialização pelo Scorpion's Rebar: {0}.
+
 en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
 pt-BR: Já fez isso? A inicialização rápida do Windows está ligada: então clique em Reiniciar, não em Desligar.
+
+en: The PC can sleep: the card is set up again when it wakes.
+pt-BR: O PC pode entrar em suspensão: a placa é configurada de novo quando ele acorda.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+pt-BR: Não deixe o PC entrar em suspensão agora: a tela pode ficar preta depois.

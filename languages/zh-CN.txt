@@ -987,11 +987,11 @@ zh-CN: 试用的启动项已不在电脑的启动列表中。没有做任何更�
 en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
 zh-CN: 电脑不再自动以它启动。只是它的启动项还在，但不起任何作用：
 
-en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
-zh-CN: 要试一次吗？\n\n{0}\n\nWindows 和 Linux 在电脑的启动列表中都有自己的启动项，Scorpion's Rebar 也会在末尾得到一个。其他启动项不会改变。只有下一次启动会进入它：10 秒后自动开启大窗口。\n\n如果之后 Windows 没有出现，请按住电源键直到电脑关闭，再重新开机：电脑会像平时一样启动。
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+zh-CN: 要试一次吗？\n\n{0}\n\nWindows 和 Linux 在电脑的启动列表中都有自己的启动项，Scorpion's Rebar 也会在末尾得到一个。其他启动项不会改变。只有下一次启动会进入它：10 秒后自动开启大窗口。一声长响表示已开启，两声短响表示未开启。许多电脑没有用于此的扬声器。\n\n如果之后 Windows 没有出现，请按住电源键直到电脑关闭，再重新开机：电脑会像平时一样启动。
 
-en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
-zh-CN: 要每次都以大窗口启动吗？\n\n{0}\n\n它的启动项会移到电脑启动列表的最前面，Windows 的启动项紧随其后。每次启动会等待按键 10 秒，然后自动开启大窗口。按 N 则像平时一样启动 Windows。如果没有这个 U 盘或分区，电脑会直接启动 Windows。\n\n如果某次启动出了问题，请关机再开机：距上次启动不到 10 分钟的启动会像平时一样进入 Windows。\n\n此设置会一直保留，直到您在这里点击“移除”。
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+zh-CN: 要每次都以大窗口启动吗？\n\n{0}\n\n它的启动项会移到电脑启动列表的最前面，Windows 的启动项紧随其后。之后每次启动都会以大窗口直接进入 Windows，不显示菜单。一声长响表示已开启，两声短响表示未开启。许多电脑没有用于此的扬声器：Scorpion's Rebar Games 也会显示结果。如果电脑上有两个系统，菜单仍会出现。如果没有这个 U 盘或分区，电脑会直接启动 Windows。\n\n启动时按住 N 可像平时一样启动 Windows，按住空格键可打开菜单。\n\n如果某次启动出了问题，请关机再开机：菜单会出现，请在那里按 N。如果再关机开机一次，电脑会自动像平时一样启动 Windows。\n\n此设置会一直保留，直到您在这里点击“移除”。
 
 en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
 zh-CN: 要重新放到第一位吗？\n\n{0}\n\n现在电脑启动列表的第一位是别的项目：可能是 Windows 更新或 BIOS 造成的。其他启动项不会改变。
@@ -1020,6 +1020,12 @@ zh-CN: 自您打开此窗口以来，这台电脑发生了变化。没有执行�
 en: The try is set: restart the PC, then open this setup again. It says whether it worked.
 zh-CN: 试用已设置好：请重启电脑，然后再次打开本安装程序，它会告诉您是否成功。
 
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+zh-CN: 当前的 Windows 不是由试用启动的，或者没有大窗口。要再试一次吗？无需启动菜单。
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+zh-CN: 要再试一次吗？\n\n{0}\n\n是：下一次启动会自动进入它，仅此一次，无需启动菜单。10 秒后开启大窗口。如果之后 Windows 没有出现，请按住电源键直到电脑关闭，再重新开机：电脑会像平时一样启动。\n\n否：从电脑的启动列表中移除它的启动项。如果上次试用时 Windows 没有出现，请选这个。
+
 en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
 zh-CN: 当前的 Windows 不是由试用启动的，或者没有大窗口。请先移除，然后可以再试一次。
 
@@ -1029,8 +1035,8 @@ zh-CN: 电脑的启动列表中有一项对应的 U 盘或分区现在不在。
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 zh-CN: 电脑会自动以大窗口启动，但 Windows 的快速启动又打开了：请将其关闭，或移除此项。
 
-en: The PC starts with the big window by itself. N at the start is for Windows as always.
-zh-CN: 电脑会自动以大窗口启动。启动时按 N 则像平时一样启动 Windows。
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+zh-CN: 电脑会自动以大窗口启动。启动时按住 N 可像平时一样启动 Windows。
 
 en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
 zh-CN: 它在电脑启动列表的第一位，但当前的 Windows 是以其他方式启动的，或者没有插 U 盘。
@@ -1080,5 +1086,17 @@ zh-CN: 移除
 en: How?
 zh-CN: 怎么做？
 
+en: {0}: has the files of this setup now.
+zh-CN: {0}: 现在已换成本安装程序的文件。
+
+en: The last start through Scorpion's Rebar: {0}.
+zh-CN: 上一次通过 Scorpion's Rebar 的启动：{0}。
+
 en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
 zh-CN: 已经这样做了？Windows 的快速启动已打开：请点击“重启”，不要点“关机”。
+
+en: The PC can sleep: the card is set up again when it wakes.
+zh-CN: 电脑可以睡眠：唤醒时会重新设置显卡。
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+zh-CN: 现在请勿让电脑进入睡眠：之后屏幕可能一直黑屏。

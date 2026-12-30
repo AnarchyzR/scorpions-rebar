@@ -7,6 +7,20 @@ use core::ptr::null_mut;
 
 /// In the report, before the time at which a start with the big window began.
 pub const STARTED: &str = "big window, by the PC's clock: ";
+/// Behind that time, if this start came soon after another one and nobody pressed a key.
+pub const AGAIN: &str = ", soon after the one before";
+/// The time of this start before what came of it, where the BIOS tells one.
+pub struct When(pub Option<Clock>);
+
+impl core::fmt::Display for When {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        self.0.map_or(Ok(()), |c| write!(f, "{c}, "))
+    }
+}
+
+/// What Scorpion's Rebar Setup writes below the report when Windows runs with the big window: that start
+/// did not hang, so the next one may come as soon as it likes.
+pub const WELL: &str = "Windows came up with the big window";
 /// Minutes between two starts that make the second one careful. The screen says to wait 5 minutes
 /// for Windows before switching the PC off.
 const SOON: u32 = 10;
@@ -43,14 +57,20 @@ impl Clock {
         (1998..=9999).contains(&self.year) && (1..=12).contains(&self.month) && (1..=31).contains(&self.day) && self.hour < 24 && self.minute < 60
     }
 
-    /// The time behind [`STARTED`] in a report.
-    pub fn in_report(text: &[u8]) -> Option<Clock> {
-        let at = text.windows(STARTED.len()).position(|w| w == STARTED.as_bytes())? + STARTED.len();
+    /// The time behind [`STARTED`] in a report, and whether [`AGAIN`] follows it. None where the setup
+    /// has written [`WELL`].
+    pub fn in_report(text: &[u8]) -> Option<(Clock, bool)> {
+        let find = |what: &str| text.windows(what.len()).position(|w| w == what.as_bytes());
+        let at = find(STARTED)? + STARTED.len();
+        if find(WELL).is_some() {
+            return None;
+        }
         let t = text.get(at..at + 16)?;
+        let again = text[at + 16..].starts_with(AGAIN.as_bytes());
         let n = |from: usize, to: usize| t[from..to].iter().try_fold(0u16, |n, c| c.is_ascii_digit().then(|| n * 10 + u16::from(c - b'0')));
         let two = |from| n(from, from + 2).map(|n| n as u8);
         let marks = (t[4], t[7], t[10], t[13]) == (b'-', b'-', b' ', b':');
-        Some(Clock { year: n(0, 4)?, month: two(5)?, day: two(8)?, hour: two(11)?, minute: two(14)? }).filter(|c| marks && c.fits())
+        Some(Clock { year: n(0, 4)?, month: two(5)?, day: two(8)?, hour: two(11)?, minute: two(14)? }).filter(|c| marks && c.fits()).map(|c| (c, again))
     }
 
     /// Whole minutes, from some day long ago on.

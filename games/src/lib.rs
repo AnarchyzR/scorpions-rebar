@@ -11,6 +11,7 @@ pub mod driver;
 pub mod find;
 pub mod fps;
 pub mod guide;
+pub mod last;
 pub mod radeon;
 pub mod report;
 pub mod store;
@@ -21,6 +22,9 @@ pub mod sys;
 pub mod amd;
 #[path = "../../setup/src/setting.rs"]
 pub mod setting;
+/// What Windows says of the card's slot, for sleep.
+#[path = "../../setup/src/sleep.rs"]
+pub mod sleep;
 /// The languages, as in the setup.
 #[path = "../../setup/src/lang.rs"]
 pub mod lang;

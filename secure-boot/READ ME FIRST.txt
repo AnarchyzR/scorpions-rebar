@@ -56,12 +56,21 @@ there is nothing to switch, and it measures as well.
 
 START WITH IT EVERY TIME: has it worked a few times? Then open Scorpion's
 Rebar Setup while Windows runs with the big window, and click "Try it".
-After one try, the PC can start like that by itself. "Take it out" there
-ends it again.
+After one try, click "Every time": the PC then goes straight to Windows with
+the big window, and you see no menu. Hold N while it starts for Windows as
+always, or the space bar for the menu. "Take it out" in the setup ends it.
+One long beep: the big window is open. Two short ones: it is not. Many PCs
+have no speaker for that: Scorpions-Rebar-Games.exe says it too, and why.
 
 RESTART, DON'T SHUT DOWN, before you start from this stick, or hold Shift
 while you click Shut down. Without Shift, Windows keeps a part of itself for
 the next start, and may then have the small window it had before.
+
+SLEEP: the card forgets the big window then, and the screen can stay black
+until you switch the PC off. With an RTX 20 or GTX 16,
+Scorpions-Rebar-Games.exe says whether your PC can sleep with it. If it does
+not say so, set sleep to "Never" in Windows' power settings. Never let a
+laptop sleep with it.
 
 The window stays open until you restart. Restart without the stick and the
 PC is as before. NVIDIA's settings stay as you set them: "Undo everything"

@@ -1241,3 +1241,43 @@ fn the_texts_fit_the_window() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+#[test]
+fn the_slot_is_noted_as_the_start_program_reads_it() {
+    use crate::sleep::{Card, NOTE, lines, write};
+    let card = |id: &str, bus, pci: &str, acpi: &str| Card { id: id.into(), bus, address: 0, paths: vec![pci.into(), acpi.into()] };
+    let id = r"PCI\VEN_10DE&DEV_1E89&SUBSYS_00000000&REV_A1\4&1&0&0019";
+    let mine = card(id, 6, "PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#PCI(0000)");
+    // The same words as in the start program's tests.
+    assert_eq!(lines(std::slice::from_ref(&mine)), [r"\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89"]);
+    // Windows has the table of the last start already.
+    let again = card(id, 6, "PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#ACPI(SRBR)");
+    assert!(crate::sleep::ours(&again) && !crate::sleep::ours(&mine));
+    assert_eq!(lines(&[again]), lines(std::slice::from_ref(&mine)));
+    let deep = card(id, 0x2b, "PCIROOT(0)#PCI(0102)#PCI(0200)#PCI(1000)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GP17)#ACPI(UP00)#ACPI(DP10)#PCI(0000)");
+    assert_eq!(lines(&[deep]), [r"\_SB_.PCI0.GP17.UP00.DP10 10.0 2b:00.0 10de:1e89"]);
+    // Something is there for the card, or ACPI does not go as far as its slot, or it is no slot.
+    for (pci, acpi) in [
+        ("PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#ACPI(PEGP)"),
+        ("PCIROOT(0)#PCI(0101)#PCI(0000)#PCI(0000)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP0)#PCI(0000)#PCI(0000)#PCI(0000)"),
+        ("PCIROOT(0)#PCI(0200)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GFX0)"),
+        ("PCIROOT(0)#PCI(0200)", "ACPI(_SB_)#ACPI(PCI0)#PCI(0200)"),
+        ("PCIROOT(0)#PCI(0301)#PCI(0001)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#PCI(0001)"),
+        ("PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(gpp8)#PCI(0000)"),
+        ("", ""),
+    ] {
+        assert!(lines(&[card(id, 1, pci, acpi)]).is_empty(), "{acpi}");
+    }
+    let dir = std::env::temp_dir().join(format!("rebar-setup-sleep-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let root = format!("{}\\", dir.display());
+    write(&root, &[]).unwrap();
+    write(&root, &lines(&[mine])).unwrap();
+    let text = std::fs::read_to_string(dir.join(NOTE)).unwrap();
+    assert!(text.starts_with("\\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89\r\n") && text.matches('\\').count() == 1);
+    write(&root, &[]).unwrap();
+    assert!(!dir.join(NOTE).exists());
+    std::fs::remove_dir_all(dir).unwrap();
+    // This PC: whatever it says, it can be asked.
+    println!("NOTE {:?}", crate::sleep::here());
+}

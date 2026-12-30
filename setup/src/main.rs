@@ -207,7 +207,7 @@ fn main() {
         if std::env::args().any(|a| a == "--last-page") {
             let pc = Pc { uefi: Some(false), secure_boot: false, old_disk: true, encrypted: true, maker: "Gigabyte".into(), laptop: !cards().1.is_empty() };
             let (amd, awake) = cards();
-            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd, awake, boot: None, older: None }));
+            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd, awake, boot: made_up_boot().flatten(), older: None }));
             finished(Ok(Made { letter: 'E', package: Package::Secure, stick: true }));
         }
 
@@ -767,7 +767,7 @@ fn made_up_boot() -> Option<Option<Boot>> {
         _ => (Now::Out, None),
     };
     let place = Place { letter: 'E', title: "E: \"REBAR\" USB stick, 28.6 GB, on a made-up stick".into(), entry: Vec::new() };
-    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true }))
+    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true, open: false }))
 }
 
 fn boot_now() -> Option<Boot> {
@@ -802,16 +802,22 @@ fn change_boot() {
         ask(boot::how_fast(), 0x40);
         return;
     }
-    if act == Act::Not || ask(&boot::question(&b), 4 | 0x100 | 0x20) != 6 {
+    if act == Act::Not {
         return;
     }
+    // After a try, "No" takes it out, and "Cancel" is what does nothing.
+    let act = match (act, ask(&boot::question(&b), if act == Act::Again { 3 | 0x200 | 0x20 } else { 4 | 0x100 | 0x20 })) {
+        (_, 6) => act,
+        (Act::Again, 7) => Act::TakeOut,
+        _ => return,
+    };
     let disks = disks::disks();
     let targets = targets(&disks, &RULES);
     let pc = Pc::read(&disks);
     let result = if boot_as_it_is(&disks, &targets, &pc).as_ref() != Some(&b) {
         Err(t!("Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.").to_string())
     } else {
-        change_boot_now(&b)
+        change_boot_now(&b, act)
     };
     let now = boot_as_it_is(&disks, &targets, &pc);
     app(|a| {
@@ -826,13 +832,13 @@ fn change_boot() {
     };
 }
 
-fn change_boot_now(b: &Boot) -> Result<(), String> {
+fn change_boot_now(b: &Boot, act: Act) -> Result<(), String> {
     #[cfg(debug_assertions)]
     if made_up_boot().is_some() {
         return Ok(());
     }
     let board = boot::Board::open().ok_or(t!("Start this setup as administrator: without it, Windows does not let it change this setting."))?;
-    boot::work(&board, LOCAL_MACHINE, b)
+    boot::work(&board, LOCAL_MACHINE, b, act, &|letter| boot::well(&format!("{letter}:\\")))
 }
 
 fn picked() -> Option<Target> {
@@ -892,15 +898,25 @@ fn finished(result: Result<Made, String>) {
     show(BAR, false);
     enable(CLOSE, true);
     enable(LANGUAGE, true);
+    let first_page = || {
+        for id in [LIST, AGAIN, PLAIN, SECURE, UPDATE] {
+            enable(id, true);
+        }
+        show_setting(setting_now().is_some());
+        show_boot(boot_now().is_some());
+    };
     match result {
         Err(e) => {
-            for id in [LIST, AGAIN, PLAIN, SECURE, UPDATE] {
-                enable(id, true);
-            }
-            show_setting(setting_now().is_some());
-            show_boot(boot_now().is_some());
+            first_page();
             say(STATUS, t!("It did not work."));
             ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
+            look();
+        }
+        Ok(made) if boot_now().is_some_and(|b| b.goes_on(made.letter)) => {
+            first_page();
+            let text = t!("{0}: has the files of this setup now.", made.letter);
+            say(STATUS, &text);
+            ask(&text, 0x40);
             look();
         }
         Ok(made) => {

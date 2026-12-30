@@ -43,6 +43,10 @@ pub const GREEN: usize = 0x0a;
 /// The text's width where the screen's size is not known.
 pub const TEXT: usize = 100;
 
+/// Before what came of it, as the last such line of the report: Scorpion's Rebar Games reads it.
+pub const RESULT: &str = "RESULT: ";
+pub const NONE: &str = "no big window: ";
+
 /// The firmware's console. Lines start at [`Screen::margin`] and are broken between words before
 /// [`Screen::width`] columns past it.
 pub struct Screen {
@@ -54,17 +58,20 @@ pub struct Screen {
     /// The word being written, shown once it is whole, on this line or the next.
     word: [u16; 64],
     n: usize,
+    /// Nothing is shown: the firmware's own picture stays. [`Screen::start`] ends it.
+    pub quiet: bool,
 }
 
 impl Screen {
     pub fn new(out: *mut TextOutput) -> Screen {
-        Screen { out, col: 0, margin: 0, width: TEXT, word: [0; 64], n: 0 }
+        Screen { out, col: 0, margin: 0, width: TEXT, word: [0; 64], n: 0, quiet: false }
     }
 
     /// An empty screen in plain colours, without the blinking cursor. Its columns and rows, if the
     /// firmware says, and if it can put text anywhere on it.
     pub fn start(&mut self) -> Option<(usize, usize)> {
         let o = self.out;
+        self.quiet = false;
         // SAFETY: the firmware's console.
         unsafe {
             ((*o).set_attribute)(o, PLAIN);
@@ -115,6 +122,9 @@ impl Screen {
 
     /// What is written next comes in `colour`.
     pub fn paint(&mut self, colour: usize) {
+        if self.quiet {
+            return;
+        }
         self.flush();
         // SAFETY: the firmware's console.
         unsafe { ((*self.out).set_attribute)(self.out, colour) };
@@ -163,6 +173,9 @@ impl Screen {
 
 impl Write for Screen {
     fn write_str(&mut self, s: &str) -> fmt::Result {
+        if self.quiet {
+            return Ok(());
+        }
         for c in s.chars() {
             match c {
                 '\n' => {

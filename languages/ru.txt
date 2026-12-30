@@ -987,11 +987,11 @@ ru: Записи для пробы больше нет в списке загр�
 en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
 ru: ПК больше не запускается с ней сам. Осталась только её запись, и она ничего не делает:
 
-en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
-ru: Попробовать один раз?\n\n{0}\n\nУ Windows и Linux есть запись в списке загрузки ПК, и Scorpion's Rebar тоже получит свою, в самом конце. Другие записи не меняются. К ней пойдёт только следующий запуск: через 10 секунд большое окно включится само.\n\nЕсли Windows после этого не появится, удерживайте кнопку питания, пока ПК не выключится, и включите его снова: он запустится как обычно.
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+ru: Попробовать один раз?\n\n{0}\n\nУ Windows и Linux есть запись в списке загрузки ПК, и Scorpion's Rebar тоже получит свою, в самом конце. Другие записи не меняются. К ней пойдёт только следующий запуск: через 10 секунд большое окно включится само. Один длинный сигнал — окно открыто, два коротких — нет. Во многих ПК для этого нет динамика.\n\nЕсли Windows после этого не появится, удерживайте кнопку питания, пока ПК не выключится, и включите его снова: он запустится как обычно.
 
-en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
-ru: Всегда запускать с большим окном?\n\n{0}\n\nЕго запись станет первой в списке загрузки ПК, а запись Windows останется за ней. Каждый запуск 10 секунд ждёт нажатия клавиши, затем большое окно включается само. N запускает Windows как обычно. Без флешки или раздела ПК сразу запускает Windows.\n\nЕсли запуск не удался, выключите ПК и включите снова: запуск менее чем через 10 минут после предыдущего идёт в Windows как обычно.\n\nТак останется, пока вы не нажмёте здесь «Убрать».
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+ru: Всегда запускать с большим окном?\n\n{0}\n\nЕго запись станет первой в списке загрузки ПК, а запись Windows останется за ней. После этого каждый запуск идёт сразу в Windows с большим окном, без меню. Один длинный сигнал — окно открыто, два коротких — нет. Во многих ПК для этого нет динамика: Scorpion's Rebar Games тоже это показывает. Если на ПК две системы, меню по-прежнему появляется. Без флешки или раздела ПК сразу запускает Windows.\n\nУдерживайте N при запуске ПК, чтобы запустить Windows как обычно, или пробел, чтобы открыть меню.\n\nЕсли запуск не удался, выключите ПК и включите снова: появится меню, нажмите там N. Если выключить и включить ещё раз, он сам запустит Windows как обычно.\n\nТак останется, пока вы не нажмёте здесь «Убрать».
 
 en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
 ru: Снова поставить первым?\n\n{0}\n\nСейчас первым в списке загрузки ПК стоит что-то другое: так бывает после обновления Windows или из-за BIOS. Другие записи не меняются.
@@ -1020,6 +1020,12 @@ ru: С тех пор как вы открыли это окно, на этом �
 en: The try is set: restart the PC, then open this setup again. It says whether it worked.
 ru: Проба подготовлена: перезагрузите ПК и снова откройте эту программу. Она скажет, сработало ли.
 
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+ru: Эта Windows запущена не пробой или без большого окна. Попробовать ещё раз, без меню загрузки?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+ru: Попробовать ещё раз?\n\n{0}\n\nДа: следующий запуск сам пойдёт к нему, один раз, без меню загрузки. Через 10 секунд включится большое окно. Если Windows после этого не появится, удерживайте кнопку питания, пока ПК не выключится, и включите его снова: он запустится как обычно.\n\nНет: его запись убирается из списка загрузки ПК. Выберите это, если при прошлой пробе Windows не появилась.
+
 en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
 ru: Эта Windows запущена не пробой или без большого окна. Уберите запись, и можно попробовать снова.
 
@@ -1029,8 +1035,8 @@ ru: В списке загрузки ПК есть запись для флеш�
 en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
 ru: ПК сам запускается с большим окном, но быстрый запуск Windows снова включён: отключите его или уберите запись.
 
-en: The PC starts with the big window by itself. N at the start is for Windows as always.
-ru: ПК сам запускается с большим окном. N при запуске — Windows как обычно.
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+ru: ПК сам запускается с большим окном. Удерживайте N при запуске, чтобы запустить Windows как обычно.
 
 en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
 ru: Она первая в списке загрузки ПК, но эта Windows запущена иначе или без флешки.
@@ -1080,5 +1086,17 @@ ru: Убрать
 en: How?
 ru: Как?
 
+en: {0}: has the files of this setup now.
+ru: {0}: теперь содержит файлы этой программы установки.
+
+en: The last start through Scorpion's Rebar: {0}.
+ru: Последний запуск через Scorpion's Rebar: {0}.
+
 en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
 ru: Уже сделали? Быстрый запуск Windows включён: тогда выбирайте «Перезагрузка», а не «Завершение работы».
+
+en: The PC can sleep: the card is set up again when it wakes.
+ru: ПК может переходить в сон: после пробуждения видеокарта настраивается заново.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+ru: Не переводите сейчас ПК в сон: после него экран может остаться чёрным.
