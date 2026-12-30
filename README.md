@@ -624,7 +624,9 @@ and nothing in the BIOS or on the card.
   card, and the program could not tell if the card is really there. Up to 1.9.3-test.9 it said *free, but cached* and
   stopped, as on a Gigabyte B250M-D3H ([issue #21](../../issues/21)). From 1.9.3-test.10 on, it keeps the cache out of
   the window's place until Windows takes over: it changes two bits for each piece of that place in the BIOS's page
-  tables, in memory alone. Nobody has tried this on a real PC yet.
+  tables, in memory alone. **On the first real one, that B250M-D3H, this is not enough yet:** the window opened and the
+  card answered, but then Windows stayed black, and only the reset button helped. After that all was as before. If your
+  report says *cached, but*, please wait for the next test version.
 - **Which boards.** Desktop PCs only. We looked at the tables of 74 real boards, and it fits 65 of them. It does not
   fit most boards for Intel's X processors (X99, X299) and AMD's Threadripper. On an AMD board the processor also has
   to pass these addresses on to the card without the setting, and we do not know yet if any does. Where something does
