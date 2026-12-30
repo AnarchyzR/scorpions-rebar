@@ -1,7 +1,7 @@
 //! What this program remembers, in one text file: how the games were set before, the games added by
 //! hand, and what was measured.
 
-use crate::switch::{LEVELS, Level};
+use crate::switch::{LEVELS, Level, SIZE};
 use std::fmt::Write as _;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -146,7 +146,10 @@ impl Store {
                             "o" => Before::Own(hex(&v[1..])?),
                             _ => return None,
                         };
-                        Some((u32::from_str_radix(id, 16).ok()?, v))
+                        let id = u32::from_str_radix(id, 16).ok()?;
+                        // Up to 1.9.3-test.6, a size was misread with drivers before 610: this is how many bytes
+                        // the number has. Those versions could not change it there either, so it is noted anew.
+                        (id != SIZE || v.value() != Some(8)).then_some((id, v))
                     });
                     s.changes.push(Change { profile: profile.into(), made: made == "1", before: before.collect() });
                 }

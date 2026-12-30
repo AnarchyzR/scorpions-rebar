@@ -2,6 +2,7 @@
 
 use crate::amd::{self, State as Setting};
 use crate::card::{Card, pick};
+use crate::driver::Nvidia;
 use crate::find::{attribute, choose, gaming_root, is_helper, tidy, values};
 use crate::fps::rate;
 use crate::guide::Guide;
@@ -258,6 +259,36 @@ fn notes_from_before_the_size_still_lead_back() {
 }
 
 #[test]
+fn a_misread_size_in_older_notes_is_not_written_back() {
+    // Somebody set all of the window with another program; 1.9.2 with driver 596.49 read an 8, its number of bytes.
+    let mut d = Made::new(59649);
+    for p in [&mut d.now, &mut d.disk] {
+        p.list.get_mut("RUST").unwrap().1.extend([(ENABLE, (1, None)), (SIZE, (8 << 30, None))]);
+    }
+    let first = d.disk.clone();
+    let notes = |size: &str| Store::parse(&format!("Scorpion's Rebar Games 1\nchange\tRUST\t0\tf00ba=o1\tc09d09=-\tf00ff={size}\tf00bb=-\n"));
+    for size in ["o8", "n8"] {
+        assert!(notes(size).changes[0].before.iter().all(|b| b.0 != SIZE));
+        for to in [Level::More, Level::Off, Level::On] {
+            // Back by the switch, and back by the undo.
+            let (mut d, mut s) = (Made { version: 59649, now: first.clone(), disk: first.clone(), fail: None }, notes(size));
+            switch_it(&mut d, &mut s, GAMES[2], to).unwrap();
+            assert_ne!(d.disk, first);
+            let mut other = (Made { version: 59649, now: d.disk.clone(), disk: d.disk.clone(), fail: None }, s.clone());
+            switch_it(&mut d, &mut s, GAMES[2], Level::Full).unwrap();
+            assert_eq!((&d.disk, s.changes.len()), (&first, 0), "{to:?}");
+            undo(&mut other.0, &mut other.1, &mut |_| Ok(())).unwrap();
+            assert_eq!(other.0.disk, first, "{to:?}");
+        }
+        // Straight back, before anything was changed anew.
+        undo(&mut d, &mut notes(size), &mut |_| Ok(())).unwrap();
+        assert_eq!(d.disk, first);
+    }
+    // Any other size stays as noted.
+    assert_eq!(notes("o200000000").changes[0].before[2], (SIZE, Before::Own(8 << 30)));
+}
+
+#[test]
 fn all_at_once_takes_only_the_games_it_may() {
     let mut d = Made::new(61047);
     let (first, mut s) = (d.disk.clone(), Store::default());
@@ -279,6 +310,92 @@ fn all_at_once_takes_only_the_games_it_may() {
     let (done, r) = set_all(&mut d, &mut s, &mut |_| Ok(()), &all);
     assert_eq!((done, r), (vec![GAMES[2].to_string()], Err("New Game.exe: create failed".into())));
     assert_eq!(s.changes.len(), 1);
+}
+
+/// A made-up `nvapi64.dll` with one setting in one profile. Up to 596.49 it knows no numbers of eight bytes, and
+/// refuses them as the real one did in issue 12; the newer one refuses the older kind.
+mod dll {
+    use std::cell::{Cell, RefCell};
+    use std::ffi::c_void;
+
+    thread_local! {
+        pub static VERSION: Cell<u32> = const { Cell::new(0) };
+        pub static STORED: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
+    }
+    pub const KIND: usize = 1026;
+    pub const PRESET: usize = 1030;
+    pub const NOW: usize = 2055;
+    const ALL: usize = 3080;
+
+    unsafe extern "C" fn version(v: *mut u32, _: *mut u8) -> i32 {
+        unsafe { *v = VERSION.get() };
+        0
+    }
+    unsafe extern "C" fn meaning(e: i32, text: *mut u8) -> i32 {
+        let t: &[u8] = if e == -104 { b"NVAPI_NOT_SUPPORTED\0" } else { b"NVAPI_ERROR\0" };
+        unsafe { text.copy_from(t.as_ptr(), t.len()) };
+        0
+    }
+    unsafe extern "C" fn profile(_: *mut c_void, _: *mut u32, p: *mut *mut c_void) -> i32 {
+        unsafe { *p = std::ptr::dangling_mut() };
+        0
+    }
+    unsafe extern "C" fn set(_: *mut c_void, _: *mut c_void, b: *mut u32, _: u32, _: u32) -> i32 {
+        let b = unsafe { std::slice::from_raw_parts(b, ALL) };
+        assert_eq!(b[0], ALL as u32 * 4 | 1 << 16);
+        let unknown = if VERSION.get() < 61000 { 4 } else { 1 };
+        if b[KIND] == unknown || VERSION.get() == 1 {
+            return -104;
+        }
+        STORED.set(b.to_vec());
+        0
+    }
+    unsafe extern "C" fn get(_: *mut c_void, _: *mut c_void, id: u32, b: *mut u32, _: *mut u32) -> i32 {
+        STORED.with_borrow(|s| {
+            if s.get(1025) != Some(&id) {
+                return -160;
+            }
+            unsafe { b.copy_from(s.as_ptr(), ALL) };
+            0
+        })
+    }
+    pub unsafe extern "C" fn query(id: u32) -> *const c_void {
+        match id {
+            0x2926_aaad => version as *const c_void,
+            0x6c2d_048c => meaning as *const c_void,
+            0x7e4a_9a0b => profile as *const c_void,
+            0x8a2c_f5f5 => set as *const c_void,
+            0xea99_498d => get as *const c_void,
+            _ => std::ptr::null(),
+        }
+    }
+}
+
+#[test]
+fn the_size_is_written_as_the_driver_knows_it() {
+    let mut d = Nvidia::made(dll::query);
+    let stored = |n: usize| dll::STORED.with_borrow(|s| [&s[dll::KIND..=dll::KIND], &s[dll::NOW..dll::NOW + n]].concat());
+    for (version, full, more) in [(59649, vec![1, 8, 0, 2], vec![1, 8, 0x6000_0000, 0]), (61047, vec![4, 0, 2, 0], vec![4, 0x6000_0000, 0, 0]), (62147, vec![4, 0, 2, 0], vec![4, 0x6000_0000, 0, 0])] {
+        dll::VERSION.set(version);
+        for (size, words) in [(8 << 30, full), (MORE, more)] {
+            d.write("A game", SIZE, size).unwrap();
+            assert_eq!(stored(3), words, "{version}");
+            assert_eq!(d.read("A game", SIZE).unwrap().now, size, "{version}");
+            // NVIDIA's own value beside it is laid out the same way.
+            dll::STORED.with_borrow_mut(|s| {
+                s.copy_within(dll::NOW..dll::NOW + 3, dll::PRESET);
+                s[dll::PRESET - 1] = 1;
+            });
+            assert_eq!(d.read("A game", SIZE).unwrap().preset, Some(size), "{version}");
+        }
+        // All others are of four bytes, on every driver.
+        d.write("A game", ENABLE, 1).unwrap();
+        assert_eq!((stored(3), d.read("A game", ENABLE).unwrap().now), (vec![0, 1, 0, 0], 1));
+    }
+    // One that takes neither says so, and which setting it was.
+    dll::VERSION.set(1);
+    let e = d.write("A game", SIZE, 8 << 30).unwrap_err();
+    assert!(e.contains("NVAPI_NOT_SUPPORTED (-104)") && e.contains("0x000f00ff, driver 0.01"), "{e}");
 }
 
 #[test]

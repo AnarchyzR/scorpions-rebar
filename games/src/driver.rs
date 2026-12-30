@@ -9,16 +9,20 @@ use crate::win::{HANDLE, narrow, wide};
 use std::ffi::c_void;
 use std::ptr::null_mut;
 
-type Query = unsafe extern "C" fn(u32) -> *const c_void;
+pub type Query = unsafe extern "C" fn(u32) -> *const c_void;
 
 // Places in NVIDIA's structures, in steps of four bytes. A text takes 1024 of them.
 const TEXT: usize = 1024;
 /// version, name, id, type, place, current is NVIDIA's, NVIDIA has one, NVIDIA's value, the value.
 const SETTING: usize = 3080;
 const S_ID: usize = 1 + TEXT;
-/// 0: four bytes; 4: eight of them.
+/// 0: four bytes; 1: a row of bytes, with how many there are in front of them; 4: eight bytes.
 const S_TYPE: usize = S_ID + 1;
+const ROW: u32 = 1;
 const LONG: u32 = 4;
+/// From here on, `SIZE` is one of eight bytes. Before, it is a row of them, and the driver says "not supported"
+/// to the other kind: seen with 596.49 (issue 12). Profile Inspector had the same mistake (its issue 464).
+const LONG_FROM: u32 = 61000;
 const S_PLACE: usize = S_ID + 2;
 const S_NVIDIA: usize = S_ID + 3;
 const S_HAS_PRESET: usize = S_ID + 4;
@@ -49,6 +53,16 @@ fn put(b: &mut [u32], at: usize, text: &str) {
 fn get(b: &[u32], at: usize) -> String {
     let w: Vec<u16> = b[at..at + TEXT].iter().flat_map(|w| [*w as u16, (*w >> 16) as u16]).collect();
     narrow(&w)
+}
+
+/// The number at one of the two places for a value.
+fn number(b: &[u32], at: usize) -> u64 {
+    let long = |at: usize| b[at] as u64 | (b[at + 1] as u64) << 32;
+    match b[S_TYPE] {
+        LONG => long(at),
+        ROW => long(at + 1),
+        _ => b[at] as u64,
+    }
 }
 
 pub struct Nvidia {
@@ -95,6 +109,12 @@ impl Nvidia {
         move |e| format!("{e}\n\nSetting {id:#010x}, driver {}.{:02}.", v / 100, v % 100)
     }
 
+    /// One whose functions the tests give.
+    #[cfg(test)]
+    pub fn made(query: Query) -> Nvidia {
+        Nvidia { query, session: null_mut() }
+    }
+
     /// Reads all settings afresh: another program may have changed some.
     pub fn open() -> Result<Nvidia, String> {
         let none = || t!("NVIDIA's driver was not found.").to_string();
@@ -138,6 +158,15 @@ impl Nvidia {
         let mut p: HANDLE = null_mut();
         call!(self, 0x7e4a_9a0b, self.session => HANDLE, text.as_mut_ptr() => *mut u32, &mut p => *mut HANDLE).ok()?;
         Some(p)
+    }
+
+    /// Writes one setting; `kind`: how `value` is laid out.
+    fn put(&self, p: HANDLE, id: u32, kind: u32, value: &[u32]) -> Result<(), String> {
+        let mut b = block(SETTING, 1);
+        b[S_ID] = id;
+        b[S_TYPE] = kind;
+        b[S_NOW..S_NOW + value.len()].copy_from_slice(value);
+        call!(self, self.either(SET), self.session => HANDLE, p => HANDLE, b.as_mut_ptr() => *mut u32, 0 => u32, 0 => u32).map_err(self.about_setting(id))
     }
 
     fn must(&self, name: &str) -> Result<HANDLE, String> {
@@ -216,12 +245,11 @@ impl Driver for Nvidia {
         let mut b = block(SETTING, 1);
         let mut more = 0;
         call!(self, self.either(GET), self.session => HANDLE, p => HANDLE, id => u32, b.as_mut_ptr() => *mut u32, &mut more => *mut u32).ok()?;
-        let value = |at: usize| b[at] as u64 | if b[S_TYPE] == LONG { (b[at + 1] as u64) << 32 } else { 0 };
         Some(Value {
-            now: value(S_NOW),
+            now: number(&b, S_NOW),
             own: b[S_PLACE] == 0,
             nvidia: b[S_NVIDIA] != 0,
-            preset: (b[S_HAS_PRESET] != 0).then(|| value(S_PRESET)),
+            preset: (b[S_HAS_PRESET] != 0).then(|| number(&b, S_PRESET)),
         })
     }
 
@@ -231,14 +259,14 @@ impl Driver for Nvidia {
 
     fn write(&mut self, profile: &str, id: u32, value: u64) -> Result<(), String> {
         let p = self.must(profile)?;
-        let mut b = block(SETTING, 1);
-        b[S_ID] = id;
-        b[S_NOW] = value as u32;
-        if id == SIZE {
-            b[S_TYPE] = LONG;
-            b[S_NOW + 1] = (value >> 32) as u32;
+        if id != SIZE {
+            return self.put(p, id, 0, &[value as u32]);
         }
-        call!(self, self.either(SET), self.session => HANDLE, p => HANDLE, b.as_mut_ptr() => *mut u32, 0 => u32, 0 => u32).map_err(self.about_setting(id))
+        let (low, high) = (value as u32, (value >> 32) as u32);
+        match self.put(p, id, LONG, &[low, high]) {
+            Err(_) if self.version() < LONG_FROM => self.put(p, id, ROW, &[8, low, high]),
+            r => r,
+        }
     }
 
     fn clear(&mut self, profile: &str, id: u32) -> Result<(), String> {

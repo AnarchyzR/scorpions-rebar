@@ -56,7 +56,7 @@ native speaker has checked the others yet**, so we cannot be sure that everythin
 speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
-French, Japanese and Hungarian are only in the test version 1.9.3-test.6 so far; 1.9.2 doesn't have them yet.
+French, Japanese and Hungarian are only in the test version 1.9.3-test.7 so far; 1.9.2 doesn't have them yet.
 They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
 the reports stay in English.
 
@@ -69,7 +69,7 @@ the reports stay in English.
   setting. It works on two real cards so far, an RX 6750 GRE ([issue #4](../../issues/4)) and an RX 560
   ([issue #10](../../issues/10)). **The others are not tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6) only.
+- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
 - **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
   It worked on a first real PC ([issue #14](../../issues/14)): please read
@@ -156,7 +156,7 @@ confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -415,7 +415,7 @@ and why. The whole report is `scorpions-rebar.txt` on the stick or partition.
 
 Not every BIOS can start from a partition: then use a stick and leave it in. On a laptop, read [Laptops](#laptops)
 first: from 1.9.1 on, the program waits for your key there. *Try it* and *Every time* are on laptops too in a
-[test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6) only.
+[test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only.
 
 <details>
 <summary><b>What the setup changes, and what keeps it from going wrong</b></summary>
@@ -555,7 +555,7 @@ and nothing in the BIOS or on the card.
 
 ## GTX 10 and Titan V
 
-> **This is a first try, in a test version only:** [1.9.3-test.6](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6). Nobody has tried it in Windows yet, as far
+> **This is a first try, in a test version only:** [1.9.3-test.7](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7). Nobody has tried it in Windows yet, as far
 > as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -583,7 +583,7 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is a first try, in a test version only:** [1.9.3-test.6](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6). It worked on a first real PC, an
+> **This is a first try, in a test version only:** [1.9.3-test.7](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7). It worked on a first real PC, an
 > ASUS Z97-P with an RTX 2070 Super and Windows 11, as its owner says ([issue #14](../../issues/14)). There the setting is
 > on, but the BIOS puts nothing above 4 GB all the same. On a board that really has no such setting nobody has tried it
 > yet, as far as we know. If Windows crashes or restarts by itself, hold the power
@@ -697,7 +697,7 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 <details>
 <summary><b>Start with it every time, on a laptop too</b></summary>
 
-> **This is a first try, in a test version only:** [1.9.3-test.6](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6). Nobody has tried it on a real laptop yet.
+> **This is a first try, in a test version only:** [1.9.3-test.7](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7). Nobody has tried it on a real laptop yet.
 
 It works [as on a desktop PC](#start-with-it-every-time): no menu, straight to Windows with the big window, and **N**
 held for Windows as always. But then nobody is there to read a warning, so the setup only offers it when all of this
@@ -983,7 +983,7 @@ Windows' Explorer, and neither does the report on it.
 | The screen is black from the start, without even the BIOS picture | Switch the PC off, pull the power cable for 30 seconds, and start again without the stick. Our own PC needed that once, after its reset button was pressed instead of *Restart* in Windows. We don't know yet why, so better use *Restart* |
 | The screen stays black after sleep | Hold the power button until the PC is off, and switch it on again. Then set sleep to *Never*, and please tell us: [Sleep](#sleep) |
 | Windows Defender calls the setup or the Games program *Wacatac* or *Wacapew* | A false alarm. The *!ml* at the end of such a name means that Defender's machine learning guessed: the programs are new and not signed yet. We know it from both programs of 1.9.0 and from the setup of 1.9.2 ([issue #9](../../issues/9)), and are reporting them to Microsoft. To check that you have our file, run `Get-FileHash` with its name in PowerShell: the release page shows the same SHA-256 beside the file. If yours is another one, delete it |
-| Windows stops before it starts, with the error *0xC000009A* | Windows' own start program has room for 1024 entries in the BIOS's list of the PC's memory, and some boards come close to that, mostly Gigabyte's for AMD's AM4 processors as far as we know. The boot menu key can make the list a lot longer. So go into the BIOS setup instead, and pick the stick there under *Save & Exit*, *Boot Override*. With that, Windows started on the first board that had this error, and the list had 625 entries ([issue #13](../../issues/13)). The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.6) also makes a long list shorter before Windows starts, but no real PC has needed that yet. Please send the report if you see this error |
+| Windows stops before it starts, with the error *0xC000009A* | Windows' own start program has room for 1024 entries in the BIOS's list of the PC's memory, and some boards come close to that, mostly Gigabyte's for AMD's AM4 processors as far as we know. The boot menu key can make the list a lot longer. So go into the BIOS setup instead, and pick the stick there under *Save & Exit*, *Boot Override*. With that, Windows started on the first board that had this error, and the list had 625 entries ([issue #13](../../issues/13)). The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) also makes a long list shorter before Windows starts, but no real PC has needed that yet. Please send the report if you see this error |
 | Windows stops with a blue screen that says *ACPI*, only when it starts with the big window | It may be the table for sleep: start with **N**, delete `scorpions-rebar-sleep.txt` from the stick or partition, and please send the report |
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
@@ -992,7 +992,7 @@ Windows' Explorer, and neither does the report on it.
 | The program's partition shows up as a drive in Windows | You can hide it: *Disk Management*, right-click it, *Change Drive Letter and Paths...*, *Remove*. The PC still starts from it. Give it a letter again before you update it |
 | The Games program, AMD card: *does not say whether Smart Access Memory is on* | AMD's driver is missing or too old to tell: install a newer one |
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
-| The Games program: *NVAPI_NOT_SUPPORTED (-104)*, setting `0x000f00ff` | A mistake up to 1.9.2 and 1.9.3-test.6, seen with NVIDIA driver 596.49: *1.5 GB* and *Full* need a driver from 610 on. Leave the game on *On*, or install a newer NVIDIA driver |
+| The Games program: *NVAPI_NOT_SUPPORTED (-104)*, setting `0x000f00ff` | A mistake up to 1.9.2 and 1.9.3-test.6, seen with NVIDIA driver 596.49: *1.5 GB* and *Full* need a driver from 610 on there. The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) should fix it. Or leave the game on *On*, or install a newer NVIDIA driver |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
 </details>

@@ -178,14 +178,6 @@ pub fn set(
 ) -> Result<(), String> {
     let found = d.find(path);
     let known = found.as_ref().and_then(|p| store.changes.iter().position(|c| c.profile == *p));
-    if let Some(i) = known
-        && before(d, &store.changes[i]) == to
-    {
-        back(d, &store.changes[i])?;
-        d.save()?;
-        store.changes.remove(i);
-        return keep(store);
-    }
     let ids = touched(d);
     let profile = found.clone().unwrap_or_else(|| format!("{OURS}{}", file(path)));
     let is = |id: u32| match d.read(&profile, id).filter(|v| v.own && found.is_some()) {
@@ -200,6 +192,12 @@ pub fn set(
         if !new.is_empty() {
             store.changes[i].before.extend(new);
             keep(store)?;
+        }
+        if before(d, &store.changes[i]) == to {
+            back(d, &store.changes[i])?;
+            d.save()?;
+            store.changes.remove(i);
+            return keep(store);
         }
     } else {
         let before = ids.iter().map(|&id| (id, is(id))).collect();
