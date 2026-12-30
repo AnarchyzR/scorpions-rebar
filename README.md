@@ -141,7 +141,7 @@ confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
-| RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur: Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
+| RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs the [test version](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
@@ -653,7 +653,7 @@ and nothing in the BIOS or on the card.
 > **R** first on yours: that report changes nothing. Please [send it to us](../../issues/new/choose). What the
 > program does below is new in 1.9.1: 1.9.0 does not have it. On a second laptop, a Lenovo Legion 5 with a GTX 1660 Ti,
 > it works with Linux ([issue #11](../../issues/11)). *Keep it awake* is for Windows only. A third one, an HP OMEN 17
-> with an RTX 2070, shows Resizable BAR as on in Windows 11 ([discussion #8](../../discussions/8)).
+> with an RTX 2070, has its 8 GB in Windows 11 too ([discussion #8](../../discussions/8)).
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
