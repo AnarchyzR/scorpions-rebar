@@ -117,9 +117,9 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 
 ## Does it work on my card?
 
-**It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2080 Super,
-RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on have not
-been tried yet, and neither have [Intel's Arc cards](#intel-arc-cards) and Linux.
+**It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2070 Super,
+RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and
+RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards) and Linux.
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
@@ -136,7 +136,8 @@ been tried yet, and neither have [Intel's Arc cards](#intel-arc-cards) and Linux
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
-| RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
+| RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, [reported in issue #9](../../issues/9) |
+| RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
 | RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. Version 1.9.1 has the fix. It works on another Ryzen 5 2600 PC, with a GTX 1650, but this card has not been tried with it yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
@@ -166,7 +167,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | Card | Window | Status |
 |---|---|---|
 | RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4). That board turned out to have a Resizable BAR setting too, so it does not need the stick |
-| RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not tried with this program yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
+| RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards). The first RX 560 was in an old PC (Gigabyte GA-B75M-D3H) that has nothing above 4 GB, so the program changed nothing there ([issue #10](../../issues/10)) |
 | RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
 | R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
@@ -886,7 +887,7 @@ Windows' Explorer, and neither does the report on it.
 
 | What you see | What to do |
 |---|---|
-| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
+| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, this program can't help on that board |
 | *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. Please send the report if it still says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |

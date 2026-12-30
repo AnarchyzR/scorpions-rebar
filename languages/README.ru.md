@@ -22,7 +22,7 @@
 
 | Состояние | Видеокарта |
 |---|---|
-| ✅ Работает (проверили мы или пользователи) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB |
+| ✅ Работает (проверили мы или пользователи) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB |
 | 🟡 Ещё не проверено: расскажите нам, что получилось | Остальные RTX 20 и GTX 16; на платах, где в BIOS нет настройки Resizable BAR, — RTX 30, 40, 50 и AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 и Titan V — только в [тестовой версии](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) |
 | ❌ Невозможно | GTX 900 и старше; AMD R9, R7 и старше; графика, встроенная в процессор; платы без UEFI |
 
