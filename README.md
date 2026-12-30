@@ -37,8 +37,8 @@ then starts Windows or Linux.
 [Digital Focus](https://www.digitalfocus.news/news/articleView.html?idxno=27049) (Korean),
 [Joho Todai](https://joho-todai.com/rtx-20-gtx-16-resizable-bar-scorpions-rebar/) (Japanese)
 
-- **NVIDIA:** RTX 20 and GTX 16 on any board, and RTX 30, 40 and 50 on boards whose BIOS has no
-  Resizable BAR setting.
+- **NVIDIA:** RTX 20 and GTX 16 on any board that starts through UEFI and has Above 4G Decoding, and
+  RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting.
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
@@ -48,6 +48,9 @@ What you get:
 
 - **For every game and program.** The window is opened on the card itself before Windows or Linux
   starts. It stays open for everything until you restart.
+- **You don't need the boot menu every time.** Leave the stick in, or let the setup put the program on a
+  small partition of your drive. Put that first in your BIOS's boot order, and every start opens the big
+  window by itself. [How to do that](#start-with-it-every-time).
 - **Easy to use in Windows.** With an NVIDIA card, NVIDIA's driver uses the window for the games on
   its own list. The stick brings [a window for your games](#choose-your-games) that turns it on for
   all of them with one click, and finds the best setting for a game. With an AMD card, that window says
@@ -75,6 +78,9 @@ Download it from [Releases](../../releases).
 ![How Scorpion's Rebar works, with the values from an RTX 2080 Super. Before: the BIOS gives the card's BAR1 256 MB, as the card lists no bigger size, so the processor sees 1/32 of the VRAM at a time. After: the stick finds free addresses above 4 GB, marks a pixel, makes the card list its big sizes, sets BAR1 to 8 GB, moves it there with the slot's window, and reads the mark back. Only if it is right does Windows or Linux start with the full window; otherwise every register is put back.](logo/how-it-works.png)
 
 The same in more detail: [What it does](#what-it-does).
+
+**Can't the registry or NVIDIA Profile Inspector do this alone?** Not on RTX 20 and GTX 16 cards. They only
+tell NVIDIA's driver to use a big window, and the card doesn't have one until this program opens it.
 
 ## Does it work on my card?
 
@@ -244,6 +250,17 @@ a *Total* as big as the card's memory or bigger (256 MiB without it). On Linux, 
 is `lspci -vv -d 10de: | grep "Region 1"` in a terminal: it shows the card's window as *size=4G*,
 *size=8G* or more (*size=256M* without it). There, `nvidia-smi` can show the size the card offers
 rather than the one it has.
+
+### Start with it every time
+
+Has it worked a few times from the boot menu? Then you can skip the menu. In the BIOS setup, put the stick's
+or the partition's `UEFI:` line first in the boot order. The PC then always starts through this program: it
+waits 10 seconds and goes on with the big window. **Enter** skips the wait, **N** starts Windows as always.
+Our own test PC starts like this, from a small partition on its drive.
+
+If the program can't open the window, it waits for your key at the next start. If Windows itself doesn't come
+up, press **N** next time. Not every BIOS can start from a partition: then leave the stick in. If Windows is
+first again after a big update, change the order back. On a laptop, read [Laptops](#laptops) first.
 
 ## AMD cards
 
