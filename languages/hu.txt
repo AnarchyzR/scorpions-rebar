@@ -1089,8 +1089,8 @@ hu: Minden alkalommal ezzel induljon? Előbb a videokártyának ébren kell mara
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 hu: Minden alkalommal ezzel induljon? Előbb indítsa egyszer a nagy ablakkal, a boot menüből. Aztán nézze meg itt újra.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-hu: Minden alkalommal ezzel induljon? Akkor csak egy Scorpion's Rebar pendrive vagy partíció legyen a PC-ben.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+hu: Minden alkalommal ezzel induljon? A Scorpion's Rebar több helyen is megvan ({0}). Válasszon egyet lent.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 hu: Minden alkalommal ezzel induljon? {0}: előbb ennek a telepítőnek a fájljai kellenek rá: válassza ki lent.
@@ -1103,6 +1103,9 @@ hu: Minden alkalommal ezzel induljon? {0}: ezzel nem megy. Olyan pendrive kell h
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 hu: Minden alkalommal ezzel induljon? Ennek a PC-nek az indítási listája innen nem módosítható, csak a BIOS beállításaiban.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+hu: Minden alkalommal a nagy ablakkal induljon erről: {0}:, a boot menü nélkül? Egy próbával kezdődik.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 hu: Minden alkalommal a nagy ablakkal induljon, a boot menü nélkül? Egy próbával kezdődik.

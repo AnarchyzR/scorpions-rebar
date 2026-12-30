@@ -427,7 +427,7 @@ pub fn now(store: &dyn Store, root: isize, here: &[Vec<u8>], open: bool) -> Resu
 pub enum Hurdle {
     /// The list cannot be read, or is no list.
     List,
-    /// There is more than one stick or partition with it.
+    /// There is more than one stick or partition with it, and none of them is picked in the list.
     Several,
     /// This one does not have the files of this setup: older ones know nothing of a start by itself.
     Files(char),
@@ -464,6 +464,16 @@ pub struct Boot {
     /// Windows runs with the big window.
     pub open: bool,
     pub laptop: bool,
+    /// With more than one stick or partition, and no entry for any: how it is with each.
+    pub several: Vec<One>,
+}
+
+/// One of several sticks and partitions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct One {
+    pub letter: char,
+    pub place: Option<Place>,
+    pub hurdle: Option<Hurdle>,
 }
 
 /// What the button beside the line does.
@@ -486,6 +496,14 @@ pub enum Act {
 }
 
 impl Boot {
+    /// The same for the stick or partition that is picked in the list, if there are several.
+    pub fn with(self, picked: Option<char>) -> Boot {
+        match self.several.iter().find(|o| Some(o.letter) == picked).cloned() {
+            Some(o) => Boot { place: o.place, hurdle: o.hurdle, ..self },
+            None => self,
+        }
+    }
+
     pub fn act(&self) -> Act {
         match (self.now, self.hurdle) {
             (Now::Out | Now::Worked | Now::Missed | Now::Behind, Some(Hurdle::Fast)) => Act::HowFast,
@@ -575,44 +593,40 @@ fn package(root: &str) -> Option<Package> {
 
 /// How it is on this PC. `None`: nothing to say about it. It only reads.
 pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], pc: &Pc, around: &Around) -> Option<Boot> {
-    let mut places = Vec::new();
-    let mut hurdle = None;
-    let mut count = 0;
+    let mut all = Vec::new();
     for t in targets {
         let Action::Update { letter } = t.action else { continue };
         let part = disks.iter().filter(|d| d.number == t.disk).flat_map(|d| &d.parts).find(|p| p.volume.as_ref().is_some_and(|v| v.letter == letter));
         let Some(part) = part else { continue };
-        count += 1;
         let wrong = match (around.files)(letter) {
             (None, _) => Some(Hurdle::Files(letter)),
             (Some(Package::Plain), _) if pc.secure_boot => Some(Hurdle::Secure(letter)),
             (_, true) => Some(Hurdle::Window),
             _ => None,
         };
-        match (around.spot)(t.disk, part.offset) {
-            Some(s) => places.push((Place { letter, title: t.title.clone(), entry: entry(&s) }, wrong)),
-            None => hurdle = wrong.or(Some(Hurdle::Partition(letter))),
-        }
+        all.push(match (around.spot)(t.disk, part.offset) {
+            Some(s) => One { letter, place: Some(Place { letter, title: t.title.clone(), entry: entry(&s) }), hurdle: wrong },
+            None => One { letter, place: None, hurdle: wrong.or(Some(Hurdle::Partition(letter))) },
+        });
     }
-    let here: Vec<Vec<u8>> = places.iter().map(|p| p.0.entry.clone()).collect();
-    let answer = |now, hurdle, place| Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted, open: around.open, laptop: pc.laptop });
+    let here: Vec<Vec<u8>> = all.iter().filter_map(|o| Some(o.place.as_ref()?.entry.clone())).collect();
+    let answer = |now, hurdle, place| {
+        Some(Boot { now, hurdle, place, fast: around.fast, encrypted: pc.encrypted, open: around.open, laptop: pc.laptop, several: Vec::new() })
+    };
     // A laptop's card that nothing here can keep awake: a start by itself is not for that.
-    let not_here = count == 0 || pc.laptop && around.card.is_none();
+    let not_here = all.is_empty() || pc.laptop && around.card.is_none();
     let now = match now(store, root, &here, around.open) {
         Ok(Now::Out) if not_here => return None,
         Ok(now) => now,
         Err(_) if not_here => return None,
         Err(_) => return answer(Now::Out, Some(Hurdle::List), None),
     };
-    if now == Now::Out && count > 1 {
-        return answer(now, Some(Hurdle::Several), None);
-    }
-    // The one with the entry, or the only one.
-    let list = List::read(store, root).ok()?;
-    let mine = places.iter().position(|p| list.ours.iter().any(|o| ours(&o.1).unwrap().1 == ours(&p.0.entry).unwrap().1));
-    let place = mine.map(|i| places.swap_remove(i)).or_else(|| if now == Now::Out { places.pop() } else { None });
-    if let Some((_, wrong)) = &place {
-        hurdle = *wrong;
+    // What else is in the way, for one that is there.
+    let further = |o: &One| {
+        let mut hurdle = o.hurdle;
+        if o.place.is_none() {
+            return hurdle;
+        }
         // Before the window: until then it is better not to open it.
         if pc.laptop && around.card != Some(true) && matches!(hurdle, None | Some(Hurdle::Window)) {
             hurdle = Some(Hurdle::Card);
@@ -627,8 +641,21 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
         if hurdle.is_none() && pc.laptop && around.rest.any() {
             hurdle = Some(Hurdle::Sleep(around.rest));
         }
+        hurdle
+    };
+    for o in &mut all {
+        o.hurdle = further(o);
     }
-    answer(now, hurdle, place.map(|p| p.0))
+    if now == Now::Out && all.len() > 1 {
+        // What is in the way of every one of them comes before the choice.
+        let same = all[0].hurdle.filter(|h| all.iter().all(|o| o.hurdle == Some(*h)));
+        return answer(now, same.or(Some(Hurdle::Several)), None).map(|b| Boot { several: all, ..b });
+    }
+    // The one with the entry, or the only one.
+    let list = List::read(store, root).ok()?;
+    let mine = |o: &One| o.place.as_ref().is_some_and(|p| list.ours.iter().any(|l| ours(&l.1).unwrap().1 == ours(&p.entry).unwrap().1));
+    let one = all.iter().find(|o| mine(o)).or(all.first().filter(|_| now == Now::Out));
+    answer(now, one.and_then(|o| o.hurdle), one.and_then(|o| o.place.clone()))
 }
 
 /// Does what the button says, or what the person picked instead. `boot`: how it is right now.

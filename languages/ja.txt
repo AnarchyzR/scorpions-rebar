@@ -1089,8 +1089,8 @@ ja: 毎回こう起動しますか？先にグラフィックカードがスリ�
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 ja: 毎回こう起動しますか？先に起動メニューから一度、大きなウィンドウで起動してください。その後ここをもう一度確認してください。
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-ja: 毎回こう起動しますか？それなら、Scorpion's RebarのUSBメモリまたはパーティションはPCに一つだけ残してください。
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+ja: 毎回こう起動しますか？Scorpion's Rebarが複数あります（{0}）。下で一つ選んでください。
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 ja: 毎回こう起動しますか？先に{0}: にこのセットアップのファイルが必要です。下で選んでください。
@@ -1103,6 +1103,9 @@ ja: 毎回こう起動しますか？{0}: ではできません。このセッ�
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 ja: 毎回こう起動しますか？このPCの起動リストはここからは変更できません。BIOSの設定でのみ変更できます。
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+ja: 起動メニューなしで、毎回{0}:から大きなウィンドウで起動しますか？まず一度試すことから始まります。
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 ja: 起動メニューなしで、毎回大きなウィンドウで起動しますか？まず一度試すことから始まります。

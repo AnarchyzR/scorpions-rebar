@@ -22,8 +22,8 @@ Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não c
 
 | Situação | Placa |
 |---|---|
-| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (em um notebook com Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII; GTX 10 e Titan V, só com uma [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) |
+| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII; GTX 10 e Titan V, só com uma [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8) |
 | ❌ Não é possível | GTX 900 e anteriores; AMD R9, R7 e anteriores; vídeo integrado ao processador; placas-mãe sem UEFI |
 
 Sua placa ainda não foi testada? Na primeira vez, aperte **R**: ele só cria um relatório e não muda nada. Por favor, [mande para a gente](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@ Você tem uma RTX 30 ou mais nova, ou uma AMD, e sua BIOS tem a opção Resizabl
 
 ## Antes de começar
 
-- Na configuração da BIOS, **ative Above 4G Decoding**. Esse ajuste não existe? Em um PC de mesa, ele nem sempre é mais necessário: a [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) pode funcionar sem ele.
+- Na configuração da BIOS, **ative Above 4G Decoding**. Esse ajuste não existe? Em um PC de mesa, ele nem sempre é mais necessário: a [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8) pode funcionar sem ele.
 - O PC precisa conseguir iniciar por UEFI. Se o Windows foi instalado do jeito antigo (no `msinfo32`, o modo da BIOS não é *UEFI*), também funciona na maioria das placas-mãe: o instalador adiciona os arquivos de inicialização que faltam.
 - **BitLocker ou criptografia do dispositivo:** tenha sua **chave de recuperação** em mãos, porque o Windows pode pedi-la.
 - ⚠️ **Se você escolher um pendrive no instalador, tudo o que está nele será apagado.**

@@ -35,7 +35,7 @@ impl Map {
 }
 
 /// Nothing above 4 GB, and no way for this program to tell the system of a place there.
-pub const NO_WAY: &str = "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. Without it there is no way on this board";
+pub const NO_WAY: &str = "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there, there is no way on this board";
 
 const ALL: Range = Range { base: 0, limit: u64::MAX };
 
@@ -114,7 +114,7 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
     }
     if m.known.list().is_empty() {
         if pc.mobile {
-            return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. Many laptops do not have that setting, and this program cannot help there");
+            return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there as on many laptops, this program cannot help");
         }
         // Intel's processors pass on to the slots what is above the memory; AMD's have a list for that.
         m.parts[0] = match m.amd {

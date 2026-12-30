@@ -3105,7 +3105,7 @@ fn a_laptop_without_above_4g_decoding_is_told_that_many_lack_it() {
         let (_, after, _) = boot(m);
         let text = shown(&after);
         assert!(text.contains("nothing lies above 4 GB") && after.writes == 0, "{}", after.text);
-        assert_eq!(text.contains("Many laptops do not have that setting"), told, "{}", after.text);
+        assert_eq!(text.contains("not there as on many laptops"), told, "{}", after.text);
         assert_eq!(text.contains("there is no way on this board"), !told, "{}", after.text);
     }
 }
@@ -4921,7 +4921,7 @@ fn a_board_with_nothing_above_4_gb_gets_its_window_and_the_system_hears_of_the_p
         assert_eq!((after.f[after.gpu].bar(0x14), after.bar1_size() >> 30), (0xa_0000_0000, 8), "{name}: {}", report(&after));
         steps_stay_inside(&before, &after);
         let text = shown(&after);
-        assert!(text.contains("Nothing lies above 4 GB on this PC") && text.contains("a setting named Above 4G Decoding, turn that on instead"), "{name}: {text}");
+        assert!(text.contains("Nothing lies above 4 GB on this PC") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{name}: {text}");
         assert!(report(&after).contains("the system is told that 0xa00000000-0xc03ffffff is for cards on PCI0"), "{name}: {}", report(&after));
         // The new table, and in the board's own one name, with the sum right again: in each place there is.
         assert_eq!(after.tables[0].iter().map(|b| format!("{b:02x}")).collect::<String>(), PLACE_TABLE, "{name}");
@@ -4990,7 +4990,7 @@ fn a_board_whose_tables_are_not_as_known_is_left_alone() {
     for (name, code, says) in ways {
         let (before, after, frame) = boot(M { dsdt: code, ..no_4g(true) });
         clean(&after);
-        assert!(shown(&after).contains("turn on Above 4G Decoding in the BIOS setup. Without it there is no way on this board"), "{name}: {}", after.text);
+        assert!(shown(&after).contains("turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there, there is no way on this board"), "{name}: {}", after.text);
         assert!(report(&after).contains(says), "{name}: {}", report(&after));
         assert_eq!((after.writes, after.started, after.tables.len()), (0, Some(1), 0), "{name}: {}", after.text);
         untouched(&before, &after, frame);
@@ -5045,7 +5045,7 @@ fn a_board_with_nothing_above_4_gb_waits_for_a_key_below_a_warning() {
     m.pascal = Some(pascal(&mut m, g, 0, card.2));
     let (_, after, _) = boot(m);
     let text = shown(&after);
-    assert!(after.big_when_started && text.contains("on such a card in Windows yet") && text.contains("a setting named Above 4G Decoding, turn that on instead"), "{text}");
+    assert!(after.big_when_started && text.contains("on such a card in Windows yet") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{text}");
 }
 
 #[test]

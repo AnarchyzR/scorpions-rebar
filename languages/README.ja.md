@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · **日本語** · [Magyar](README.hu.md)
 
-> これは短い版です。すべての情報は[英語のページ](../README.md)にあり、常にそちらが最新です。バージョン1.9.3（現在は[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)）から、セットアップとGamesプログラムは日本語でも表示されます。Windowsの言語に合わせて表示され、右上のリストで別の言語も選べます。USBメモリ自体の画面は英語です。
+> これは短い版です。すべての情報は[英語のページ](../README.md)にあり、常にそちらが最新です。バージョン1.9.3（現在は[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8)）から、セットアップとGamesプログラムは日本語でも表示されます。Windowsの言語に合わせて表示され、右上のリストで別の言語も選べます。USBメモリ自体の画面は英語です。
 
 **日本語がわかる方、ご協力ください！** このページはまだ日本語話者による確認を受けていないため、すべてが正しいとは言い切れません。よろしければ[修正にご協力ください](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml)。おかしい文と、自然な言い方を送っていただくだけで十分です。プログラミングの知識は不要です。
 
@@ -22,8 +22,8 @@ BIOSで対応できない場合でも、USBメモリ1本で**NVIDIA**と**AMD**�
 
 | 状態 | カード |
 |---|---|
-| ✅ 動作します（私たちまたは利用者が確認済み） | GTX 1650、GTX 1660 Super、GTX 1660 Ti（ノートPC、Linux）、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、RTX 3060 12 GB、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
-| 🟡 まだ試されていません。結果をお知らせください | その他のRTX 20とGTX 16。BIOSにResizable BARの項目がないマザーボードでのRTX 30・40・50、AMD RX 400～RX 9000、RX Vega、Radeon VII。GTX 10とTitan Vは[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)のみ |
+| ✅ 動作します（私たちまたは利用者が確認済み） | GTX 1650、GTX 1660 Super、GTX 1660 Ti、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、RTX 3060 12 GB、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
+| 🟡 まだ試されていません。結果をお知らせください | その他のRTX 20とGTX 16。BIOSにResizable BARの項目がないマザーボードでのRTX 30・40・50、AMD RX 400～RX 9000、RX Vega、Radeon VII。GTX 10とTitan Vは[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8)のみ |
 | ❌ 使えません | GTX 900以前、AMD R9・R7以前、CPU内蔵グラフィックス、UEFIのないマザーボード |
 
 まだ試されていないカードの場合は、最初に**R**を押してください。レポートを作るだけで、何も変更しません。よろしければ[レポートを送ってください](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose)。
@@ -32,7 +32,7 @@ RTX 30以降またはAMDのカードで、BIOSにResizable BARの項目がある
 
 ## 始める前に
 
-- BIOSの設定で**Above 4G Decodingをオンにしてください**。その項目がなくても、デスクトップPCなら[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)で動く場合があります。
+- BIOSの設定で**Above 4G Decodingをオンにしてください**。その項目がなくても、デスクトップPCなら[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8)で動く場合があります。
 - PCがUEFIで起動できる必要があります。Windowsが古い方式でインストールされている場合（`msinfo32`の「BIOS モード」が*UEFI*ではない場合）も、ほとんどのマザーボードで使えます。足りない起動ファイルはセットアップが追加します。
 - **BitLockerまたはデバイスの暗号化：** **回復キー**を手元に用意してください。Windowsが入力を求めることがあります。
 - ⚠️ **セットアップでUSBメモリを選ぶと、その中身はすべて消去されます。**

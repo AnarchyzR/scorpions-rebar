@@ -1089,8 +1089,8 @@ tr: Her zaman böyle mi başlasın? Önce ekran kartı uyanık kalmalı: yukarı
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 tr: Her zaman böyle mi başlasın? Önce önyükleme menüsünden bir kez büyük pencereyle başlatın. Sonra buraya yeniden bakın.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-tr: Her zaman böyle mi başlasın? O zaman bilgisayarda yalnızca bir Scorpion's Rebar USB belleği ya da bölümü bırakın.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+tr: Her zaman böyle mi başlasın? Scorpion's Rebar birden fazla yerde var ({0}). Aşağıdan birini seçin.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 tr: Her zaman böyle mi başlasın? {0}: için önce bu kurulum programının dosyaları gerekir: aşağıdan seçin.
@@ -1103,6 +1103,9 @@ tr: Her zaman böyle mi başlasın? {0}: ile olmaz. Bu kurulum programının haz
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 tr: Her zaman böyle mi başlasın? Bu bilgisayarın önyükleme listesi buradan değil, yalnızca BIOS ayarlarından değiştirilebilir.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+tr: Önyükleme menüsü olmadan her zaman {0}: üzerinden büyük pencereyle mi başlasın? Bir denemeyle başlar.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 tr: Önyükleme menüsü olmadan her zaman büyük pencereyle mi başlasın? Bir denemeyle başlar.

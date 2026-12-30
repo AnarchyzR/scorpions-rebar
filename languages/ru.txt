@@ -1089,8 +1089,8 @@ ru: Всегда запускать так? Сначала видеокарта 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 ru: Всегда запускать так? Сначала один раз запустите ПК с большим окном через меню загрузки. Затем загляните сюда снова.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-ru: Всегда запускать так? Тогда оставьте в ПК только одну флешку или один раздел со Scorpion's Rebar.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+ru: Всегда запускать так? Scorpion's Rebar есть в нескольких местах ({0}). Выберите одно ниже.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 ru: Всегда запускать так? На {0}: сначала нужны файлы этой программы установки: выберите её ниже.
@@ -1103,6 +1103,9 @@ ru: Всегда запускать так? С {0}: это невозможно.
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 ru: Всегда запускать так? Список загрузки этого ПК нельзя изменить отсюда, только в настройках BIOS.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+ru: Всегда запускать с большим окном с {0}:, без меню загрузки? Сначала одна проба.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 ru: Всегда запускать с большим окном, без меню загрузки? Сначала одна проба.

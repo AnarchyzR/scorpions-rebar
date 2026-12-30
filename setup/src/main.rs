@@ -750,7 +750,7 @@ fn boot_as_it_is(disks: &[setup::targets::Disk], targets: &[Target], pc: &Pc) ->
 /// In a test build with `--boot=worked` and so on: a made-up answer. Nothing is written with it.
 #[cfg(debug_assertions)]
 fn made_up_boot() -> Option<Option<Boot>> {
-    use setup::boot::{Hurdle, Now, Place};
+    use setup::boot::{Hurdle, Now, One, Place};
     let what = std::env::args().find_map(|a| a.strip_prefix("--boot=").map(str::to_string))?;
     let (now, hurdle) = match &what[..] {
         "waits" => (Now::Waits, None),
@@ -771,11 +771,32 @@ fn made_up_boot() -> Option<Option<Boot>> {
         _ => (Now::Out, None),
     };
     let place = Place { letter: 'E', title: "E: \"REBAR\" USB stick, 28.6 GB, on a made-up stick".into(), entry: Vec::new() };
-    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true, open: false, laptop: registry() != LOCAL_MACHINE }))
+    // "several": for what is really in the PC and one that is not, with nothing in the way of any.
+    let several = match hurdle {
+        Some(Hurdle::Several) => targets(&disks::disks(), &RULES)
+            .into_iter()
+            .filter_map(|t| match t.action {
+                Action::Update { letter } => Some(One { letter, place: Some(Place { letter, title: t.title, entry: Vec::new() }), hurdle: None }),
+                _ => None,
+            })
+            .chain([One { letter: 'I', place: Some(place.clone()), hurdle: None }])
+            .collect(),
+        _ => Vec::new(),
+    };
+    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true, open: false, laptop: registry() != LOCAL_MACHINE, several }))
 }
 
+/// With more than one stick or partition, for the one that is picked in the list.
 fn boot_now() -> Option<Boot> {
-    app(|a| a.found.borrow().as_ref().and_then(|f| f.boot.clone()))
+    let boot = app(|a| a.found.borrow().as_ref().and_then(|f| f.boot.clone()))?;
+    Some(boot.with(picked_letter()))
+}
+
+fn picked_letter() -> Option<char> {
+    match picked()?.action {
+        Action::Update { letter } => Some(letter),
+        _ => None,
+    }
 }
 
 /// The line about it; `before`: it was there already.
@@ -800,7 +821,7 @@ fn show_boot(before: bool) {
 
 /// Asks, then changes the PC's boot list, if everything is still as the line says.
 fn change_boot() {
-    let Some(b) = boot_now() else { return };
+    let (Some(b), letter) = (boot_now(), picked_letter()) else { return };
     let act = b.act();
     if let Some(how) = boot::how(act) {
         ask(&how, 0x40);
@@ -818,7 +839,7 @@ fn change_boot() {
     let disks = disks::disks();
     let targets = targets(&disks, &RULES);
     let pc = Pc::read(&disks);
-    let result = if boot_as_it_is(&disks, &targets, &pc).as_ref() != Some(&b) {
+    let result = if boot_as_it_is(&disks, &targets, &pc).map(|n| n.with(letter)).as_ref() != Some(&b) {
         Err(t!("Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.").to_string())
     } else {
         change_boot_now(&b, act)
@@ -854,6 +875,7 @@ fn selected() {
     let t = picked();
     enable(MAKE, t.is_some());
     say(STATUS, steps::status(t.map(|t| t.action).as_ref()));
+    show_boot(boot_now().is_some());
 }
 
 fn package() -> Package {

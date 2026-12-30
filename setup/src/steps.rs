@@ -137,11 +137,17 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
         (_, Some(Hurdle::Sleep(_))) => t!("Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.").into(),
         (_, Some(Hurdle::Card)) => t!("Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.").into(),
         (_, Some(Hurdle::Window)) => t!("Start with it every time? First start once with the big window, from the boot menu. Then look here again.").into(),
-        (_, Some(Hurdle::Several)) => t!("Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.").into(),
+        (_, Some(Hurdle::Several)) => {
+            let letters: Vec<String> = b.several.iter().map(|o| format!("{}:", o.letter)).collect();
+            t!("Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.", letters.join(", "))
+        }
         (_, Some(Hurdle::Files(l))) => t!("Start with it every time? {0}: needs the files of this setup first: pick it below.", l),
         (_, Some(Hurdle::Secure(l))) => t!("Start with it every time? {0}: needs the Secure Boot version first: pick it below.", l),
         (_, Some(Hurdle::Partition(l))) => t!("Start with it every time? {0}: cannot do that. It works with a stick that this setup made.", l),
         (_, Some(Hurdle::List)) => t!("Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.").into(),
+        (boot::Now::Out, None) if !b.several.is_empty() => {
+            t!("Start with the big window every time from {0}:, without the boot menu? It begins with one try.", b.place.as_ref().map_or('?', |p| p.letter))
+        }
         (boot::Now::Out, None) => t!("Start with the big window every time, without the boot menu? It begins with one try.").into(),
         (boot::Now::Worked, None) => t!("The try worked. Should the PC start with the big window every time?").into(),
         (boot::Now::Behind, None) => t!("Something else was put first in the PC's boot list, so the big window no longer comes by itself.").into(),

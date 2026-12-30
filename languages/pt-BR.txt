@@ -1089,8 +1089,8 @@ pt-BR: Iniciar sempre assim? Primeiro a placa de vídeo precisa ficar acordada: 
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 pt-BR: Iniciar sempre assim? Primeiro inicie uma vez com a janela grande pelo menu de boot. Depois olhe aqui de novo.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-pt-BR: Iniciar sempre assim? Então deixe no PC só um pendrive ou partição do Scorpion's Rebar.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+pt-BR: Iniciar sempre assim? O Scorpion's Rebar está em mais de um lugar ({0}). Escolha um abaixo.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 pt-BR: Iniciar sempre assim? {0}: precisa antes dos arquivos deste instalador: escolha-a abaixo.
@@ -1103,6 +1103,9 @@ pt-BR: Iniciar sempre assim? Com {0}: não dá. Funciona com um pendrive feito p
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 pt-BR: Iniciar sempre assim? A lista de boot deste PC não pode ser mudada daqui, só na configuração da BIOS.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+pt-BR: Iniciar sempre com a janela grande a partir de {0}:, sem o menu de boot? Começa com um teste.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 pt-BR: Iniciar sempre com a janela grande, sem o menu de boot? Começa com um teste.

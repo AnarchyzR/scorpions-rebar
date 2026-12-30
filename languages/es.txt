@@ -1089,8 +1089,8 @@ es: ¿Arrancar siempre así? Primero la tarjeta gráfica tiene que seguir despie
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 es: ¿Arrancar siempre así? Primero arranca una vez con la ventana grande desde el menú de arranque. Luego mira aquí otra vez.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-es: ¿Arrancar siempre así? Entonces deja en el PC solo una memoria USB o partición de Scorpion's Rebar.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+es: ¿Arrancar siempre así? Scorpion's Rebar está más de una vez ({0}). Elige una abajo.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 es: ¿Arrancar siempre así? {0}: necesita antes los archivos de este instalador: elígela abajo.
@@ -1103,6 +1103,9 @@ es: ¿Arrancar siempre así? Con {0}: no es posible. Funciona con una memoria US
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 es: ¿Arrancar siempre así? La lista de arranque de este PC no se puede cambiar desde aquí, solo en la configuración de la BIOS.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+es: ¿Arrancar siempre con la ventana grande desde {0}:, sin el menú de arranque? Se empieza con una prueba.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 es: ¿Arrancar siempre con la ventana grande, sin el menú de arranque? Se empieza con una prueba.

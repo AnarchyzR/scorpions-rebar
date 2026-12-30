@@ -1089,8 +1089,8 @@ zh-CN: 每次都这样启动？需要先让显卡保持唤醒：请查看上面�
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 zh-CN: 每次都这样启动？请先通过启动菜单以大窗口启动一次，然后再来这里查看。
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-zh-CN: 每次都这样启动？那么电脑上只能保留一个 Scorpion's Rebar 的 U 盘或分区。
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+zh-CN: 每次都这样启动？Scorpion's Rebar 有不止一处（{0}）。请在下面选一个。
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 zh-CN: 每次都这样启动？{0}: 需要先换成本安装程序的文件：请在下面选择它。
@@ -1103,6 +1103,9 @@ zh-CN: 每次都这样启动？{0}: 无法做到。需要使用由本安装程�
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 zh-CN: 每次都这样启动？无法从这里更改这台电脑的启动列表，只能在 BIOS 设置中更改。
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+zh-CN: 不用启动菜单，每次都从 {0}: 以大窗口启动？先从试一次开始。
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 zh-CN: 不用启动菜单，每次都以大窗口启动？先从试一次开始。

@@ -321,11 +321,13 @@ struct Scene {
     seen: bool,
     card: Option<bool>,
     rest: Rest,
+    /// Another drive has other files on it.
+    other: Option<(char, Option<Package>)>,
 }
 
 fn scene() -> Scene {
     let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new(), laptop: false };
-    Scene { pc, disks: vec![inside(0), stick(1, Contents::Ours)], open: true, fast: false, files: (Some(Package::Plain), false), seen: true, card: None, rest: TIRED }
+    Scene { pc, disks: vec![inside(0), stick(1, Contents::Ours)], open: true, fast: false, files: (Some(Package::Plain), false), seen: true, card: None, rest: TIRED, other: None }
 }
 
 /// It sleeps in every way: on a desktop that is no matter for a start by itself.
@@ -338,13 +340,20 @@ fn laptop() -> Scene {
     s
 }
 
+/// A second stick with the program, F:.
+fn two(s: &mut Scene) {
+    let mut d = stick(2, Contents::Ours);
+    d.parts[0].volume.as_mut().unwrap().letter = 'F';
+    s.disks.push(d);
+}
+
 impl Scene {
     fn look(&self, b: &MadeUp, r: isize) -> Option<Boot> {
         let around = Around {
             open: self.open,
             fast: self.fast,
             spot: &|disk, offset| (self.seen && offset == MB).then(|| spot(6 + disk as u8)),
-            files: &|_| self.files,
+            files: &|l| self.other.filter(|o| o.0 == l).map_or(self.files, |o| (o.1, false)),
             card: self.card,
             rest: self.rest,
         };
@@ -367,11 +376,6 @@ fn it_is_only_offered_where_it_can_work() {
         assert_eq!(s.look(&b, r), None);
         b.unreadable.set(false);
     }
-    let two = |s: &mut Scene| {
-        let mut d = stick(2, Contents::Ours);
-        d.parts[0].volume.as_mut().unwrap().letter = 'F';
-        s.disks.push(d);
-    };
     let hurdles: [(fn(&mut Scene), Hurdle, Act); 9] = [
         (|s| s.files.0 = None, Hurdle::Files('E'), Act::Not),
         (|s| s.pc.secure_boot = true, Hurdle::Secure('E'), Act::Not),
@@ -391,9 +395,36 @@ fn it_is_only_offered_where_it_can_work() {
         assert_eq!((got.now, got.hurdle, got.act()), (Now::Out, Some(hurdle), act), "{i}");
         work(&b, r, &got, got.act(), &|_| Ok(())).unwrap();
     }
+    // Two of them: the one that is picked in the list counts, and what is in the way of both comes first.
     let mut s = scene();
     two(&mut s);
-    assert_eq!(s.look(&b, r).unwrap().hurdle, Some(Hurdle::Several));
+    let got = s.look(&b, r).unwrap();
+    assert_eq!((got.hurdle, got.act(), &got.place), (Some(Hurdle::Several), Act::Not, &None));
+    assert!(crate::steps::boot(&got).0.contains("(E:, F:)"));
+    for picked in [None, Some('G')] {
+        assert_eq!(got.clone().with(picked), got);
+    }
+    for (letter, n) in [('E', 7), ('F', 8)] {
+        let one = got.clone().with(Some(letter));
+        assert_eq!((one.hurdle, one.act()), (None, Act::Try));
+        assert_eq!(one.place.as_ref().map(|p| (p.letter, p.entry.clone())), Some((letter, entry(&spot(n)))));
+        assert!(crate::steps::boot(&one).0.contains(&format!("from {letter}:")));
+        assert!(question(&one).contains(&format!("{letter}: ")));
+    }
+    (s.fast, s.open) = (true, false);
+    assert_eq!(s.look(&b, r).unwrap().hurdle, Some(Hurdle::Window));
+    s.open = true;
+    assert_eq!(s.look(&b, r).unwrap().act(), Act::HowFast);
+    // Only one of the two has this setup's files.
+    (s.fast, s.other) = (false, Some(('F', None)));
+    let got = s.look(&b, r).unwrap();
+    assert_eq!((got.hurdle, got.act()), (Some(Hurdle::Several), Act::Not));
+    assert_eq!(got.clone().with(Some('E')).act(), Act::Try);
+    assert_eq!((got.clone().with(Some('F')).hurdle, got.with(Some('F')).act()), (Some(Hurdle::Files('F')), Act::Not));
+    // The same the other way round: what is wrong with the first is not wrong with both.
+    s.other = Some(('E', None));
+    let got = s.look(&b, r).unwrap();
+    assert_eq!((got.hurdle, got.with(Some('F')).act()), (Some(Hurdle::Several), Act::Try));
     b.unreadable.set(true);
     assert_eq!(scene().look(&b, r).unwrap().act(), Act::Not);
     b.unreadable.set(false);
@@ -404,6 +435,41 @@ fn it_is_only_offered_where_it_can_work() {
         (s.pc.secure_boot, s.files.0) = (on, Some(Package::Secure));
         assert_eq!(s.look(&b, r).unwrap().act(), Act::Try);
     }
+}
+
+/// From the first click to the last, with the program on two sticks: all of it goes to the one that was picked.
+#[test]
+fn with_two_of_them_the_picked_one_starts() {
+    let (b, r) = (board(), root("two"));
+    let mut s = scene();
+    two(&mut s);
+    let before = b.vars.borrow().clone();
+    let first = s.look(&b, r).unwrap();
+    work(&b, r, &first, Act::Try, &|_| panic!("nothing is picked")).unwrap();
+    assert!(b.written.borrow().is_empty());
+    let noted = std::cell::Cell::new(None);
+    work(&b, r, &first.with(Some('F')), Act::Try, &|l| Ok(noted.set(Some(l)))).unwrap();
+    assert_eq!(noted.get(), Some('F'));
+    // From here on the entry says which one it is, whatever is picked.
+    for (act, now) in [(Act::TakeOut, Now::Waits), (Act::EveryTime, Now::Worked)] {
+        let got = s.look(&b, r).unwrap();
+        assert_eq!((got.now, got.act(), got.several.len()), (now, act, 0));
+        assert_eq!(got.place.as_ref().unwrap().letter, 'F');
+        assert_eq!(got.clone().with(Some('E')), got);
+        if now == Now::Waits {
+            b.restart(|_| true);
+        } else {
+            work(&b, r, &got, act, &|_| Ok(())).unwrap();
+        }
+    }
+    b.restart(|_| true);
+    let got = s.look(&b, r).unwrap();
+    assert_eq!((got.now, got.place.as_ref().unwrap().letter), (Now::First { through: true }, 'F'));
+    assert_eq!(b.vars.borrow().values().filter(|v| **v == entry(&spot(8)) || **v == entry(&spot(7))).count(), 1);
+    // Out again: the choice is back, and so is the old list.
+    work(&b, r, &got, Act::TakeOut, &|_| Ok(())).unwrap();
+    assert_eq!(s.look(&b, r).unwrap().several.len(), 2);
+    assert_eq!(b.vars.borrow().get("BootOrder"), before.get("BootOrder"));
 }
 
 #[test]
@@ -780,11 +846,15 @@ fn only_this_setups_own_files_count() {
 pub fn every_boot() -> Vec<Boot> {
     let nows = [Now::Out, Now::Waits, Now::Worked, Now::Missed, Now::First { through: true }, Now::First { through: false }, Now::Behind, Now::Elsewhere];
     let hurdles = [None, Some(Hurdle::List), Some(Hurdle::Several), Some(Hurdle::Files('E')), Some(Hurdle::Secure('E')), Some(Hurdle::Partition('E')), Some(Hurdle::Window), Some(Hurdle::Fast), Some(Hurdle::Card), Some(Hurdle::Sleep(TIRED))];
-    let mut all = Vec::new();
+    let place = |letter| Place { letter, title: String::new(), entry: Vec::new() };
+    let several = |letters: &str| letters.chars().map(|l| One { letter: l, place: Some(place(l)), hurdle: None }).collect::<Vec<_>>();
+    // One of two is picked.
+    let picked = Boot { now: Now::Out, hurdle: None, place: Some(place('E')), fast: false, encrypted: false, open: true, laptop: false, several: several("EF") };
+    let mut all = vec![picked];
     for now in nows {
         for hurdle in hurdles {
             for fast in [false, true] {
-                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast, open: false, laptop: fast });
+                all.push(Boot { now, hurdle, place: None, fast, encrypted: fast, open: false, laptop: fast, several: several(if hurdle == Some(Hurdle::Several) { "EFGH" } else { "" }) });
             }
         }
     }

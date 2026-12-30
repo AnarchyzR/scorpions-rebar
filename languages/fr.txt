@@ -1089,8 +1089,8 @@ fr: Toujours démarrer ainsi ? La carte graphique doit d'abord rester éveillé
 en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
 fr: Toujours démarrer ainsi ? Démarrez d'abord une fois avec la grande fenêtre, par le menu de démarrage. Puis revenez voir ici.
 
-en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
-fr: Toujours démarrer ainsi ? Ne laissez alors dans le PC qu'une seule clé USB ou partition de Scorpion's Rebar.
+en: Start with it every time? Scorpion's Rebar is there more than once ({0}). Pick one of them below.
+fr: Toujours démarrer ainsi ? Scorpion's Rebar est là plus d'une fois ({0}). Choisissez-en un ci-dessous.
 
 en: Start with it every time? {0}: needs the files of this setup first: pick it below.
 fr: Toujours démarrer ainsi ? {0}: a d'abord besoin des fichiers de cet installateur : choisissez-le ci-dessous.
@@ -1103,6 +1103,9 @@ fr: Toujours démarrer ainsi ? {0}: ne le permet pas. Cela marche avec une clé
 
 en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
 fr: Toujours démarrer ainsi ? La liste de démarrage de ce PC ne peut pas être modifiée d'ici, seulement dans les réglages du BIOS.
+
+en: Start with the big window every time from {0}:, without the boot menu? It begins with one try.
+fr: Toujours démarrer avec la grande fenêtre depuis {0}:, sans le menu de démarrage ? Cela commence par un essai.
 
 en: Start with the big window every time, without the boot menu? It begins with one try.
 fr: Toujours démarrer avec la grande fenêtre, sans le menu de démarrage ? Cela commence par un essai.
