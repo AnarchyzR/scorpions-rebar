@@ -194,6 +194,12 @@ pub mod model {
         /// The code in ACPI's DSDT, and in an SSDT.
         pub dsdt: Vec<u8>,
         pub ssdt: Vec<u8>,
+        /// The board gives another place for the DSDT in 32 bits. The page tables lock its code.
+        pub two_dsdts: bool,
+        pub locked: bool,
+        /// Where the DSDTs are, and what they were when a system started.
+        pub dsdts: Vec<u64>,
+        pub dsdts_when_started: Vec<Vec<u8>>,
         /// The firmware has nothing that takes a table, or does not take this one.
         pub no_tables: bool,
         pub table_fails: Status,
@@ -1160,6 +1166,7 @@ pub mod model {
         };
         with(|m| {
             m.started = m.loaded.as_ref().map(|l| l.0);
+            m.dsdts_when_started = m.dsdts.iter().map(|&at| super::table_at(at)).collect();
             m.tables_when_started = m.tables.iter().filter(|t| !t.is_empty()).count();
             m.started_file = m.loaded.as_ref().map(|l| l.1.clone());
             m.started_options = options;
@@ -1330,10 +1337,15 @@ pub mod model {
 }
 
 /// ACPI's tables, saying that configuration space is at `config` in memory: the firmware's list has
-/// another table first, and so has ACPI's.
-fn acpi(config: u64, profile: u8, dsdt: &[u8], ssdt: &[u8]) -> &'static [ConfigurationTable] {
+/// another table first, and so has ACPI's. And where its DSDTs are.
+fn acpi(m: &M) -> (&'static [ConfigurationTable], Vec<u64>) {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(at: *const std::ffi::c_void, size: usize, kind: u32, protect: u32) -> *mut u8;
+    }
+    let (config, profile, dsdt, ssdt) = (m.config.unwrap_or(0), m.profile, &m.dsdt, &m.ssdt);
     fn keep(b: Vec<u8>) -> u64 {
-        Box::leak(b.into_boxed_slice()).as_ptr() as u64
+        Box::leak(b.into_boxed_slice()).as_mut_ptr() as u64
     }
     fn table(name: &[u8; 4], rest: &[u8]) -> u64 {
         let mut b = name.to_vec();
@@ -1344,7 +1356,16 @@ fn acpi(config: u64, profile: u8, dsdt: &[u8], ssdt: &[u8]) -> &'static [Configu
     }
     let mut fadt = [0; 112];
     fadt[9] = profile;
-    fadt[104..].copy_from_slice(&table(b"DSDT", dsdt).to_le_bytes());
+    let mut dsdts = vec![table(b"DSDT", dsdt)];
+    fadt[104..].copy_from_slice(&dsdts[0].to_le_bytes());
+    if m.two_dsdts {
+        let same = table_at(dsdts[0]);
+        // Somewhere below 4 GB; reserved and committed, readable and writable.
+        let low = (0x2000_0000..0x7000_0000usize).step_by(0x10_0000).map(|at| unsafe { VirtualAlloc(at as *const _, same.len(), 0x3000, 4) }).find(|p| !p.is_null()).unwrap();
+        unsafe { low.copy_from(same.as_ptr(), same.len()) };
+        dsdts.push(low as u64);
+        fadt[4..8].copy_from_slice(&(low as u32).to_le_bytes());
+    }
     let mut mcfg = vec![0u8; 8];
     // Segment 1 first, which is not ours.
     for (base, segment) in [(0x9000_0000u64, 1u16), (config, 0)] {
@@ -1358,7 +1379,12 @@ fn acpi(config: u64, profile: u8, dsdt: &[u8], ssdt: &[u8]) -> &'static [Configu
     root.extend(table(b"XSDT", &list).to_le_bytes());
     root.resize(36, 0);
     let entries = [(SIMPLE_FS, 0), (ACPI, keep(root))].map(|(guid, at)| ConfigurationTable { guid, at: at as *const _ });
-    Box::leak(Box::new(entries))
+    (Box::leak(Box::new(entries)), dsdts)
+}
+
+/// One of ACPI's tables, as long as it says it is.
+fn table_at(at: u64) -> Vec<u8> {
+    unsafe { std::slice::from_raw_parts(at as *const u8, (at as *const u32).add(1).read_unaligned() as usize) }.to_vec()
 }
 
 /// Runs the whole program on `m`, until Windows has the PC, it restarts, or it waits for a key that
@@ -1419,7 +1445,17 @@ fn boot(m: M) -> (M, M, u64) {
                 (&raw mut (*run).set_variable).write(set_variable);
                 (&raw mut (*run).reset_system).write(reset);
             }
-            let tables = with(|m| if m.config.is_some() || m.profile != 0 { acpi(m.config.unwrap_or(0), m.profile, &m.dsdt, &m.ssdt) } else { &[][..] });
+            let tables = with(|m| {
+                if m.config.is_none() && m.profile == 0 {
+                    return &[][..];
+                }
+                let (tables, dsdts) = acpi(m);
+                if m.locked {
+                    m.hole = Some(crate::pc::Range { base: dsdts[0] + 36, limit: dsdts[0] + 38 + m.dsdt.len() as u64 - 10 });
+                }
+                m.dsdts = dsdts;
+                tables
+            });
             let vendor: &[u16] = Box::leak("Simulated".encode_utf16().chain([0]).collect::<Vec<_>>().into_boxed_slice());
             let st = SystemTable {
                 hdr: head(),
@@ -2601,7 +2637,7 @@ fn normal_windows_and_the_report_change_nothing() {
 #[test]
 fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
     type Change = fn(&mut M);
-    let ways: [(&str, Change, &str); 17] = [
+    let ways: [(&str, Change, &str); 18] = [
         ("a GTX 980 Ti", |m| set(m, 0, 0x17c8_10de), "not from a series this program knows"),
         ("a Tesla P100", |m| set(m, 0, 0x15f8_10de), "not from a series this program knows"),
         ("an H100 without a screen", |m| set(m, 0, 0x2331_10de), "not from a series this program knows"),
@@ -2631,6 +2667,11 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
             m.cpu = Cpu::Intel;
             m.bits = 39;
             m.roots.clear();
+            m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
+        }, "turn on Above 4G Decoding"),
+        ("nothing above 4 GB on a Ryzen", |m| {
+            m.roots.clear();
+            m.fabric.retain(|&at, _| at < 0x210);
             m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
         }, "turn on Above 4G Decoding"),
         ("page tables that end at 4 GB", |m| m.pages_end = 1 << 32, "no free place above 4 GB"),
@@ -2973,6 +3014,7 @@ fn a_laptop_without_above_4g_decoding_is_told_that_many_lack_it() {
         let text = shown(&after);
         assert!(text.contains("nothing lies above 4 GB") && after.writes == 0, "{}", after.text);
         assert_eq!(text.contains("Many laptops do not have that setting"), told, "{}", after.text);
+        assert_eq!(text.contains("there is no way on this board"), !told, "{}", after.text);
     }
 }
 
@@ -4716,4 +4758,268 @@ fn a_slot_is_found_in_acpis_code_only_as_a_whole() {
     for n in 0..slot.len() {
         assert!(!has(&slot[..n]), "{n}");
     }
+}
+
+// Boards without Above 4G Decoding, or with it off.
+
+/// How a board's own tables list the addresses for its cards.
+fn crs() -> Vec<u8> {
+    acpi_block(0x14, b"_CRS", b"\x08\xa4BUF0")
+}
+
+/// A DSDT's code as boards have it: names, a region with its fields, a method, then `\_SB` with the PCI bus and
+/// what is `inside` it, and `after` that.
+fn board_code(inside: &[&[u8]], after: &[&[u8]]) -> Vec<u8> {
+    let bus = |inside: &[u8]| {
+        let body = [&b"PCI0\x08_HID\x0c\x41\xd0\x0a\x08\x08_CID\x0c\x41\xd0\x0a\x03\x08BUF0\x11\x05\x0a\x02\x79\x00"[..], inside].concat();
+        let len = body.len() + 2;
+        [&[0x5b, 0x82, 0x40 | (len & 0xf) as u8, (len >> 4) as u8][..], &body].concat()
+    };
+    let sb = acpi_block(0x10, b"\\_SB_", &[&b"\x08PR00\x12\x04\x01\x0a\x05"[..], &acpi_device(b"PWRB", 0, b"\x08_CRS\x11\x05\x0a\x02\x79\x00"), &bus(&inside.concat())].concat());
+    [&b"\x08SS1_\x00\x15\x5c\x2f\x03_SB_PCI0PEG0\x06\x00\x5b\x80GNVS\x00\x0c\x00\x00\x00\x80\x0b\x00\x01\x5b\x81\x10GNVS\x03OSYS\x10OSYT\x08"[..], &acpi_block(0x14, b"_PTS", b"\x01\xa3"), &sb, &after.concat()].concat()
+}
+
+/// A PC whose BIOS has nothing above 4 GB, with the card of [`mine`]: Intel, or a Ryzen that passes the
+/// addresses above the memory on to the card all the same. The keys: at the menu, and below the warning.
+fn no_4g(intel: bool) -> M {
+    let mut m = pc(Board::RyzenLow, mine());
+    m.roots.clear();
+    m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
+    if intel {
+        (m.cpu, m.bits) = (Cpu::Intel, 39);
+        m.f[0] = fun((0, 0, 0), 0x3e30_8086, 0x060000);
+        m.f[0].cfg.extend([(0xa8, 0x4000_0001), (0xac, 8)]);
+    }
+    (m.profile, m.keys) = (1, yes());
+    m.dsdt = board_code(&[&crs()], &[]);
+    m
+}
+
+/// The table for that, byte for byte as ACPICA's own interpreter ran it (acpiexec 20261217) with the tables of 65
+/// real boards, from Intel's H61 to its Z790 and AMD's 970 to its X670E: the answer of the board's own `_CRS`, and
+/// in it this place, in the entry that was empty, or as one more.
+const PLACE_TABLE: &str = concat!(
+    "535344544401000002af57414c4c5359535257494e444f5701000000574c535901000000104f115c2e5f53425f5043493008",
+    "5352574e11330a308a2b00000c030000000000000000000000000a000000ffffff030c000000000000000000000000000004",
+    "020000007900141e53524f520b700060706a61a20f6176617d60838868726961000060a460144a0b5f435253087053524352",
+    "60700061a2410a9561876070838860610062a00693620a79a5a04f077b620a8000a048059093620a8a909383886072610a01",
+    "00000a2b9383886072610a03000000a038919253524f526072610a26000a0853524f526072610a12000a04700063a2179563",
+    "0a2e7083885352574e6300886072616300007563a4607261720a037d83886072610a0100007983886072610a0200000a0800",
+    "000061a10c726172017b620a07000061a484605352574e00",
+);
+
+const OLD_NAME: &[u8] = b"_CRS\x08\xa4BUF0";
+const NEW_NAME: &[u8] = b"SRCR\x08\xa4BUF0";
+
+fn sum(b: &[u8]) -> u8 {
+    b.iter().fold(0, |s, &b| s.wrapping_add(b))
+}
+
+fn has(b: &[u8], what: &[u8]) -> usize {
+    b.windows(what.len()).filter(|w| *w == what).count()
+}
+
+#[test]
+fn a_board_with_nothing_above_4_gb_gets_its_window_and_the_system_hears_of_the_place() {
+    for (intel, two) in [(true, false), (false, false), (true, true)] {
+        let (before, after, _) = boot(M { two_dsdts: two, ..no_4g(intel) });
+        clean(&after);
+        let name = format!("intel {intel}, two {two}");
+        assert!(after.big_when_started && after.started == Some(1), "{name}: {}", after.text);
+        assert_eq!((after.f[after.gpu].bar(0x14), after.bar1_size() >> 30), (0xa_0000_0000, 8), "{name}: {}", report(&after));
+        steps_stay_inside(&before, &after);
+        let text = shown(&after);
+        assert!(text.contains("Nothing lies above 4 GB on this PC") && text.contains("a setting named Above 4G Decoding, turn that on instead"), "{name}: {text}");
+        assert!(report(&after).contains("the system is told that 0xa00000000-0xc03ffffff is for cards on PCI0"), "{name}: {}", report(&after));
+        // The new table, and in the board's own one name, with the sum right again: in each place there is.
+        assert_eq!(after.tables[0].iter().map(|b| format!("{b:02x}")).collect::<String>(), PLACE_TABLE, "{name}");
+        assert_eq!((after.tables_when_started, after.dsdts_when_started.len()), (1, 1 + usize::from(two)), "{name}");
+        for t in &after.dsdts_when_started {
+            assert_eq!((has(t, NEW_NAME), has(t, OLD_NAME), has(t, b"_CRS"), t.len()), (1, 0, 1, 36 + after.dsdt.len()), "{name}");
+            let own = [&t[..9], &[0], &t[10..36], &after.dsdt].concat();
+            assert_eq!(sum(t), sum(&own), "{name}: the sum");
+            assert_eq!(t[..9], own[..9], "{name}");
+        }
+    }
+}
+
+#[test]
+fn a_board_with_nothing_above_4_gb_gets_everything_back_where_the_system_comes_back() {
+    type Change = fn(&mut M);
+    // What fails; what the screen says; whether the window was opened at all.
+    let ways: [(&str, Change, &str, bool); 7] = [
+        ("Windows comes back", |m| m.comes_back = true, "Windows did not start", true),
+        ("Windows comes back, two tables", |m| (m.comes_back, m.two_dsdts) = (true, true), "Windows did not start", true),
+        ("the new address is dead", |m| m.dead = true, "did not answer at the new address", true),
+        ("the BIOS takes no table", |m| m.no_tables = true, "this BIOS takes no table", false),
+        ("the BIOS does not want this one", |m| m.table_fails = 0x8000_0000_0000_0009, "did not take the table with the place", false),
+        ("the board's table is locked", |m| m.locked = true, "could not be changed in memory", false),
+        ("the first of two is locked", |m| (m.locked, m.two_dsdts) = (true, true), "could not be changed in memory", false),
+    ];
+    for intel in [true, false] {
+        for (name, change, says, opened) in ways {
+            let mut m = no_4g(intel);
+            change(&mut m);
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert!(shown(&after).contains(says) && shown(&after).contains("Everything was put back"), "{name}: {}", after.text);
+            assert_eq!((after.writes != 0, after.waiting), (opened, true), "{name}: {}", after.text);
+            untouched(&before, &after, frame);
+            assert!(after.tables.iter().all(Vec::is_empty), "{name}");
+            for &at in &after.dsdts {
+                let t = table_at(at);
+                assert!(t[36..] == after.dsdt && t[9] == 0, "{name}: the board's table");
+            }
+            assert!(after.parts[0].files.contains_key(FAILED_FILE), "{name}: the next start must know");
+        }
+    }
+}
+
+#[test]
+fn a_board_whose_tables_are_not_as_known_is_left_alone() {
+    let cid = b"\x08_CRS\x11\x05\x0a\x02\x79\x00";
+    let second = acpi_block(0x10, b"_SB_", &acpi_device(b"UNC0", 0, b"\x08_HID\x0c\x41\xd0\x0a\x03"));
+    let more = acpi_block(0x10, b"\\\x2e_SB_PCI0", &crs());
+    let wants = acpi_block(0x14, b"_CRS", b"\x01\xa4BUF0");
+    let hidden = [&[0xa0, crs().len() as u8 + 2, 1][..], &crs()].concat();
+    let ways: [(&str, Vec<u8>, &str); 11] = [
+        ("no code", vec![], "do not have the PCI bus"),
+        ("two buses", board_code(&[&crs()], &[&second]), "more than one PCI bus"),
+        ("no list", board_code(&[], &[]), "do not list the addresses"),
+        ("a list of a device in it", board_code(&[&acpi_device(b"LPCB", 0x1f_0000, &crs())], &[]), "do not list the addresses"),
+        ("a list in a scope in it", board_code(&[&acpi_block(0x10, b"LPCB", &crs())], &[]), "do not list the addresses"),
+        ("a list that is there only sometimes", board_code(&[&hidden], &[]), "do not list the addresses"),
+        ("a list that wants something", board_code(&[&wants], &[]), "do not list the addresses"),
+        ("two lists", board_code(&[&crs()], &[&more]), "twice"),
+        ("something new in the bus", board_code(&[&[0x5b, 0x2a], &crs()], &[]), "does not know"),
+        ("something new at the end", board_code(&[&crs()], &[&[0x5b, 0x2a]]), "does not know"),
+        ("our name", board_code(&[&crs(), b"\x08SRWN\x00"], &[]), "names already"),
+    ];
+    for (name, code, says) in ways {
+        let (before, after, frame) = boot(M { dsdt: code, ..no_4g(true) });
+        clean(&after);
+        assert!(shown(&after).contains("turn on Above 4G Decoding in the BIOS setup. Without it there is no way on this board"), "{name}: {}", after.text);
+        assert!(report(&after).contains(says), "{name}: {}", report(&after));
+        assert_eq!((after.writes, after.started, after.tables.len()), (0, Some(1), 0), "{name}: {}", after.text);
+        untouched(&before, &after, frame);
+        assert!(after.dsdts_when_started[0][36..] == after.dsdt, "{name}");
+    }
+    // Where it is as known: in the bus's own device or in a scope for it, a name or a method, with things around it.
+    for code in [board_code(&[cid], &[]), board_code(&[], &[&more]), board_code(&[&acpi_device(b"LPCB", 0x1f_0000, cid), &[0, 0, 0, 0xa3], &crs(), &hidden], &[&hidden])] {
+        let (_, after, _) = boot(M { dsdt: code, ..no_4g(true) });
+        clean(&after);
+        assert!(after.big_when_started && has(&after.dsdts_when_started[0], b"SRCR") == 1, "{}", report(&after));
+    }
+    // In another table: this program's names, or nothing that matters.
+    for (code, big) in [(&b"\x08SROR\x00"[..], false), (b"\x08SRXX\x00", true)] {
+        assert_eq!(boot(M { ssdt: code.to_vec(), ..no_4g(true) }).1.big_when_started, big);
+    }
+}
+
+#[test]
+fn a_ryzen_with_nothing_above_4_gb_needs_the_routing_there() {
+    // The range above the memory goes to something else; it is not on; there is none.
+    for (at, v) in [(0x218, Some(0x53)), (0x218, Some(0x40)), (0x210, None)] {
+        let mut m = no_4g(false);
+        match v {
+            Some(v) => _ = m.fabric.insert(at, v),
+            None => m.fabric.retain(|&k, _| k < at),
+        }
+        let (before, after, frame) = boot(m);
+        clean(&after);
+        assert!(after.writes == 0 && report(&after).contains("no range above 4 GB that goes to the card") && shown(&after).contains("there is no way on this board"), "{}", report(&after));
+        untouched(&before, &after, frame);
+        assert!(has(&after.dsdts_when_started[0], b"SRCR") == 0);
+    }
+}
+
+#[test]
+fn a_board_with_nothing_above_4_gb_waits_for_a_key_below_a_warning() {
+    // No key; N; then ENTER, which opens it (the tests above).
+    let (before, after, frame) = boot(M { keys: [(3, '\r')].into(), ..no_4g(true) });
+    assert!(after.waiting && after.started.is_none() && after.writes == 0, "{}", after.text);
+    untouched(&before, &after, frame);
+    let (before, after, frame) = boot(M { keys: [(3, '\r'), (3, 'n')].into(), ..no_4g(true) });
+    assert_eq!((after.started, after.writes, after.tables.len()), (Some(1), 0, 0), "{}", after.text);
+    assert!(report(&after).contains("it was not wanted this time"));
+    untouched(&before, &after, frame);
+    assert!(has(&after.dsdts_when_started[0], b"SRCR") == 0);
+    // A GTX 10 there: both warnings, one key.
+    let mut m = no_4g(true);
+    let card = gtx_1080_ti();
+    let g = m.gpu;
+    m.f[g].cfg.insert(0, card.0 << 16 | 0x10de);
+    m.card_mb = card.2;
+    m.pascal = Some(pascal(&mut m, g, 0, card.2));
+    let (_, after, _) = boot(m);
+    let text = shown(&after);
+    assert!(after.big_when_started && text.contains("on such a card in Windows yet") && text.contains("a setting named Above 4G Decoding, turn that on instead"), "{text}");
+}
+
+#[test]
+fn the_old_intel_board_of_issue_10_and_two_cards_get_their_windows_there() {
+    // An i3 with 36 address bits, 8 GB, an RX 560, and nothing above 4 GB.
+    let mut m = amd_pc(Board::RyzenLow, AMD.into_iter().find(|c| c.0 == 0x67ff).unwrap());
+    let other = no_4g(true);
+    m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
+    m.f[0] = other.f[0].clone();
+    m.f[0].cfg.extend([(0xa8, 0x2e60_0001), (0xac, 2)]);
+    m.roots.clear();
+    (m.cpu, m.bits, m.memory_end, m.profile, m.dsdt, m.keys) = (Cpu::Intel, 36, 0x2_2e60_0000, 1, other.dsdt, yes());
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && report(&after).contains("told that 0x280000000-0x303ffffff is for cards"), "{}", report(&after));
+    // Two cards: one place that holds both windows.
+    let mut m = two_pc(Board::RyzenLow, mine(), mine());
+    let other = no_4g(true);
+    let gone = [m.f.iter().position(|f| f.at == (0, 8, 1)).unwrap(), m.f.iter().position(|f| f.at == (8, 0, 3)).unwrap()];
+    // Off, and with nothing above 4 GB.
+    m.f[gone[0]] = bridge((0, 8, 1), 0x1484_1022, 8, None);
+    m.f[gone[1]] = fun((8, 0, 3), 0x149c_1022, 0x0c0330);
+    m.f[0] = other.f[0].clone();
+    m.roots.clear();
+    (m.cpu, m.bits, m.profile, m.dsdt, m.keys) = (Cpu::Intel, 39, 1, other.dsdt, yes());
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.gpus().iter().all(|g| after.bar1_size_of(g) == 8 << 30), "{}", report(&after));
+    assert!(report(&after).contains("told that 0xa00000000-0x1003ffffff is for cards"), "{}", report(&after));
+}
+
+#[test]
+fn where_the_bios_has_something_above_4_gb_the_boards_tables_stay_as_they_are() {
+    for board in BOARDS {
+        let mut m = pc(board, mine());
+        (m.profile, m.dsdt) = (1, board_code(&[&crs()], &[]));
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started && after.tables.is_empty() && !shown(&after).contains("Nothing lies above 4 GB"), "{board:?}: {}", after.text);
+        assert!(after.dsdts_when_started[0][36..] == after.dsdt, "{board:?}");
+    }
+}
+
+#[test]
+fn a_damaged_table_never_stops_the_program() {
+    let code = board_code(&[&acpi_device(b"LPCB", 0x1f_0000, &crs()), &crs()], &[&acpi_block(0x10, b"\\\x2e_SB_PCI0", b"\x08SUN_\x01")]);
+    assert_eq!(crate::root::bus(&code).unwrap().0, *b"PCI0");
+    let mut found = 0;
+    let mut see = |b: &[u8]| {
+        if let Ok((_, at)) = crate::root::bus(b) {
+            assert_eq!(&b[at..at + 4], b"_CRS");
+            found += 1;
+        }
+    };
+    for i in 0..code.len() {
+        see(&code[..i]);
+        see(&code[i..]);
+        for v in 0..=255 {
+            let mut b = code.clone();
+            b[i] = v;
+            see(&b);
+            // Two at once, the second further on.
+            let j = (i * 7 + usize::from(v) * 13) % b.len();
+            b[j] = v.rotate_left(3) ^ 0x5b;
+            see(&b);
+        }
+    }
+    assert!(found > 1000);
 }

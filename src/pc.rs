@@ -309,7 +309,7 @@ fn there(at: u64, len: u64) -> bool {
 ///
 /// # Safety
 /// Something of the firmware's says that a table is `at`.
-unsafe fn table(at: u64, name: &[u8; 4]) -> Option<u64> {
+pub unsafe fn table(at: u64, name: &[u8; 4]) -> Option<u64> {
     // SAFETY: as the caller says; read only where the page tables have it.
     unsafe {
         if !there(at, 36) || read_unaligned(at as *const [u8; 4]) != *name {
@@ -359,34 +359,40 @@ pub enum Like {
 }
 
 /// A piece of ACPI's code with a name: a device, or a scope, which adds to one that is there already.
-struct Block<'a> {
-    device: bool,
+pub struct Block<'a> {
+    pub device: bool,
     /// The last part of its name.
-    name: &'a [u8],
-    body: &'a [u8],
+    pub name: &'a [u8],
+    pub body: &'a [u8],
 }
 
 /// All of them in the code of one table, also those inside of others. It looks for their bytes: what only looks
 /// like one has no name that anybody asks for.
-fn blocks(code: &[u8]) -> impl Iterator<Item = Block<'_>> {
+pub fn blocks(code: &[u8]) -> impl Iterator<Item = Block<'_>> {
     (0..code.len()).filter_map(|i| {
         let (device, b) = match &code[i..] {
             [0x5b, 0x82, b @ ..] => (true, b),
             [0x10, b @ ..] => (false, b),
             _ => return None,
         };
-        // How long it is, itself included: in the first byte alone, or its low four bits and up to three more.
-        let first = usize::from(*b.first()?);
-        let more = first >> 6;
-        let len = if more == 0 { first } else { b.get(1..=more)?.iter().rev().fold(0, |v, &b| v << 8 | usize::from(b)) << 4 | first & 0xf };
-        let (name, body) = last_name(b.get(1 + more..len)?)?;
+        let (len, head) = length(b)?;
+        let (name, body) = last_name(b.get(head..len)?)?;
         Some(Block { device, name, body })
     })
 }
 
+/// How long a block of code is, itself included, and how many bytes say so: the first alone, or its low four
+/// bits and up to three more.
+pub fn length(b: &[u8]) -> Option<(usize, usize)> {
+    let first = usize::from(*b.first()?);
+    let more = first >> 6;
+    let len = if more == 0 { first } else { b.get(1..=more)?.iter().rev().fold(0, |v, &b| v << 8 | usize::from(b)) << 4 | first & 0xf };
+    Some((len, 1 + more))
+}
+
 /// The last part of a name in ACPI's code, and what is behind it. Before it can be `\`, some `^`, and how many
 /// parts there are.
-fn last_name(b: &[u8]) -> Option<(&[u8], &[u8])> {
+pub fn last_name(b: &[u8]) -> Option<(&[u8], &[u8])> {
     let b = &b[b.iter().take_while(|b| matches!(b, b'\\' | b'^')).count()..];
     let (n, b) = match *b.first()? {
         0x2e => (2, &b[1..]),
@@ -436,7 +442,7 @@ pub fn words_in(code: &[u8], name: &[u8; 4], words: &[&[u8; 4]]) -> bool {
 ///
 /// # Safety
 /// `st` is the firmware's.
-unsafe fn acpi<T>(st: &SystemTable, name: &[u8; 4], f: impl Fn(u64, u64) -> Option<T>) -> Option<T> {
+pub unsafe fn acpi<T>(st: &SystemTable, name: &[u8; 4], f: impl Fn(u64, u64) -> Option<T>) -> Option<T> {
     // SAFETY: the firmware's tables, each read only where the page tables have it and as far as it
     // says it goes.
     unsafe {

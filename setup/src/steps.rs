@@ -167,6 +167,8 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     let mut bios = vec![t!("In the BIOS setup, turn Above 4G Decoding ON.")];
     if pc.laptop {
         bios.push(t!("No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing."));
+    } else {
+        bios.push(t!("No such setting? Go on without it: the program then tries another way, and tells you first."));
     }
     bios.push(match package {
         Package::Plain if pc.secure_boot => t!("Turn Secure Boot OFF: this version needs that."),

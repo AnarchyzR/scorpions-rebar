@@ -18,6 +18,7 @@
 #![cfg_attr(not(test), no_main)]
 #![cfg_attr(test, allow(dead_code))]
 
+mod aml;
 mod beep;
 mod card;
 mod clock;
@@ -28,6 +29,7 @@ mod logo;
 mod pc;
 mod place;
 mod report;
+mod root;
 #[cfg(test)]
 mod tests;
 mod uefi;
@@ -41,6 +43,9 @@ use files::{FAILED, NotSaved, REPORT, Start, System};
 use launch::Ended;
 use report::{Both, GREEN, LIGHT_RED, NONE, Out, PLAIN, RED, RESULT, Screen, Size, WHITE, YELLOW, mb};
 use uefi::*;
+
+/// What the owner of a PC with nothing above 4 GB reads before the first big window.
+const UNTOLD: &str = "This is a test. If the BIOS setup has a setting named Above 4G Decoding, turn that on instead: it is the better way. Without it, this program changes a small piece of the board's own tables in memory, which a restart forgets. If Windows crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
 
 /// What the owner of a GTX 10 or a Titan V reads before the first big window.
 const UNTRIED: &str = "This is a test: nobody has tried the big window on such a card in Windows yet, as far as we know. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
@@ -232,7 +237,7 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         }
         let mut pc = pc::Pc::NEW;
         pc::look(st, &mut out, &mut pc);
-        let plan = plan(bs, &mut out, &pc);
+        let plan = plan(st, &mut out, &pc);
         // What ends a quiet start is there to be read.
         let quiet = screen.quiet;
         if quiet && plan.is_err() {
@@ -257,6 +262,9 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                     if o.card.may_slow_down(o.give) {
                         let _ = writeln!(Both(&mut out, &mut screen), "The window is smaller than the card's memory. On an AMD card some games run slower with that: compare, and press N next time if yours do.");
                     }
+                }
+                if p.room.is_some() {
+                    let _ = writeln!(Both(&mut out, &mut screen), "Nothing lies above 4 GB on this PC, so the system has to be told of that place in another way.");
                 }
                 if p.cards().iter().any(|o| o.card.kind.needs_setting()) {
                     let _ = writeln!(Both(&mut out, &mut screen), "AMD's Windows driver uses it on this card only after a setting in Windows: Scorpion's Rebar Setup turns it on.");
@@ -300,13 +308,17 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                 return plain_after(image, st, &mut screen, list, "Nothing was changed. ", quiet);
             }
         };
-        // On a GTX 10 or a Titan V it is a first try. A stick in a PC that Windows restarts after a crash must
+        // On a GTX 10 or a Titan V, and with nothing above 4 GB, it is a first try. A stick in a PC that Windows restarts after a crash must
         // not go round in circles, and the warning has to be read first. (A start by itself has its own ways
         // to notice that.)
-        if start == Start::Chosen && plan.cards().iter().any(|o| o.card.kind.untried()) {
+        let untried = plan.cards().iter().any(|o| o.card.kind.untried());
+        if start == Start::Chosen && (untried || plan.room.is_some()) {
             screen.paint(YELLOW);
-            let _ = writeln!(screen, "\n{UNTRIED}\n");
+            for (text, _) in [(UNTRIED, untried), (UNTOLD, plan.room.is_some())].iter().filter(|t| t.1) {
+                let _ = writeln!(screen, "\n{text}");
+            }
             screen.paint(PLAIN);
+            let _ = writeln!(screen);
             let _ = writeln!(screen, "Press ENTER for the big window, or N to start as always.");
             if ask(st, &mut screen, None, format_args!("")) != Some(Choice::Big) {
                 let _ = writeln!(out, "\n{RESULT}{when}{NONE}it was not wanted this time");
@@ -353,9 +365,17 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             let len = own.map_or(0, |p| files::read(bs, p, wake::NOTE, note.as_mut_ptr(), note.len()));
             wake::install(st, &mut out, &pc, &note[..len], plan.cards(), laptop)
         });
-        let ended = launch::launch(bs, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start);
+        // Last of the tables, and before the window: where the system cannot be told, nothing is opened.
+        let told = plan.room.map(|r| root::tell(st, &mut out, r));
+        let ended = match told {
+            Some(Err(why)) => Ended::Untouched(why),
+            _ => launch::launch(bs, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
+        };
+        if let Some(Ok(t)) = &told {
+            t.take_back(st, &mut out);
+        }
         if let Some(t) = &tables {
-            t.take_back(&mut out);
+            t.take_back(&mut out, "sleep");
         }
         let _ = writeln!(out, "\nended: {ended:?}");
         let (Ended::Untouched(why) | Ended::Back(why) | Ended::NotBack(why)) = ended;
@@ -529,6 +549,8 @@ struct Plan {
     open: [launch::Open; card::MAX],
     n: usize,
     alone: card::Found,
+    /// Where the BIOS has nothing above 4 GB: the place of all windows, which the system has to be told.
+    room: Option<pc::Range>,
 }
 
 impl Plan {
@@ -548,12 +570,12 @@ const NO_PLACE: &str = "no free place above 4 GB that the firmware reaches; is A
 /// card does not). Only reads (but see [`card::find`] for a card the firmware left off).
 ///
 /// # Safety
-/// `bs` is the firmware's, `pc` what it showed.
-unsafe fn plan(bs: &BootServices, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'static str> {
+/// `st` is the firmware's, `pc` what it showed.
+unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'static str> {
     // SAFETY: as the caller says.
-    let found = unsafe { card::find(bs, out, pc)? };
+    let (bs, found) = unsafe { (&*st.boot, card::find(&*st.boot, out, pc)?) };
     let many = found.cards().len() > 1;
-    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE };
+    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE, room: None };
     for &(name, why) in found.alone() {
         p.alone.leave(name, why);
     }
@@ -566,8 +588,13 @@ unsafe fn plan(bs: &BootServices, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'
         }
         // SAFETY: as the caller says.
         match unsafe { place(bs, out, pc, card, &taken[..p.n]) } {
-            Ok((at, give)) => {
-                taken[p.n] = pc::Range { base: at, limit: at + ((1u64 << 20) << give) + place::BEHIND - 1 };
+            Ok((at, give, untold)) => {
+                let room = pc::Range { base: at, limit: at + ((1u64 << 20) << give) + place::BEHIND - 1 };
+                taken[p.n] = room;
+                if untold {
+                    let all = p.room.unwrap_or(room);
+                    p.room = Some(pc::Range { base: all.base.min(room.base), limit: all.limit.max(room.limit) });
+                }
                 p.open[p.n] = launch::Open { card: *card, at, give };
                 p.n += 1;
             }
@@ -580,17 +607,28 @@ unsafe fn plan(bs: &BootServices, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'
             }
         }
     }
-    match first {
-        Some(why) if p.n == 0 => Err(why),
-        _ => Ok(p),
+    if let (Some(why), 0) = (first, p.n) {
+        return Err(why);
     }
+    if p.room.is_some() {
+        // SAFETY: as the caller says.
+        match unsafe { root::ready(st) } {
+            Ok(name) => _ = writeln!(out, "the board's own tables: the system can be told of the place, for {}", name.escape_ascii()),
+            Err(why) => {
+                let _ = writeln!(out, "the board's own tables: {why}");
+                return Err(place::NO_WAY);
+            }
+        }
+    }
+    Ok(p)
 }
 
-/// The place and the size of one card's window, away from what is `taken`.
+/// The place and the size of one card's window, away from what is `taken`, and whether the system has to be told
+/// of the place.
 ///
 /// # Safety
 /// As for [`plan`].
-unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card, taken: &[pc::Range]) -> Result<(u64, u32), &'static str> {
+unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card, taken: &[pc::Range]) -> Result<(u64, u32, bool), &'static str> {
     // SAFETY: as the caller says.
     let map = unsafe { place::map(bs, out, pc, card, taken)? };
     // A window smaller than the card's memory still helps; at least four times its own, and one
@@ -601,7 +639,7 @@ unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card
     for &within in map.parts() {
         for give in (least..=want).rev() {
             if card.takes(give) && (1u64 << 20) << give >= card.own_size * 4 && let Some(at) = place::choose(out, &map, card, give, within) {
-                return Ok((at, give));
+                return Ok((at, give, map.untold));
             }
         }
     }

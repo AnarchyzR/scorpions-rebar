@@ -17,14 +17,13 @@
 //! a device. Most for Intel's have one, `PEGP`, that does nothing about power: the table adds to that, unless
 //! the board's own tables do anything about power there.
 
-use crate::card::{Kind, MAX, SIZE_OVERRIDE};
+use crate::aml::*;
+use crate::card::{Kind, SIZE_OVERRIDE};
 use crate::launch::Open;
 use crate::pc::{Dev, FOUR_GB, Pc, slot_in_acpi};
 use crate::report::Out;
-use crate::uefi::*;
-use core::ffi::c_void;
+use crate::uefi::SystemTable;
 use core::fmt::Write;
-use core::ptr::null_mut;
 
 /// The setup's note, a line for each card: the slot's path in ACPI, the slot's device and function, the
 /// card's bus, device and function, its vendor and device. `\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89`
@@ -42,32 +41,13 @@ pub const NO_TABLE: &str = "no table for waking: ";
 /// How many names a path may have.
 const DEEP: usize = 8;
 
-/// What the firmware took, to take it back.
-pub struct Tables {
-    acpi: *mut AcpiTable,
-    keys: [usize; MAX],
-    n: usize,
-}
-
-impl Tables {
-    /// # Safety
-    /// The firmware still has the PC.
-    pub unsafe fn take_back(&self, out: &mut Out) {
-        for &key in &self.keys[..self.n] {
-            // SAFETY: the firmware's protocol, and a key it gave.
-            let status = unsafe { ((*self.acpi).uninstall)(self.acpi, key) };
-            let _ = writeln!(out, "sleep: the table was taken back: status {status:#x}");
-        }
-    }
-}
-
 /// Hands the firmware a table for each of the `cards` that the `note` is right about, and says in the report
 /// what came of it. Without a table everything else works as before.
 ///
 /// # Safety
 /// `st` is the firmware's, each card what it showed.
 pub unsafe fn install(st: &SystemTable, out: &mut Out, pc: &Pc, note: &[u8], cards: &[Open], laptop: bool) -> Tables {
-    let mut done = Tables { acpi: null_mut(), keys: [0; MAX], n: 0 };
+    let mut done = Tables::NONE;
     let _ = writeln!(out, "\n== Sleep ==");
     for o in cards {
         if laptop {
@@ -85,41 +65,21 @@ pub unsafe fn install(st: &SystemTable, out: &mut Out, pc: &Pc, note: &[u8], car
         }
         let mut t = Aml::NEW;
         // SAFETY: as the caller says.
-        let made = unsafe { table(st, pc, note, o, &mut t) }.and_then(|()| {
-            if done.acpi.is_null() {
-                let mut p: *mut c_void = null_mut();
-                // SAFETY: the firmware's boot services.
-                if unsafe { ((*st.boot).locate_protocol)(&ACPI_TABLE, null_mut(), &mut p) } != 0 || p.is_null() {
-                    return Err("this BIOS takes no table");
-                }
-                done.acpi = p.cast();
-            }
-            Ok(())
-        });
-        let status = made.map(|()| {
-            let mut key = 0;
-            // SAFETY: the firmware's protocol; it copies the table.
-            let status = unsafe { ((*done.acpi).install)(done.acpi, t.b.as_ptr().cast(), t.n, &mut key) };
-            if status == 0 {
-                done.keys[done.n] = key;
-                done.n += 1;
-            }
-            status
-        });
+        let status = unsafe { table(st, pc, note, o, &mut t).and_then(|theirs| done.add(st, &t).map(|s| (s, theirs))) };
         let _ = match status {
-            Ok(0) => writeln!(out, "{}: a table of {} bytes sets the card up again when the PC wakes{}", o.card.name, t.n, if t.theirs { ", in the board's own entry for it" } else { "" }),
-            Ok(s) => writeln!(out, "{}: {NO_TABLE}the BIOS did not take it, status {s:#x}", o.card.name),
+            Ok((0, theirs)) => writeln!(out, "{}: a table of {} bytes sets the card up again when the PC wakes{}", o.card.name, t.code().len(), if theirs { ", in the board's own entry for it" } else { "" }),
+            Ok((s, _)) => writeln!(out, "{}: {NO_TABLE}the BIOS did not take it, status {s:#x}", o.card.name),
             Err(why) => writeln!(out, "{}: {NO_TABLE}{why}", o.card.name),
         };
     }
     done
 }
 
-/// The table for one card, or why there is none.
+/// The table for one card, and whether it adds to the board's own device for the card; or why there is none.
 ///
 /// # Safety
 /// As for [`install`].
-unsafe fn table(st: &SystemTable, pc: &Pc, note: &[u8], o: &Open, t: &mut Aml) -> Result<(), &'static str> {
+unsafe fn table(st: &SystemTable, pc: &Pc, note: &[u8], o: &Open, t: &mut Aml) -> Result<bool, &'static str> {
     let card = &o.card;
     // With bridges of its own the card is not right below the slot, for which the note is.
     let [slot] = card.ports() else { return Err("the card has bridges of its own") };
@@ -145,9 +105,8 @@ unsafe fn table(st: &SystemTable, pc: &Pc, note: &[u8], o: &Open, t: &mut Aml) -
         return Err("the card's registers are not where they should be");
     }
     let size = (!crate::card::Card::lists(Some(card.sizes), o.give)).then(|| 1 << 11 | (o.give - 6) << 7);
-    t.theirs = theirs;
-    write(t, &path, at as u32, u32::from(card.gpu.device) << 16 | u32::from(card.gpu.vendor), card.sizes_at, size, o.give);
-    if t.full { Err("the table got too long") } else { Ok(()) }
+    write(t, (&path, theirs), at as u32, u32::from(card.gpu.device) << 16 | u32::from(card.gpu.vendor), card.sizes_at, size, o.give);
+    if t.full { Err("the table got too long") } else { Ok(theirs) }
 }
 
 /// A path in ACPI, from the root: its names.
@@ -199,69 +158,6 @@ fn noted(note: &[u8], slot: &Dev, gpu: &Dev) -> Result<(Path, bool), &'static st
     Err("the setup's note is for another card or slot")
 }
 
-/// ACPI's machine language, put together from the inside: a block is written, then its length before it.
-struct Aml {
-    b: [u8; 512],
-    n: usize,
-    full: bool,
-    /// It adds to the board's own device for the card.
-    theirs: bool,
-}
-
-const LOCAL0: &[u8] = &[0x60];
-const STORE: u8 = 0x70;
-const DECREMENT: u8 = 0x76;
-const AND: u8 = 0x7b;
-const OR: u8 = 0x7d;
-const BOTH: u8 = 0x90;
-const NOT: u8 = 0x92;
-const EQUAL: u8 = 0x93;
-const IF: u8 = 0xa0;
-const WHILE: u8 = 0xa2;
-
-impl Aml {
-    const NEW: Aml = Aml { b: [0; 512], n: 0, full: false, theirs: false };
-
-    fn put(&mut self, bytes: &[u8]) -> &mut Aml {
-        match self.b.get_mut(self.n..self.n + bytes.len()) {
-            Some(room) => {
-                room.copy_from_slice(bytes);
-                self.n += bytes.len();
-            }
-            None => self.full = true,
-        }
-        self
-    }
-
-    fn number(&mut self, v: u32) -> &mut Aml {
-        self.put(&[0x0c]).put(&v.to_le_bytes())
-    }
-
-    /// The length counts itself: one byte up to 63, else two, the low four bits in the first.
-    fn block(&mut self, op: &[u8], inside: impl FnOnce(&mut Aml)) {
-        self.put(op);
-        let start = self.n;
-        inside(self);
-        let len = self.n - start;
-        let (head, n) = if len < 63 { ([len as u8 + 1, 0], 1) } else { ([0x40 | (len + 2) as u8 & 0xf, ((len + 2) >> 4) as u8], 2) };
-        self.put(&head[..n]);
-        if !self.full {
-            self.b[start..self.n].rotate_right(n);
-        }
-    }
-
-    /// A few registers in memory, and names for them.
-    fn registers(&mut self, name: &[u8; 4], at: u32, len: u8, access: u8, fields: &[(&[u8; 4], u8)]) {
-        self.put(&[0x5b, 0x80]).put(name).put(&[0]).number(at).put(&[0x0a, len]);
-        self.block(&[0x5b, 0x81], |t| {
-            t.put(name).put(&[access]);
-            for (field, bits) in fields {
-                t.put(*field).put(&[*bits]);
-            }
-        });
-    }
-}
-
 /// The table. In ACPI's own language, for an RTX 2060 (`size`: what the card needs before it lists the size,
 /// unless it lists it already):
 ///
@@ -302,16 +198,9 @@ impl Aml {
 ///
 /// Where the board has a device for the card, all but the `Device` and its `_ADR` goes into that instead:
 /// `Scope (\_SB_.PCI0.PEG0.PEGP) { ... }`.
-fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option<u32>, give: u32) {
-    // The head: the length and the sum go in at the end.
-    t.put(b"SSDT").put(&[0; 4]).put(&[2, 0]).put(b"WALLSY").put(b"SREBAR  ").put(&1u32.to_le_bytes()).put(b"WLSY").put(&1u32.to_le_bytes());
-    t.block(&[0x10], |t| {
-        t.put(b"\\");
-        match path.n {
-            2 => t.put(&[0x2e]),
-            n => t.put(&[0x2f, n as u8]),
-        };
-        path.names[..path.n].iter().for_each(|n| _ = t.put(n));
+fn write(t: &mut Aml, (path, theirs): (&Path, bool), at: u32, id: u32, sizes_at: u32, size: Option<u32>, give: u32) {
+    t.head(b"SREBAR  ");
+    t.scope(&path.names[..path.n], |t| {
         let inside = |t: &mut Aml| {
             t.registers(b"RCRD", at, 4, 3, &[(b"RIDS", 32)]);
             t.registers(b"RCMD", at + 4, 2, 2, &[(b"RCOM", 16)]);
@@ -344,7 +233,7 @@ fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option
             });
             t.block(&[0x14], |t| _ = t.put(b"_PS3").put(&[8]));
         };
-        if t.theirs {
+        if theirs {
             return inside(t);
         }
         t.block(&[0x5b, 0x82], |t| {
@@ -352,7 +241,5 @@ fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option
             inside(t);
         });
     });
-    let len = t.n;
-    t.b[4..8].copy_from_slice(&(len as u32).to_le_bytes());
-    t.b[9] = t.b[..len].iter().fold(0u8, |s, &b| s.wrapping_sub(b));
+    t.end();
 }

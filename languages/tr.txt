@@ -277,6 +277,9 @@ tr: BIOS ayarlarında Above 4G Decoding seçeneğini AÇIN.
 en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
 tr: Birçok dizüstü bilgisayarda olduğu gibi böyle bir ayar yok mu? O zaman ilk başlatmada R tuşuna basın: bu rapor büyük pencerenin mümkün olup olmadığını söyler ve hiçbir şeyi değiştirmez.
 
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+tr: Böyle bir ayar yok mu? Onsuz devam edin: program o zaman başka bir yol dener ve önce size söyler.
+
 en: Turn Secure Boot OFF: this version needs that.
 tr: Secure Boot'u KAPATIN: bu sürüm için gereklidir.
 

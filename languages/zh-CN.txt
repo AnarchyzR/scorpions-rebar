@@ -277,6 +277,9 @@ zh-CN: 在 BIOS 设置中【开启】Above 4G Decoding。
 en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
 zh-CN: 没有这个设置（很多笔记本电脑都没有）？那么第一次启动时请按 R：这份报告会说明能否使用大窗口，而且不会改变任何东西。
 
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+zh-CN: 没有这个设置？那就不用管它，继续即可：程序会尝试另一种方法，并会先告诉你。
+
 en: Turn Secure Boot OFF: this version needs that.
 zh-CN: 【关闭】Secure Boot：这个版本需要这样。
 

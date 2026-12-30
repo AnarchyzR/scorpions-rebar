@@ -277,6 +277,9 @@ ru: В настройках BIOS ВКЛЮЧИТЕ Above 4G Decoding.
 en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
 ru: Такой настройки нет, как на многих ноутбуках? Тогда при первом запуске нажмите R: этот отчёт покажет, возможно ли большое окно, и ничего не изменит.
 
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+ru: Такой настройки нет? Продолжайте без неё: программа попробует другой способ и сначала сообщит вам об этом.
+
 en: Turn Secure Boot OFF: this version needs that.
 ru: ВЫКЛЮЧИТЕ Secure Boot: этой версии это необходимо.
 

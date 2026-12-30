@@ -855,7 +855,7 @@ fn the_next_steps_fit_a_laptop() {
     // On a laptop the program waits for a key, so a start by itself is no help; and it may lack the setting.
     for (laptop, awake) in [(false, None), (true, None), (true, Some(Now::Awake))] {
         let t = next(laptop, awake);
-        assert!(t.contains("click \"Try it\"") != laptop && t.contains("No such setting") == laptop && t.contains("hold Shift"), "{t}");
+        assert!(t.contains("click \"Try it\"") != laptop && t.contains("No such setting, as on many laptops?") == laptop && t.contains("No such setting? Go on without it") != laptop && t.contains("hold Shift"), "{t}");
     }
     assert!(next(true, Some(Now::Off)).contains("click \"Keep it awake\"") && !next(true, Some(Now::Off)).contains("stays awake"));
     assert!(next(true, Some(Now::Waits)).contains("press N the first time"));

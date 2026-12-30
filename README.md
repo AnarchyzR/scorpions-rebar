@@ -65,11 +65,14 @@ the reports stay in English.
   and RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting. Windows installed the old way
   (*Legacy*) [works too](#windows-installed-the-old-way).
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
-  setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
-  tried yet**: press **R** first for a report that changes nothing, and
+  setting. It works on two real cards so far, an RX 6750 GRE ([issue #4](../../issues/4)) and an RX 560
+  ([issue #10](../../issues/10)). **The others are not tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) only.
+- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
+- **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
+  **Nobody has tried it on a real PC yet:** please read
+  [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
@@ -118,8 +121,8 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 ## Does it work on my card?
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2070 Super,
-RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and
-RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards) and Linux.
+RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE and RX 560, in Windows 10 and 11. The others from RTX 20,
+GTX 16 and RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards) and Linux.
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
@@ -147,7 +150,7 @@ RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -167,7 +170,8 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | Card | Window | Status |
 |---|---|---|
 | RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4). That board turned out to have a Resizable BAR setting too, so it does not need the stick |
-| RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards). The first RX 560 was in an old PC (Gigabyte GA-B75M-D3H) that has nothing above 4 GB, so the program changed nothing there ([issue #10](../../issues/10)) |
+| RX 560 4 GB (Polaris 11, `1002:67ff`) | 2 GB | ✅ The window opens on an Intel board (Gigabyte GA-H110M-DS2V, Pentium G4400) with Secure Boot off: 2 GB instead of 256 MB in GPU-Z, [reported in issue #10](../../issues/10). It gets 2 GB on purpose, [see below](#amd-cards). No game has been tried with it yet |
+| RX 470, 480, 570, 580, 590, 460, 550, and the RX 560 with 2 GB | As big as the card's memory; 2 GB on a 4 GB card | 🟡 Not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
 | R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
@@ -233,8 +237,8 @@ You need:
 - Windows or Linux that starts through UEFI (Windows: `msinfo32` says *BIOS Mode: UEFI*; Linux: the
   folder `/sys/firmware/efi` exists). *BIOS Mode: Legacy* works too on most boards: see
   [Windows installed the old way](#windows-installed-the-old-way);
-- in the BIOS setup: **Above 4G Decoding on**. Secure Boot **off** with the plain stick, or **on**
-  with the [Secure Boot stick](#with-secure-boot-on);
+- in the BIOS setup: **Above 4G Decoding on** ([no such setting?](#boards-without-above-4g-decoding)).
+  Secure Boot **off** with the plain stick, or **on** with the [Secure Boot stick](#with-secure-boot-on);
 - a USB stick. The [setup](#the-easy-way-the-setup) prepares it for you; by hand, format it as FAT32.
 
 Know this first:
@@ -256,13 +260,19 @@ Know this first:
 <summary><b>Online games with anti-cheat, and Linux</b></summary>
 
 - **Online games and anti-cheat:** the program never touches a game. It reads and writes no game's
-  files or memory, installs no driver, and nothing of it is left running once Windows has started:
-  anti-cheat sees an ordinary PC with Resizable BAR on, as on a board whose BIOS has the setting.
+  files or memory, installs no driver, and nothing of it is left running once Windows has started.
+  We looked for reports in December 2026 and found nobody who was banned because of a tool like this one,
+  but nobody can promise that it never happens.
   [Scorpion's Rebar Games](#choose-your-games) is a separate Windows program that runs only while you
   have it open. It changes NVIDIA's own settings, and does not touch the games either.
   Some anti-cheat programs want Secure Boot on: for those games, use the
   [Secure Boot stick](#with-secure-boot-on). Not every game has been tried yet:
   [tell us](../../issues/new/choose) if one does not start.
+- **Some anti-cheat programs also check what was started before Windows,** with the PC's TPM. FACEIT says that
+  [a self-signed boot program makes this check fail](https://support.faceit.com/hc/en-us/articles/20669555338268-TPM-attestation-failed),
+  and our stick is signed with our own key. So we expect that it doesn't let you play after a start from the
+  stick, not even from the Secure Boot one. On their page that is an error message, not a ban. A few new shooters
+  check the start in a similar way. For such a game, start without the stick: pick *Windows Boot Manager* in the boot menu.
 - **Linux** starts through its own shim and GRUB, as always. Secure Boot can stay on with the
   [Secure Boot stick](#with-secure-boot-on), for Linux that starts through shim, as most do; with
   the plain stick it has to be off. A Linux live stick works as well: plug it in beside this
@@ -474,9 +484,9 @@ puts files there.
 
 ## AMD cards
 
-> **Works on a first real card, an RX 6750 GRE 12 GB** ([issue #4](../../issues/4)). The others are not tried
-> yet: press **R** first, that report changes nothing. Please [send it to us](../../issues/new/choose), and
-> tell us how it went.
+> **Works on two real cards so far, an RX 6750 GRE 12 GB** ([issue #4](../../issues/4)) **and an RX 560 4 GB**
+> ([issue #10](../../issues/10)). The others are not tried yet: press **R** first, that report changes nothing.
+> Please [send it to us](../../issues/new/choose), and tell us how it went.
 
 <details>
 <summary><b>What to know about each series, and how to see that it is on</b></summary>
@@ -531,7 +541,7 @@ and nothing in the BIOS or on the card.
 
 ## GTX 10 and Titan V
 
-> **This is a first try, in a test version only:** [1.9.3-test.1](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1). Nobody has tried it in Windows yet, as far
+> **This is a first try, in a test version only:** [1.9.3-test.2](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2). Nobody has tried it in Windows yet, as far
 > as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -554,6 +564,38 @@ and nothing in the BIOS or on the card.
   Windows' power settings before you try it.
 - **Faster games?** Nobody knows yet. NVIDIA never offered this on these cards, so its driver may not use the window
   in games at all.
+
+</details>
+
+## Boards without Above 4G Decoding
+
+> **This is a first try, in a test version only:** [1.9.3-test.2](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.2). So far it has only been tried on simulated PCs
+> and with the tables of real boards, not on a real PC. If Windows crashes or restarts by itself, hold the power
+> button, take the stick out and start again: then all is as before. Please
+> [tell us](../../issues/new/choose) how it went, also if it didn't work.
+
+<details>
+<summary><b>What to know before you try it</b></summary>
+
+- **Look in the BIOS setup first.** If there is a setting named *Above 4G Decoding*, turn it on: that is the better
+  way, and none of this is needed then. On some boards it only shows with CSM off.
+- **Why it is needed.** The big window only fits above 4 GB. Windows gives a card a place there only if the board's
+  own tables (ACPI) offer one, and without that setting they offer nothing.
+- **What this program does.** Before Windows starts, it changes one name of four letters in the board's table, in the
+  PC's memory alone, and adds a small table that offers the place of the window too. Nothing is flashed, and a restart
+  forgets both. [Xelafic did this by hand](https://github.com/xCuri0/ReBarUEFI/discussions/118) on an Intel X99 board
+  in 2024, and Windows showed the big window.
+- **Which boards.** Desktop PCs only. We looked at the tables of 74 real boards, and it fits 65 of them. It does not
+  fit most boards for Intel's X processors (X99, X299) and AMD's Threadripper. On an AMD board the processor also has
+  to pass these addresses on to the card without the setting, and we do not know yet if any does. Where something does
+  not fit, the program says *there is no way on this board* and changes nothing.
+- **It waits for a key.** From the stick the big window never comes by itself on such a PC: you read a warning and
+  press Enter.
+- **Online games.** We looked for reports about changed tables in December 2026. We found nobody who was banned for
+  one, but also nobody who says that it works, and no maker of an anti-cheat program who says anything about it. If you
+  play such games and don't want to be the first to find out, leave this alone. Some check what was started before
+  Windows too: [see here](#before-you-start).
+- **No sleep.** Nobody has tried that here either. Set sleep to *Never* in Windows' power settings before you try it.
 
 </details>
 
@@ -634,8 +676,9 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 **Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
 
 **No Above 4G Decoding in the BIOS setup?** Many laptops do not have it. Press **R** then: the report says
-whether the big window is possible. If it says *nothing lies above 4 GB*, this program cannot help. Please do not use tools that change hidden BIOS settings: one owner's laptop
-[no longer works](https://github.com/terminatorul/NvStrapsReBar/issues/79) after a wrong one.
+whether the big window is possible. If it says *nothing lies above 4 GB*, this program cannot help: the
+[first try for boards without the setting](#boards-without-above-4g-decoding) leaves laptops alone. Please do
+not use tools that change hidden BIOS settings: one owner's laptop [no longer works](https://github.com/terminatorul/NvStrapsReBar/issues/79) after a wrong one.
 
 **Laptops with an AMD card** have not been tried at all. Windows switches those cards off too, *Keep it awake*
 is only for NVIDIA's, and we do not know yet whether an AMD card keeps the big window then. Some have it from
@@ -887,7 +930,7 @@ Windows' Explorer, and neither does the report on it.
 
 | What you see | What to do |
 |---|---|
-| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, this program can't help on that board |
+| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, a test version [tries without it](#boards-without-above-4g-decoding) on desktop PCs. If that one says *there is no way on this board*, it can't help there |
 | *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. Please send the report if it still says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
@@ -926,7 +969,8 @@ their partitions. No serial numbers and none of your files. The report stays on 
    On some laptops the BIOS leaves the card's memory access off. From 1.9.1 on, the program switches it on
    to read the memory size, and off again. If the card does not answer then, it is left alone.
 2. Looks for free addresses above 4 GB: on AMD processors from their routing registers, where it can read
-   them, and otherwise beside what the firmware uses there already.
+   them, and otherwise beside what the firmware uses there already. Where the firmware has nothing there, the test
+   version takes the first free place above the PC's memory, and [tells Windows about it](#boards-without-above-4g-decoding).
 3. On RTX 20 and GTX 16: sets the size bits in the card's register `0x610`, so that its own
    Resizable BAR capability offers the bigger sizes. RTX 30 and newer and AMD's cards offer them
    already. Either way it takes the first size that holds all of the card's memory (2 GB for older
@@ -945,7 +989,8 @@ their partitions. No serial numbers and none of your files. The report stays on 
 </details>
 
 All it changes are working registers and the firmware's working memory, where it can leave Windows a small table
-[for sleep](#sleep). They forget everything at a restart.
+[for sleep](#sleep). On [boards without Above 4G Decoding](#boards-without-above-4g-decoding) the test version adds one
+more there, and changes four letters in the board's own. They forget everything at a restart.
 The program on the stick writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or
 Linux. It writes only its own report on the stick, and a note there if a start failed. The setup for Windows can add
 the program to your board's boot list, only if you ask for it ([see above](#start-with-it-every-time)). On the Secure Boot stick, shim
@@ -963,7 +1008,9 @@ think of. That proves its logic, not your hardware.
 The table for sleep also ran in the interpreter of [ACPICA](https://github.com/acpica/acpica), with our own PC's
 tables and those of a real Intel board (Gigabyte Z390 UD), and a made-up card that wakes up late, never answers, or
 forgets its size again. Which boards it fits comes from the tables that
-[linux-hardware.org's users](https://github.com/linuxhw/ACPI) shared.
+[linux-hardware.org's users](https://github.com/linuxhw/ACPI) shared. The table for boards without Above 4G Decoding
+ran there too, with the tables of 65 of those boards, and Windows' question for the addresses got the right answer
+on each.
 
 The setup's tests ([`setup/src/tests`](setup/src/tests)) do the same for the boot list, on made-up boards: every
 write there fails in four ways, one after the other, and the list has to be as it was before.
@@ -1109,6 +1156,8 @@ This stands on what others found out. No code of theirs is used in the program.
   card has to be set up again on waking, and terminatorul built that in there
   ([NvStrapsReBar's issue #7](https://github.com/terminatorul/NvStrapsReBar/issues/7)). Linux's nouveau driver
   shows that such a card can answer before it is through with its own start.
+- Xelafic showed on an X99 board that Windows takes a big window without Above 4G Decoding, if the board's table is
+  changed in memory first ([ReBarUEFI's discussion #118](https://github.com/xCuri0/ReBarUEFI/discussions/118)).
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
   sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
   switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).

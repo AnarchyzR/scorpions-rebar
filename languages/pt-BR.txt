@@ -277,6 +277,9 @@ pt-BR: Na configuração da BIOS, ATIVE Above 4G Decoding.
 en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
 pt-BR: Esse ajuste não existe, como em muitos notebooks? Então aperte R na primeira inicialização: esse relatório diz se a janela grande é possível, e não muda nada.
 
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+pt-BR: Esse ajuste não existe? Continue sem ele: o programa então tenta outro caminho e avisa você antes.
+
 en: Turn Secure Boot OFF: this version needs that.
 pt-BR: DESATIVE o Secure Boot: esta versão precisa disso.
 

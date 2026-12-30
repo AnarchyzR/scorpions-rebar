@@ -12,6 +12,8 @@ approved: the first time, you approve this program's key, once.
 1. Unpack this zip onto an empty USB stick (FAT32), so that the stick
    holds EFI\BOOT\BOOTX64.EFI.
 2. BIOS setup: Above 4G Decoding ON. Secure Boot can stay ON.
+   No Above 4G Decoding there? Go on without it: the program tries another
+   way then, and tells you first.
    BitLocker or device encryption? Windows will most likely ask for the
    recovery key when it starts through this stick: have it ready first.
 3. Restart, open the boot menu (F12, F8 or F11) and pick the stick (UEFI:).
