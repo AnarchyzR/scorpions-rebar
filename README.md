@@ -10,6 +10,9 @@ One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS ca
 flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
 then starts Windows or Linux.
 
+**Want to reach me privately?** Write to [Wallsy24@proton.me](mailto:Wallsy24@proton.me). If something does
+not work, an [issue](../../issues/new/choose) is still the best place: others with the same card can find it.
+
 **In the news:** [Wccftech](https://wccftech.com/enable-resizable-bar-rtx-20-gtx-16-without-bios-flash/),
 [Pro-Gamer](https://pro-gamer.gg/scorpions-rebar-rtx-20-gtx-16-usb/),
 [Hardware Premium](https://www.hardwarepremium.com/noticias/101237/scorpion-s-rebar-resizable-bar-scorpions-rtx-20-gtx-16-usb/) (Spanish)
