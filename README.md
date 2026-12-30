@@ -1013,7 +1013,7 @@ Windows' Explorer, and neither does the report on it.
 | The program's partition shows up as a drive in Windows | You can hide it: *Disk Management*, right-click it, *Change Drive Letter and Paths...*, *Remove*. The PC still starts from it. Give it a letter again before you update it |
 | The Games program, AMD card: *does not say whether Smart Access Memory is on* | AMD's driver is missing or too old to tell: install a newer one |
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
-| The Games program: *NVAPI_NOT_SUPPORTED (-104)*, setting `0x000f00ff` | A mistake up to 1.9.2 and 1.9.3-test.6, seen with NVIDIA driver 596.49: *1.5 GB* and *Full* need a driver from 610 on there. The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.9) should fix it. Or leave the game on *On*, or install a newer NVIDIA driver |
+| The Games program: *NVAPI_NOT_SUPPORTED (-104)*, setting `0x000f00ff` | A mistake up to 1.9.2 and 1.9.3-test.6, seen with NVIDIA driver 596.49: *1.5 GB* and *Full* need a driver from 610 on there. The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.9) fixes it: *Full* works now on the PC where we first saw it ([issue #12](../../issues/12)). Or leave the game on *On*, or install a newer NVIDIA driver |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
 </details>
