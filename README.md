@@ -150,7 +150,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
-| RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
+| RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3). A second one works in Windows 11 on an ASUS PRIME B460M-A (Core i7-10700): 8 GB, as Windows shows it, [reported in issue #22](../../issues/22) |
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs the [test version](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
 | RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. Version 1.9.1 has the fix. It works on another Ryzen 5 2600 PC, with a GTX 1650, but this card has not been tried with it yet |
@@ -242,7 +242,8 @@ Ryzen 9 3900X, started from the BIOS setup ([issue #13](../../issues/13)). A fir
 works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)), and a second one with Linux, a Lenovo
 Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). So do an HP OMEN 17
 ([discussion #8](../../discussions/8)) and an MSI GP65 with a desktop card in its M.2 slot
-([issue #15](../../issues/15)), both in Windows 11. With the test version, an ASUS Z97-P
+([issue #15](../../issues/15)), both in Windows 11, and an ASUS PRIME B460M-A with a Core i7-10700, also in Windows 11
+([issue #22](../../issues/22)). With the test version, an ASUS Z97-P
 ([issue #14](../../issues/14)) and a Gigabyte Z97M-DS3H without Above 4G Decoding ([issue #12](../../issues/12)) work
 too. Other Intel and AMD boards, Linux with Secure Boot on, the other RTX 30 and newer cards, the other AMD cards, and
 PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
@@ -476,8 +477,9 @@ PC woke up with a black screen, and only switching it off helped. What you can d
   worked on one PC, our own,** three times out of three. The longest sleep was about two minutes.
 - **Does it fit your board?** Of the desktop boards we could look up, it fits all 53 for Intel's processors and 45 of
   52 for AMD's. Most of Intel's and some of AMD's need another way than our own PC, as the board has an entry of its
-  own for the card. **Nobody has tried that way on a real PC yet,** only in a simulator with a real Intel board's
-  tables. So the setup asks you first on such a board, and with **No** all stays as it was. If you click **Yes**, you
+  own for the card. **Nobody has told us yet that a PC slept and woke up that way.** It works in a simulator with a real
+  Intel board's tables, and Windows started with it on a first real one ([issue #22](../../issues/22)). So the setup
+  asks you first on such a board, and with **No** all stays as it was. If you click **Yes**, you
   would be one of the first, and we would love to hear from you.
 - **What about yours?** Put the files on the stick with the setup, on the PC that has the card in it: the setup notes
   what your board calls the slot. A stick made by hand does not have that note. Start with the big window and open
@@ -883,6 +885,9 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2060 6 GB, ours | Data Center Tycoon | 51.8 fps | 52.9 fps (On) | +2%, too close to call |
 | RTX 2080 Super | one game | 47.9 fps | 48.5 fps (On) | +1%, too close to call ([issue #3](../../issues/3)) |
 | RTX 2080 Super | another game | 60.0 fps | 59.8 fps (On), 53.7 (Full) | nothing with On, **11% slower** with Full ([issue #3](../../issues/3)) |
+| RTX 2080 Super, the second one | one game | 81 fps (three runs) | 89.5 fps (On), 88.3 (Full), 87.2 (1.5 GB) | **+10%** with On, +9% with Full, +7% with 1.5 GB ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | another game | 59 fps (two runs) | 62 fps with all three | about +5%, and the slowest 1% went from about 33 to about 40 fps ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | a third game, 2 rounds | 59.5 and 69.0 fps | 59.3 and 69.1 fps (On), 69.6 (Full), 67.8 (1.5 GB) | nothing ([issue #22](../../issues/22)) |
 | RTX 2060 6 GB, ours | an emulator | 42.5 fps | 41.4 fps (1.5 GB), 37.4 (Full), 36.5 (On) | no gain, perhaps slower |
 | RTX 2070 | Resident Evil 4 and 9 | not told | not told | no higher peak, averages not measured ([issue #2](../../issues/2)) |
 
