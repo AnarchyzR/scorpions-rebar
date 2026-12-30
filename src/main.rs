@@ -27,6 +27,7 @@ mod entries;
 mod files;
 mod launch;
 mod logo;
+mod pages;
 mod pc;
 mod place;
 mod report;
@@ -371,7 +372,7 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let told = plan.room.map(|r| root::tell(st, &mut out, r));
         let ended = match told {
             Some(Err(why)) => Ended::Untouched(why),
-            _ => launch::launch(bs, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
+            _ => launch::launch(bs, &mut out, plan.cards(), plan.cached, target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
         };
         if let Some(Ok(t)) = &told {
             t.take_back(st, &mut out);
@@ -553,6 +554,8 @@ struct Plan {
     alone: card::Found,
     /// Where the BIOS has nothing above 4 GB: the place of all windows, which the system has to be told.
     room: Option<pc::Range>,
+    /// That place, where the processor caches it: before a window goes there, the cache has to be kept out.
+    cached: Option<pc::Range>,
 }
 
 impl Plan {
@@ -577,7 +580,7 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'s
     // SAFETY: as the caller says.
     let (bs, found) = unsafe { (&*st.boot, card::find(&*st.boot, out, pc)?) };
     let many = found.cards().len() > 1;
-    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE, room: None };
+    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE, room: None, cached: None };
     for &(name, why) in found.alone() {
         p.alone.leave(name, why);
     }
@@ -590,12 +593,15 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'s
         }
         // SAFETY: as the caller says.
         match unsafe { place(bs, out, pc, card, &taken[..p.n]) } {
-            Ok((at, give, untold)) => {
+            Ok((at, give, untold, cached)) => {
                 let room = pc::Range { base: at, limit: at + ((1u64 << 20) << give) + place::BEHIND - 1 };
                 taken[p.n] = room;
                 if untold {
                     let all = p.room.unwrap_or(room);
                     p.room = Some(pc::Range { base: all.base.min(room.base), limit: all.limit.max(room.limit) });
+                }
+                if cached || p.cached.is_some() {
+                    p.cached = p.room;
                 }
                 p.open[p.n] = launch::Open { card: *card, at, give };
                 p.n += 1;
@@ -625,12 +631,12 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc) -> Result<Plan, &'s
     Ok(p)
 }
 
-/// The place and the size of one card's window, away from what is `taken`, and whether the system has to be told
-/// of the place.
+/// The place and the size of one card's window, away from what is `taken`, whether the system has to be told
+/// of the place, and whether the processor caches it.
 ///
 /// # Safety
 /// As for [`plan`].
-unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card, taken: &[pc::Range]) -> Result<(u64, u32, bool), &'static str> {
+unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card, taken: &[pc::Range]) -> Result<(u64, u32, bool, bool), &'static str> {
     // SAFETY: as the caller says.
     let map = unsafe { place::map(bs, out, pc, card, taken)? };
     // A window smaller than the card's memory still helps; at least four times its own, and one
@@ -638,10 +644,14 @@ unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card
     // With Intel's driver a smaller one does not help.
     let want = card.wanted();
     let least = if card.kind.all_or_nothing() { want } else { want.saturating_sub(2).max(10) };
-    for &within in map.parts() {
-        for give in (least..=want).rev() {
-            if card.takes(give) && (1u64 << 20) << give >= card.own_size * 4 && let Some(at) = place::choose(out, &map, card, give, within) {
-                return Ok((at, give, map.untold));
+    // A cached place only where there is no other, and only where the system is told of the place too: a first try,
+    // with the same warning.
+    for cached in [false, true].into_iter().filter(|c| !c || map.untold) {
+        for &within in map.parts() {
+            for give in (least..=want).rev() {
+                if card.takes(give) && (1u64 << 20) << give >= card.own_size * 4 && let Some(at) = place::choose(out, &map, card, give, within, cached) {
+                    return Ok((at, give, map.untold, cached));
+                }
             }
         }
     }

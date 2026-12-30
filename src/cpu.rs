@@ -4,10 +4,12 @@
 #[cfg(not(test))]
 pub use real::*;
 #[cfg(test)]
-pub use crate::tests::model::{amd_config, amd_processor, config_peek, config_poke, intel_processor, msr, page_entry_maps as mapped, peek, physical_bits, poke, port_in, port_out};
+pub use crate::tests::model::{amd_config, amd_processor, config_peek, config_poke, intel_processor, can_uncache, msr, page_entry_maps as mapped, peek, physical_bits, poke, port_in, port_out, uncache};
 
 #[cfg(not(test))]
 mod real {
+    use crate::pages;
+    use crate::pc::Range;
     use core::arch::asm;
 
     /// The first letters of the processor's maker.
@@ -69,34 +71,86 @@ mod real {
         unsafe { asm!("out dx, al", in("dx") port, in("al") v, options(nomem, nostack, preserves_flags)) };
     }
 
-    const FRAME: u64 = 0x000f_ffff_ffff_f000;
-
-    /// Whether the processor's page tables map `at` to itself, writable. Read only; four levels
-    /// alone (five: no).
-    pub fn mapped(at: u64) -> bool {
+    /// The first of the page tables, if they have four levels (five: none).
+    fn root() -> Option<u64> {
         let (cr3, cr4): (u64, u64);
         // SAFETY: reads of the control registers, in ring 0.
         unsafe {
-            asm!("mov {}, cr3", out(reg) cr3, options(nomem, nostack, preserves_flags));
-            asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack, preserves_flags));
+            asm!("mov {}, cr3", out(reg) cr3, options(nomem, nostack));
+            asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack));
         }
-        if cr4 >> 12 & 1 == 1 || at >> 48 != 0 {
-            return false;
+        (cr4 >> 12 & 1 == 0).then_some(cr3)
+    }
+
+    fn entry(at: u64) -> u64 {
+        // SAFETY: the firmware maps memory, its page tables included, to itself.
+        unsafe { core::ptr::read_volatile(at as *const u64) }
+    }
+
+    /// Whether the processor's page tables map `at` to itself, writable. Read only.
+    pub fn mapped(at: u64) -> bool {
+        root().is_some_and(|r| pages::leaf(r, at, entry).is_some_and(|l| l.writable))
+    }
+
+    /// Whether [`uncache`] can keep the cache out of all of `room`: how many pages that are. Read only.
+    pub fn can_uncache(room: Range) -> Result<usize, &'static str> {
+        // SAFETY: every x86-64 processor has the PAT, its list of memory types.
+        if unsafe { msr(0x277) } >> 24 & 7 != 0 {
+            return Err("the processor's list of memory types is not the usual one");
         }
-        let mut table = cr3 & FRAME;
-        for shift in [39u32, 30, 21, 12] {
-            // SAFETY: the firmware maps memory, its page tables included, to itself.
-            let entry = unsafe { core::ptr::read_volatile((table + (at >> shift & 0x1ff) * 8) as *const u64) };
-            if entry & 3 != 3 {
-                return false;
+        let p = pages::all(root().ok_or("the firmware's page tables have five levels")?, room, false, entry)?;
+        let cr4: u64;
+        // SAFETY: a read of a control register, in ring 0.
+        unsafe { asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack)) };
+        // With CET on, the processor does not let its write protection go off.
+        if p.locked && cr4 >> 23 & 1 == 1 {
+            return Err("the firmware's page tables are write-protected");
+        }
+        Ok(p.n)
+    }
+
+    /// Runs `work` with interrupts off and without the processor's write protection, as the firmware's own
+    /// driver does it to change a page table.
+    ///
+    /// # Safety
+    /// CET is off, and `work` writes nothing but entries of page tables.
+    unsafe fn unlocked<R>(work: impl FnOnce() -> R) -> R {
+        let (flags, cr0): (u64, u64);
+        // SAFETY: ring 0; both are put back below.
+        unsafe {
+            asm!("pushfq", "pop {}", "cli", out(reg) flags);
+            asm!("mov {}, cr0", out(reg) cr0, options(nostack));
+            asm!("mov cr0, {}", in(reg) cr0 & !(1 << 16), options(nostack));
+        }
+        let r = work();
+        // SAFETY: as it was; interrupts on again only if they were.
+        unsafe {
+            asm!("mov cr0, {}", in(reg) cr0, options(nostack));
+            if flags >> 9 & 1 == 1 {
+                asm!("sti");
             }
-            if shift == 12 || (shift < 39 && entry >> 7 & 1 == 1) {
-                let offset = (1u64 << shift) - 1;
-                return entry & FRAME & !offset == at & !offset;
-            }
-            table = entry & FRAME;
         }
-        false
+        r
+    }
+
+    /// Keeps the processor's cache out of `room`, or lets it in again; whether it did.
+    ///
+    /// # Safety
+    /// Nothing but a card's memory is in `room`, or in what is left of its last page.
+    pub unsafe fn uncache(room: Range, on: bool) -> bool {
+        let Some(root) = root().filter(|_| !on || can_uncache(room).is_ok()) else { return false };
+        // SAFETY: `pages::set` gives only entries of tables, and changes how those pages are cached, not where they
+        // lead.
+        let write = |at: u64, v: u64| unsafe { core::ptr::write_volatile(at as *mut u64, v) };
+        // SAFETY: the processor only forgets what it knew of that page.
+        let changed = |at: u64| unsafe { asm!("invlpg [{}]", in(reg) at, options(nostack, preserves_flags)) };
+        let locked = pages::all(root, room, !on, entry).is_ok_and(|p| p.locked);
+        let work = || pages::set(root, room, on, entry, write, changed);
+        // SAFETY: `can_uncache` looked for CET before the cache was kept out; `work` writes entries alone.
+        let done = if locked { unsafe { unlocked(work) } } else { work() };
+        // SAFETY: what is in the cache goes to memory.
+        unsafe { asm!("wbinvd", options(nostack, preserves_flags)) };
+        done.is_ok() && pages::all(root, room, on, entry).is_ok()
     }
 
     /// A dword of the configuration space of a function on bus 0, read where an AMD processor maps

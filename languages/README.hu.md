@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md) · **Magyar**
 
-> Ez egy rövid változat. Az [angol oldalon](../README.md) minden megvan, és mindig az a legfrissebb. Az 1.9.3-as verziótól (egyelőre [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.9)) a telepítő és a Games program is tud magyarul: a Windows nyelvét követik, és a jobb felső listában másikat is választhat. Magának a pendrive-nak a képernyője angol.
+> Ez egy rövid változat. Az [angol oldalon](../README.md) minden megvan, és mindig az a legfrissebb. Az 1.9.3-as verziótól (egyelőre [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.10)) a telepítő és a Games program is tud magyarul: a Windows nyelvét követik, és a jobb felső listában másikat is választhat. Magának a pendrive-nak a képernyője angol.
 
 **Beszél magyarul? Segítsen nekünk!** Ezt az oldalt magyar anyanyelvű még nem ellenőrizte, ezért nem tudjuk biztosan, hogy minden jó-e benne. Ha van kedve, [segítsen kijavítani](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): elég elküldenie a hibás mondatot, és azt, hogy Ön hogyan mondaná. Programozni nem kell tudni hozzá.
 
@@ -23,7 +23,7 @@ Egy pendrive Resizable BAR-t ad az **NVIDIA** és **AMD** kártyáknak ott, ahol
 | Állapot | Kártya |
 |---|---|
 | ✅ Működik (mi vagy a felhasználók kipróbálták) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Még nem próbálták: írja meg, hogy ment | A többi RTX 20 és GTX 16; olyan alaplapon, amelynek BIOS-ában nincs Resizable BAR beállítás, az RTX 30, 40 és 50, valamint az AMD RX 400-tól RX 9000-ig, az RX Vega és a Radeon VII; a GTX 10 és a Titan V, csak [tesztverzióval](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.9) |
+| 🟡 Még nem próbálták: írja meg, hogy ment | A többi RTX 20 és GTX 16; olyan alaplapon, amelynek BIOS-ában nincs Resizable BAR beállítás, az RTX 30, 40 és 50, valamint az AMD RX 400-tól RX 9000-ig, az RX Vega és a Radeon VII; a GTX 10 és a Titan V, csak [tesztverzióval](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.10) |
 | ❌ Nem lehetséges | GTX 900 és régebbiek; AMD R9, R7 és régebbiek; a processzorba épített videochipek; UEFI nélküli alaplapok |
 
 Az Ön kártyáját még nem próbálták? Első alkalommal nyomjon **R**-t: ez csak egy jelentést készít, és semmit sem változtat. Kérjük, [küldje el nekünk](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@ RTX 30-as vagy újabb kártyája van, vagy AMD, és a BIOS-ában van Resizable B
 
 ## Mielőtt elkezdi
 
-- A BIOS beállításaiban **kapcsolja be az Above 4G Decoding lehetőséget**. Nincs ilyen beállítás? Asztali PC-n már nem mindig kell: a [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.9) enélkül is működhet.
+- A BIOS beállításaiban **kapcsolja be az Above 4G Decoding lehetőséget**. Nincs ilyen beállítás? Asztali PC-n már nem mindig kell: a [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.10) enélkül is működhet.
 - A PC-nek tudnia kell UEFI módban indulni. Ha a Windows a régi módon lett telepítve (az `msinfo32` ablakában a BIOS mód nem *UEFI*), a legtöbb alaplapon az is működik: a telepítő hozzáadja a hiányzó indítófájlokat.
 - **BitLocker vagy eszköztitkosítás:** legyen kéznél a **helyreállítási kulcsa**, a Windows kérheti.
 - ⚠️ **Ha a telepítőben pendrive-ot választ, minden törlődik róla.**

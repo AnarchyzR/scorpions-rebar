@@ -170,7 +170,16 @@ pub mod model {
         /// Where the firmware's page tables end; a hole in them.
         pub pages_end: u64,
         pub hole: Option<Range>,
+        /// Everything above the memory counts as cached; the place the cache is kept out of; why it cannot be, and
+        /// whether that shows only when it is done.
         pub cached: bool,
+        pub uncached: Option<Range>,
+        pub no_uncache: Option<&'static str>,
+        pub uncache_fails: bool,
+        /// How often the cache was kept out of a place or let in again.
+        pub uncaches: usize,
+        /// What the cache holds: where a card's memory was written through it.
+        pub cache: HashMap<u64, u32>,
         pub screen_at: Option<u64>,
         pub parts: Vec<Part>,
         /// The partition the program was started from, and its file there.
@@ -430,8 +439,43 @@ pub mod model {
     pub fn page_entry_maps(at: u64) -> bool {
         with(|m| at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit))
     }
+    /// Whether the cache stands between the processor and `at`.
+    fn through_cache(m: &M, at: u64) -> bool {
+        m.cached && at >= FOUR_GB && at >= m.memory_end && m.uncached.is_none_or(|r| !r.holds(&Range { base: at, limit: at }))
+    }
+    pub fn can_uncache(room: Range) -> Result<usize, &'static str> {
+        with(|m| {
+            assert!(room.base >= FOUR_GB && room.base >= m.memory_end, "{room:x?} is memory");
+            m.no_uncache.map_or(Ok(((room.limit - room.base) >> 30) as usize + 1), Err)
+        })
+    }
+    pub unsafe fn uncache(room: Range, on: bool) -> bool {
+        with(|m| {
+            if m.tpl != 16 {
+                m.bad.push("the page tables were changed with the firmware's timer work going on".into());
+            }
+            if m.gpus().iter().any(|g| m.f[g.gpu].bar(g.bar()) & !0xf >= FOUR_GB && m.f[g.gpu].on()) {
+                m.bad.push("the cache was changed below a window that is open".into());
+            }
+            m.uncaches += 1;
+            if m.uncache_fails {
+                return false;
+            }
+            if on == m.uncached.is_some() || m.uncached.is_some_and(|r| r != room) {
+                m.bad.push(format!("the cache of {room:x?}: {on}, after {:x?}", m.uncached));
+            }
+            m.uncached = on.then_some(room);
+            true
+        })
+    }
     pub unsafe fn peek(at: u64) -> u32 {
         with(|m| {
+            if through_cache(m, at) {
+                m.bad.push(format!("read {at:#x} through the cache"));
+                if let Some(&v) = m.cache.get(&at) {
+                    return v;
+                }
+            }
             if m.tpl != 16 {
                 m.bad.push(format!("read {at:#x} with the firmware's timer work going on"));
             }
@@ -455,6 +499,12 @@ pub mod model {
         })
     }
     pub unsafe fn poke(at: u64, v: u32) {
+        if with(|m| through_cache(m, at)) {
+            return with(|m| {
+                m.bad.push(format!("write {at:#x} through the cache"));
+                m.cache.insert(at, v);
+            });
+        }
         with(|m| match m.reach(at) {
             Some((i, off, o)) if m.gpu_number(i).is_some_and(|k| m.gpus()[k].bar() == off) => {
                 let k = m.gpu_number(i).unwrap();
@@ -1252,6 +1302,9 @@ pub mod model {
                     bad.push("the system gets a slot without the old VGA addresses".into());
                 }
                 if big {
+                    if through_cache(m, b) || through_cache(m, b + s - 1) {
+                        bad.push("the cache is still between the screen and the card".into());
+                    }
                     if slot.base < FOUR_GB || slot.base < m.memory_end {
                         bad.push(format!("the window {slot:x?} lies in memory"));
                     }
@@ -5011,6 +5064,146 @@ fn a_board_with_nothing_above_4_gb_gets_everything_back_where_the_system_comes_b
 }
 
 #[test]
+fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out() {
+    // Issue 21: an Intel board of 2017 with a newer processor; and the same on a Ryzen, and with two cards.
+    for (name, m) in [("intel", no_4g(true)), ("ryzen", no_4g(false)), ("two cards", two_cards_no_4g())] {
+        let plain = boot(m.clone()).1;
+        assert!((plain.uncaches, plain.uncached) == (0, None) && !report(&plain).contains("cache is kept out"), "{name}: {}", report(&plain));
+        let (before, after, _) = boot(M { cached: true, ..m });
+        clean(&after);
+        assert!(after.big_when_started && after.started == Some(1), "{name}: {}", after.text);
+        // The same places as on a board without that, and the cache kept out of all the system is told of.
+        assert_eq!(after.f, plain.f, "{name}");
+        assert_eq!(after.uncaches, 1, "{name}");
+        let r = after.uncached.expect("the cache kept out");
+        for t in [format!("the system is told that {:#x}-{:#x} is for cards", r.base, r.limit), "step: the processor's cache is kept out of the window's place".into(), "cached, but".into()] {
+            assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
+        }
+        assert!(shown(&after).contains("This is a test."), "{name}: {}", after.text);
+        steps_stay_inside(&before, &after);
+    }
+}
+
+#[test]
+fn a_board_that_caches_everything_there_gets_everything_back() {
+    type Change = fn(&mut M);
+    // What fails; what the screen says; whether the window was opened; how often the cache was changed.
+    let ways: [(&str, Change, &str, bool, usize); 3] = [
+        ("Windows comes back", |m| m.comes_back = true, "Windows did not start", true, 2),
+        ("the new address is dead", |m| m.dead = true, "did not answer at the new address", true, 2),
+        ("the cache stays", |m| m.uncache_fails = true, "cache could not be kept out of the window's place", false, 1),
+    ];
+    for intel in [true, false] {
+        for (name, change, says, opened, n) in ways {
+            let mut m = M { cached: true, ..no_4g(intel) };
+            change(&mut m);
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert!(shown(&after).contains(says) && shown(&after).contains("Everything was put back"), "{name}: {}", after.text);
+            assert_eq!((after.opened.iter().any(|(_, r)| r.base >= 4 << 30), after.waiting, after.uncaches, after.uncached), (opened, true, n, None), "{name}: {}", after.text);
+            untouched(&before, &after, frame);
+            assert!(after.tables.iter().all(Vec::is_empty), "{name}");
+        }
+    }
+    // Where the page tables do not let it: nothing is tried.
+    let (before, after, frame) = boot(M { cached: true, no_uncache: Some("a page of it begins before it"), ..no_4g(true) });
+    clean(&after);
+    assert_eq!((after.writes, after.uncaches, after.started, after.tables.len()), (0, 0, Some(1), 0), "{}", after.text);
+    assert!(report(&after).contains("cached, and it stays so: a page of it begins before it") && shown(&after).contains("no free place above 4 GB"), "{}", report(&after));
+    untouched(&before, &after, frame);
+}
+
+/// Page tables in memory: `size` is that of the pages from 4 GB to 64 GB, all mapped to themselves.
+fn page_tables(size: u64) -> HashMap<u64, u64> {
+    let mut t = HashMap::from([(0x1000, 0x2003)]);
+    for g in 0..64u64 {
+        let own = 0x10_0000 + (g << 12);
+        if g >= 4 && size == 1 << 30 {
+            t.insert(0x2000 + g * 8, g << 30 | 0x83);
+            continue;
+        }
+        t.insert(0x2000 + g * 8, own | 3);
+        for i in 0..512u64 {
+            let at = g << 30 | i << 21;
+            let small = 0x20_0000 + (g << 21) + (i << 12);
+            t.insert(own + i * 8, if g >= 4 && size == 4096 && g == 8 { small | 3 } else { at | 0x83 });
+            if g == 8 && size == 4096 {
+                t.extend((0..512u64).map(|k| (small + k * 8, at | k << 12 | 3)));
+            }
+        }
+    }
+    t
+}
+
+#[test]
+fn the_page_tables_keep_the_cache_out_of_the_place_alone() {
+    use crate::pages::{Pages, all, leaf, set};
+    use crate::pc::Range;
+    for (size, room, n) in [
+        (1u64 << 30, Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 }, 9),
+        (2 << 20, Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 }, 4096 + 32),
+        (4096, Range { base: 8 << 30, limit: (9 << 30) + (64 << 20) - 1 }, (512 * 512) + 32),
+    ] {
+        let first = page_tables(size);
+        let t = std::cell::RefCell::new(first.clone());
+        let read = |at: u64| t.borrow().get(&at).copied().unwrap_or(0);
+        assert_eq!(all(0x1000, room, false, read), Ok(Pages { n, locked: false }), "{size:#x}");
+        let mut told = vec![];
+        assert_eq!(set(0x1000, room, true, read, |at, v| _ = t.borrow_mut().insert(at, v), |at| told.push(at)), Ok(()));
+        assert_eq!((told.len(), told[0], all(0x1000, room, true, read).map(|p| p.n)), (n, room.base, Ok(n)));
+        // Each changed entry is one of that place, and only those two bits of it.
+        let now = t.borrow().clone();
+        let changed: Vec<_> = first.iter().filter(|(at, v)| now[at] != **v).collect();
+        assert_eq!((changed.len(), now.len()), (n, first.len()));
+        assert!(changed.iter().all(|(at, v)| now[at] == **v | 0x18 && room.base <= **v & !0xfff && **v & !0xfff <= room.limit));
+        for at in [0x1000, room.base - 4096, room.limit + (1 << 30)] {
+            assert_eq!(leaf(0x1000, at, read).unwrap().entry & 0x18, 0, "{at:#x}");
+        }
+        // A second time it is refused; let in again, all is as it was.
+        assert!(set(0x1000, room, true, read, |_, _| panic!("written"), |_| ()).is_err());
+        assert_eq!(set(0x1000, room, false, read, |at, v| _ = t.borrow_mut().insert(at, v), |_| ()), Ok(()));
+        assert!(*t.borrow() == first);
+    }
+}
+
+#[test]
+fn page_tables_that_are_not_as_they_have_to_be_stay_as_they_are() {
+    use crate::pages::{Pages, all, set};
+    use crate::pc::Range;
+    let room = Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 };
+    let last = 0x10_0000 + (16u64 << 12) + 31 * 8;
+    type Change<'a> = &'a dyn Fn(&mut HashMap<u64, u64>);
+    let ways: [(&str, u64, Change, &str); 9] = [
+        ("one is missing", 2 << 20, &|t| _ = t.insert(last, 0), "does not map all of it"),
+        ("one is read-only", 2 << 20, &|t| _ = t.insert(last, t[&last] & !2), "does not map all of it"),
+        ("one leads elsewhere", 2 << 20, &|t| _ = t.insert(last, t[&last] + (2 << 20)), "does not map all of it"),
+        ("one is write-through", 2 << 20, &|t| _ = t.insert(last, t[&last] | 8), "already say something else"),
+        ("one is uncached", 2 << 20, &|t| _ = t.insert(last, t[&last] | 0x18), "already say something else"),
+        ("one is of the other half", 2 << 20, &|t| _ = t.insert(last, t[&last] | 1 << 12), "already say something else"),
+        ("a big one of the other half", 1 << 30, &|t| _ = t.insert(0x2000 + 16 * 8, 16 << 30 | 0x1083), "already say something else"),
+        ("the tables are not mapped", 2 << 20, &|t| _ = t.insert(0x10_0000, 0), "does not map its own page tables"),
+        ("nothing at all", 2 << 20, &|t| t.clear(), "does not map all of it"),
+    ];
+    for (name, size, change, says) in ways {
+        let mut t = page_tables(size);
+        change(&mut t);
+        let read = |at: u64| t.get(&at).copied().unwrap_or(0);
+        let why = set(0x1000, room, true, read, |_, _| panic!("{name}: written"), |_| panic!("{name}: told")).unwrap_err();
+        assert!(why.contains(says), "{name}: {why}");
+    }
+    // A page that begins before the place: something else could be in it.
+    let t = page_tables(1 << 30);
+    let read = |at: u64| t.get(&at).copied().unwrap_or(0);
+    let half = Range { base: (8 << 30) + (512 << 20), limit: (9 << 30) - 1 };
+    assert_eq!(all(0x1000, half, false, read), Err("a page of it begins before it"));
+    // Write-protected ones are known: the tables lie in the first 2 MB, or all below the last level's.
+    let mut t = page_tables(2 << 20);
+    t.insert(0x10_0000, t[&0x10_0000] & !2);
+    let read = |at: u64| t.get(&at).copied().unwrap_or(0);
+    assert_eq!(all(0x1000, room, false, read), Ok(Pages { n: 4096 + 32, locked: true }));
+}
+
+#[test]
 fn a_board_whose_tables_are_not_as_known_is_left_alone() {
     let cid = b"\x08_CRS\x11\x05\x0a\x02\x79\x00";
     let second = acpi_block(0x10, b"_SB_", &acpi_device(b"UNC0", 0, b"\x08_HID\x0c\x41\xd0\x0a\x03"));
@@ -5105,6 +5298,14 @@ fn the_old_intel_board_of_issue_10_and_two_cards_get_their_windows_there() {
     clean(&after);
     assert!(after.big_when_started && report(&after).contains("told that 0x280000000-0x303ffffff is for cards"), "{}", report(&after));
     // Two cards: one place that holds both windows.
+    let (_, after, _) = boot(two_cards_no_4g());
+    clean(&after);
+    assert!(after.gpus().iter().all(|g| after.bar1_size_of(g) == 8 << 30), "{}", report(&after));
+    assert!(report(&after).contains("told that 0xa00000000-0x1003ffffff is for cards"), "{}", report(&after));
+}
+
+/// Two cards on an Intel board with nothing above 4 GB.
+fn two_cards_no_4g() -> M {
     let mut m = two_pc(Board::RyzenLow, mine(), mine());
     let other = no_4g(true);
     let gone = [m.f.iter().position(|f| f.at == (0, 8, 1)).unwrap(), m.f.iter().position(|f| f.at == (8, 0, 3)).unwrap()];
@@ -5114,10 +5315,7 @@ fn the_old_intel_board_of_issue_10_and_two_cards_get_their_windows_there() {
     m.f[0] = other.f[0].clone();
     m.roots.clear();
     (m.cpu, m.bits, m.profile, m.dsdt, m.keys) = (Cpu::Intel, 39, 1, other.dsdt, yes());
-    let (_, after, _) = boot(m);
-    clean(&after);
-    assert!(after.gpus().iter().all(|g| after.bar1_size_of(g) == 8 << 30), "{}", report(&after));
-    assert!(report(&after).contains("told that 0xa00000000-0x1003ffffff is for cards"), "{}", report(&after));
+    m
 }
 
 #[test]

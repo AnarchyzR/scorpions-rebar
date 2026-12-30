@@ -361,13 +361,17 @@ fn label() {
     label_update();
 }
 
+fn no_key() -> &'static str {
+    t!("Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.")
+}
+
 /// What stands beside "Find the best" while nothing is measured.
 fn status() -> String {
     if let Some(g) = app(|a| a.guide.borrow().clone()) {
         return g.text();
     }
     if app(|a| a.no_key.get()) {
-        return t!("Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.").into();
+        return no_key().into();
     }
     radeon().map_or(report::measuring(), |r| report::measuring_amd(r.way)).into()
 }
@@ -832,6 +836,15 @@ fn fill(path: Option<&str>) {
     } else {
         say(HINT, radeon().map_or(report::hint(), |r| report::hint_amd(r.way)));
     }
+    // Ctrl+Alt+B measures with the results open too.
+    if app(|a| a.results.get()) {
+        write_results();
+    }
+}
+
+fn write_results() {
+    say(TEXT, &results().replace('\n', "\r\n"));
+    say(COPY, t!("Copy"));
 }
 
 /// Sets one game, and shows what the driver itself says then, not what was asked for.
@@ -1028,6 +1041,10 @@ fn find_best() {
     }
     if app(|a| a.looking.get()) {
         return;
+    }
+    // Its steps would wait for a key that never comes.
+    if app(|a| a.no_key.get()) {
+        return say(STATUS, no_key());
     }
     let i = send(LIST, 0x188, 0, 0);
     let Some((game, start)) = app(|a| a.rows.borrow().get(i as usize).map(|r| (r.game.clone(), r.state.level))) else {
@@ -1421,8 +1438,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 (UNDO, 0) => undo(),
                 (UPDATE, 0) => update_now(),
                 (RESULTS, 0) => {
-                    say(TEXT, &results().replace('\n', "\r\n"));
-                    say(COPY, t!("Copy"));
+                    write_results();
                     page(true);
                     SetFocus(control(COPY));
                 }

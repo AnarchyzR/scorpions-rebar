@@ -4,10 +4,10 @@
 //! Nothing here outlives a restart: these are working registers, not the BIOS or the card's flash.
 
 use crate::card::{Card, Kind, MAX, Mover, PORTS, SIZE_OVERRIDE, TAKE, WINDOW_BLOCK, WINDOW_SIZE};
-use crate::cpu::{mapped, peek, poke};
+use crate::cpu::{can_uncache, mapped, peek, poke, uncache};
 use crate::entries;
 use crate::files::Os;
-use crate::pc::{cfg, cfg_write, command_write, errors};
+use crate::pc::{Range, cfg, cfg_write, command_write, errors};
 use crate::place::BEHIND;
 use crate::report::{Hex, Out, Size, mb};
 use crate::uefi::*;
@@ -475,12 +475,15 @@ fn decode(card: &Card, movers: &[Mover], on: bool) {
 ///    report saved, and the system started. Else, and if it comes back, all of it is undone, the last
 ///    card first, and compared.
 ///
+/// `cached`: the place of all windows, where the processor caches it. Its cache is kept out before step 3, and
+/// let in again if all is undone.
+///
 /// `keep` saves the report, before every step that could stop the PC.
 ///
 /// # Safety
 /// `bs` is the firmware's, each card what it showed, each place one [`crate::place::choose`]
 /// found, none over another; at most [`MAX`] cards.
-pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
+pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: Option<Range>, os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
     let many = cards.len() > 1;
     let tag = |k: usize| Tag(many.then_some(k));
     let mut all = [Moving::NONE; MAX];
@@ -521,6 +524,9 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
             spans[nspans] = (m.home(), m.size, m.new);
             nspans += 1;
         }
+    }
+    if let Some(Err(why)) = cached.map(can_uncache) {
+        return Ended::Untouched(why);
     }
     let spans = &spans[..nspans];
     // SAFETY: as the caller says.
@@ -572,12 +578,17 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
         // SAFETY: as above.
         let _ = writeln!(out, "{}", unsafe { entries::close_gaps(bs) });
     }
+    if cached.is_some() {
+        let _ = writeln!(out, "step: the processor's cache is kept out of the window's place");
+    }
     let _ = writeln!(out, "step: the window is moved");
     keep(out);
 
     // SAFETY: the firmware's boot services; restored below.
     let level = unsafe { (bs.raise_tpl)(HELD) };
-    for (o, s) in cards.iter().zip(state.iter_mut()) {
+    // SAFETY: the place is free and above the PC's memory, and so is all that comes after it.
+    let plain = cached.is_none_or(|r| unsafe { uncache(r, true) });
+    for (o, s) in cards.iter().zip(state.iter_mut()).filter(|_| plain) {
         // SAFETY: as the caller says; the timer work is held.
         unsafe { open(o, s) };
         if !s.there() {
@@ -630,6 +641,11 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
         // SAFETY: the level is raised.
         same &= unsafe { close(o, s) };
     }
+    if !plain {
+        why = "the processor's cache could not be kept out of the window's place";
+    }
+    // SAFETY: as above, and nothing is at that place any more. Where it failed, every entry has to say what it did.
+    same &= cached.is_none_or(|r| if plain { unsafe { uncache(r, false) } } else { can_uncache(r).is_ok() });
     // SAFETY: the modes changed above, the level raised first.
     unsafe {
         if there {
