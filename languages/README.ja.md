@@ -32,7 +32,7 @@ RTX 30以降またはAMDのカードで、BIOSにResizable BARの項目がある
 
 ## 始める前に
 
-- BIOSの設定で**Above 4G Decodingをオンにしてください**。その項目がない場合、デスクトップPC向けの[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)があります。
+- BIOSの設定で**Above 4G Decodingをオンにしてください**。その項目がなくても、デスクトップPCなら[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)で動く場合があります。
 - PCがUEFIで起動できる必要があります。Windowsが古い方式でインストールされている場合（`msinfo32`の「BIOS モード」が*UEFI*ではない場合）も、ほとんどのマザーボードで使えます。足りない起動ファイルはセットアップが追加します。
 - **BitLockerまたはデバイスの暗号化：** **回復キー**を手元に用意してください。Windowsが入力を求めることがあります。
 - ⚠️ **セットアップでUSBメモリを選ぶと、その中身はすべて消去されます。**

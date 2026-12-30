@@ -32,7 +32,7 @@ RTX 30 veya daha yeni bir kartınız ya da AMD kartınız varsa ve BIOS'unuzda R
 
 ## Başlamadan önce
 
-- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarlar için bir [test sürümü](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) var.
+- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarda artık her zaman gerekmiyor: [test sürümü](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) onsuz da çalışabilir.
 - Bilgisayar UEFI ile başlayabilmelidir. Windows eski yöntemle kurulduysa (`msinfo32` içindeki BIOS modu *UEFI* değilse) çoğu anakartta yine çalışır: kurulum programı eksik başlangıç dosyalarını ekler.
 - **BitLocker veya cihaz şifrelemesi:** **kurtarma anahtarınızı** hazır bulundurun, Windows isteyebilir.
 - ⚠️ **Kurulum programında bir USB bellek seçerseniz içindeki her şey silinir.**

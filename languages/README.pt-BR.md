@@ -32,7 +32,7 @@ Você tem uma RTX 30 ou mais nova, ou uma AMD, e sua BIOS tem a opção Resizabl
 
 ## Antes de começar
 
-- Na configuração da BIOS, **ative Above 4G Decoding**. Esse ajuste não existe? Para PCs de mesa há uma [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7).
+- Na configuração da BIOS, **ative Above 4G Decoding**. Esse ajuste não existe? Em um PC de mesa, ele nem sempre é mais necessário: a [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) pode funcionar sem ele.
 - O PC precisa conseguir iniciar por UEFI. Se o Windows foi instalado do jeito antigo (no `msinfo32`, o modo da BIOS não é *UEFI*), também funciona na maioria das placas-mãe: o instalador adiciona os arquivos de inicialização que faltam.
 - **BitLocker ou criptografia do dispositivo:** tenha sua **chave de recuperação** em mãos, porque o Windows pode pedi-la.
 - ⚠️ **Se você escolher um pendrive no instalador, tudo o que está nele será apagado.**

@@ -10,6 +10,12 @@ One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS ca
 flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
 then starts Windows or Linux.
 
+> [!TIP]
+> **New: no Above 4G Decoding in your BIOS? You don't need it anymore.** The [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)
+> makes the room for the big window itself, still with nothing flashed. An RTX 3060 got its full 16 GB like that, on an old
+> Gigabyte Z97M-DS3H that doesn't have the setting at all ([issue #12](../../issues/12)). It is for desktop PCs, and fits
+> most boards we checked, but not all: [read this first](#boards-without-above-4g-decoding).
+
 **Want to reach me privately?** Write to [Wallsy24@proton.me](mailto:Wallsy24@proton.me). If something does
 not work, an [issue](../../issues/new/choose) is still the best place: others with the same card can find it.
 
@@ -62,8 +68,8 @@ the reports stay in English.
 
 </details>
 
-- **NVIDIA:** RTX 20 and GTX 16 on any board that has UEFI (most since about 2012) and Above 4G Decoding,
-  and RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting. Windows installed the old way
+- **NVIDIA:** RTX 20 and GTX 16 on boards that have UEFI (most since about 2012), and RTX 30, 40 and 50 on boards
+  whose BIOS has no Resizable BAR setting. Windows installed the old way
   (*Legacy*) [works too](#windows-installed-the-old-way).
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
   setting. It works on two real cards so far, an RX 6750 GRE ([issue #4](../../issues/4)) and an RX 560
@@ -71,7 +77,7 @@ the reports stay in English.
   [send it to us](../../issues/new/choose).
 - **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
-- **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
+- **No Above 4G Decoding in your BIOS?** On a desktop PC the same test version can do without it.
   It worked on the first two real PCs, one of them without such a setting ([issue #12](../../issues/12),
   [issue #14](../../issues/14)): please read [Boards without Above 4G Decoding](#boards-without-above-4g-decoding)
   first.
@@ -251,7 +257,8 @@ You need:
 - Windows or Linux that starts through UEFI (Windows: `msinfo32` says *BIOS Mode: UEFI*; Linux: the
   folder `/sys/firmware/efi` exists). *BIOS Mode: Legacy* works too on most boards: see
   [Windows installed the old way](#windows-installed-the-old-way);
-- in the BIOS setup: **Above 4G Decoding on** ([no such setting?](#boards-without-above-4g-decoding)).
+- in the BIOS setup: **Above 4G Decoding on**, if you have it. No such setting? On a desktop PC the
+  [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) can [do without it](#boards-without-above-4g-decoding).
   Secure Boot **off** with the plain stick, or **on** with the [Secure Boot stick](#with-secure-boot-on);
 - a USB stick. The [setup](#the-easy-way-the-setup) prepares it for you; by hand, format it as FAT32.
 

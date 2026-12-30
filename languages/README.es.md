@@ -32,7 +32,7 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 
 ## Antes de empezar
 
-- En la configuración de la BIOS, **activa Above 4G Decoding**. ¿No existe ese ajuste? Para PC de sobremesa hay una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7).
+- En la configuración de la BIOS, **activa Above 4G Decoding**. ¿No existe ese ajuste? En un PC de sobremesa ya no siempre hace falta: la [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) puede funcionar sin él.
 - El PC debe poder arrancar por UEFI. Si Windows se instaló a la antigua (en `msinfo32`, el modo de BIOS no es *UEFI*), también funciona en la mayoría de las placas: el instalador añade los archivos de arranque que faltan.
 - **BitLocker o cifrado de dispositivo:** ten a mano tu **clave de recuperación**, porque Windows puede pedírtela.
 - ⚠️ **Si eliges una memoria USB en el instalador, se borra todo lo que contiene.**

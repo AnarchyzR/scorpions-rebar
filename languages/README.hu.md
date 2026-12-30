@@ -32,7 +32,7 @@ RTX 30-as vagy újabb kártyája van, vagy AMD, és a BIOS-ában van Resizable B
 
 ## Mielőtt elkezdi
 
-- A BIOS beállításaiban **kapcsolja be az Above 4G Decoding lehetőséget**. Nincs ilyen beállítás? Asztali PC-khez van egy [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7).
+- A BIOS beállításaiban **kapcsolja be az Above 4G Decoding lehetőséget**. Nincs ilyen beállítás? Asztali PC-n már nem mindig kell: a [tesztverzió](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) enélkül is működhet.
 - A PC-nek tudnia kell UEFI módban indulni. Ha a Windows a régi módon lett telepítve (az `msinfo32` ablakában a BIOS mód nem *UEFI*), a legtöbb alaplapon az is működik: a telepítő hozzáadja a hiányzó indítófájlokat.
 - **BitLocker vagy eszköztitkosítás:** legyen kéznél a **helyreállítási kulcsa**, a Windows kérheti.
 - ⚠️ **Ha a telepítőben pendrive-ot választ, minden törlődik róla.**

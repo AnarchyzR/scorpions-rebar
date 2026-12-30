@@ -32,7 +32,7 @@ Vous avez une RTX 30 ou plus récente, ou une AMD, et votre BIOS a l'option Resi
 
 ## Avant de commencer
 
-- Dans les réglages du BIOS, **activez Above 4G Decoding**. Ce réglage n'existe pas ? Pour les PC de bureau, il y a une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7).
+- Dans les réglages du BIOS, **activez Above 4G Decoding**. Ce réglage n'existe pas ? Sur un PC de bureau, il n'est plus toujours nécessaire : la [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) peut s'en passer.
 - Le PC doit pouvoir démarrer en UEFI. Si Windows a été installé à l'ancienne (dans `msinfo32`, le mode BIOS n'est pas *UEFI*), cela marche aussi sur la plupart des cartes mères : l'installateur ajoute les fichiers de démarrage qui manquent.
 - **BitLocker ou chiffrement de l'appareil :** gardez votre **clé de récupération** à portée de main, Windows peut vous la demander.
 - ⚠️ **Si vous choisissez une clé USB dans l'installateur, tout ce qu'elle contient est effacé.**
