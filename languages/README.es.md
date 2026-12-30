@@ -16,13 +16,13 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 **[Descargar la última versión](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
 > [!NOTE]
-> No se flashea nada, así que ningún flasheo fallido puede dejar inservible tu placa base. En mi propio PC no he tenido ningún problema, y hasta ahora nadie ha informado de daños. Si un arranque sale mal, mantén pulsado el botón de encendido, saca la memoria USB y enciende el PC como siempre. Guarda antes tu trabajo y, si usas BitLocker, ten a mano tu clave de recuperación. Lee [Antes de empezar](#antes-de-empezar).
+> No se flashea nada, así que ningún flasheo fallido puede dejar inservible tu placa base. Lo uso en mi propio PC, y hasta ahora nadie ha informado de daños. Si un arranque sale mal, mantén pulsado el botón de encendido, saca la memoria USB y enciende el PC como siempre. Si la pantalla sigue en negro, sin siquiera la imagen de la BIOS, desenchufa el cable de alimentación durante 30 segundos. Guarda antes tu trabajo y, si usas BitLocker, ten a mano tu clave de recuperación. Lee [Antes de empezar](#antes-de-empezar).
 
 ## ¿Funciona con mi tarjeta?
 
 | Estado | Tarjeta |
 |---|---|
-| ✅ Funciona (probado por nosotros o por usuarios) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Funciona (probado por nosotros o por usuarios) | GTX 1650, GTX 1660 Ti (en un portátil con Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Aún sin probar: cuéntanos cómo te fue | Las demás RTX 20 y GTX 16; en placas cuya BIOS no tiene la opción Resizable BAR, las RTX 30, 40 y 50 y las AMD RX 400 a RX 9000, RX Vega y Radeon VII; GTX 10 y Titan V, solo con una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ No es posible | GTX 900 y anteriores; AMD R9, R7 y anteriores; gráficos integrados en el procesador; placas sin UEFI |
 

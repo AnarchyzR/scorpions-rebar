@@ -16,13 +16,13 @@ Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não c
 **[Baixar a versão mais recente](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
 > [!NOTE]
-> Nada é flasheado, então nenhum flash malsucedido pode inutilizar sua placa-mãe. No meu próprio PC não tive nenhum problema, e até agora ninguém relatou danos. Se uma inicialização der errado, segure o botão de ligar, tire o pendrive e ligue o PC como sempre. Salve seu trabalho antes e, se você usa o BitLocker, tenha sua chave de recuperação em mãos. Leia [Antes de começar](#antes-de-começar).
+> Nada é flasheado, então nenhum flash malsucedido pode inutilizar sua placa-mãe. Eu uso no meu próprio PC, e até agora ninguém relatou danos. Se uma inicialização der errado, segure o botão de ligar, tire o pendrive e ligue o PC como sempre. Se a tela continuar preta, sem nem mesmo a imagem da BIOS, tire o cabo de energia da tomada por 30 segundos. Salve seu trabalho antes e, se você usa o BitLocker, tenha sua chave de recuperação em mãos. Leia [Antes de começar](#antes-de-começar).
 
 ## Funciona na minha placa?
 
 | Situação | Placa |
 |---|---|
-| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, GTX 1660 Ti (em um notebook com Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII; GTX 10 e Titan V, só com uma [versão de teste](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ Não é possível | GTX 900 e anteriores; AMD R9, R7 e anteriores; vídeo integrado ao processador; placas-mãe sem UEFI |
 

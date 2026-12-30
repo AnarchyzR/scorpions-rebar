@@ -16,13 +16,13 @@ Une clé USB donne Resizable BAR aux cartes **NVIDIA** et **AMD** quand le BIOS 
 **[Télécharger la dernière version](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
 > [!NOTE]
-> Rien n'est flashé, donc aucun flash raté ne peut rendre votre carte mère inutilisable. Sur mon propre PC, je n'ai eu aucun problème, et jusqu'ici personne n'a signalé de dégât. Si un démarrage se passe mal, maintenez le bouton d'alimentation, retirez la clé USB et rallumez le PC comme d'habitude. Enregistrez d'abord votre travail et, si vous utilisez BitLocker, gardez votre clé de récupération à portée de main. Lisez [Avant de commencer](#avant-de-commencer).
+> Rien n'est flashé, donc aucun flash raté ne peut rendre votre carte mère inutilisable. Je l'utilise sur mon propre PC, et jusqu'ici personne n'a signalé de dégât. Si un démarrage se passe mal, maintenez le bouton d'alimentation, retirez la clé USB et rallumez le PC comme d'habitude. Si l'écran reste noir, sans même l'image du BIOS, débranchez le câble d'alimentation pendant 30 secondes. Enregistrez d'abord votre travail et, si vous utilisez BitLocker, gardez votre clé de récupération à portée de main. Lisez [Avant de commencer](#avant-de-commencer).
 
 ## Est-ce que ça marche avec ma carte ?
 
 | État | Carte |
 |---|---|
-| ✅ Ça marche (essayé par nous ou par des utilisateurs) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Ça marche (essayé par nous ou par des utilisateurs) | GTX 1650, GTX 1660 Ti (dans un portable sous Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Pas encore essayé : dites-nous ce que ça donne | Les autres RTX 20 et GTX 16 ; sur les cartes mères dont le BIOS n'a pas l'option Resizable BAR, les RTX 30, 40 et 50 et les AMD RX 400 à RX 9000, RX Vega et Radeon VII ; GTX 10 et Titan V, seulement avec une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ Impossible | GTX 900 et plus anciennes ; AMD R9, R7 et plus anciennes ; puces graphiques intégrées au processeur ; cartes mères sans UEFI |
 

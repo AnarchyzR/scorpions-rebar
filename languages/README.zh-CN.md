@@ -16,13 +16,13 @@
 **[下载最新版本](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
 > [!NOTE]
-> 本程序不刷写任何东西，所以不会因为刷写失败而损坏主板。我在自己的电脑上没有遇到任何问题，到目前为止也没有人报告过损坏。如果启动出了问题，请长按电源键关机，拔掉 U 盘，然后正常开机。请先保存好您的工作；如果您使用 BitLocker，请准备好恢复密钥。请阅读[开始之前](#开始之前)。
+> 本程序不刷写任何东西，所以不会因为刷写失败而损坏主板。我自己的电脑也在用它，到目前为止也没有人报告过损坏。如果启动出了问题，请长按电源键关机，拔掉 U 盘，然后正常开机。如果屏幕仍然全黑，连 BIOS 画面都没有，请拔掉电源线 30 秒。请先保存好您的工作；如果您使用 BitLocker，请准备好恢复密钥。请阅读[开始之前](#开始之前)。
 
 ## 我的显卡能用吗？
 
 | 状态 | 显卡 |
 |---|---|
-| ✅ 可用（我们测试过或用户报告过） | GTX 1650、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
+| ✅ 可用（我们测试过或用户报告过） | GTX 1650、GTX 1660 Ti（笔记本电脑，Linux）、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
 | 🟡 尚未测试，请告诉我们结果 | 其他 RTX 20 和 GTX 16；主板 BIOS 没有 Resizable BAR 选项时的 RTX 30、40、50 以及 AMD RX 400 至 RX 9000、RX Vega、Radeon VII；GTX 10 和 Titan V（仅限[测试版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5)） |
 | ❌ 不可用 | GTX 900 及更早；AMD R9、R7 及更早；处理器自带的核显；没有 UEFI 的主板 |
 

@@ -105,10 +105,11 @@ What you get:
 Download it from [Releases](../../releases).
 
 > [!NOTE]
-> Nothing is flashed, so there's no bad flash that can kill your board. I've had no problems with it on
-> my own PC, and nobody has reported any damage so far. If a start goes wrong, hold the power button,
-> take the stick out and start the PC as always. Save your work first, and if you use BitLocker, have
-> your recovery key ready. Please read [Before you start](#before-you-start).
+> Nothing is flashed, so there's no bad flash that can kill your board. I use it on my own PC, and nobody
+> has reported any damage so far. If a start goes wrong, hold the power button, take the stick out and start
+> the PC as always. If the screen then stays black, without even the BIOS picture, pull the power cable for
+> 30 seconds. Save your work first, and if you use BitLocker, have your recovery key ready. Please read
+> [Before you start](#before-you-start).
 
 ## How it works
 
@@ -122,8 +123,9 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 ## Does it work on my card?
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2070 Super,
-RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE and RX 560, in Windows 10 and 11. The others from RTX 20,
-GTX 16 and RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards) and Linux.
+RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE and RX 560, in Windows 10 and 11, and a GTX 1660 Ti in a
+laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not confirmed yet, and neither are
+[Intel's Arc cards](#intel-arc-cards).
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
@@ -146,7 +148,8 @@ GTX 16 and RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
-| GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟡 Same chip as the 1650 Super, not tried yet |
+| GTX 1660 Ti in a laptop (TU116, `10de:2191`) | 8 GB | ✅ Works on Linux (Nobara 44), on a Lenovo Legion 5 15ARH05H with Secure Boot off: Resizable BAR shows as on, as its owner says, [reported in issue #11](../../issues/11). Not tried in Windows yet, where a laptop [needs more care](#laptops) |
+| GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟢 Expected to work: same chip as the 1660 Ti above. Not reported from a desktop PC yet, so please [tell us](../../issues/new/choose) |
 | GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
@@ -201,7 +204,7 @@ What to know first is in [Intel Arc cards](#intel-arc-cards).
 |---|---|
 | Windows 11 | ✅ Works: on our RTX 2060 6 GB the window is 8192 MB (256 without it), 8160 MB of it open to programs |
 | Windows 10 | ✅ Works, with the same numbers |
-| Linux that starts through UEFI (shim, GRUB or systemd-boot), installed or from a live stick | 🟡 Started the same way, with the window already open; not tried yet. On RTX 20 and GTX 16 cards, the register this program uses works under Linux ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
+| Linux that starts through UEFI (shim, GRUB or systemd-boot), installed or from a live stick | ✅ Works on a first PC, a laptop with Nobara 44 and a GTX 1660 Ti ([issue #11](../../issues/11)). It starts the same way as Windows, with the window already open. On other RTX 20 and GTX 16 cards, the register this program uses works under Linux too ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
 | Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB), an RTX 2080 Super ([issue #3](../../issues/3), 8 GB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB) |
 | Linux with Secure Boot on, through the Secure Boot stick | 🟡 Started the same way; not tried yet |
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
@@ -221,8 +224,9 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 ([issue #5](../../issues/5)). On two AMD boards with a Ryzen 5 2600, 1.9.0 does not work
 ([issue #7](../../issues/7)). 1.9.1 has a fix, and with it one of
 them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried it yet. A first laptop
-works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)). Other Intel and AMD
-boards, Linux, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
+works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)), and a second one with Linux, a Lenovo
+Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). Other Intel and AMD
+boards, Linux with Secure Boot on, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
 simulation, so a report from such a PC helps the most.
 
 </details>
@@ -637,7 +641,8 @@ and nothing in the BIOS or on the card.
 > **It works on a first real laptop,** a Razer Blade 15 with an RTX 2060 ([issue #6](../../issues/6)): 8 GB instead
 > of 256 MB, and still there after three and a half hours, with the charger plugged in. That is only one, so press
 > **R** first on yours: that report changes nothing. Please [send it to us](../../issues/new/choose). What the
-> program does below is new in 1.9.1: 1.9.0 does not have it.
+> program does below is new in 1.9.1: 1.9.0 does not have it. On a second laptop, a Lenovo Legion 5 with a GTX 1660 Ti,
+> it works with Linux ([issue #11](../../issues/11)). *Keep it awake* is for Windows only.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -964,6 +969,7 @@ Windows' Explorer, and neither does the report on it.
 | *the card does not have the size register* | This card cannot do it this way. Please send the report |
 | *the card itself offers no window bigger than 256 MB* | This card's own firmware has no Resizable BAR. The program never changes the card, so it cannot help here |
 | The program opened the window, but in Windows it is still 256 MB, or *GPU-Z* says *Disabled* | Did you shut the PC down before? With *Fast Startup* on, Windows then only wakes up, with the old window. Click *Restart* in Windows and start from the stick again. Still small? Please [send us the report](../../issues/new/choose) |
+| The screen is black from the start, without even the BIOS picture | Switch the PC off, pull the power cable for 30 seconds, and start again without the stick. Our own PC needed that once, after its reset button was pressed instead of *Restart* in Windows. We don't know yet why, so better use *Restart* |
 | The screen stays black after sleep | Hold the power button until the PC is off, and switch it on again. Then set sleep to *Never*, and please tell us: [Sleep](#sleep) |
 | Windows stops with a blue screen that says *ACPI*, only when it starts with the big window | It may be the table for sleep: start with **N**, delete `scorpions-rebar-sleep.txt` from the stick or partition, and please send the report |
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |

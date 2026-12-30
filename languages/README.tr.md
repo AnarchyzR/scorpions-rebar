@@ -16,13 +16,13 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 **[En son sürümü indirin](https://github.com/Wallsy19/scorpions-rebar/releases/latest)**
 
 > [!NOTE]
-> Hiçbir şey flaşlanmaz, bu yüzden hatalı bir flaşlama anakartınızı bozamaz. Kendi bilgisayarımda hiçbir sorun yaşamadım ve şimdiye kadar kimse bir hasar bildirmedi. Bir başlatma ters giderse güç düğmesini basılı tutun, USB belleği çıkarın ve bilgisayarı her zamanki gibi açın. Önce çalışmalarınızı kaydedin; BitLocker kullanıyorsanız kurtarma anahtarınızı hazır bulundurun. Lütfen [Başlamadan önce](#başlamadan-önce) bölümünü okuyun.
+> Hiçbir şey flaşlanmaz, bu yüzden hatalı bir flaşlama anakartınızı bozamaz. Kendi bilgisayarımda da kullanıyorum ve şimdiye kadar kimse bir hasar bildirmedi. Bir başlatma ters giderse güç düğmesini basılı tutun, USB belleği çıkarın ve bilgisayarı her zamanki gibi açın. Ekran BIOS görüntüsü bile gelmeden siyah kalırsa güç kablosunu 30 saniye çekin. Önce çalışmalarınızı kaydedin; BitLocker kullanıyorsanız kurtarma anahtarınızı hazır bulundurun. Lütfen [Başlamadan önce](#başlamadan-önce) bölümünü okuyun.
 
 ## Benim kartımda çalışır mı?
 
 | Durum | Ekran kartı |
 |---|---|
-| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Ti (Linux'lu bir dizüstünde), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 ve Titan V, yalnızca bir [test sürümüyle](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ Mümkün değil | GTX 900 ve daha eskiler; AMD R9, R7 ve daha eskiler; işlemcinin içindeki grafik birimi; UEFI'si olmayan anakartlar |
 
