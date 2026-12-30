@@ -3,11 +3,11 @@
 //! it is put back.
 //! Nothing here outlives a restart: these are working registers, not the BIOS or the card's flash.
 
-use crate::card::{Card, Kind, MAX, Mover, PORTS, SIZE_OVERRIDE, TAKE, WINDOW_SIZE};
+use crate::card::{Card, Kind, MAX, Mover, PORTS, SIZE_OVERRIDE, TAKE, WINDOW_BLOCK, WINDOW_SIZE};
 use crate::cpu::{mapped, peek, poke};
 use crate::entries;
 use crate::files::Os;
-use crate::pc::{cfg, cfg_write, command_write};
+use crate::pc::{cfg, cfg_write, command_write, errors};
 use crate::place::BEHIND;
 use crate::report::{Hex, Out, Size, mb};
 use crate::uefi::*;
@@ -83,21 +83,54 @@ fn size_value(give: u32) -> u32 {
     TAKE | (give - 6)
 }
 
+/// One place in the window: how far out, what it held, what it says once [`FAR`] was written there, and what
+/// the first pixel, which holds the mark, says then.
+#[derive(Clone, Copy)]
+struct Spot {
+    out: u64,
+    held: u32,
+    says: u32,
+    first: u32,
+}
+
+/// From the middle of 256 MB up to 16 GB: as many as [`Card::spots`] gives.
+const SPOTS: usize = 8;
+
 /// Whether the card's memory answers far out in its window at `at`, each place for itself. What was there is
-/// put back.
+/// put back. `spots`: what each place said, for the report; nothing is asked behind one that does not answer
+/// at all.
 ///
 /// # Safety
 /// The window is open at `at`, mapped, decoding on; the first pixel holds the mark.
-unsafe fn answers_far(card: &Card, at: u64, size: u64) -> bool {
-    card.far(size).all(|o| {
+unsafe fn answers_far(card: &Card, at: u64, size: u64, spots: &mut [Option<Spot>; SPOTS]) -> bool {
+    for (s, out) in spots.iter_mut().zip(card.spots(size).filter(|&o| mapped(at + o))) {
         // SAFETY: as the caller says.
-        unsafe {
-            let under = peek(at + o);
-            poke(at + o, FAR);
-            let same = peek(at + o) == FAR && peek(at) == MARK;
-            poke(at + o, under);
-            same
+        let spot = unsafe {
+            let held = peek(at + out);
+            poke(at + out, FAR);
+            let (says, first) = (peek(at + out), peek(at));
+            poke(at + out, held);
+            Spot { out, held, says, first }
+        };
+        *s = Some(spot);
+        if spot.says == u32::MAX {
+            break;
         }
+    }
+    card.far(size).all(|o| spots.iter().flatten().any(|s| s.out == o && s.says == FAR && s.first == MARK))
+}
+
+/// Pascal and Volta: the registers of the window's size and of what it shows, as they are now.
+///
+/// # Safety
+/// The card's memory access and the bridges above it are on.
+unsafe fn window_now(card: &Card) -> [Option<u32>; 2] {
+    let io = card.gpu.io;
+    [WINDOW_SIZE, WINDOW_BLOCK].map(|register| {
+        let mut v = 0u32;
+        // SAFETY: the card's PCI I/O protocol; BAR0 is the first, and has not moved.
+        let status = unsafe { ((*io).mem_read)(io, WIDTH_U32, 0, register, 1, (&raw mut v).cast()) };
+        (status == 0).then_some(v)
     })
 }
 
@@ -355,8 +388,12 @@ struct Moving {
     tried: bool,
     moved: bool,
     seen: Option<u32>,
-    /// Whether it answers far out too, where that is asked.
+    /// Whether it answers far out too, where that is asked; what it said at each place, its two registers
+    /// then, and the errors it had noted before and after.
     far: bool,
+    spots: [Option<Spot>; SPOTS],
+    now: [Option<u32>; 2],
+    errors: [Option<u32>; 2],
     usb: bool,
 }
 
@@ -377,6 +414,9 @@ impl Moving {
         moved: false,
         seen: None,
         far: false,
+        spots: [None; SPOTS],
+        now: [None; 2],
+        errors: [None; 2],
         usb: true,
     };
 
@@ -558,6 +598,10 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
         let _ = writeln!(out, "{}the card {} {} and asks for {} MB", tag(k), if fixed { "has the size register at" } else { "lists" }, Hex(s.listed), s.got.map_or(0, mb));
         if s.moved && fixed {
             let _ = writeln!(out, "{}far out in the window it answers: {}", tag(k), if s.far { "yes" } else { "NO" });
+            for p in s.spots.iter().flatten() {
+                let _ = writeln!(out, "  at {} MB it held {}, with {} written {}, the first pixel {}", mb(p.out), Hex(Some(p.held)), Hex(Some(FAR)), Hex(Some(p.says)), Hex(Some(p.first)));
+            }
+            let _ = writeln!(out, "  size register {}, what it shows {}; errors noted before {}, after {}", Hex(s.now[0]), Hex(s.now[1]), Hex(s.errors[0]), Hex(s.errors[1]));
         }
         if s.moved {
             let _ = writeln!(out, "{}the slot's window ends at {:#x}; the mark reads {}; USB controller the same: {}", tag(k), s.limit, Hex(s.seen), s.usb);
@@ -660,7 +704,13 @@ unsafe fn open(o: &Open, s: &mut Moving) {
                 s.usb &= peek(m.new) == *b;
             }
             s.seen = Some(peek(at));
-            s.far = s.seen == Some(MARK) && answers_far(card, at, size);
+            if card.kind == Kind::Fixed {
+                s.errors[0] = errors(gpu);
+            }
+            s.far = s.seen == Some(MARK) && answers_far(card, at, size, &mut s.spots);
+            if card.kind == Kind::Fixed {
+                (s.now, s.errors[1]) = (window_now(card), errors(gpu));
+            }
             if s.there() {
                 poke(at, s.under);
             }

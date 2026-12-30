@@ -203,15 +203,25 @@ pub fn command_write(io: *mut PciIo, mut v: u16) -> bool {
 /// The power state a function is in, from 0 (on) to 3, as its power management capability says; `None`
 /// without one.
 pub fn power(d: &Dev) -> Option<u32> {
-    // The list of capabilities starts at 0x34. It has room for 48.
+    d.read(capability(d, 1)? + 4).filter(|&v| v != u32::MAX).map(|v| v & 3)
+}
+
+/// The errors a function has noted since they were last cleared, as its PCI Express capability says: bit 3
+/// is a request it did not know what to do with. Only read, never cleared here.
+pub fn errors(d: &Dev) -> Option<u32> {
+    d.read(capability(d, 0x10)? + 8).filter(|&v| v != u32::MAX).map(|v| v >> 16)
+}
+
+/// Where the capability `id` is. The list of them starts at 0x34, and has room for 48.
+fn capability(d: &Dev, id: u32) -> Option<u32> {
     let mut at = d.read(0x34)? & 0xfc;
     for _ in 0..48 {
         if at < 0x40 {
             return None;
         }
         let head = d.read(at)?;
-        if head & 0xff == 1 {
-            return d.read(at + 4).filter(|&v| v != u32::MAX).map(|v| v & 3);
+        if head & 0xff == id {
+            return Some(at);
         }
         at = head >> 8 & 0xfc;
     }

@@ -33,7 +33,7 @@ pub const WINDOW_SIZE: u64 = 0x1708;
 pub const TAKE: u32 = 1 << 31;
 /// What the window shows (NVIDIA's open-gpu-doc, `NV_PBUS_BAR1_BLOCK`); bit 31: not the card's memory from
 /// its start on, but what a table in it says.
-const WINDOW_BLOCK: u64 = 0x1704;
+pub const WINDOW_BLOCK: u64 = 0x1704;
 /// The biggest window NVIDIA itself gives one of these chips (Tesla P40, Tesla V100): 32 GB.
 const MOST: u32 = 15;
 
@@ -304,6 +304,13 @@ impl Card {
         let last = if end > 1 { 1 << (end - 1).ilog2() } else { 0 };
         let spots = if self.kind == Kind::Fixed { [self.own_size, last] } else { [0; 2] };
         spots.into_iter().filter(move |&o| o != 0 && o < end)
+    }
+
+    /// The places the report tells of, with Pascal and Volta: the middle of the old window, which has to
+    /// answer in any case, and from the old window's end on every power of two up to the last of [`Card::far`].
+    pub fn spots(&self, size: u64) -> impl Iterator<Item = u64> + use<> {
+        let end = if self.kind == Kind::Fixed { self.memory.unwrap_or(0).min(size) } else { 0 };
+        core::iter::successors(Some(self.own_size / 2), |o| o.checked_mul(2)).take_while(move |&o| o != 0 && o < end)
     }
 
     /// Some RX 5600 XT, and it seems the RX 5600M, list 1 GB at most, though they have 6 (Linux,

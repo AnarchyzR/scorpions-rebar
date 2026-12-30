@@ -100,6 +100,8 @@ pub mod model {
         /// answer again and again.
         Hollow,
         Wraps,
+        /// Behind the first 256 MB it answers with an error value.
+        Refuses,
         /// It answers up to 4 GB.
         Half,
     }
@@ -293,7 +295,7 @@ pub mod model {
         fn answers(&self, o: u64) -> Option<u64> {
             let small = 256 << 20;
             match self.how {
-                How::Hollow => (o < small).then_some(o),
+                How::Hollow | How::Refuses => (o < small).then_some(o),
                 How::Wraps => Some(o % small),
                 How::Half => (o < 4 << 30).then_some(o),
                 _ => Some(o),
@@ -437,7 +439,7 @@ pub mod model {
                 Some((i, off, o)) if m.gpu_number(i).is_some_and(|k| m.gpus()[k].bar() == off) => {
                     let k = m.gpu_number(i).unwrap();
                     if let Some(p) = m.gpus()[k].pascal {
-                        let Some(o) = p.answers(o) else { return u32::MAX };
+                        let Some(o) = p.answers(o) else { return if p.how == How::Refuses { 0xbad0_acf0 } else { u32::MAX } };
                         return if o < m.gpus()[k].card_mb << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 };
                     }
                     if o < 256 << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 }
@@ -1812,7 +1814,7 @@ fn pascal(m: &mut M, gpu: usize, k: usize, mb: u64) -> Pascal {
     for o in [0xbb0, 0xbc0] {
         m.f[gpu].cfg.remove(&o);
     }
-    for bit in 28..(mb << 20).next_power_of_two().ilog2() {
+    for bit in 27..(mb << 20).next_power_of_two().ilog2() {
         m.memory.insert(M::key(k, 1 << bit), 0x7700_0000 | bit);
     }
     Pascal { size: 2, block: 0, how: How::Works }
@@ -2821,11 +2823,12 @@ fn a_gtx_10_that_fails_puts_everything_back() {
         m.pascal.as_mut().unwrap().how = how;
     }
     let part = "answers only a part of it";
-    let ways: [(&str, Change, &str); 7] = [
+    let ways: [(&str, Change, &str); 8] = [
         ("the register takes nothing", |m| how(m, How::Deaf), "does not offer that size"),
         ("the window stays small", |m| how(m, How::Ignores), "did not take that size"),
         ("nothing behind 256 MB", |m| how(m, How::Hollow), part),
         ("the first 256 MB again and again", |m| how(m, How::Wraps), part),
+        ("an error value behind 256 MB", |m| how(m, How::Refuses), part),
         ("only 4 GB answer", |m| how(m, How::Half), part),
         ("the new address is dead", |m| m.dead = true, "did not answer at the new address"),
         ("Windows comes back", |m| m.comes_back = true, "Windows did not start"),
@@ -2850,6 +2853,46 @@ fn a_gtx_10_that_fails_puts_everything_back() {
             }
         }
     }
+}
+
+#[test]
+fn the_report_says_what_a_gtx_10_answered_at_each_place() {
+    use crate::launch::MARK;
+    let far = &format!("{:#010x}", !MARK);
+    let line = |mb: u64, held: &str, says: &str, first: &str| format!("  at {mb} MB it held {held}, with {far} written {says}, the first pixel {first}\n");
+    let mark = "MARK";
+    let ways = [
+        (How::Works, "yes", vec![line(128, "0x7700001b", far, mark), line(256, "0x7700001c", far, mark), line(4096, "0x77000020", far, mark), line(8192, "0x77000021", far, mark)]),
+        (How::Hollow, "NO", vec![line(128, "0x7700001b", far, mark), line(256, "0xffffffff", "0xffffffff", mark)]),
+        (How::Wraps, "NO", vec![line(128, "0x7700001b", far, mark), line(256, mark, far, far), line(8192, mark, far, far)]),
+        (How::Refuses, "NO", vec![line(128, "0x7700001b", far, mark), line(256, "0xbad0acf0", "0xbad0acf0", mark), line(8192, "0xbad0acf0", "0xbad0acf0", mark)]),
+        (How::Half, "NO", vec![line(2048, "0x7700001f", far, mark), line(4096, "0xffffffff", "0xffffffff", mark)]),
+    ];
+    for board in BOARDS.into_iter().filter(|b| *b != Board::IntelOld) {
+        for (how, says, lines) in &ways {
+            let mut m = pascal_pc(board, gtx_1080_ti());
+            m.pascal.as_mut().unwrap().how = *how;
+            let g = m.gpu;
+            // Its list of capabilities: power first, then PCI Express, with one error noted long ago.
+            m.f[g].cfg.extend([(0x34, 0x60), (0x60, 0x7801), (0x64, 0x8), (0x78, 0x2_0010), (0x80, 0x9_2810)]);
+            let (_, after, _) = boot(m);
+            assert!(after.bad.is_empty(), "{board:?}, {how:?}: {:#?}", after.bad);
+            let r = report(&after).replace("\r\n", "\n");
+            assert!(r.contains(&format!("far out in the window it answers: {says}\n")), "{board:?}, {how:?}:\n{r}");
+            for l in lines {
+                assert!(r.contains(&l.replace(mark, &format!("{MARK:#010x}"))), "{board:?}, {how:?}: {l}{r}");
+            }
+            // Behind a place that does not answer nothing is asked.
+            let asked = r.matches(&format!("with {far} written")).count();
+            assert_eq!(asked, match how { How::Hollow => 2, How::Half => 6, _ => 7 }, "{board:?}, {how:?}:\n{r}");
+            assert!(r.contains("  size register 0x80000008, what it shows 0x00000000; errors noted before 0x00000009, after 0x00000009\n"), "{board:?}, {how:?}:\n{r}");
+        }
+    }
+    // Without that list it says so, and any other card is not asked at all.
+    let (_, after, _) = boot(pascal_pc(Board::RyzenLow, gtx_1080_ti()));
+    assert!(report(&after).contains("errors noted before -, after -"), "{}", after.text);
+    let (_, after, _) = boot(pc(Board::RyzenLow, CARDS[0]));
+    assert!(!report(&after).contains("errors noted") && !report(&after).contains("MB it held"), "{}", after.text);
 }
 
 #[test]
