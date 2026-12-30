@@ -1101,5 +1101,8 @@ es: El PC puede suspenderse: la tarjeta se configura de nuevo al despertar.
 en: Do not let the PC sleep now: the screen can stay black after it.
 es: No dejes que el PC se suspenda ahora: la pantalla puede quedarse en negro después.
 
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+es: ¿Probar también el arreglo para la suspensión?\n\nAl suspender, tu tarjeta gráfica olvida la ventana grande y la pantalla puede quedarse en negro hasta que apagues el PC. Con este arreglo, Windows vuelve a configurar la tarjeta cuando el PC despierta.\n\nEn una placa como la tuya nadie lo ha probado todavía en un PC real. Si Windows se detiene con una pantalla azul al arrancar con la ventana grande: arranca con N, vuelve a copiar los archivos con este instalador y pulsa No aquí.\n\nSi pulsas No, pon la suspensión en "Nunca" en las opciones de energía de Windows.
+
 en: Sleep should work, but nobody has tried it with a board like this: save everything first.
 es: La suspensión debería funcionar, pero nadie la ha probado con una placa como esta: guarda todo antes.

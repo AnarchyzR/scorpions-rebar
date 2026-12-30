@@ -15,7 +15,7 @@ use setup::update::{self, Offer, Program, Version};
 use setup::win::*;
 use setup::setting::{Card, State};
 use setup::boot::{self, Act, Boot};
-use setup::{amd, awake, disks, steps, t};
+use setup::{amd, awake, disks, sleep, steps, t};
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
 
@@ -905,6 +905,9 @@ fn finished(result: Result<Made, String>) {
         show_setting(setting_now().is_some());
         show_boot(boot_now().is_some());
     };
+    if let Ok(made) = &result {
+        ask_for_sleep(made.letter);
+    }
     match result {
         Err(e) => {
             first_page();
@@ -940,6 +943,17 @@ fn finished(result: Result<Made, String>) {
                 InvalidateRect(window(), null(), 1);
             }
         }
+    }
+}
+
+/// On a board where nobody has tried the fix for sleep yet, it is only for those who want to.
+fn ask_for_sleep(letter: char) {
+    let laptop = app(|a| a.found.borrow().as_ref().is_none_or(|f| f.pc.laptop));
+    if !sleep::asks(&sleep::here(), laptop) || ask(sleep::question(), 4 | 0x100 | 0x20) != 6 {
+        return;
+    }
+    if let Err(e) = sleep::note_all(&format!("{letter}:\\")) {
+        ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
     }
 }
 

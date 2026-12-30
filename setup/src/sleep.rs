@@ -2,6 +2,7 @@
 //! when the PC wakes, but has to know what ACPI calls the card's slot, and only Windows can tell. So the
 //! setup notes it beside the program: the start program's `wake.rs` says what is done with it.
 
+use crate::t;
 use crate::win::*;
 use std::ffi::c_void;
 
@@ -13,9 +14,34 @@ const OURS: &str = "ACPI(SRBR)";
 /// Ends a line whose path goes on to the board's own device for the card.
 const THEIRS: &str = " card";
 
-/// Writes the note into this folder, or takes an old one away where there is nothing to say.
+/// Writes the note into this folder, or takes an old one away where there is nothing to say. What nobody has
+/// tried on a real PC yet is only in it with a yes to [`question`], so not here.
 pub fn note(root: &str) -> std::io::Result<()> {
+    write(root, &tried(&here()))
+}
+
+/// The same with a yes.
+pub fn note_all(root: &str) -> std::io::Result<()> {
     write(root, &here())
+}
+
+pub fn tried(lines: &[String]) -> Vec<String> {
+    lines.iter().filter(|l| !l.ends_with(THEIRS)).cloned().collect()
+}
+
+/// Whether to ask at all: only for a card that the start program would do it for, and never on a laptop.
+pub fn asks(lines: &[String], laptop: bool) -> bool {
+    let needs = |l: &String| {
+        let device = l.strip_suffix(THEIRS)?.split_once(" 10de:")?.1;
+        Some(matches!(u32::from_str_radix(device, 16).ok()?, 0x1e00..=0x1fff | 0x2180..=0x21ff))
+    };
+    !laptop && lines.iter().any(|l| needs(l) == Some(true))
+}
+
+pub fn question() -> &'static str {
+    t!(
+        "Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to \"Never\" in Windows' power settings."
+    )
 }
 
 /// The lines for this PC.

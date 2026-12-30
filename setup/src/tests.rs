@@ -1244,7 +1244,7 @@ fn the_texts_fit_the_window() {
 
 #[test]
 fn the_slot_is_noted_as_the_start_program_reads_it() {
-    use crate::sleep::{Card, NOTE, Sleeps, lines, seen, write};
+    use crate::sleep::{Card, NOTE, Sleeps, asks, lines, seen, tried, write};
     let card = |id: &str, bus, pci: &str, acpi: &str| Card { id: id.into(), bus, address: 0, paths: vec![pci.into(), acpi.into()] };
     let id = r"PCI\VEN_10DE&DEV_1E89&SUBSYS_00000000&REV_A1\4&1&0&0019";
     let mine = card(id, 6, "PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#PCI(0000)");
@@ -1256,6 +1256,17 @@ fn the_slot_is_noted_as_the_start_program_reads_it() {
     // The board has a name for the card: most for Intel's processors.
     let theirs = card(id, 1, "PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#ACPI(PEGP)");
     assert_eq!(lines(std::slice::from_ref(&theirs)), [r"\_SB_.PCI0.PEG0.PEGP 01.0 01:00.0 10de:1e89 card"]);
+    // That is only for those who say yes, and only where it is of use.
+    let both = lines(&[mine.clone(), theirs.clone()]);
+    assert_eq!((both.len(), tried(&both)), (2, lines(std::slice::from_ref(&mine))));
+    assert!(asks(&both, false) && !asks(&both, true) && !asks(&tried(&both), false));
+    let of = |device: &str| vec![format!(r"\_SB_.PCI0.PEG0.PEGP 01.0 01:00.0 {device} card")];
+    for device in ["10de:1e04", "10de:1f0a", "10de:1f82", "10de:2182"] {
+        assert!(asks(&of(device), false), "{device}");
+    }
+    for device in ["10de:1c03", "10de:2503", "10de:2206", "1002:73df", "8086:1e04"] {
+        assert!(!asks(&of(device), false), "{device}");
+    }
     // Windows shows a device of our own; that something was added to the board's it does not, only the table.
     for (card, table, says) in [
         (&again, true, Some(Sleeps::Yes)),

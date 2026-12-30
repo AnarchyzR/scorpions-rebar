@@ -1101,5 +1101,8 @@ ru: ПК может переходить в сон: после пробужде�
 en: Do not let the PC sleep now: the screen can stay black after it.
 ru: Не переводите сейчас ПК в сон: после него экран может остаться чёрным.
 
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+ru: Попробовать и исправление для сна?\n\nВо сне видеокарта забывает большое окно, и экран может оставаться чёрным, пока вы не выключите компьютер. С этим исправлением Windows настраивает карту заново, когда компьютер просыпается.\n\nНа плате, как у вас, этого ещё никто не пробовал на настоящем компьютере. Если при запуске с большим окном Windows останавливается с синим экраном: запустите с N, запишите файлы этой программой ещё раз и нажмите здесь «Нет».\n\nЕсли нажмёте «Нет», выберите для сна «Никогда» в параметрах питания Windows.
+
 en: Sleep should work, but nobody has tried it with a board like this: save everything first.
 ru: Сон должен работать, но с такой платой его ещё никто не проверял: сначала всё сохраните.

@@ -1101,5 +1101,8 @@ tr: Bilgisayar uyuyabilir: uyandığında kart yeniden ayarlanır.
 en: Do not let the PC sleep now: the screen can stay black after it.
 tr: Bilgisayarı şimdi uyku moduna almayın: ekran sonrasında siyah kalabilir.
 
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+tr: Uyku düzeltmesi de denensin mi?\n\nUykuda ekran kartınız büyük pencereyi unutur ve siz bilgisayarı kapatana kadar ekran siyah kalabilir. Bu düzeltmeyle Windows, bilgisayar uyanınca kartı yeniden ayarlar.\n\nSizinki gibi bir anakartta bunu henüz kimse gerçek bir bilgisayarda denemedi. Windows büyük pencereyle başlarken mavi ekranla durursa: N ile başlatın, bu kurulumla dosyaları yeniden koyun ve burada Hayır'a tıklayın.\n\nHayır'a tıklarsanız Windows'un güç ayarlarında uykuyu "Hiçbir zaman" yapın.
+
 en: Sleep should work, but nobody has tried it with a board like this: save everything first.
 tr: Uyku çalışmalı, ama böyle bir anakartla henüz kimse denemedi: önce her şeyi kaydedin.

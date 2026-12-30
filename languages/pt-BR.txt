@@ -1101,5 +1101,8 @@ pt-BR: O PC pode entrar em suspensão: a placa é configurada de novo quando ele
 en: Do not let the PC sleep now: the screen can stay black after it.
 pt-BR: Não deixe o PC entrar em suspensão agora: a tela pode ficar preta depois.
 
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+pt-BR: Testar também a correção para a suspensão?\n\nNa suspensão, sua placa de vídeo esquece a janela grande, e a tela pode ficar preta até você desligar o PC. Com esta correção, o Windows configura a placa de novo quando o PC acorda.\n\nEm uma placa-mãe como a sua ninguém testou isso em um PC real ainda. Se o Windows parar com uma tela azul ao iniciar com a janela grande: inicie com N, coloque os arquivos de novo com este instalador e clique em Não aqui.\n\nSe clicar em Não, defina a suspensão como "Nunca" nas configurações de energia do Windows.
+
 en: Sleep should work, but nobody has tried it with a board like this: save everything first.
 pt-BR: A suspensão deve funcionar, mas ninguém testou ainda com uma placa-mãe como esta: salve tudo antes.

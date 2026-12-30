@@ -1101,5 +1101,8 @@ zh-CN: 电脑可以睡眠：唤醒时会重新设置显卡。
 en: Do not let the PC sleep now: the screen can stay black after it.
 zh-CN: 现在请勿让电脑进入睡眠：之后屏幕可能一直黑屏。
 
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+zh-CN: 也试试睡眠修复吗？\n\n睡眠时，显卡会忘记大窗口，屏幕可能一直黑屏，直到您关闭电脑。有了这个修复，电脑唤醒时 Windows 会重新设置显卡。\n\n在您这类主板上，还没有人在真实电脑上试过。如果带大窗口启动时 Windows 出现蓝屏：请按 N 启动，用本安装程序重新放入文件，然后在这里点“否”。\n\n如果点“否”，请在 Windows 的电源设置里把睡眠设为“从不”。
+
 en: Sleep should work, but nobody has tried it with a board like this: save everything first.
 zh-CN: 睡眠应该可以正常使用，但还没有人在这类主板上试过：请先保存所有内容。
