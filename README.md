@@ -870,7 +870,7 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2070 | Dead Space remake | 86 fps | 101 fps (1.5 GB) | **+17%** ([issue #2](../../issues/2)) |
 | RTX 2060 6 GB, ours | Dead Space remake | 65 fps | 71 fps (Full), 69 (1.5 GB), 67 to 68 (On) | **+9%** with Full |
 | RTX 2060 6 GB in a laptop | Dead Space remake | about 52 fps | 60 to 63 fps | about **+15 to 20%**, a quick look, not measured at one spot ([issue #18](../../issues/18)) |
-| GTX 1660 Super, on 4 lanes only | one game | 98.7 fps | 114.7 fps (1.5 GB), 111.0 (On), 110.4 (Full) | **+16%** with 1.5 GB ([issue #15](../../issues/15)) |
+| GTX 1660 Super, on 4 lanes only | one game, 4 rounds | 99 to 125 fps | 115 to 126 fps (1.5 GB) | perhaps a few percent with 1.5 GB (once +16%, twice about +6%, once -5%), nothing with On and Full; the rounds differ as much on their own ([issue #15](../../issues/15)) |
 | GTX 1660 Super, on 4 lanes only | another game | 72.6 fps | 73.5 fps (Full), 73.4 (1.5 GB), 71.1 (On) | nothing; an earlier round had On and 1.5 GB 16 to 17% slower, which did not come back ([issue #15](../../issues/15)) |
 | RTX 2060 12 GB | some games | not told | not told | about **+8%** ([issue #1](../../issues/1)) |
 | RTX 2080 Ti | one game, before DLSS | not told | not told | about **+10 fps** on average ([issue #5](../../issues/5)) |
