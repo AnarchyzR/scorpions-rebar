@@ -1,6 +1,6 @@
 ![Scorpion's Rebar: from 256 MB to the full window, for NVIDIA and AMD cards](logo/banner.png)
 
-[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on-Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/wallsy24) [![Download: Releases](https://img.shields.io/badge/Download-Releases-E0211E?style=for-the-badge)](../../releases) [![Licence: GPL 3.0](https://img.shields.io/badge/Licence-GPL_3.0-B51512?style=for-the-badge)](#licence)
+[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on-Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/wallsy24) [![Donate crypto](https://img.shields.io/badge/Donate-Crypto-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#donate) [![Download: Releases](https://img.shields.io/badge/Download-Releases-E0211E?style=for-the-badge)](../../releases) [![Licence: GPL 3.0](https://img.shields.io/badge/Licence-GPL_3.0-B51512?style=for-the-badge)](#licence)
 
 [![English](https://img.shields.io/badge/English-E0211E?style=for-the-badge)](README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge)](languages/README.zh-CN.md) [![Español](https://img.shields.io/badge/Espa%C3%B1ol-555555?style=for-the-badge)](languages/README.es.md) [![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs_%28Brasil%29-555555?style=for-the-badge)](languages/README.pt-BR.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](languages/README.ru.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-555555?style=for-the-badge)](languages/README.tr.md)
 
@@ -1085,6 +1085,53 @@ New here, and as far as we know not done before: a loader that does it before **
 **Linux** starts, with nothing flashed.
 
 Made for [Scorpion EMU](https://github.com/Wallsy19/scorpion-emu), but it does not need it.
+
+## Donate
+
+Scorpion's Rebar is free. If it helped you and you would like to give something back, there is
+[Ko-fi](https://ko-fi.com/wallsy24), or crypto. Thank you! 💚
+
+Pick a coin below, then scan the code with your phone's wallet or copy the address. **Mind the network:** what is
+sent on another one can be lost.
+
+<details>
+<summary><b>Bitcoin (BTC)</b></summary>
+
+Only send tokens to this address on **Bitcoin Mainnet**.
+
+```
+bc1qms7dde8gnqutxn5858rnvemw87g2q30alsmez3
+```
+
+<img src="logo/donate-btc.png" width="220" alt="QR code with the Bitcoin address above">
+
+</details>
+
+<details>
+<summary><b>Ethereum (ETH)</b></summary>
+
+Only send tokens to this address on **Ethereum Mainnet**.
+
+```
+0x7618812fE713a6DDDDaa8E35D4b194ebf74b9A01
+```
+
+<img src="logo/donate-eth.png" width="220" alt="QR code with the Ethereum address above">
+
+</details>
+
+<details>
+<summary><b>Solana (SOL) and SPL tokens</b></summary>
+
+Only send tokens to this address on **Solana Mainnet Beta**. That is the name of Solana's real network, not a test.
+
+```
+DivyqegqgA3qt4zBmid8b9o7LyPcCURoU7FQW76FApJF
+```
+
+<img src="logo/donate-sol.png" width="220" alt="QR code with the Solana address above">
+
+</details>
 
 ## Licence
 
