@@ -6,21 +6,18 @@
 
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
-The pages in other languages are short versions. A user has read and corrected the Chinese one, but **no
-native speaker has checked the others yet**, so we cannot be sure that everything in them is right. Do you
-speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
-
-From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
-They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
-the reports stay in English.
-
 One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS cannot, **with nothing
 flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
 then starts Windows or Linux.
 
 **In the news:** [Wccftech](https://wccftech.com/enable-resizable-bar-rtx-20-gtx-16-without-bios-flash/),
 [Pro-Gamer](https://pro-gamer.gg/scorpions-rebar-rtx-20-gtx-16-usb/),
-[Hardware Premium](https://www.hardwarepremium.com/noticias/101237/scorpion-s-rebar-resizable-bar-scorpions-rtx-20-gtx-16-usb/) (Spanish),
+[Hardware Premium](https://www.hardwarepremium.com/noticias/101237/scorpion-s-rebar-resizable-bar-scorpions-rtx-20-gtx-16-usb/) (Spanish)
+and 15 more.
+
+<details>
+<summary><b>The other 15 articles</b></summary>
+
 [BlogSpan](https://www.blogspan.net/resizable-bar-usb-stick-rtx-20-gtx-16/) (German),
 [Bytepoint](https://www.bytepoint.hu/scorpions-rebar-rtx-20-gtx-16-bios-flash-nelkul-usb/) (Hungarian),
 [Cibersistemas](https://cibersistemas.pt/hardware/scorpions-rebar-ativa-resizable-bar-por-pen-drive-sem-flashar-bios/) (Portuguese),
@@ -36,6 +33,21 @@ then starts Windows or Linux.
 [Techora](https://techora.ru/news/scorpion-s-rebar-vklyuchaet-rebar-na-2026-12-29) (Russian),
 [Digital Focus](https://www.digitalfocus.news/news/articleView.html?idxno=27049) (Korean),
 [Joho Todai](https://joho-todai.com/rtx-20-gtx-16-resizable-bar-scorpions-rebar/) (Japanese)
+
+</details>
+
+<details>
+<summary><b>About the languages</b></summary>
+
+The pages in other languages are short versions. A user has read and corrected the Chinese one, but **no
+native speaker has checked the others yet**, so we cannot be sure that everything in them is right. Do you
+speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
+
+From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
+They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
+the reports stay in English.
+
+</details>
 
 - **NVIDIA:** RTX 20 and GTX 16 on any board that has UEFI (most since about 2012) and Above 4G Decoding,
   and RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting. Windows installed the old way
@@ -57,6 +69,8 @@ What you get:
   all of them with one click, and finds the best setting for a game. With an AMD card, that window says
   whether AMD's driver uses it, and measures [what your games gain](#with-an-amd-card). Older AMD cards
   need [a setting](#amd-cards) that the setup turns on.
+- **More frames in some games.** Up to 17% so far, nothing in others, and one game got slower with the wrong
+  setting: [what people measured](#what-people-measured).
 - **Little to undo.** Restart without the stick and the PC is as before. Only the settings of the
   graphics driver that you changed stay: NVIDIA's until you click *Undo everything* in that window,
   AMD's until you click *Turn it off* in the setup or in that window. With the Secure Boot stick, the key
@@ -86,6 +100,13 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 
 ## Does it work on my card?
 
+**It works on real PCs with these so far:** RTX 2060 (6 and 12 GB), RTX 2070, RTX 2080 Super, RTX 2080 Ti,
+GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on have not
+been tried yet, and neither has Linux. **Not possible:** GTX 10 and older, and AMD's R9, R7 and older.
+
+<details>
+<summary><b>NVIDIA cards, one by one</b></summary>
+
 | Card | Window | Status |
 |---|---|---|
 | RTX 2060 6 GB with the TU104 chip (`10de:1e89`) | 8 GB | ✅ Works in Windows 10 and Windows 11, tested by us |
@@ -105,11 +126,6 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 10 and older | | ❌ Not possible: NVIDIA's Windows driver does not take it |
-| **AMD** RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4). That board turned out to have a Resizable BAR setting too, so it does not need the stick |
-| **AMD** RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not tried with this program yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
-| **AMD** RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
-| **AMD** the other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
-| **AMD** R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
 
 The RTX 2060 6 GB was made with two different chips. *GPU-Z* shows yours next to *GPU*: TU104 or TU106.
 
@@ -118,6 +134,24 @@ All RTX 20 and GTX 16 cards above have been given a big window before by *flashi
 newer have Resizable BAR from NVIDIA; only the BIOS of older boards does not ask for it. AMD's cards
 have it from AMD in the same way. Whether each card takes it *this* way is what we want to find out:
 press **R** for a report that changes nothing, and [tell us how it went](../../issues/new/choose).
+
+</details>
+
+<details>
+<summary><b>AMD cards, one by one</b></summary>
+
+| Card | Window | Status |
+|---|---|---|
+| RX 6750 GRE 12 GB (Navi 22, `1002:73df`) | 16 GB | ✅ Works in Windows 10 on an Intel board (ASUS B760M-PRO GAMING D4, Core i5-12600KF) with Secure Boot off: a 16 GB window, and AMD's driver uses it, [reported in issue #4](../../issues/4). That board turned out to have a Resizable BAR setting too, so it does not need the stick |
+| RX 470, 480, 570, 580, 590, 460, 560, 550 | As big as the card's memory; 2 GB on a 4 GB card | 🟡 New, not tried with this program yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
+| RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
+| The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE above has been tried yet |
+| R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
+
+</details>
+
+<details>
+<summary><b>Windows, Linux and Secure Boot</b></summary>
 
 | System | Status |
 |---|---|
@@ -129,6 +163,11 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
 | A board without UEFI (roughly before 2011), or Linux installed the old way | ❌ Not possible: the program needs UEFI, and so does the system it starts |
 
+</details>
+
+<details>
+<summary><b>The boards it has been tried on</b></summary>
+
 Our test PC: Ryzen 5 5600X, Gigabyte B450M DS3H, NVIDIA driver 610.47, Windows installed the old
 way. It works with CSM on and Secure Boot off (the plain stick), and with CSM off and Secure Boot on
 (the Secure Boot stick). Six Intel boards work as well, as their owners reported: four with Secure
@@ -139,6 +178,8 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 ([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.3) has a fix. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.
+
+</details>
 
 ## Before you start
 
@@ -159,6 +200,15 @@ Know this first:
 
 - **BitLocker or device encryption:** Windows may ask for your **recovery key** when Secure Boot is
   turned off or the PC starts another way. Have the key, or suspend BitLocker first.
+- **Not tried yet:** sleep and hibernation with the window open. Restart instead, or hold **Shift** while you
+  click *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows
+  into hibernation when you shut down, and we have not tried that with the window either.
+- **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
+  first.
+
+<details>
+<summary><b>Online games with anti-cheat, and Linux</b></summary>
+
 - **Online games and anti-cheat:** the program never touches a game. It reads and writes no game's
   files or memory, installs no driver, and nothing of it is left running once Windows has started:
   anti-cheat sees an ordinary PC with Resizable BAR on, as on a board whose BIOS has the setting.
@@ -172,11 +222,8 @@ Know this first:
   the plain stick it has to be off. A Linux live stick works as well: plug it in beside this
   program's stick, and pick Linux from the list. The screen may stay dark until Linux's own graphics
   driver has started.
-- **Not tried yet:** sleep and hibernation with the window open. Restart instead, or hold **Shift** while you
-  click *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows
-  into hibernation when you shut down, and we have not tried that with the window either.
-- **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
-  first.
+
+</details>
 
 ## The easy way: the setup
 
@@ -193,6 +240,11 @@ Windows 10 and 11. Nothing to format, unpack or type:
    [the setting AMD's driver needs](#amd-cards). Click **Yes**. On a laptop with an NVIDIA card it asks,
    from 1.9.1 on, whether to [keep the card awake](#laptops).
 
+**A USB stick is erased completely.** The setup shows what is on it, and asks once more before that.
+
+<details>
+<summary><b>Where it can go: a USB stick, or a partition of your drive</b></summary>
+
 | You can pick | What happens to it |
 |---|---|
 | A USB stick | **Everything on it is erased.** It shows the stick's name, its size and what is on it, and asks once more |
@@ -203,6 +255,8 @@ Windows 10 and 11. Nothing to format, unpack or type:
 It never offers a partition with files on it, the one Windows runs from, or a USB hard drive. Not
 every BIOS can start from a partition, so a stick is the surest way. Before a new partition is made,
 have a copy of the files you cannot lose, as before any change to a drive.
+
+</details>
 
 > **The setup is new:** the first person to tell us made a new partition on an SSD with it, then a stick,
 > and [both worked](../../issues/3). Please [tell us](../../issues/new/choose) how it went on yours, also if
@@ -216,6 +270,9 @@ From version 1.9.0 on, the setup and the Games program look for a newer version 
 there is one, they ask. **Yes** gets it, puts it in the old one's place and opens it. After a **No**, an
 *Update* button stays in the window. Versions up to 1.8.0 cannot do this: get the new one here once.
 
+<details>
+<summary><b>What it does with your stick, and what goes out</b></summary>
+
 - **Your stick:** a newer setup brings the newest start program (the UEFI files) with it. Open it with
   the stick plugged in: if an older version is on the stick, the setup offers to put the newer files on
   it. Nothing is erased.
@@ -225,6 +282,8 @@ there is one, they ask. **Yes** gets it, puts it in the old one's place and open
 - **What goes out:** they fetch a small list from this page, as a browser would. GitHub sees your
   internet address, as with every download; nothing about you, your PC or your games is sent. If you do
   not want that, put an empty file named `no-updates.txt` into `C:\ProgramData\Scorpions Rebar`.
+
+</details>
 
 ## Use it
 
@@ -275,6 +334,9 @@ from 1.9.1 on, the program waits for your key there.
 > yet: press **R** first, that report changes nothing. Please [send it to us](../../issues/new/choose), and
 > tell us how it went.
 
+<details>
+<summary><b>What to know about each series, and how to see that it is on</b></summary>
+
 - **RX 5000 and newer:** AMD's Windows driver should use the window by itself. *AMD Software* calls it
   *Smart Access Memory*.
 - **RX 400, RX 500, RX Vega and Radeon VII:** AMD's Windows driver leaves the window unused on these
@@ -298,12 +360,17 @@ on the older cards *GPU-Z* or *AMD Software* may call it off or not supported al
 `lspci -vv -d 1002: | grep "Region 0"` shows *size=8G* or so (*size=256M* without it). Do not expect
 much on the older cards: ReBarLab measured 1.5 to 2.6% on its RX 570, too little to be sure of.
 
+</details>
+
 ### AMD's setting
 
 The setup sets three values to 1 for your card in Windows' registry, the ones
 [ReBarUEFI's users found](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-(and-fixes)#how-do-i-enable-resizable-bar-on-unsupported-amd-gpus-):
 `KMD_RebarControlMode`, `KMD_RebarControlSupport` and `KMD_EnableReBarForLegacyASIC`. No file is changed,
 and nothing in the BIOS or on the card.
+
+<details>
+<summary><b>How it finds the card, how to undo it, and what if there is trouble</b></summary>
 
 - **It finds the right place itself.** Windows has a numbered key for every graphics card, also for one
   that is long gone, so the often copied `0000` can be the wrong one. The setup asks Windows which key is
@@ -315,6 +382,8 @@ and nothing in the BIOS or on the card.
   stays dark even so, do it in Windows' safe mode.
 - AMD does not support this on these cards, and it has not been tried on a real one with this setup yet:
   please [tell us](../../issues/new/choose) how it went.
+
+</details>
 
 ## Laptops
 
@@ -328,6 +397,9 @@ people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1)
 of them got **blue screens** (*video memory management internal*, *video scheduler internal error*). To save
 power, Windows switches a laptop's graphics card off when nothing uses it, and it seems that the card then
 forgets the big window while Windows still counts on it.
+
+<details>
+<summary><b>The way around it: keep the card awake</b></summary>
 
 **The way around it** is to keep the card awake. Windows only switches the card off when all of its parts
 sleep, and NVIDIA's sound driver lets the card's sound part sleep after 4 seconds. Without that time it stays
@@ -347,8 +419,11 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 - **After a new NVIDIA driver,** look in the setup whether it is still on.
 - **It needs the card's sound part.** Some laptops hide it: then the setup does not offer this, a blue screen
   stays possible, and it is better to press **N**.
-- **Do not let the laptop sleep** while the window is open, and leave the lid open. Shut it down instead, with
-  **Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
+
+</details>
+
+**Do not let the laptop sleep** while the window is open, and leave the lid open. Shut it down instead, with
+**Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
 
 **No Above 4G Decoding in the BIOS setup?** Many laptops do not have it. Press **R** then: the report says
 whether the big window is possible. If it says *nothing lies above 4 GB*, this program cannot help. Please do not use tools that change hidden BIOS settings: one owner's laptop
@@ -371,6 +446,9 @@ drive instead of a stick.
 
 [The setup](#the-easy-way-the-setup) does steps 1 to 3 for you. By hand:
 
+<details>
+<summary><b>The four steps</b></summary>
+
 1. Plug in the stick (FAT32) and note its drive letter: `E:` here.
 2. Open *Command Prompt* as administrator and type:
 
@@ -385,16 +463,23 @@ drive instead of a stick.
 4. Leave CSM as it is, and start from the stick's `UEFI:` entry as in [Use it](#use-it). The
    program finds Windows' start files on the stick and starts Windows the new way.
 
+</details>
+
 With BitLocker on, Windows will most likely ask for the recovery key the first time it starts this
 way. If you move or resize Windows' partition later, run the command again. Without the stick the
 PC starts the old way, as before.
 
-**With Secure Boot on:** the same works with the [Secure Boot stick](#with-secure-boot-on), and
+<details>
+<summary><b>The old way with Secure Boot on</b></summary>
+
+The same works with the [Secure Boot stick](#with-secure-boot-on), and
 Windows still does not have to be installed again. Run the command, unpack the Secure Boot zip
 instead, then in the BIOS setup turn *CSM* off and *Secure Boot* on. If the Secure Boot page then
 says *Not Active* or *Setup*, its keys are missing: pick *Restore Factory Keys* (or *Install default
 keys*). With CSM off the PC can no longer start Windows the old way, only through the stick: to go
 back, turn Secure Boot off and CSM on again. Our own test PC starts like this.
+
+</details>
 
 ## With Secure Boot on
 
@@ -410,6 +495,9 @@ the first time you approve this project's key, once.
 > Boot on has not been tried yet: please tell us how it went in an [issue](../../issues), with
 > `scorpions-rebar.txt` from the stick.
 
+<details>
+<summary><b>The first time: approve the key, step by step</b></summary>
+
 1. Unpack the zip onto an empty USB stick (FAT32), so that the stick holds `EFI\BOOT\BOOTX64.EFI`.
    Above 4G Decoding still has to be on. Start from the stick as above.
 2. *Verification failed: (0x1A) Security Violation*: press Enter.
@@ -421,7 +509,10 @@ the first time you approve this project's key, once.
 6. Pick **Reboot**, and start from the stick again. From now on the program's own screen comes up at
    once, as above, with Secure Boot on.
 
-Know this too:
+</details>
+
+<details>
+<summary><b>More about Linux, the key in shim's list, and BitLocker</b></summary>
 
 - **Linux with Secure Boot on** goes the same way: the program starts Linux's own shim, which
   Microsoft signed too, and that starts GRUB and Linux as always. So it works only with Linux that
@@ -442,6 +533,8 @@ Know this too:
   It changes the BIOS's keys, so do it only if you know how, have the BitLocker recovery key ready,
   and sign each new version again.
 
+</details>
+
 ## Which games use it
 
 The window is there for every program, until you restart. What a game makes of it differs:
@@ -452,15 +545,39 @@ The window is there for every program, until you restart. What a game makes of i
   NVIDIA: driver 610.47 has it on for 58 games. [Scorpion's Rebar Games](#choose-your-games) turns it
   on for any other.
 
-Do not expect wonders: some games gain, some do nothing, and some lose: with *Full*, one game ran 11% slower
-on an RTX 2080 Super ([issue #3](../../issues/3)). In our own first test,
-with an emulator on an RTX 2060 6 GB, data reached the card faster, but the frame rate did not rise.
-On an RTX 2060 12 GB, with the same setting made in NVIDIA Profile Inspector, about 8% more frames in
-some games were [reported](../../issues/1). On an RTX 2070, the Dead Space remake was
-[reported](../../issues/2) at 86 fps with the window alone, and 101 (+17%) once NVIDIA's *rBAR*
-settings were changed as well, in one spot of the game: on for every program, *Options* 1 and a size
-limit of 1.5 GB. That game is on NVIDIA's list already (in driver 610.47), so the list alone may not be
-enough. Resident Evil 4 and 9 showed no higher peak.
+Do not expect wonders: some games gain, some do nothing, and some get slower.
+
+### What people measured
+
+**From +17% to nothing:** the Dead Space remake gained the most, on an RTX 2070. In one game the wrong setting cost
+11%, on an RTX 2080 Super.
+
+<details>
+<summary><b>All the numbers so far</b></summary>
+
+| Card | Game | Without | With | Result |
+|---|---|---|---|---|
+| RTX 2070 | Dead Space remake | 86 fps | 101 fps (1.5 GB) | **+17%** ([issue #2](../../issues/2)) |
+| RTX 2060 6 GB, ours | Dead Space remake | 65 fps | 71 fps (Full), 69 (1.5 GB), 67 to 68 (On) | **+9%** with Full |
+| RTX 2060 12 GB | some games | not told | not told | about **+8%** ([issue #1](../../issues/1)) |
+| RTX 2080 Ti | one game, before DLSS | not told | not told | about **+10 fps** on average ([issue #5](../../issues/5)) |
+| RTX 2060 6 GB, ours | Data Center Tycoon | 51.8 fps | 52.9 fps (On) | +2%, too close to call |
+| RTX 2080 Super | one game | 47.9 fps | 48.5 fps (On) | +1%, too close to call ([issue #3](../../issues/3)) |
+| RTX 2080 Super | another game | 60.0 fps | 59.8 fps (On), 53.7 (Full) | nothing with On, **11% slower** with Full ([issue #3](../../issues/3)) |
+| RTX 2060 6 GB, ours | an emulator | 42.5 fps | 41.4 fps (1.5 GB), 37.4 (Full), 36.5 (On) | no gain, perhaps slower |
+| RTX 2070 | Resident Evil 4 and 9 | not told | not told | no higher peak, averages not measured ([issue #2](../../issues/2)) |
+
+*On*, *1.5 GB* and *Full* are the choices in [Scorpion's Rebar Games](#choose-your-games). These are a few
+people's numbers, mostly one run each at one spot of a game, so take them as a hint. The Dead Space remake is
+known as a game that gains a lot: ours ran at 1440p, High, DLSS Balanced. On the RTX 2070 the 86 fps were with
+the window open, and the 101 came once NVIDIA's *rBAR* settings were changed as well: on for every program,
+*Options* 1 and a size limit of 1.5 GB. That game is on NVIDIA's list already (in driver 610.47), so the list
+alone may not be enough. On the RTX 2060 12 GB the setting was made in NVIDIA Profile Inspector.
+
+</details>
+
+**What does your game do?** Let [Find the best](#choose-your-games) measure it, and please
+[send us your numbers](../../issues/new/choose), also if nothing changed.
 
 ## Choose your games
 
@@ -468,6 +585,12 @@ enough. Resident Evil 4 and 9 showed no higher peak.
 `Scorpions-Rebar-<version>-Games.exe`. It is a small window for Windows 10 and 11. Nothing to install:
 start it, and Windows asks whether it may make changes, because NVIDIA's driver takes a changed setting
 only from an administrator. What follows is for NVIDIA cards; [AMD's are below](#with-an-amd-card).
+
+**Turn on for all my games** does it with one click. **Find the best** measures which setting is the fastest in a game.
+**Undo everything** puts NVIDIA's settings back as they were.
+
+<details>
+<summary><b>Everything it does: the four choices, Find the best, undo</b></summary>
 
 - **Is the big window open?** It shows the size Windows really gave the card.
 - **Turn on for all my games** does it with one click. Games that NVIDIA keeps off on purpose stay off
@@ -509,16 +632,19 @@ settings from before the first change, in `C:\ProgramData\Scorpions Rebar`.
 > 1.6.0 every change failed there. Since 1.6.1 it works: on an RTX 2080 Super with driver 621.47, all four
 > choices were set and measured in two games ([issue #3](../../issues/3)).
 >
-> What we measured on our RTX 2060 6 GB, a minute at one spot each: Data Center Tycoon 52.9 fps on and 51.8 off,
-> too close to call. The Dead Space remake (1440p, High, DLSS Balanced): Off 65 fps, On 67 to 68, 1.5 GB 69
-> and Full 71, so Full about 5% faster than On, as smooth, and no crash. A game's first starts after
-> installing can stutter while it builds its shader cache: play it a while before you measure.
+> What we and others measured with it is [in the table above](#what-people-measured). A game's first starts
+> after installing can stutter while it builds its shader cache: play it a while before you measure.
+
+</details>
 
 ### With an AMD card
 
 > **New in 1.7.0.** On a first real card, an RX 6750 GRE, it showed the window's size and that *Smart Access
 > Memory* was on ([issue #4](../../issues/4)). Measuring games and the setting for older cards have not been
 > tried on a real AMD card yet: we have none. Please [send us your results](../../issues/new/choose).
+
+<details>
+<summary><b>What is different with an AMD card</b></summary>
 
 AMD's driver has no switch for each game, as NVIDIA's has, but one for all of them. So the window looks
 a little different:
@@ -535,6 +661,8 @@ a little different:
 - On Windows 10, a new AMD driver can turn *Smart Access Memory* off by itself: AMD lists that as a known
   problem of its driver 26.9.2. The window shows it.
 
+</details>
+
 ## If it does not work
 
 The program says why on the screen and saves a report as `scorpions-rebar.txt`, in the main folder of
@@ -543,6 +671,9 @@ the stick or partition it was started from.
 **No report there?** Some BIOSes can read an NTFS drive but not write to it: use a stick or partition
 formatted as FAT32. A partition without a drive letter does not show in
 Windows' Explorer, and neither does the report on it.
+
+<details>
+<summary><b>What you see, and what to do</b></summary>
 
 | What you see | What to do |
 |---|---|
@@ -562,6 +693,8 @@ Windows' Explorer, and neither does the report on it.
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
+</details>
+
 If the program could not open the window, it waits for a key the next time, so a forgotten stick does no harm.
 It cannot know that Windows itself did not come up: press **N** then, or take the stick out.
 
@@ -570,6 +703,9 @@ and the systems it found: their names in the boot menu, their start files, and t
 their partitions. No serial numbers and none of your files. The report stays on the stick: only you can send it.
 
 ## What it does
+
+<details>
+<summary><b>Step by step</b></summary>
 
 1. Reads the PC's PCI devices, the card's memory size and its registers, and the systems the PC can
    start: the firmware's own list (*BootOrder*) first, then Windows' and Linux's start programs on
@@ -593,10 +729,15 @@ their partitions. No serial numbers and none of your files. The report stays on 
    start program changes the screen's mode (GRUB may), so that Windows and Linux draw their start
    screen on the card.
 
-These are working registers and the firmware's working memory. They forget everything at a restart.
+</details>
+
+All it changes are working registers and the firmware's working memory. They forget everything at a restart.
 The program writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or Linux.
 It writes only its own report on the stick, and a note there if a start failed. On the Secure Boot stick, shim
 keeps the key you approved in a list of its own ([see above](#with-secure-boot-on)).
+
+<details>
+<summary><b>How it is tested</b></summary>
 
 [`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 73 kinds of card on 7 kinds
 of board, PCs with two cards (also a Turing card beside a newer one), Windows and Linux on one disk or
@@ -604,7 +745,40 @@ two, Linux live sticks, a start program that changes the
 screen's mode, a start through shim, the firmware's own list of systems, and every failure we could
 think of. That proves its logic, not your hardware.
 
+</details>
+
 ## Build
+
+Everything here can be built from the source, without our releases and without our key. The source can be a
+little ahead of the last release.
+
+**On your PC** (Windows 10 or 11): install [Git](https://git-scm.com/download/win),
+[Rust](https://rustup.rs) and Microsoft's
+[C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with *Desktop development with
+C++*. Then, in PowerShell:
+
+```powershell
+git clone https://github.com/Wallsy19/scorpions-rebar
+cd scorpions-rebar
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+It runs all the tests, builds everything, and puts the setup, the Games program and both sticks into
+`dist\own-build`.
+
+**On GitHub, with nothing installed:** fork this repository, open *Actions* in your fork and allow them, pick
+*build*, then *Run workflow*. The finished run has the same files to download.
+
+**Your build gets a key of its own.** The project's private key is not in here, and only the maintainer has it.
+So [`build.ps1`](build.ps1) makes a key for you and signs your Secure Boot stick with it. You approve it at the
+first start, [as with ours](#with-secure-boot-on), but with the fingerprint your setup shows. Keep
+`own-key\scorpions-rebar.key` to yourself: once you have approved your key, your PC starts whatever is signed
+with it. On GitHub every run makes a new key and throws the private half away.
+
+Your setup and Games program still tell you about our newer versions. [How to turn that off](#newer-versions).
+
+<details>
+<summary><b>Piece by piece, and what each part is</b></summary>
 
 ```powershell
 rustup target add x86_64-unknown-uefi
@@ -621,7 +795,8 @@ coded. Only a new logo needs that script, and Pillow for it; the build does not.
 
 The sticks are made by [`secure-boot\make-stick.ps1`](secure-boot/make-stick.ps1): it
 fetches Fedora's shim and checks it, signs the program with the project's key (only the maintainer
-has the private half; [`scorpions-rebar.cer`](secure-boot/scorpions-rebar.cer) is the public one),
+has the private half; [`scorpions-rebar.cer`](secure-boot/scorpions-rebar.cer) is the public one) or, with
+`-OwnKey`, with one of your own,
 and puts it all into `dist\stick-secure-boot`. It makes the plain stick as well, in `dist\stick`, and
 puts the window for the games on both.
 
@@ -661,9 +836,14 @@ A release needs one thing more, so that the programs people have can update them
 the project's key. The list, `Scorpions-Rebar-Update.txt`, goes into the release beside them. What reads it is
 [`setup/src/update.rs`](setup/src/update.rs).
 
+</details>
+
 ## Credits
 
 This stands on what others found out. No code of theirs is used in the program.
+
+<details>
+<summary><b>Who found what: noon-at-cgn, terminatorul, gosjpa, guamlauncher-commits, gajiujiu and more</b></summary>
 
 - [geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize) by noon-at-cgn (MIT)
   found that register `0x610` does this without flashing, and uses it on Linux.
@@ -705,6 +885,8 @@ This stands on what others found out. No code of theirs is used in the program.
   Microsoft signed, starts the Secure Boot stick. It is on that stick unchanged, under its own
   licence (`SHIM LICENCES.txt` there).
 
+</details>
+
 New here, and as far as we know not done before: a loader that does it before **Windows** or
 **Linux** starts, with nothing flashed.
 
@@ -715,6 +897,9 @@ Made for [Scorpion EMU](https://github.com/Wallsy19/scorpion-emu), but it does n
 Copyright (C) 2026 Wallsy. **Open source under the [GNU General Public License, version 3](LICENSE.md),
 and the credit has to stay.** In short (the licence texts count):
 
+<details>
+<summary><b>What you may do, and what you have to</b></summary>
+
 | You may | You have to |
 |---|---|
 | ✅ use it for free, for anything | keep [the credit](CREDIT.md) in every copy and every changed version |
@@ -722,6 +907,8 @@ and the credit has to stay.** In short (the licence texts count):
 | ✅ change it, and share your own version | say that it is changed, and share its source code too |
 | ✅ use its code in another project under this licence | not offer it as your own work |
 | ✅ [send in a change](CONTRIBUTING.md#sending-in-a-change) to this project | ask first |
+
+</details>
 
 **The credit** is this line. [CREDIT.md](CREDIT.md) has the exact terms:
 
