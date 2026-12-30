@@ -1206,7 +1206,7 @@ fn a_language_is_found_and_filled_in() {
     for (id, l) in [
         (0x0409, Lang::English), (0x0407, Lang::English), (0x0804, Lang::Chinese), (0x1004, Lang::Chinese), (0x0404, Lang::English), (0x0c04, Lang::English),
         (0x0c0a, Lang::Spanish), (0x080a, Lang::Spanish), (0x0416, Lang::Portuguese), (0x0816, Lang::Portuguese), (0x0419, Lang::Russian), (0x041f, Lang::Turkish),
-        (0x040c, Lang::French), (0x0c0c, Lang::French), (0x0411, Lang::Japanese),
+        (0x040c, Lang::French), (0x0c0c, Lang::French), (0x0411, Lang::Japanese), (0x040e, Lang::Hungarian),
     ] {
         assert_eq!(Lang::of_windows(id), l, "{id:#x}");
     }
@@ -1231,8 +1231,8 @@ fn the_warning_is_there_in_every_language() {
         let erased = lang::text("The whole stick is ERASED.");
         assert!(t.detail.starts_with(erased) && !text.contains(erased), "{text}");
         // The words of Windows' own button in that language.
-        let yes = ["click Yes", "点击“是”", "en «Sí»", "em “Sim”", "«Да»", "“Evet”", "sur «\u{a0}Oui\u{a0}»", "「はい」をクリック"][l as usize];
-        let gone = ["cannot be brought back", "无法恢复", "no se podrá recuperar", "não poderá ser recuperado", "без возможности восстановления", "geri getirilemez", "ne pourra pas être récupéré", "元に戻せません"][l as usize];
+        let yes = ["click Yes", "点击“是”", "en «Sí»", "em “Sim”", "«Да»", "“Evet”", "sur «\u{a0}Oui\u{a0}»", "「はい」をクリック", "az „Igen” gombra"][l as usize];
+        let gone = ["cannot be brought back", "无法恢复", "no se podrá recuperar", "não poderá ser recuperado", "без возможности восстановления", "geri getirilemez", "ne pourra pas être récupéré", "元に戻せません", "nem hozható vissza"][l as usize];
         assert!(text.contains(yes) && text.contains(gone), "{text}");
     }
 }

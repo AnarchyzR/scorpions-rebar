@@ -1,6 +1,6 @@
 # Scorpion's Rebar: Resizable BAR para tarjetas NVIDIA y AMD
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+[English](../README.md) · [简体中文](README.zh-CN.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Magyar](README.hu.md)
 
 > Esta es una versión corta. La [página en inglés](../README.md) lo tiene todo y siempre es la más actual. Desde la versión 1.8.0, el instalador y el programa Games siguen el idioma de Windows; con la lista de arriba a la derecha puedes elegir otro. La pantalla de la propia memoria USB está en inglés.
 
@@ -23,7 +23,7 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 | Estado | Tarjeta |
 |---|---|
 | ✅ Funciona (probado por nosotros o por usuarios) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Aún sin probar: cuéntanos cómo te fue | Las demás RTX 20 y GTX 16; en placas cuya BIOS no tiene la opción Resizable BAR, las RTX 30, 40 y 50 y las AMD RX 400 a RX 9000, RX Vega y Radeon VII; GTX 10 y Titan V, solo con una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) |
+| 🟡 Aún sin probar: cuéntanos cómo te fue | Las demás RTX 20 y GTX 16; en placas cuya BIOS no tiene la opción Resizable BAR, las RTX 30, 40 y 50 y las AMD RX 400 a RX 9000, RX Vega y Radeon VII; GTX 10 y Titan V, solo con una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ No es posible | GTX 900 y anteriores; AMD R9, R7 y anteriores; gráficos integrados en el procesador; placas sin UEFI |
 
 ¿Tu tarjeta aún no se ha probado? La primera vez, pulsa **R**: solo crea un informe y no cambia nada. Por favor, [envíanoslo](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 
 ## Antes de empezar
 
-- En la configuración de la BIOS, **activa Above 4G Decoding**. ¿No existe ese ajuste? Para PC de sobremesa hay una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4).
+- En la configuración de la BIOS, **activa Above 4G Decoding**. ¿No existe ese ajuste? Para PC de sobremesa hay una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5).
 - El PC debe poder arrancar por UEFI. Si Windows se instaló a la antigua (en `msinfo32`, el modo de BIOS no es *UEFI*), también funciona en la mayoría de las placas: el instalador añade los archivos de arranque que faltan.
 - **BitLocker o cifrado de dispositivo:** ten a mano tu **clave de recuperación**, porque Windows puede pedírtela.
 - ⚠️ **Si eliges una memoria USB en el instalador, se borra todo lo que contiene.**

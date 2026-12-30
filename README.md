@@ -2,7 +2,7 @@
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on-Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/wallsy24) [![Donate crypto](https://img.shields.io/badge/Donate-Crypto-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#donate) [![Download: Releases](https://img.shields.io/badge/Download-Releases-E0211E?style=for-the-badge)](../../releases) [![Licence: GPL 3.0](https://img.shields.io/badge/Licence-GPL_3.0-B51512?style=for-the-badge)](#licence)
 
-[![English](https://img.shields.io/badge/English-E0211E?style=for-the-badge)](README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge)](languages/README.zh-CN.md) [![Español](https://img.shields.io/badge/Espa%C3%B1ol-555555?style=for-the-badge)](languages/README.es.md) [![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs_%28Brasil%29-555555?style=for-the-badge)](languages/README.pt-BR.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](languages/README.ru.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-555555?style=for-the-badge)](languages/README.tr.md) [![Français](https://img.shields.io/badge/Fran%C3%A7ais-555555?style=for-the-badge)](languages/README.fr.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](languages/README.ja.md)
+[![English](https://img.shields.io/badge/English-E0211E?style=for-the-badge)](README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge)](languages/README.zh-CN.md) [![Español](https://img.shields.io/badge/Espa%C3%B1ol-555555?style=for-the-badge)](languages/README.es.md) [![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs_%28Brasil%29-555555?style=for-the-badge)](languages/README.pt-BR.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](languages/README.ru.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-555555?style=for-the-badge)](languages/README.tr.md) [![Français](https://img.shields.io/badge/Fran%C3%A7ais-555555?style=for-the-badge)](languages/README.fr.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](languages/README.ja.md) [![Magyar](https://img.shields.io/badge/Magyar-555555?style=for-the-badge)](languages/README.hu.md)
 
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
@@ -56,7 +56,7 @@ native speaker has checked the others yet**, so we cannot be sure that everythin
 speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
-French and Japanese came with the test version 1.9.3-test.4; 1.9.2 doesn't have them yet.
+French, Japanese and Hungarian are only in the test version 1.9.3-test.5 so far; 1.9.2 doesn't have them yet.
 They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
 the reports stay in English.
 
@@ -69,7 +69,7 @@ the reports stay in English.
   setting. It works on two real cards so far, an RX 6750 GRE ([issue #4](../../issues/4)) and an RX 560
   ([issue #10](../../issues/10)). **The others are not tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) only.
+- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
 - **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
   **Nobody has tried it on a real PC yet:** please read
@@ -151,7 +151,7 @@ GTX 16 and RX 400 on are not confirmed yet, and neither are [Intel's Arc cards](
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -404,7 +404,7 @@ and why. The whole report is `scorpions-rebar.txt` on the stick or partition.
 
 Not every BIOS can start from a partition: then use a stick and leave it in. On a laptop, read [Laptops](#laptops)
 first: from 1.9.1 on, the program waits for your key there. *Try it* and *Every time* are on laptops too in a
-[test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) only.
+[test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) only.
 
 <details>
 <summary><b>What the setup changes, and what keeps it from going wrong</b></summary>
@@ -544,7 +544,7 @@ and nothing in the BIOS or on the card.
 
 ## GTX 10 and Titan V
 
-> **This is a first try, in a test version only:** [1.9.3-test.4](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4). Nobody has tried it in Windows yet, as far
+> **This is a first try, in a test version only:** [1.9.3-test.5](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5). Nobody has tried it in Windows yet, as far
 > as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -572,7 +572,7 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is a first try, in a test version only:** [1.9.3-test.4](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4). So far it has only been tried on simulated PCs
+> **This is a first try, in a test version only:** [1.9.3-test.5](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5). So far it has only been tried on simulated PCs
 > and with the tables of real boards, not on a real PC. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -681,7 +681,7 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 <details>
 <summary><b>Start with it every time, on a laptop too</b></summary>
 
-> **This is a first try, in a test version only:** [1.9.3-test.4](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4). Nobody has tried it on a real laptop yet.
+> **This is a first try, in a test version only:** [1.9.3-test.5](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5). Nobody has tried it on a real laptop yet.
 
 It works [as on a desktop PC](#start-with-it-every-time): no menu, straight to Windows with the big window, and **N**
 held for Windows as always. But then nobody is there to read a warning, so the setup only offers it when all of this

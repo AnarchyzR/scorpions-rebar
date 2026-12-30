@@ -17,12 +17,15 @@ pub enum Lang {
     Turkish,
     French,
     Japanese,
+    Hungarian,
 }
 
-pub const LANGS: [Lang; 8] =
-    [Lang::English, Lang::Chinese, Lang::Spanish, Lang::Portuguese, Lang::Russian, Lang::Turkish, Lang::French, Lang::Japanese];
+pub const LANGS: [Lang; 9] = [
+    Lang::English, Lang::Chinese, Lang::Spanish, Lang::Portuguese, Lang::Russian, Lang::Turkish, Lang::French, Lang::Japanese,
+    Lang::Hungarian,
+];
 
-const FILES: [&str; 8] = [
+const FILES: [&str; 9] = [
     "",
     include_str!("../../languages/zh-CN.txt"),
     include_str!("../../languages/es.txt"),
@@ -31,6 +34,7 @@ const FILES: [&str; 8] = [
     include_str!("../../languages/tr.txt"),
     include_str!("../../languages/fr.txt"),
     include_str!("../../languages/ja.txt"),
+    include_str!("../../languages/hu.txt"),
 ];
 
 type Texts = HashMap<String, String>;
@@ -38,12 +42,12 @@ type Texts = HashMap<String, String>;
 impl Lang {
     /// Its own name for itself, in the list to choose from.
     pub fn name(self) -> &'static str {
-        ["English", "简体中文", "Español", "Português (Brasil)", "Русский", "Türkçe", "Français", "日本語"][self as usize]
+        ["English", "简体中文", "Español", "Português (Brasil)", "Русский", "Türkçe", "Français", "日本語", "Magyar"][self as usize]
     }
 
     /// The name of its file, and what its lines there start with.
     pub fn code(self) -> &'static str {
-        ["en", "zh-CN", "es", "pt-BR", "ru", "tr", "fr", "ja"][self as usize]
+        ["en", "zh-CN", "es", "pt-BR", "ru", "tr", "fr", "ja", "hu"][self as usize]
     }
 
     /// The font that has its letters.
@@ -65,6 +69,7 @@ impl Lang {
             (0x1f, _) => Lang::Turkish,
             (0x0c, _) => Lang::French,
             (0x11, _) => Lang::Japanese,
+            (0x0e, _) => Lang::Hungarian,
             _ => Lang::English,
         }
     }
@@ -75,7 +80,7 @@ impl Lang {
 
     /// Its texts, by the English ones.
     pub fn texts(self) -> &'static Texts {
-        static ALL: [OnceLock<Texts>; 8] = [const { OnceLock::new() }; 8];
+        static ALL: [OnceLock<Texts>; 9] = [const { OnceLock::new() }; 9];
         ALL[self as usize].get_or_init(|| parse(FILES[self as usize], self.code()).into_iter().collect())
     }
 

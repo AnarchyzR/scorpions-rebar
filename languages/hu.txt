@@ -1,0 +1,1150 @@
+# Scorpion's Rebar in Hungarian (Magyar)
+#
+# The setup and the Games program take their words from this file. No native speaker has checked it yet:
+# if you speak this language, you are welcome to correct it. You need no code, and one word helps too:
+# https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml
+#
+# "en:" is the English text. "hu:" below it is what people see: only that line may change.
+# {0}, {1} and so on are filled in by the program, with a name or a number: keep them all.
+# \n is a new line. A button's name in a text has to be the same as on the button.
+# Names stay as they are: Secure Boot, BIOS, Above 4G Decoding, Smart Access Memory, Performance > Tuning, and
+# the words of the blue screens, such as "Enroll key from disk".
+
+## AMD's setting for the older cards (the setup and the Games program)
+
+en: AMD card (RX 400, RX 500, RX Vega or Radeon VII)
+hu: AMD-kártya (RX 400, RX 500, RX Vega vagy Radeon VII)
+
+en: {0} and {1}
+hu: {0} és {1}
+
+en: Windows has no driver key for this card.
+hu: A Windowsban nincs driverkulcs ehhez a kártyához.
+
+en: The driver's key could not be opened
+hu: A driver kulcsát nem sikerült megnyitni
+
+en: AMD's driver is not installed for this card.
+hu: Ehhez a kártyához nincs telepítve az AMD drivere.
+
+en: {0} (Windows' error {1}).
+hu: {0} (Windows-hiba: {1}).
+
+en: The driver's values could not be read
+hu: A driver értékeit nem sikerült beolvasni
+
+en: The driver's values could not be changed
+hu: A driver értékeit nem sikerült módosítani
+
+en: Windows did not keep the driver's values.
+hu: A Windows nem őrizte meg a driver értékeit.
+
+en: Everything is as it was.
+hu: Minden úgy van, ahogy volt.
+
+en: Putting the old values back failed as well.
+hu: A régi értékek visszaállítása sem sikerült.
+
+en: What was there before could not be noted, so nothing was changed
+hu: A korábbi állapotot nem sikerült feljegyezni, ezért semmi sem változott
+
+en: The note of what was there before could not be read
+hu: A korábbi állapot feljegyzését nem sikerült beolvasni
+
+en: Turn on AMD's setting for the big window?\n\n{0}\n\nAMD's Windows driver does not use the big window on this card by itself. This sets three values for this card in Windows' registry, so that it does. What was there is noted, and "Turn it off" here puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart.
+hu: Bekapcsolja az AMD beállítását a nagy ablakhoz?\n\n{0}\n\nAz AMD Windows-drivere ezen a kártyán magától nem használja a nagy ablakot. Ez három értéket állít be ehhez a kártyához a Windows beállításjegyzékében, hogy használja. A korábbi állapotot a program feljegyzi, és itt a „Kikapcsolás” gomb visszaállítja.\n\nAz AMD ezen a kártyán ezt nem támogatja, és mi valódi kártyán még nem próbáltuk ki. A következő újraindítástól érvényes.
+
+en: Turn off AMD's setting for the big window?\n\n{0}\n\nThe three values in Windows' registry go back to what they were before. It counts from the next restart.
+hu: Kikapcsolja az AMD beállítását a nagy ablakhoz?\n\n{0}\n\nA három érték a Windows beállításjegyzékében visszaáll arra, ami korábban volt. A következő újraindítástól érvényes.
+
+en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
+hu: Az AMD beállítása be van kapcsolva. A következő újraindítástól érvényes.\n\nHa utána gond van a Windowsszal: indítsa el a pendrive nélkül, nyissa meg újra ezt a programot, és kattintson a „Kikapcsolás” gombra.
+
+en: AMD's setting is off again. It counts from the next restart.
+hu: Az AMD beállítása újra ki van kapcsolva. A következő újraindítástól érvényes.
+
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+hu: {0}: ébren marad. Egy új driver ezt visszavonhatja: utána nézze meg itt újra.
+
+en: Let it sleep
+hu: Alvás engedélyezése
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+hu: {0}: laptopon a nagy ablak kék képernyőhöz vezethet, amikor a Windows kikapcsolja a kártyát.
+
+en: Keep it awake
+hu: Ébren tartás
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+hu: Ébren tartja a videokártyát?\n\n{0}\n\nA Windows kikapcsolja ezt a kártyát, amikor semmi sem használja. Ilyenkor a nagy ablak elveszhet, és a Windows kék képernyővel összeomlik. Ez a kártya hangdriverének két értékét állítja be a Windows beállításjegyzékében, hogy a kártya bekapcsolva maradjon. A korábbi állapotot a program feljegyzi, és itt az „Alvás engedélyezése” gomb visszaállítja.\n\nAz akkumulátor rövidebb ideig bírja: egy felhasználónál a kártya akár 15 wattot is fogyasztott. {1} A következő újraindítástól érvényes.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+hu: Újra aludhat a videokártya?\n\n{0}\n\nA két érték a Windows beállításjegyzékében visszaáll arra, ami korábban volt. A következő újraindítástól érvényes. Ezután a nagy ablakkal a Windows újra összeomolhat kék képernyővel.
+
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+hu: {0}: a következő újraindítástól ébren marad. Akkor nyissa meg újra ezt a telepítőt: ellenőrzi.
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+hu: {0}: a beállítás ellenére alszik. A nagy ablakkal kék képernyő jöhet: írja meg nekünk a GitHubon.
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+hu: Az NVIDIA hangdrivere nincs telepítve, ezért ez a Windows saját driverét állítja be. Ezt valódi laptopon még senki sem próbálta: az újraindítás után nyissa meg újra ezt a telepítőt, és megmondja, hogy ébren marad-e a kártya.
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+hu: Egy hasonló eszköz felhasználói szerint segít, és egy első laptop kártyáját ébren is tartotta.
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+hu: {0}: a beállítás ellenére alszik. Telepítse az NVIDIA HD Audio driverét, aztán nézze meg itt újra.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+hu: Ennek a laptopnak a videokártyája a beállítás ellenére alszik, ezért a nagy ablakkal a Windows kék képernyővel összeomolhat. Az NVIDIA saját hangdrivere segíthet: indítsa el az NVIDIA telepítőjét, válassza az egyéni telepítést („Custom”), és pipálja be ezt: „HD Audio Driver”. Aztán nyissa meg újra ezt a telepítőt, és kattintson az „Ébren tartás” gombra. Addig nyomjon N-t.
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+hu: A kártya a következő újraindítástól ébren marad. Akkor nyissa meg újra ezt a programot: ellenőrzi, hogy ez működik-e az Ön driverével.\n\nHa gond van a Windowsszal: indítsa el a pendrive nélkül, nyissa meg újra ezt a programot, és kattintson az „Alvás engedélyezése” gombra.
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+hu: Ezen a laptopon első alkalommal nyomjon N-t, és nyissa meg újra ezt a telepítőt a Windowsban: ellenőrzi, hogy a videokártya tényleg ébren marad-e. Ha igen, a következő indítástól nyomjon Entert.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+hu: Ennek a laptopnak a videokártyája a beállítás ellenére alszik, ezért a nagy ablakkal a Windows kék képernyővel összeomolhat. Egyelőre nyomjon N-t, és írja meg nekünk a GitHubon.
+
+en: The card can sleep again from the next restart on.
+hu: A kártya a következő újraindítástól újra aludhat.
+
+en: It is ready. One more thing, for your laptop.
+hu: Elkészült. Még egy dolog, a laptopja miatt.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+hu: A Windows kék képernyővel összeomolhat, amikor energiatakarékosságból kikapcsolja ennek a laptopnak a videokártyáját. Indítsa el újra ezt a telepítőt, és kattintson az „Ébren tartás” gombra.
+
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+hu: A nagy ablakkal a Windows kék képernyővel összeomolhat, amikor energiatakarékosságból kikapcsolja ennek a laptopnak a videokártyáját, és ez a telepítő ezt a kártyát nem tudja ébren tartani. Egyelőre jobb, ha N-t nyom. Ha mégis kipróbálja a nagy ablakot, mentse gyakran a munkáját.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+hu: Ne hagyja aludni a laptopot, amíg a nagy ablak nyitva van, és hagyja felnyitva a fedelét.
+
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+hu: Néhányszor már működött? Akkor a boot menü nélkül is megy: amíg a Windows a nagy ablakkal fut, nyissa meg újra ezt a telepítőt, és kattintson a „Kipróbálás” gombra. Egy próba után a PC minden alkalommal magától így indulhat.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+hu: A PC kikapcsolásához tartsa lenyomva a Shift billentyűt, miközben a Leállításra kattint. Shift nélkül a Windows eltesz magából egy részt a következő indításhoz, és ezt a nagy ablakkal még nem próbáltuk.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+hu: A videokártya ébren marad, amíg ebben a telepítőben az „Alvás engedélyezése” gombra nem kattint.
+
+## The setup: drives
+
+en: deleted files in the Recycle Bin
+hu: törölt fájlok a Lomtárban
+
+en: disk {0}
+hu: {0}. lemez
+
+## Under the title in every language but English
+
+en: Not checked by a native speaker yet. Help us: {0}
+hu: Magyar anyanyelvű még nem ellenőrizte. Segítsen: {0}
+
+en: Close
+hu: Bezárás
+
+## The setup: its window
+
+en: Looking at this PC...
+hu: A PC vizsgálata...
+
+en: 1.  Your PC
+hu: 1.  Az Ön számítógépe
+
+en: Plain version: Secure Boot off
+hu: Sima változat: Secure Boot ki
+
+en: Secure Boot version: Secure Boot on
+hu: Secure Boot-változat: Secure Boot be
+
+en: Turn it on
+hu: Bekapcsolás
+
+en: 2.  Where should it go?
+hu: 2.  Hová kerüljön?
+
+en: Look again
+hu: Újraellenőrzés
+
+en: 3.  Make it
+hu: 3.  Elkészítés
+
+en: Make it
+hu: Elkészítés
+
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+hu: Indítsa el ezt a telepítőt rendszergazdaként: enélkül a Windows nem engedi módosítani ezt a beállítást.
+
+en: It did not work.
+hu: Nem sikerült.
+
+en: Start this setup as administrator: without it, Windows does not let it set up a drive.
+hu: Indítsa el ezt a telepítőt rendszergazdaként: enélkül a Windows nem engedi előkészíteni a meghajtót.
+
+en: It is ready. One more thing, for your AMD card.
+hu: Elkészült. Még egy dolog, az AMD-kártyája miatt.
+
+en: Done. What to do now:
+hu: Kész. A következő lépések:
+
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+hu: Telepítő {0}   -   Resizable BAR NVIDIA, AMD és Arc kártyákhoz, flashelés nélkül
+
+en: It is still working. Please wait until it is done.
+hu: Még dolgozik. Kérjük, várja meg, amíg végez.
+
+## The setup: this PC, the question before the work, and what to do after it
+
+en: Secure Boot is on, so the Secure Boot version fits.
+hu: A Secure Boot be van kapcsolva, ezért a Secure Boot-változat a megfelelő.
+
+en: Secure Boot is off, so the plain version fits.
+hu: A Secure Boot ki van kapcsolva, ezért a sima változat a megfelelő.
+
+en: Windows was installed the old way: its new-way start files are added for you.
+hu: A Windows a régi módon lett telepítve: az új módhoz szükséges indítófájlokat a telepítő hozzáadja.
+
+en: Windows' drive is encrypted (BitLocker or device encryption): have your recovery key ready before you restart.
+hu: A Windows meghajtója titkosítva van (BitLocker vagy eszköztitkosítás): újraindítás előtt legyen kéznél a helyreállítási kulcsa.
+
+en: Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives.
+hu: Dugjon be egy pendrive-ot, és magától megjelenik itt. Sosem ajánl fel olyan partíciót, amelyen fájlok vannak, sem azt, amelyikről a Windows fut, sem USB-s merevlemezt.
+
+en: Nothing to put it on yet.
+hu: Még nincs hová tenni.
+
+en: Pick a place above first.
+hu: Előbb válasszon fent egy helyet.
+
+en: The whole stick gets erased. You are asked once more before that.
+hu: A teljes pendrive törlődik. Előtte még egyszer megkérdezzük.
+
+en: Not every BIOS can start from a partition. A USB stick is the surest way.
+hu: Nem minden BIOS tud partícióról indítani. A pendrive a legbiztosabb megoldás.
+
+en: Ready. Only the program's own files are replaced.
+hu: Kész az indulásra. Csak a program saját fájljai cserélődnek.
+
+en: Ready. Not every BIOS can start from a partition; a USB stick is the surest way.
+hu: Kész az indulásra. Nem minden BIOS tud partícióról indítani; a pendrive a legbiztosabb megoldás.
+
+en: ERASE this USB stick?\n\n{0}\n{1}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.
+hu: TÖRLI ezt a pendrive-ot?\n\n{0}\n{1}\n\nMinden elvész róla, és nem hozható vissza. Csak akkor kattintson az „Igen” gombra, ha ez a megfelelő pendrive, és semmire sincs szüksége róla.
+
+en: The whole stick is ERASED.
+hu: A teljes pendrive TÖRLŐDIK.
+
+en: Format this partition?\n\n{0}\n\nIt is empty now. After this, {1}: is for Scorpion's Rebar. No other partition is changed.
+hu: Formázza ezt a partíciót?\n\n{0}\n\nMost üres. Ezután {1}: a Scorpion's Rebaré lesz. Más partíció nem változik.
+
+en: Make a new partition?\n\n{0}\n\n{1}: keeps all its files and gets {2} smaller. As before any change to a drive: have a copy of the files you cannot lose, and do not switch the PC off while it works.
+hu: Létrehoz egy új partíciót?\n\n{0}\n\n{1}: minden fájlja megmarad, és ennyivel kisebb lesz: {2}. Mint minden változtatás előtt: legyen másolata a pótolhatatlan fájlokról, és a művelet közben ne kapcsolja ki a PC-t.
+
+en: Make a new partition?\n\n{0}\n\nIt uses free space that no partition has. Your other partitions stay as they are.
+hu: Létrehoz egy új partíciót?\n\n{0}\n\nOlyan szabad helyet használ, amely egyik partícióhoz sem tartozik. A többi partíció úgy marad, ahogy van.
+
+en: Put Scorpion's Rebar here?\n\n{0}\n\nNothing is erased.
+hu: Ide kerüljön a Scorpion's Rebar?\n\n{0}\n\nSemmi sem törlődik.
+
+en: Replace Scorpion's Rebar here?\n\n{0}\n\nOnly its own files are replaced. Nothing else is changed.
+hu: Lecseréli itt a Scorpion's Rebart?\n\n{0}\n\nCsak a saját fájljai cserélődnek. Más nem változik.
+
+en: {0}: AMD's Windows driver leaves the big window unused until a setting is changed.
+hu: {0}: az AMD Windows-drivere nem használja a nagy ablakot, amíg egy beállítás nem változik.
+
+en: {0}: AMD's setting for the big window is on. A new driver can undo it: then look here again.
+hu: {0}: az AMD beállítása a nagy ablakhoz be van kapcsolva. Egy új driver visszavonhatja: utána nézze meg itt újra.
+
+en: Turn it off
+hu: Kikapcsolás
+
+en: {0}: AMD's driver is not installed. Install it first, then start this setup again.
+hu: {0}: az AMD drivere nincs telepítve. Előbb telepítse, aztán indítsa el újra ezt a telepítőt.
+
+en: Windows' drive is encrypted. Have your BitLocker recovery key ready first (account.microsoft.com/devices/recoverykey): Windows may ask for it.
+hu: A Windows meghajtója titkosítva van. Előbb készítse elő a BitLocker helyreállítási kulcsát (account.microsoft.com/devices/recoverykey): a Windows kérheti.
+
+en: In the BIOS setup, turn Above 4G Decoding ON.
+hu: A BIOS beállításaiban kapcsolja BE az Above 4G Decoding lehetőséget.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+hu: Nincs ilyen beállítás, mint sok laptopon? Akkor első indításkor nyomjon R-t: az a jelentés megmondja, hogy lehetséges-e a nagy ablak, és semmit sem változtat.
+
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+hu: Nincs ilyen beállítás? Menjen tovább nélküle: a program ilyenkor más módon próbálja, és előbb szól.
+
+en: Turn Secure Boot OFF: this version needs that.
+hu: Kapcsolja KI a Secure Bootot: ehhez a változathoz ez kell.
+
+en: Secure Boot stays off.
+hu: A Secure Boot kikapcsolva marad.
+
+en: Secure Boot stays on.
+hu: A Secure Boot bekapcsolva marad.
+
+en: Turn CSM OFF and Secure Boot ON. With CSM off, Windows starts only through this, until you turn Secure Boot off and CSM on again.
+hu: Kapcsolja KI a CSM-et, és BE a Secure Bootot. Kikapcsolt CSM mellett a Windows csak ezen keresztül indul, amíg ki nem kapcsolja a Secure Bootot és vissza nem kapcsolja a CSM-et.
+
+en: Turn Secure Boot ON.
+hu: Kapcsolja BE a Secure Bootot.
+
+en: Leave CSM as it is.
+hu: A CSM-et hagyja úgy, ahogy van.
+
+en: Leave the stick in.
+hu: Hagyja bedugva a pendrive-ot.
+
+en: Restart and press {0} again and again while the PC starts.
+hu: Indítsa újra a PC-t, és indulás közben nyomogassa ezt a billentyűt: {0}.
+
+en: Restart and press your board's boot menu key while the PC starts (often F12, F11, F8 or F9).
+hu: Indítsa újra a PC-t, és indulás közben nyomogassa az alaplap boot menüjének billentyűjét (gyakran F12, F11, F8 vagy F9).
+
+en: In the menu, pick the stick's "UEFI:" line.
+hu: A menüben válassza a pendrive „UEFI:” sorát.
+
+en: In the menu, pick the "UEFI:" line with this drive's name.
+hu: A menüben válassza az „UEFI:” sort ennek a meghajtónak a nevével.
+
+en: No such line? Not every BIOS lists a partition there. Then use a USB stick instead: start this setup again.
+hu: Nincs ilyen sor? Nem minden BIOS mutatja ott a partíciókat. Akkor használjon inkább pendrive-ot: indítsa el újra ezt a telepítőt.
+
+en: The first time only, in the blue screens: at "Security Violation" press Enter. At "Press any key" press a key within 10 seconds. Pick "Enroll key from disk", then the drive, then scorpions-rebar.cer. Under "View key 0" the fingerprint must be
+hu: Csak első alkalommal, a kék képernyőkön: a „Security Violation” üzenetnél nyomjon Entert. A „Press any key” üzenetnél nyomjon meg egy billentyűt 10 másodpercen belül. Válassza az „Enroll key from disk” pontot, aztán a meghajtót, aztán ezt: scorpions-rebar.cer. A „View key 0” alatt az ujjlenyomatnak (Fingerprint) ennek kell lennie:
+
+en: If it is not, pick "Continue", then "No". If it is: Enter, "Continue", "Yes", "Reboot". Then open the boot menu again.
+hu: Ha nem ez az, válassza a „Continue”, aztán a „No” pontot. Ha ez az: Enter, „Continue”, „Yes”, „Reboot”. Aztán nyissa meg újra a boot menüt.
+
+en: Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.
+hu: Nyomjon Entert a nagy ablakkal induló Windowshoz, N-t a szokásos Windowshoz, vagy R-t egy jelentéshez, amely semmit sem változtat.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on the stick.
+hu: Aztán a Windowsban nyissa meg a pendrive-on ezt: Scorpions-Rebar-Games.exe.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on {0}:.
+hu: Aztán a Windowsban nyissa meg a Scorpions-Rebar-Games.exe programot itt: {0}:.
+
+en: With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. There you turn it on for all your games with one click, and "Find the best" measures a game and leaves it at the best setting: faster, or as fast and smoother.
+hu: NVIDIA-kártyával: az NVIDIA drivere csak a saját listáján lévő játékoknál használja a nagy ablakot. Ott egy kattintással bekapcsolhatja az összes játékánál, „A legjobb keresése” pedig megmér egy játékot, és a legjobb beállításon hagyja: gyorsabban, vagy ugyanolyan gyorsan, de egyenletesebben.
+
+en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
+hu: AMD-kártyával: megmondja, hogy az AMD drivere használja-e a nagy ablakot, és megméri, mennyit nyer egy játék.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+hu: Intel Arc kártyával: nincs mit kapcsolni, az Intel drivere magától használja a nagy ablakot. Megméri, mennyit nyer egy játék.
+
+en: AMD's setting in Windows is on for your card: there is nothing more to do.
+hu: Az AMD beállítása a Windowsban be van kapcsolva az Ön kártyájához: nincs több teendő.
+
+en: Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts.
+hu: Nyitva van az ablak? A GPU-Z megmutatja a méretét az Advanced oldalon, a Resizable BAR alatt: ez a méret számít.
+
+en: After you install a new AMD driver, start this setup again and see if the setting is still on.
+hu: Ha új AMD-drivert telepít, indítsa el újra ezt a telepítőt, és nézze meg, hogy a beállítás még be van-e kapcsolva.
+
+en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
+hu: Az AMD beállítása a Windowsban még ki van kapcsolva, ezért az AMD drivere nem használja a nagy ablakot. Indítsa el újra ezt a telepítőt, és kattintson a „Bekapcsolás” gombra.
+
+en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
+hu: Telepítse az AMD driverét, indítsa el újra ezt a telepítőt, és kattintson a „Bekapcsolás” gombra, aztán indítsa újra a PC-t a fenti lépések szerint: az AMD drivere e nélkül a beállítás nélkül nem használja a nagy ablakot.
+
+en: Take a photo of this page with your phone: you cannot see it while the PC restarts.
+hu: Fényképezze le ezt az oldalt a telefonjával: a PC újraindítása közben nem láthatja.
+
+en: The window stays until you restart.
+hu: Az ablak újraindításig nyitva marad.
+
+en: Restart without the stick and the PC is as before.
+hu: Indítsa újra a pendrive nélkül, és a PC olyan lesz, mint előtte.
+
+en: Restart without the boot menu and the PC is as before.
+hu: Indítsa újra a boot menü nélkül, és a PC olyan lesz, mint előtte.
+
+en: AMD's setting stays on until you click "Turn it off" in this setup.
+hu: Az AMD beállítása bekapcsolva marad, amíg ebben a telepítőben a „Kikapcsolás” gombra nem kattint.
+
+en: These steps are also on {0}: in READ ME FIRST.txt.
+hu: Ezek a lépések itt is megvannak: {0}: a READ ME FIRST.txt fájlban.
+
+## The setup: the list of places
+
+en: {0} and {1} more
+hu: {0} és még {1}
+
+en: {0} USB stick, {1}, on {2}
+hu: {0} pendrive, {1}, ezen: {2}
+
+en: {0} partition, {1}, on {2}
+hu: {0} partíció, {1}, ezen: {2}
+
+en: Scorpion's Rebar is on it already: only its files are replaced, nothing is erased.
+hu: A Scorpion's Rebar már rajta van: csak a fájljai cserélődnek, semmi sem törlődik.
+
+en: Empty. The files are copied onto it; nothing is erased.
+hu: Üres. A fájlok rákerülnek; semmi sem törlődik.
+
+en: Empty. Formatted as FAT32 first (it is {0} now).
+hu: Üres. Előbb FAT32-re lesz formázva (most {0}).
+
+en: USB stick {0}, {1}
+hu: Pendrive: {0}, {1}
+
+en: {0} USB stick {1}, {2}
+hu: {0} pendrive: {1}, {2}
+
+en: Make a new {0} partition on {1}
+hu: Új {0}-os partíció létrehozása ezen: {1}
+
+en: From space on this drive that no partition uses. No file is touched.
+hu: A meghajtó olyan helyéből, amelyet egyik partíció sem használ. Egyetlen fájlhoz sem nyúl.
+
+en: {0} gives {1} of its free space and keeps all its files.
+hu: {0} ennyit ad a szabad helyéből: {1}, és minden fájlja megmarad.
+
+en: Windows sees nothing on it: it is blank, or holds something Windows cannot read.
+hu: A Windows semmit sem lát rajta: üres, vagy olyasmi van rajta, amit a Windows nem tud olvasni.
+
+en: On it now: {0}
+hu: Most ez van rajta: {0}
+
+en: On it now: {0}, and a part that Windows cannot read
+hu: Most ez van rajta: {0}, és egy rész, amelyet a Windows nem tud olvasni
+
+en: It holds something that Windows cannot read.
+hu: Olyasmi van rajta, amit a Windows nem tud olvasni.
+
+en: It is empty now.
+hu: Most üres.
+
+## The setup: while it works, and what can go wrong
+
+en: Checking the drive once more...
+hu: A meghajtó újabb ellenőrzése...
+
+en: The drive is gone. Nothing was done.
+hu: A meghajtó eltűnt. Semmi sem történt.
+
+en: Formatting the empty partition...
+hu: Az üres partíció formázása...
+
+en: {0}: is still empty.
+hu: {0}: még mindig üres.
+
+en: {0}: is formatted now, and empty.
+hu: {0}: most már formázva van, és üres.
+
+en: The stick is erased by now.
+hu: A pendrive ekkorra már törlődött.
+
+en: The new partition is there now: {0}:, and empty. Pick that one to try again.
+hu: Az új partíció már megvan: {0}:, és üres. Válassza azt az új próbához.
+
+en: Done.
+hu: Kész.
+
+en: {0}: held no files, but it may need to be formatted again now.
+hu: {0}: nem voltak rajta fájlok, de lehet, hogy most újra formázni kell.
+
+en: Nothing was changed. Close every window and program that shows {0}:, then try again.
+hu: Semmi sem változott. Zárjon be minden ablakot és programot, amely ezt mutatja: {0}:, aztán próbálja újra.
+
+en: Erasing the stick and making its partition...
+hu: A pendrive törlése és a partíció létrehozása...
+
+en: The stick is gone.
+hu: A pendrive eltűnt.
+
+en: The stick is as it was: nothing was erased.
+hu: A pendrive olyan, mint volt: semmi sem törlődött.
+
+en: The stick is probably erased by now.
+hu: A pendrive ekkorra valószínűleg már törlődött.
+
+en: Taking {0} MB from {1}:'s free space. This can take a few minutes...
+hu: {0} MB elvétele innen: {1}:, a szabad helyből. Ez néhány percig tarthat...
+
+en: No partition was made, and your files are untouched.
+hu: Nem jött létre partíció, és a fájljai érintetlenek.
+
+en: Making the new partition...
+hu: Az új partíció létrehozása...
+
+en: Your files are untouched. The drive now has a new {0} MB partition that is not formatted: Windows' Disk Management can format or delete it.
+hu: A fájljai érintetlenek. A meghajtón most van egy új, {0} MB méretű partíció, amely nincs formázva: a Windows Lemezkezelés eszköze formázhatja vagy törölheti.
+
+en: The drive is as it was before.
+hu: A meghajtó olyan, mint előtte.
+
+en: Your files are untouched, but {0}: is {1} MB smaller now, and that space is unused.
+hu: A fájljai érintetlenek, de {0}: most {1} MB-tal kisebb, és az a hely kihasználatlan.
+
+en: Your files are untouched.
+hu: A fájljai érintetlenek.
+
+en: The drive is gone.
+hu: A meghajtó eltűnt.
+
+en: {0}: is not the FAT32 drive it should be now. Nothing was copied.
+hu: {0}: most nem az a FAT32-es meghajtó, amelynek lennie kellene. Semmi sem lett rámásolva.
+
+en: Adding Windows' start files...
+hu: A Windows indítófájljainak hozzáadása...
+
+en: Windows' tool bcdboot made no start files.
+hu: A Windows bcdboot eszköze nem hozott létre indítófájlokat.
+
+en: Copying Scorpion's Rebar...
+hu: A Scorpion's Rebar másolása...
+
+en: This drive has changed since the list was made. Nothing was done: please pick it again.
+hu: Ez a meghajtó megváltozott, mióta a lista elkészült. Semmi sem történt: kérjük, válassza ki újra.
+
+en: {0} is there already and belongs to another system, so nothing was copied. Please use another stick.
+hu: {0} már megvan, és egy másik rendszerhez tartozik, ezért semmi sem lett rámásolva. Kérjük, használjon másik pendrive-ot.
+
+en: {0} needs {1} MB of free space. Nothing on it was changed.
+hu: Ezen a meghajtón {1} MB szabad hely kell: {0}. Semmi sem változott rajta.
+
+en: {0} reads back wrong: the drive may be broken.
+hu: {0} visszaolvasva hibás: lehet, hogy a meghajtó elromlott.
+
+en: What was there before is still there.
+hu: Ami előtte ott volt, az még megvan.
+
+en: {0}: {1}. Is it open? Close it and try again. Nothing was changed.
+hu: {0}: {1}. Nyitva van? Zárja be, és próbálja újra. Semmi sem változott.
+
+en: {0}: {1}. It may not start now: please run this setup again before you restart.
+hu: {0}: {1}. Lehet, hogy most nem indul: kérjük, újraindítás előtt futtassa újra ezt a telepítőt.
+
+en: The new partition is there, but Windows gave it no drive letter.
+hu: Az új partíció megvan, de a Windows nem adott neki betűjelet.
+
+en: Windows' tool bcdboot said: {0}
+hu: A Windows bcdboot eszközének üzenete: {0}
+
+en: The script for diskpart was changed by something else.
+hu: A diskpart parancsfájlját valami más megváltoztatta.
+
+en: Windows' tool diskpart said: {0}
+hu: A Windows diskpart eszközének üzenete: {0}
+
+## The Games program: NVIDIA's driver
+
+en: NVIDIA's driver does not know this function.
+hu: Az NVIDIA drivere nem ismeri ezt a funkciót.
+
+en: NVIDIA's driver was not found.
+hu: Az NVIDIA drivere nem található.
+
+en: Windows only lets an administrator change NVIDIA's settings.
+hu: A Windows csak rendszergazdának engedi módosítani az NVIDIA beállításait.
+
+en: NVIDIA's driver says: {0} ({1})
+hu: Az NVIDIA driverének üzenete: {0} ({1})
+
+en: NVIDIA's profile "{0}" is gone.
+hu: Az NVIDIA „{0}” profilja eltűnt.
+
+## The Games program: measuring
+
+en: Windows did not let it measure (error {0}).
+hu: A Windows nem engedte a mérést (hiba: {0}).
+
+en: Stopped.
+hu: Leállítva.
+
+en: It saw too few frames. Is the game's picture moving?
+hu: Túl kevés képkockát látott. Mozog a játék képe?
+
+## The Games program: "Find the best", step by step
+
+en: Smart Access Memory is {0}, as before.
+hu: Smart Access Memory: {0}, ahogy korábban.
+
+en: Smart Access Memory was {0} before: turn it {0} again in AMD Software, under Performance, Tuning.
+hu: A Smart Access Memory korábban ez volt: {0}. Állítsa vissza erre: {0}, az AMD Software programban, a Teljesítmény > Hangolás (Performance > Tuning) alatt.
+
+en: Step {0} of {1}, {2}.
+hu: {0}/{1}. lépés ({2}).
+
+en: It goes back to {0}, from its next start.
+hu: Visszaáll erre: {0}, a következő indításától.
+
+en: It is now set to {0}, from its next start.
+hu: Most erre van állítva: {0}, a következő indításától.
+
+en: Close {0} and start it again, go to the same spot and press Ctrl+Alt+B.
+hu: Zárja be, majd indítsa el újra: {0}. Menjen ugyanarra a helyre, és nyomja meg: Ctrl+Alt+B.
+
+en: {0}: {1} fps.
+hu: {0}: {1} fps.
+
+en: Step {0} of {1}, {2}, as it is now.
+hu: {0}/{1}. lépés ({2}, ahogy most is van).
+
+en: Close {0}. In AMD Software, under Performance, Tuning, turn Smart Access Memory {1}: the screen can go black for a moment. Then start {0}, go to the same spot and press Ctrl+Alt+B.
+hu: Zárja be: {0}. Az AMD Software programban, a Teljesítmény > Hangolás (Performance > Tuning) alatt állítsa a Smart Access Memory kapcsolót erre: {1}. A képernyő egy pillanatra elsötétülhet. Aztán indítsa el: {0}, menjen ugyanarra a helyre, és nyomja meg: Ctrl+Alt+B.
+
+en: Smart Access Memory is {0} now. Turn it {1} again for this game; it counts for all games.
+hu: A Smart Access Memory most: {0}. Ehhez a játékhoz állítsa vissza erre: {1}; minden játékra érvényes.
+
+en: Smart Access Memory is {0} now. Leave it {0} for this game; it counts for all games.
+hu: A Smart Access Memory most: {0}. Ehhez a játékhoz hagyja így: {0}; minden játékra érvényes.
+
+en: Start {0}, or restart it if it is running, with VSync and any frame limit off. Stand still at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice.
+hu: Indítsa el: {0}, vagy ha már fut, indítsa újra, VSync és képkockakorlát nélkül. Álljon meg egy mozgalmas helyen, és nyomja meg: Ctrl+Alt+B. Sípol, egy percig mér, aztán kétszer sípol.
+
+## The Games program: its window
+
+en: Its notes could not be saved, so nothing was changed: {0}
+hu: A jegyzeteit nem sikerült menteni, ezért semmi sem változott: {0}
+
+en: There is no ProgramData folder.
+hu: Nincs ProgramData mappa.
+
+en: The folder's name cannot be used.
+hu: A mappa neve nem használható.
+
+en: 1.  The big window
+hu: 1.  A nagy ablak
+
+en: 2.  Your games
+hu: 2.  Az Ön játékai
+
+en: Turn on for all my games
+hu: Bekapcsolás minden játékomnál
+
+en: Add a game...
+hu: Játék hozzáadása...
+
+en: 3.  What is best?
+hu: 3.  Melyik a legjobb?
+
+en: Find the best
+hu: A legjobb keresése
+
+en: Undo everything
+hu: Minden visszavonása
+
+en: Results to send...
+hu: Eredmények küldése...
+
+en: Copy
+hu: Másolás
+
+en: Save on the desktop
+hu: Mentés az Asztalra
+
+en: Back
+hu: Vissza
+
+en: Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.
+hu: Egy másik program használja a Ctrl+Alt+B billentyűket, ezért nem lehet játékokat mérni. Zárja be azt a programot, és indítsa el újra ezt.
+
+en: Results to send
+hu: Elküldhető eredmények
+
+en: Stop
+hu: Leállítás
+
+en: Copied
+hu: Másolva
+
+en: Try again
+hu: Újra
+
+en: AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory.
+hu: Az AMD Software nem található a szokásos helyén. Kattintson jobb gombbal az Asztalra, és válassza ott az AMD Software programot, vagy telepítse az AMD driverét, amelyben benne van.\n\nA kapcsoló a Teljesítmény > Hangolás (Performance > Tuning) alatt van: Smart Access Memory.
+
+en: Set to {0}.
+hu: Beállítva erre: {0}.
+
+en: No games were found. Add one: pick its program, the .exe file in the game's folder.
+hu: Nem található játék. Adjon hozzá egyet: válassza ki a programját, az .exe fájlt a játék mappájában.
+
+en: NVIDIA's driver did not take the change.
+hu: Az NVIDIA drivere nem fogadta el a módosítást.
+
+en: {0} could not be switched.
+hu: Nem sikerült átkapcsolni: {0}.
+
+en: "Find the best" is switching a game now. Let it finish, or press Stop first.
+hu: „A legjobb keresése” most éppen egy játékot kapcsol át. Várja meg, amíg végez, vagy előbb kattintson erre: Leállítás.
+
+en: These stay off, NVIDIA keeps them off or you switched them off: {0}.
+hu: Kikapcsolva marad, mert az NVIDIA így tartja, vagy Ön kapcsolta ki: {0}.
+
+en: These stay off, they were slower with it when you measured them: {0}.
+hu: Kikapcsolva marad, mert a mérése szerint lassabb volt vele: {0}.
+
+en: There is no game left to turn on.
+hu: Nincs több játék, amelyet be lehetne kapcsolni.
+
+en: Turn it on for {0}?
+hu: Bekapcsolja? ({0})
+
+en: It counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.
+hu: Minden játéknál a következő indításától érvényes. Ha valamelyik rosszabbul fut, állítsa erre: Ki, vagy kattintson erre: Minden visszavonása.
+
+en: Done: it is on for {0} more. Restart those that are running.
+hu: Kész, újonnan bekapcsolva: {0}. Indítsa újra, amelyik éppen fut.
+
+en: It stopped after {0}.
+hu: {0} után leállt.
+
+en: 1 game
+hu: 1 játék
+
+en: {0} games
+hu: {0} játék
+
+en: Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.
+hu: Visszaállítja az NVIDIA beállításait arra, ami korábban volt? ({0})\n\nA mérései megmaradnak.
+
+en: Done. NVIDIA's settings are as they were.
+hu: Kész. Az NVIDIA beállításai olyanok, mint korábban.
+
+en: Pick a game in the list first, then click Find the best.
+hu: Előbb válasszon egy játékot a listából, aztán kattintson erre: A legjobb keresése.
+
+en: The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first.
+hu: A nagy ablak nincs nyitva, ezért minden beállítás ugyanazt adná. Előbb indítsa a PC-t a Scorpion's Rebar segítségével.
+
+en: "Find the best" was interrupted the last time.
+hu: „A legjobb keresése” legutóbb félbeszakadt.
+
+en: {0} is back at {1}, from its next start.
+hu: {0} visszaállt erre: {1}, a következő indításától.
+
+en: Press Ctrl+Alt+B while the game is in front, not this window.
+hu: Akkor nyomja meg a Ctrl+Alt+B billentyűket, amikor a játék van elöl, nem ez az ablak.
+
+en: That was a part of Windows, not a game. Click into the game, then press Ctrl+Alt+B.
+hu: Az a Windows egy része volt, nem játék. Kattintson a játékba, aztán nyomja meg: Ctrl+Alt+B.
+
+en: That was {0}, but {1} is being measured. If {0} is the game itself, press Stop, pick {0} in the list and click Find the best again.
+hu: Az ez volt: {0}, de most {1} mérése folyik. Ha {0} maga a játék, kattintson erre: Leállítás, válassza ki a listából: {0}, és kattintson újra erre: A legjobb keresése.
+
+en: Smart Access Memory is still {0}. Turn it {1} in AMD Software first, under Performance, Tuning. Then start the game again.
+hu: A Smart Access Memory még mindig: {0}. Előbb állítsa erre: {1}, az AMD Software programban, a Teljesítmény > Hangolás (Performance > Tuning) alatt. Aztán indítsa újra a játékot.
+
+en: {0} has been running since before. Close it, start it again, then press Ctrl+Alt+B.
+hu: {0} még a korábbi indításból fut. Zárja be, indítsa el újra, aztán nyomja meg: Ctrl+Alt+B.
+
+en: {0} was switched while it was running, so it still has the old setting. Close it, start it again, then press Ctrl+Alt+B.
+hu: {0} futás közben lett átkapcsolva, ezért még a régi beállítással megy. Zárja be, indítsa el újra, aztán nyomja meg: Ctrl+Alt+B.
+
+en: NVIDIA's driver does not answer.
+hu: Az NVIDIA drivere nem válaszol.
+
+en: Another program changed NVIDIA's setting for {0}. Press Stop and start again.
+hu: Egy másik program megváltoztatta az NVIDIA beállítását ennél: {0}. Kattintson erre: Leállítás, és kezdje újra.
+
+en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
+hu: {0} mérése {1} másodpercig ({2}). Hagyja elöl a játékot...
+
+en: The game was closed before the minute was over.
+hu: A játék bezárult, mielőtt letelt az egy perc.
+
+en: {0} was not measured.
+hu: {0} mérése nem sikerült.
+
+en: Press Ctrl+Alt+B to try again.
+hu: Az új próbához nyomja meg: Ctrl+Alt+B.
+
+en: {0}: {1} fps {2}, {3} in the slowest 1%.
+hu: {0}: {1} fps ({2}), a leglassabb 1%-ban {3}.
+
+en: (It could not be saved.)
+hu: (Nem sikerült menteni.)
+
+en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
+hu: Az összehasonlításhoz kapcsolja át fent az AMD beállítását, indítsa újra a PC-t, és mérjen újra ugyanazon a helyen.
+
+en: To compare, measure at the same spot once with the big window and once without it.
+hu: Az összehasonlításhoz mérjen ugyanazon a helyen egyszer a nagy ablakkal, egyszer pedig nélküle.
+
+en: To compare the settings, pick it and click Find the best.
+hu: A beállítások összehasonlításához válassza ki, és kattintson erre: A legjobb keresése.
+
+en: Saved on the desktop as scorpions-rebar-games.txt.\n\nPlease put it into a new issue at\n{0}
+hu: Elmentve az Asztalra scorpions-rebar-games.txt néven.\n\nKérjük, tegye be egy új hibajegybe itt:\n{0}
+
+en: It could not be saved on the desktop. Use Copy instead.
+hu: Nem sikerült az Asztalra menteni. Használja inkább ezt: Másolás.
+
+en: Games {0}   -   Resizable BAR for your games, and what it does
+hu: Games {0}   -   Resizable BAR a játékaihoz, és hogy mit hoz
+
+## The Games program: what it says about the card and the games
+
+en: {0} fps.
+hu: {0} fps.
+
+en: "Find the best" measures the others too.
+hu: „A legjobb keresése” a többit is megméri.
+
+en: About the same.
+hu: Nagyjából ugyanaz.
+
+en: 1% lows {0}
+hu: 1% low: {0}
+
+en: Best: {0}.
+hu: Legjobb: {0}.
+
+en: NVIDIA has it on for this game.
+hu: Az NVIDIA ennél a játéknál bekapcsolta.
+
+en: Off, although NVIDIA has it on for this game.
+hu: Ki, bár az NVIDIA ennél a játéknál bekapcsolta.
+
+en: NVIDIA keeps it off for this game: it may run worse.
+hu: Az NVIDIA ennél a játéknál kikapcsolva tartja: lehet, hogy rosszabbul fut.
+
+en: NVIDIA keeps it off for this game.
+hu: Az NVIDIA ennél a játéknál kikapcsolva tartja.
+
+en: On. Not measured yet.
+hu: Be. Még nincs megmérve.
+
+en: Off. NVIDIA has no setting for this game.
+hu: Ki. Az NVIDIA-nak nincs beállítása ehhez a játékhoz.
+
+en: Not measured yet.
+hu: Még nincs megmérve.
+
+en: Turn AMD's setting on, restart the PC and measure it again.
+hu: Kapcsolja be az AMD beállítását, indítsa újra a PC-t, és mérje meg újra.
+
+en: Start the PC with the big window and measure it again.
+hu: Indítsa a PC-t a nagy ablakkal, és mérje meg újra.
+
+en: Start the PC without the big window and measure it again.
+hu: Indítsa a PC-t a nagy ablak nélkül, és mérje meg újra.
+
+en: Turn AMD's setting off, restart the PC and measure it again.
+hu: Kapcsolja ki az AMD beállítását, indítsa újra a PC-t, és mérje meg újra.
+
+en: set to {0}
+hu: beállítás: {0}
+
+en: with Smart Access Memory {0}
+hu: Smart Access Memory: {0}
+
+en: with AMD's setting {0}
+hu: az AMD beállítása: {0}
+
+en: with the big window {0}
+hu: nagy ablak: {0}
+
+en: Open AMD Software
+hu: AMD Software megnyitása
+
+en: Turn it off for all games
+hu: Kikapcsolás minden játéknál
+
+en: Turn it on for all games
+hu: Bekapcsolás minden játéknál
+
+en: On: as NVIDIA does it, with about 1 GB of the big window. 1.5 GB and Full: with more of it. It counts from the game's next start. Some games gain, some get slower. Undo everything puts NVIDIA's settings back.
+hu: Be: ahogy az NVIDIA csinálja, a nagy ablakból kb. 1 GB-tal. 1.5 GB és Teljes: többel. A játék következő indításától érvényes. Van játék, amely gyorsul, és van, amely lassul. A Minden visszavonása visszaállítja az NVIDIA beállításait.
+
+en: Pick a game above and click Find the best. It measures the game with each setting, one after the other, tells you each step, and leaves it at the best: faster, or as fast and smoother. Then send us the results: they show which games gain.
+hu: Válasszon fent egy játékot, és kattintson erre: A legjobb keresése. Egymás után minden beállítással megméri a játékot, minden lépést elmond, és a legjobbon hagyja: gyorsabban, vagy ugyanolyan gyorsan, de egyenletesebben. Aztán küldje el nekünk az eredményt: megmutatja, melyik játék nyer vele.
+
+en: AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, Tuning. The screen can go black for a moment. Some games gain, some get slower.
+hu: Az AMD driverében egy kapcsoló van minden játékhoz, a Smart Access Memory, és csak az AMD Software tudja átállítani: a Teljesítmény > Hangolás (Performance > Tuning) alatt. A képernyő egy pillanatra elsötétülhet. Van játék, amely gyorsul, és van, amely lassul.
+
+en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
+hu: Az AMD beállítása minden játékra érvényes, a PC következő újraindításától. Van játék, amely gyorsul, és van, amely lassul. Egy új AMD-driver visszavonhatja: utána nézze meg itt újra.
+
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+hu: Intel Arc kártyánál nincs mit kapcsolni: ha a nagy ablak nyitva van, az Intel drivere magától használja.
+
+en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
+hu: Válasszon fent egy játékot, és kattintson erre: A legjobb keresése. Bekapcsolt és kikapcsolt Smart Access Memory mellett is megméri a játékot, minden lépést elmond, és megmondja, melyik a jobb. Aztán küldje el nekünk az eredményt: megmutatja, melyik játék nyer vele.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+hu: Álljon meg egy játékban egy mozgalmas helyen, és nyomja meg: Ctrl+Alt+B. Sípol, egy percig mér, aztán kétszer sípol. Aztán kapcsolja át fent az AMD beállítását, indítsa újra a PC-t, és mérjen újra ugyanott: a lista megmutatja, melyik a jobb. Aztán küldje el nekünk az eredményt: megmutatja, melyik játék nyer vele.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+hu: Álljon meg egy játékban egy mozgalmas helyen, és nyomja meg: Ctrl+Alt+B. Sípol, egy percig mér, aztán kétszer sípol. Aztán indítsa a PC-t a nagy ablak nélkül (N a pendrive-on), és mérjen újra ugyanott: a lista megmutatja, melyik a jobb. Aztán küldje el nekünk az eredményt: megmutatja, melyik játék nyer vele.
+
+en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
+hu: Az AMD beállítása megváltozott. Előbb indítsa újra a PC-t: addig a driver úgy működik, mint korábban.
+
+en: AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results.
+hu: Az AMD drivere szerint ezen a PC-n nem lehet Smart Access Memory, így nincs mit összehasonlítani. Kérjük, küldje el nekünk az eredményt.
+
+en: AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may.
+hu: Az AMD drivere nem mondja meg, hogy a Smart Access Memory be van-e kapcsolva. Egy újabb AMD-driver talán igen.
+
+en: Smart Access Memory is OFF: no game uses it.
+hu: A Smart Access Memory KI van kapcsolva: egyik játék sem használja.
+
+en: Smart Access Memory is on: AMD's driver uses it for your games.
+hu: A Smart Access Memory be van kapcsolva: az AMD drivere használja a játékaihoz.
+
+en: AMD's setting is on: its driver can use it for your games.
+hu: Az AMD beállítása be van kapcsolva: a drivere használhatja a játékaihoz.
+
+en: Intel's driver uses it by itself.
+hu: Az Intel drivere magától használja.
+
+en: AMD's setting is OFF: its driver leaves it unused.
+hu: Az AMD beállítása KI van kapcsolva: a drivere nem használja.
+
+en: AMD's driver is not installed.
+hu: Az AMD drivere nincs telepítve.
+
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+hu: Nem található NVIDIA, AMD vagy Intel Arc kártya, vagy a drivere nem válaszol. Itt semmit sem lehet kapcsolni.
+
+en: {0}: the big window is open, {1} (256 MB without it).
+hu: {0}: a nagy ablak nyitva van, {1} (nélküle 256 MB).
+
+en: {0}: the big window is NOT open, it is {1}.
+hu: {0}: a nagy ablak NINCS nyitva, a mérete {1}.
+
+en: Start the PC through Scorpion's Rebar first: until then no game can use it.
+hu: Előbb indítsa a PC-t a Scorpion's Rebar segítségével: addig egyik játék sem használhatja.
+
+en: Start the PC through Scorpion's Rebar first: until then the switches do nothing.
+hu: Előbb indítsa a PC-t a Scorpion's Rebar segítségével: addig a kapcsolók semmit sem csinálnak.
+
+## The Games program: the switch beside each game (short words, the room is small)
+
+en: Off
+hu: Ki
+
+en: On
+hu: Be
+
+en: Full
+hu: Teljes
+
+## The Games program: "Add a game..."
+
+en: Programs
+hu: Programok
+
+en: Pick the game's program
+hu: Válassza ki a játék programját
+
+## Both programs: a newer version
+
+en: Update to {0}
+hu: Frissítés: {0}
+
+en: Downloading: {0}%
+hu: Letöltés: {0}%
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+hu: Megjelent a {0} verzió. Ez itt a {1}.\n\nFrissíti most? Az új verzió a projekt GitHub-oldaláról jön, ennek a helyére kerül, és magától megnyílik. A beállításai úgy maradnak, ahogy vannak.
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+hu: Ez most már a {0} verzió.\n\nA pendrive olyan, mint előtte, és tovább működik. Ha arra is a legújabb fájlokat szeretné, nyissa meg a telepítőt: előbb magát frissíti, aztán a pendrive-ot.
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+hu: {0}: még a Scorpion's Rebar {1} verziója van rajta. Ebben a telepítőben a {2} van.\n\nRáteszi most az újabb fájlokat? Ez az indítóprogram (az UEFI-fájlok) és a Games program. Csak a Scorpion's Rebar saját fájljai cserélődnek. Más nem változik.
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+hu: A frissítés nem sikerült, és semmi sem változott.\n\n{0}\n\nAz új verziót Ön is letöltheti: {1}
+
+en: GitHub could not be reached ({0}).
+hu: A GitHub nem érhető el ({0}).
+
+en: What came is not the file the project signed.
+hu: Nem az a fájl érkezett, amelyet a projekt aláírt.
+
+en: This program's file could not be replaced: {0}
+hu: Ennek a programnak a fájlját nem sikerült lecserélni: {0}
+
+en: Windows did not start the new version: {0}
+hu: A Windows nem indította el az új verziót: {0}
+
+en: The PC's boot list could not be read
+hu: A PC indítási listáját nem sikerült beolvasni
+
+en: The PC's boot list looks strange, so it is left alone.
+hu: A PC indítási listája furcsán néz ki, ezért a program nem nyúl hozzá.
+
+en: The PC's boot list has no room for another entry.
+hu: A PC indítási listájában nincs hely még egy bejegyzésnek.
+
+en: The PC's boot list could not be changed
+hu: A PC indítási listáját nem sikerült módosítani
+
+en: This PC's BIOS did not keep the change.
+hu: Ennek a PC-nek a BIOS-a nem őrizte meg a módosítást.
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+hu: A régi lista visszaállítása sem sikerült. Ha a PC most nem indítja el magától a Windowst, válassza a boot menüben ezt: „Windows Boot Manager”, és tegye első helyre a BIOS beállításaiban.
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+hu: A PC indítási listájában nincs más, amit a PC elindíthatna, ezért semmi sem változott.
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+hu: Egy másik program már kiválasztotta, mit indítson a PC legközelebb. Indítsa újra egyszer, aztán próbálja újra. Semmi sem változott.
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+hu: A próba bejegyzése eltűnt a PC indítási listájából. Semmi sem változott.
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+hu: A PC már nem indul vele magától. Csak a bejegyzése van még ott, és nem csinál semmit:
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+hu: Kipróbálja egyszer?\n\n{0}\n\nA Windowsnak és a Linuxnak van bejegyzése a PC indítási listájában, és a Scorpion's Rebar is kap egyet, a lista végén. Más bejegyzés nem változik. Csak a következő indítás megy oda: 10 másodperc után magától jön a nagy ablak. Egy hosszú sípszó azt jelenti, hogy nyitva van, két rövid azt, hogy nincs. Sok PC-ben nincs ehhez hangszóró.\n\nHa a Windows ekkor nem jelenik meg, tartsa lenyomva a bekapcsológombot, amíg a PC ki nem kapcsol, és kapcsolja be újra: a szokásos módon indul.
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+hu: Minden alkalommal a nagy ablakkal induljon?\n\n{0}\n\nA bejegyzése a PC indítási listájának elejére kerül, a Windowsé pedig mögötte marad. Ezután minden indítás menü nélkül, egyenesen a Windowsba megy a nagy ablakkal. Egy hosszú sípszó azt jelenti, hogy nyitva van, két rövid azt, hogy nincs. Sok PC-ben nincs ehhez hangszóró: a Scorpion's Rebar Games is megmondja. Ha két rendszer van a PC-n, a menü továbbra is megjelenik. A pendrive vagy a partíció nélkül a PC közvetlenül a Windowst indítja.\n\nIndulás közben tartsa lenyomva az N-t a szokásos Windowshoz, vagy a szóközt a menühöz.\n\nHa egy indítás rosszul sikerül, kapcsolja ki, majd be a PC-t: megjelenik a menü, ott nyomjon N-t. Ha még egyszer ki- és bekapcsolja, magától a szokásos módon indítja a Windowst.\n\nEz így marad, amíg itt az „Eltávolítás” gombra nem kattint.
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+hu: Újra első helyre teszi?\n\n{0}\n\nMost valami más van első helyen a PC indítási listájában: ezt okozhatja egy Windows-frissítés vagy a BIOS. Más bejegyzés nem változik.
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+hu: Eltávolítja a Scorpion's Rebart a PC indítási listájából?\n\nCsak a saját bejegyzése tűnik el. A PC ezután úgy indul, mint korábban. A boot menüből továbbra is indíthatja a nagy ablakkal.
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+hu: A Windows meghajtója titkosítva van: legyen kéznél a BitLocker helyreállítási kulcsa, a Windows kérheti.
+
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+hu: Ez egy laptop, és ezt laptopon még senki sem próbálta. Ne hagyja aludni, amíg a nagy ablak nyitva van: a Start menüben a Leállítást vagy az Újraindítást válassza, soha ne az alvó állapotot vagy a hibernálást. Ha egy indítás kevesebb mint 10 perccel az előző után történik, magától a szokásos módon indul a Windows, mert lehet, hogy kék képernyő volt. Új NVIDIA-driver után nyissa meg ezt a telepítőt, és nézze meg, hogy a kártya még ébren marad-e.
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+hu: A próba be van állítva. Indítsa újra a PC-t a boot menü nélkül, és hagyja bedugva a pendrive-ot. Aztán nyissa meg újra ezt a telepítőt: megmondja, hogy sikerült-e.
+
+en: From the next start on, the PC starts with the big window by itself.
+hu: A következő indítástól a PC magától a nagy ablakkal indul.
+
+en: It is out of the PC's boot list.
+hu: Már nincs benne a PC indítási listájában.
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+hu: A Windows gyorsindítása leállításkor elalttatja a Windows egy részét, és a következő indításkor felébreszti. Még senki sem próbálta, hogyan megy ez a nagy ablakkal, ezért előbb ki kell kapcsolni.\n\nEhhez nyissa meg a Vezérlőpultot: Hardver és hang, Energiagazdálkodási lehetőségek, „A főkapcsoló funkciójának megadása”, „A jelenleg nem elérhető beállítások módosítása”. Vegye ki a pipát a gyorsindítás (gyors rendszerindítás) bekapcsolása elől, és mentse. Aztán kattintson itt az „Újraellenőrzés” gombra.
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+hu: Ez a laptop még alvó állapotba kerül:\n{0}\n\nAlvás közben a kártya elfelejti a nagy ablakot, és a képernyő fekete maradhat, amíg hosszan le nem nyomja a bekapcsológombot. Laptopokon erre még nincs megoldás, ezért előbb ki kell kapcsolni az alvást.\n\nNyissa meg a Vezérlőpultot: Hardver és hang, Energiagazdálkodási lehetőségek. A bal oldalon, a fedél lecsukásának beállításánál a fedélhez és a gombokhoz is azt válassza, hogy ne tegyen semmit, vagy a leállítást. A bal oldalon, az alvó állapot idejének beállításánál válassza ezt: „Soha”. Mindkettőt állítsa be akkumulátorra és hálózatra is, aztán kattintson itt az „Újraellenőrzés” gombra. Ha még mindig ezt írja ki: ugyanott a speciális beállítások között, az alvásnál a hibernálás idejét is állítsa erre: „Soha”.\n\nHa a fedél lecsukása nem tesz semmit, a laptop csukva is bekapcsolva marad: így ne tegye táskába, mert felforrósodik.
+
+en: by itself, after a while
+hu: magától, egy idő után
+
+en: when you close the lid
+hu: amikor lecsukja a fedelét
+
+en: with its power or sleep button
+hu: a bekapcsológombjával vagy az alvásgombjával
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+hu: Valami megváltozott ezen a PC-n, mióta megnyitotta ezt az ablakot. Semmi sem történt: kérjük, nézze meg újra a sort.
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+hu: A próba be van állítva: indítsa újra a PC-t, aztán nyissa meg újra ezt a telepítőt. Megmondja, hogy sikerült-e.
+
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+hu: Ezt a Windowst nem a próba indította, vagy nem a nagy ablakkal. Megpróbálja újra, a boot menü nélkül?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+hu: Megpróbálja még egyszer?\n\n{0}\n\nIgen: a következő indítás magától odamegy, egyszer, a boot menü nélkül. 10 másodperc után jön a nagy ablak. Ha a Windows ekkor nem jelenik meg, tartsa lenyomva a bekapcsológombot, amíg a PC ki nem kapcsol, és kapcsolja be újra: a szokásos módon indul.\n\nNem: a bejegyzése kikerül a PC indítási listájából. Ezt válassza, ha a legutóbbi próbánál nem jelent meg a Windows.
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+hu: Ezt a Windowst nem a próba indította, vagy nem a nagy ablakkal. Távolítsa el, aztán újra megpróbálhatja.
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+hu: A PC indítási listájában van egy bejegyzés egy pendrive-hoz vagy partícióhoz, amely most nincs itt.
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+hu: A PC magától a nagy ablakkal indul, de a Windows gyorsindítása újra be van kapcsolva: kapcsolja ki, vagy távolítsa el ezt.
+
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+hu: A PC magától a nagy ablakkal indul, de most nem biztos, hogy a videokártya ébren marad: lásd a fenti sort, vagy távolítsa el ezt.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+hu: A PC magától a nagy ablakkal indul, de ez a laptop újra alvó állapotba kerül. Kapcsolja ki az alvást, vagy távolítsa el ezt.
+
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+hu: A PC magától a nagy ablakkal indul. A szokásos Windowshoz indulás közben tartsa lenyomva az N-t.
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+hu: Első helyen van a PC indítási listájában, de ez a Windows más úton vagy a pendrive nélkül indult.
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+hu: Minden alkalommal ezzel induljon? Ehhez ki kell kapcsolni a Windows gyorsindítását.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+hu: Minden alkalommal ezzel induljon? Ehhez a laptop nem aludhat el magától, és akkor sem, ha lecsukja.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+hu: Minden alkalommal ezzel induljon? Előbb a videokártyának ébren kell maradnia: lásd a fenti sort. Aztán nézze meg itt újra.
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+hu: Minden alkalommal ezzel induljon? Előbb indítsa egyszer a nagy ablakkal, a boot menüből. Aztán nézze meg itt újra.
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+hu: Minden alkalommal ezzel induljon? Akkor csak egy Scorpion's Rebar pendrive vagy partíció legyen a PC-ben.
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+hu: Minden alkalommal ezzel induljon? {0}: előbb ennek a telepítőnek a fájljai kellenek rá: válassza ki lent.
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+hu: Minden alkalommal ezzel induljon? {0}: előbb a Secure Boot-változat kell rá: válassza ki lent.
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+hu: Minden alkalommal ezzel induljon? {0}: ezzel nem megy. Olyan pendrive kell hozzá, amelyet ez a telepítő készített.
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+hu: Minden alkalommal ezzel induljon? Ennek a PC-nek az indítási listája innen nem módosítható, csak a BIOS beállításaiban.
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+hu: Minden alkalommal a nagy ablakkal induljon, a boot menü nélkül? Egy próbával kezdődik.
+
+en: The try worked. Should the PC start with the big window every time?
+hu: A próba sikerült. Minden alkalommal a nagy ablakkal induljon a PC?
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+hu: Valami más került első helyre a PC indítási listájában, ezért a nagy ablak már nem jön magától.
+
+en: Try it
+hu: Kipróbálás
+
+en: Every time
+hu: Minden alkalommal
+
+en: Put it first
+hu: Első helyre
+
+en: Take it out
+hu: Eltávolítás
+
+en: How?
+hu: Hogyan?
+
+en: {0}: has the files of this setup now.
+hu: {0}: most már ennek a telepítőnek a fájljai vannak rajta.
+
+en: The last start through Scorpion's Rebar: {0}.
+hu: Legutóbbi indítás a Scorpion's Rebar segítségével: {0}.
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+hu: Ez már megtörtént? A Windows gyorsindítása be van kapcsolva: ilyenkor az Újraindításra kattintson, ne a Leállításra.
+
+en: The PC can sleep: the card is set up again when it wakes.
+hu: A PC aludhat: ébredéskor a kártya újra be lesz állítva.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+hu: Most ne hagyja aludni a PC-t: utána fekete maradhat a képernyő.
+
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+hu: Kipróbálja az alvás javítását is?\n\nAlvás közben a videokártya elfelejti a nagy ablakot, és a képernyő fekete maradhat, amíg ki nem kapcsolja a PC-t. Ezzel a javítással a Windows ébredéskor újra beállítja a kártyát.\n\nAz Önéhez hasonló alaplappal ezt valódi PC-n még senki sem próbálta. Ha a Windows a nagy ablakkal indulva kék képernyővel leáll: indítsa N-nel, tegye rá újra a fájlokat ezzel a telepítővel, és kattintson itt a Nem gombra.\n\nHa a Nem gombra kattint, a Windows energiagazdálkodási beállításaiban állítsa az alvást erre: „Soha”.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+hu: Az alvásnak működnie kell, de ilyen alaplappal még senki sem próbálta: előbb mentsen el mindent.

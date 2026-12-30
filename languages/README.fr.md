@@ -1,8 +1,8 @@
 # Scorpion's Rebar : Resizable BAR pour les cartes NVIDIA et AMD
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **Français** · [日本語](README.ja.md)
+[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **Français** · [日本語](README.ja.md) · [Magyar](README.hu.md)
 
-> Ceci est une version courte. La [page en anglais](../README.md) contient tout et est toujours la plus à jour. À partir de la version 1.9.3 (pour l'instant une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4)), l'installateur et le programme Games parlent aussi français : ils suivent la langue de Windows, et la liste en haut à droite permet d'en choisir une autre. L'écran de la clé USB elle-même est en anglais.
+> Ceci est une version courte. La [page en anglais](../README.md) contient tout et est toujours la plus à jour. À partir de la version 1.9.3 (pour l'instant une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5)), l'installateur et le programme Games parlent aussi français : ils suivent la langue de Windows, et la liste en haut à droite permet d'en choisir une autre. L'écran de la clé USB elle-même est en anglais.
 
 **Vous parlez français ? Aidez-nous !** Aucun francophone n'a encore relu cette page, nous ne pouvons donc pas garantir que tout y est juste. Si vous voulez, [aidez-nous à la corriger](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml) : envoyez simplement la phrase qui ne va pas et comment vous la diriez. Pas besoin de savoir programmer.
 
@@ -23,7 +23,7 @@ Une clé USB donne Resizable BAR aux cartes **NVIDIA** et **AMD** quand le BIOS 
 | État | Carte |
 |---|---|
 | ✅ Ça marche (essayé par nous ou par des utilisateurs) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Pas encore essayé : dites-nous ce que ça donne | Les autres RTX 20 et GTX 16 ; sur les cartes mères dont le BIOS n'a pas l'option Resizable BAR, les RTX 30, 40 et 50 et les AMD RX 400 à RX 9000, RX Vega et Radeon VII ; GTX 10 et Titan V, seulement avec une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) |
+| 🟡 Pas encore essayé : dites-nous ce que ça donne | Les autres RTX 20 et GTX 16 ; sur les cartes mères dont le BIOS n'a pas l'option Resizable BAR, les RTX 30, 40 et 50 et les AMD RX 400 à RX 9000, RX Vega et Radeon VII ; GTX 10 et Titan V, seulement avec une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5) |
 | ❌ Impossible | GTX 900 et plus anciennes ; AMD R9, R7 et plus anciennes ; puces graphiques intégrées au processeur ; cartes mères sans UEFI |
 
 Votre carte n'a pas encore été essayée ? La première fois, appuyez sur **R** : cela crée seulement un rapport et ne change rien. [Envoyez-le-nous](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose), s'il vous plaît.
@@ -32,7 +32,7 @@ Vous avez une RTX 30 ou plus récente, ou une AMD, et votre BIOS a l'option Resi
 
 ## Avant de commencer
 
-- Dans les réglages du BIOS, **activez Above 4G Decoding**. Ce réglage n'existe pas ? Pour les PC de bureau, il y a une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4).
+- Dans les réglages du BIOS, **activez Above 4G Decoding**. Ce réglage n'existe pas ? Pour les PC de bureau, il y a une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.5).
 - Le PC doit pouvoir démarrer en UEFI. Si Windows a été installé à l'ancienne (dans `msinfo32`, le mode BIOS n'est pas *UEFI*), cela marche aussi sur la plupart des cartes mères : l'installateur ajoute les fichiers de démarrage qui manquent.
 - **BitLocker ou chiffrement de l'appareil :** gardez votre **clé de récupération** à portée de main, Windows peut vous la demander.
 - ⚠️ **Si vous choisissez une clé USB dans l'installateur, tout ce qu'elle contient est effacé.**
