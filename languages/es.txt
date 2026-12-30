@@ -182,8 +182,8 @@ es: Está listo. Falta una cosa más, para tu tarjeta AMD.
 en: Done. What to do now:
 es: Listo. Qué hacer ahora:
 
-en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
-es: Instalador {0}   -   Resizable BAR para tarjetas NVIDIA y AMD, sin flashear nada
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+es: Instalador {0}   -   Resizable BAR para tarjetas NVIDIA, AMD e Arc, sin flashear nada
 
 en: It is still working. Please wait until it is done.
 es: Todavía está trabajando. Espera a que termine.
@@ -321,6 +321,9 @@ es: Con una tarjeta NVIDIA: el controlador de NVIDIA solo usa la ventana grande 
 
 en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
 es: Con una tarjeta AMD: te dice si el controlador de AMD usa la ventana grande, y mide lo que gana un juego.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+es: Con una tarjeta Intel Arc: no hay nada que cambiar, el controlador de Intel usa la ventana grande por sí solo. Mide lo que gana un juego.
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 es: El ajuste de AMD en Windows está activado para tu tarjeta: no hay que hacer nada más.
@@ -751,6 +754,9 @@ es: (No se pudo guardar.)
 en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
 es: Para comparar, cambia arriba el ajuste de AMD, reinicia el PC y mide otra vez en el mismo lugar.
 
+en: To compare, measure at the same spot once with the big window and once without it.
+es: Para comparar, mide en el mismo lugar una vez con la ventana grande y otra vez sin ella.
+
 en: To compare the settings, pick it and click Find the best.
 es: Para comparar los ajustes, elígelo y haz clic en «Buscar el mejor».
 
@@ -804,6 +810,12 @@ es: Aún sin medir.
 en: Turn AMD's setting on, restart the PC and measure it again.
 es: Activa el ajuste de AMD, reinicia el PC y mídelo otra vez.
 
+en: Start the PC with the big window and measure it again.
+es: Inicia el PC con la ventana grande y mídelo otra vez.
+
+en: Start the PC without the big window and measure it again.
+es: Inicia el PC sin la ventana grande y mídelo otra vez.
+
 en: Turn AMD's setting off, restart the PC and measure it again.
 es: Desactiva el ajuste de AMD, reinicia el PC y mídelo otra vez.
 
@@ -815,6 +827,9 @@ es: con Smart Access Memory en «{0}»
 
 en: with AMD's setting {0}
 es: con el ajuste de AMD en «{0}»
+
+en: with the big window {0}
+es: con la ventana grande en «{0}»
 
 en: Open AMD Software
 es: Abrir AMD Software
@@ -837,11 +852,17 @@ es: El controlador de AMD tiene un solo interruptor para todos los juegos, Smart
 en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
 es: El ajuste de AMD cuenta para todos los juegos, a partir del próximo reinicio del PC. Unos juegos ganan, otros van más lentos. Un controlador nuevo de AMD puede deshacerlo: entonces vuelve a mirar aquí.
 
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+es: Con una tarjeta Intel Arc no hay nada que cambiar: cuando la ventana grande está abierta, el controlador de Intel la usa por sí solo.
+
 en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
 es: Elige arriba un juego y haz clic en «Buscar el mejor». Mide el juego con Smart Access Memory activado y desactivado, te explica cada paso y te dice qué es mejor. Después envíanos los resultados: muestran qué juegos ganan.
 
 en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
 es: Quédate quieto en un lugar con mucho movimiento de un juego y pulsa Ctrl+Alt+B: suena un pitido, mide durante un minuto y suenan dos pitidos. Luego cambia arriba el ajuste de AMD, reinicia el PC y mide otra vez en el mismo lugar: la lista dice qué es mejor. Después envíanos los resultados: muestran qué juegos ganan.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+es: Quédate quieto en un lugar con mucho movimiento de un juego y pulsa Ctrl+Alt+B: suena un pitido, mide durante un minuto y suenan dos pitidos. Luego inicia el PC sin la ventana grande (N en la memoria USB) y mide otra vez en el mismo lugar: la lista dice qué es mejor. Después envíanos los resultados: muestran qué juegos ganan.
 
 en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
 es: Se cambió el ajuste de AMD. Primero reinicia el PC: hasta entonces el controlador sigue como antes.
@@ -861,14 +882,17 @@ es: Smart Access Memory está activado: el controlador de AMD la usa para tus ju
 en: AMD's setting is on: its driver can use it for your games.
 es: El ajuste de AMD está activado: su controlador puede usarla para tus juegos.
 
+en: Intel's driver uses it by itself.
+es: El controlador de Intel la usa por sí solo.
+
 en: AMD's setting is OFF: its driver leaves it unused.
 es: El ajuste de AMD está DESACTIVADO: su controlador no la usa.
 
 en: AMD's driver is not installed.
 es: El controlador de AMD no está instalado.
 
-en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
-es: No se encontró ninguna tarjeta NVIDIA o AMD, o su controlador no responde. Aquí no se puede cambiar nada.
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+es: No se encontró ninguna tarjeta NVIDIA, AMD o Intel Arc, o su controlador no responde. Aquí no se puede cambiar nada.
 
 en: {0}: the big window is open, {1} (256 MB without it).
 es: {0}: la ventana grande está abierta, {1} (256 MB sin ella).

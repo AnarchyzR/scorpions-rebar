@@ -540,7 +540,7 @@ fn the_results_say_what_was_measured_and_nothing_private() {
     assert!(!t.contains("secret") && !t.contains("Library") && !t.contains(r"E:\"));
     assert!(about(Some(&card)).contains("open, 8 GB"));
     assert!(about(Some(&Card { window: 256, ..card })).contains("NOT open"));
-    assert!(about(None).contains("No NVIDIA or AMD card"));
+    assert!(about(None).contains("No NVIDIA, AMD or Intel Arc card"));
 }
 
 /// 1.6.0 could not see the newer switch, and noted "nothing" for it where NVIDIA has a value: going back
@@ -707,6 +707,46 @@ fn the_older_amd_cards_setting_is_turned_here_too() {
     }
 }
 
+// Intel's cards.
+
+#[test]
+fn an_arc_card_has_nothing_to_switch_and_is_compared_across_the_window() {
+    use crate::card::known;
+    for (id, is) in [
+        (r"PCI\VEN_8086&DEV_E20B&SUBSYS_11008086&REV_00\6&1&0&00080008", Some((0x8086, 0xe20b))),
+        (r"PCI\VEN_8086&DEV_56a0&SUBSYS_10208086", Some((0x8086, 0x56a0))),
+        (r"PCI\VEN_10DE&DEV_1E89&SUBSYS_1", Some((0x10de, 0x1e89))),
+        (r"PCI\VEN_1002&DEV_73DF&SUBSYS_1", Some((0x1002, 0x73df))),
+        // Graphics inside processors, and what is no card at all.
+        (r"PCI\VEN_8086&DEV_3E98&SUBSYS_1", None),
+        (r"PCI\VEN_8086&DEV_A780&SUBSYS_1", None),
+        (r"PCI\VEN_1002&DEV_1638&SUBSYS_1", None),
+        (r"ROOT\BASICDISPLAY\0000", None),
+        (r"PCI\VEN_8086&DEV_E2", None),
+    ] {
+        assert_eq!(known(id), is, "{id}");
+    }
+    let open = Card { name: "Intel Arc".into(), driver: "32.0.101.6127".into(), ..amd_card("8086:e20b", 12216, 16384, Radeon::ARC) };
+    let closed = Card { window: 256, ..open.clone() };
+    assert_eq!((open.level(), closed.level()), (Some(Level::On), Some(Level::Off)));
+    assert!(about(Some(&open)).contains("open, 16 GB") && about(Some(&open)).contains("Intel's driver uses it by itself"));
+    assert!(about(Some(&closed)).contains("NOT open") && about(Some(&closed)).contains("no game can use it"));
+    assert!(!button_amd(Way::Itself).1);
+    let detail = |runs: &[Run], c: &Card| detail_amd(Way::Itself, c.level(), runs, r"E:\y.exe", c.window);
+    let mut runs = vec![run("y.exe", Level::On, 16384, 60.0)];
+    assert_eq!(detail(&runs, &open), "On 60 fps. Start the PC without the big window and measure it again.");
+    runs.push(run("y.exe", Level::Off, 256, 50.0));
+    for c in [&open, &closed] {
+        assert_eq!(detail(&runs, c), "Off 50, On 60 fps. Best: On, +20%, 1% lows +20%.");
+        let store = Store { runs: runs.clone(), ..Store::default() };
+        let text = log("1.9.1", Some(c), &[], &store, &[("My game".into(), r"E:\secret\y.exe".into(), State::default())]);
+        assert_eq!(text.matches("against").count(), 1, "{text}");
+        assert!(text.contains("On against Off with the 16 GB window: +20.0% fps"), "{text}");
+        assert!(!["AMD", "NVIDIA", "secret"].iter().any(|w| text.contains(w)), "{text}");
+    }
+    assert_eq!(detail(&runs[1..], &closed), "Off 50 fps. Start the PC with the big window and measure it again.");
+}
+
 // The languages.
 
 /// What people send stays in English, whatever the window speaks: it is read and compared here.
@@ -741,7 +781,7 @@ fn the_texts_fit_the_window() {
                 wrong.push(format!("{} {what}: {needs} of {}: {text}", l.code(), h + more));
             }
         };
-        let ways = [Way::Software, Way::Setting(Setting::On), Way::Setting(Setting::Off), Way::Setting(Setting::NoDriver)];
+        let ways = [Way::Software, Way::Setting(Setting::On), Way::Setting(Setting::Off), Way::Setting(Setting::NoDriver), Way::Itself];
         let mut amds = vec![None];
         for way in ways {
             for sam in [None, Some(Sam::On), Some(Sam::Off), Some(Sam::No)] {

@@ -1,7 +1,7 @@
 //! Scorpion's Rebar: starts Windows or Linux with a window into the graphics card's memory as big
 //! as that memory (Resizable BAR), where the BIOS does not offer it: on NVIDIA's Turing family (RTX
-//! 20, GTX 16) through a register of the card, on RTX 30 and newer and on AMD's cards from the RX 400
-//! series on with the sizes the card lists itself. Started from a USB stick or a small partition, through the PC's one-time boot menu. It
+//! 20, GTX 16) through a register of the card, on RTX 30 and newer, on AMD's cards from the RX 400
+//! series on and on Intel's Arc with the sizes the card lists itself. Started from a USB stick or a small partition, through the PC's one-time boot menu. It
 //! flashes nothing and installs nothing; a restart without it is a normal start.
 //!
 //! Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
@@ -386,6 +386,7 @@ impl Plan {
     }
 }
 
+const NO_PLACE_FOR_ALL: &str = "no free place above 4 GB for a window as big as the card's memory, and Intel's driver uses no smaller one; is Above 4G Decoding on in the BIOS setup?";
 const NO_PLACE: &str = "no free place above 4 GB that the firmware reaches; is Above 4G Decoding on in the BIOS setup?";
 
 /// Every card with the place and the size of its window, or why none gets one (then why the first
@@ -439,15 +440,17 @@ unsafe fn place(bs: &BootServices, out: &mut Out, pc: &pc::Pc, card: &card::Card
     let map = unsafe { place::map(bs, out, pc, card, taken)? };
     // A window smaller than the card's memory still helps; at least four times its own, and one
     // the card can take. A smaller one where Windows takes it goes before a bigger one elsewhere.
+    // With Intel's driver a smaller one does not help.
     let want = card.wanted();
+    let least = if card.kind.all_or_nothing() { want } else { want.saturating_sub(2).max(10) };
     for &within in map.parts() {
-        for give in (want.saturating_sub(2).max(10)..=want).rev() {
+        for give in (least..=want).rev() {
             if card.takes(give) && (1u64 << 20) << give >= card.own_size * 4 && let Some(at) = place::choose(out, &map, card, give, within) {
                 return Ok((at, give));
             }
         }
     }
-    Err(NO_PLACE)
+    Err(if card.kind.all_or_nothing() { NO_PLACE_FOR_ALL } else { NO_PLACE })
 }
 
 /// Starts a system with nothing changed.

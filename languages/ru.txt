@@ -182,8 +182,8 @@ ru: Готово. Осталось ещё одно, для вашей видео
 en: Done. What to do now:
 ru: Готово. Что делать дальше:
 
-en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
-ru: Установка {0}   -   Resizable BAR для карт NVIDIA и AMD, без прошивки
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+ru: Установка {0}   -   Resizable BAR для карт NVIDIA, AMD и Arc, без прошивки
 
 en: It is still working. Please wait until it is done.
 ru: Программа ещё работает. Подождите, пока она закончит.
@@ -321,6 +321,9 @@ ru: С картой NVIDIA: драйвер NVIDIA использует боль�
 
 en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
 ru: С картой AMD: программа скажет, использует ли драйвер AMD большое окно, и измерит, что выигрывает игра.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+ru: С картой Intel Arc: переключать нечего, драйвер Intel использует большое окно сам. Программа измерит, что выигрывает игра.
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 ru: Настройка AMD в Windows для вашей видеокарты включена: больше ничего делать не нужно.
@@ -751,6 +754,9 @@ ru: (Не удалось сохранить.)
 en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
 ru: Чтобы сравнить, переключите настройку AMD выше, перезагрузите ПК и измерьте снова на том же месте.
 
+en: To compare, measure at the same spot once with the big window and once without it.
+ru: Чтобы сравнить, измерьте на одном и том же месте один раз с большим окном и один раз без него.
+
 en: To compare the settings, pick it and click Find the best.
 ru: Чтобы сравнить настройки, выберите игру и нажмите «Найти лучшее».
 
@@ -804,6 +810,12 @@ ru: Ещё не измерено.
 en: Turn AMD's setting on, restart the PC and measure it again.
 ru: Включите настройку AMD, перезагрузите ПК и измерьте снова.
 
+en: Start the PC with the big window and measure it again.
+ru: Загрузите ПК с большим окном и измерьте снова.
+
+en: Start the PC without the big window and measure it again.
+ru: Загрузите ПК без большого окна и измерьте снова.
+
 en: Turn AMD's setting off, restart the PC and measure it again.
 ru: Выключите настройку AMD, перезагрузите ПК и измерьте снова.
 
@@ -815,6 +827,9 @@ ru: при Smart Access Memory «{0}»
 
 en: with AMD's setting {0}
 ru: при настройке AMD «{0}»
+
+en: with the big window {0}
+ru: при большом окне «{0}»
 
 en: Open AMD Software
 ru: Открыть AMD Software
@@ -837,11 +852,17 @@ ru: У драйвера AMD один переключатель на все иг
 en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
 ru: Настройка AMD действует на все игры, начиная со следующей перезагрузки ПК. Одни игры ускоряются, другие замедляются. Новый драйвер AMD может её сбросить: тогда загляните сюда снова.
 
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+ru: С картой Intel Arc переключать нечего: когда большое окно открыто, драйвер Intel использует его сам.
+
 en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
 ru: Выберите игру выше и нажмите «Найти лучшее». Программа измерит игру с включённым и выключенным Smart Access Memory, подскажет каждый шаг и скажет, что лучше. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
 
 en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
 ru: Встаньте в оживлённом месте игры, не двигайтесь и нажмите Ctrl+Alt+B: прозвучит сигнал, минуту идёт измерение, затем два сигнала. Потом переключите настройку AMD выше, перезагрузите ПК и измерьте снова на том же месте: в списке будет видно, что лучше. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+ru: Встаньте в оживлённом месте игры, не двигайтесь и нажмите Ctrl+Alt+B: прозвучит сигнал, минуту идёт измерение, затем два сигнала. Потом загрузите ПК без большого окна (N на флешке) и измерьте снова на том же месте: в списке будет видно, что лучше. Потом пришлите нам результаты: по ним видно, какие игры выигрывают.
 
 en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
 ru: Настройка AMD изменена. Сначала перезагрузите ПК: до этого драйвер работает по-прежнему.
@@ -861,14 +882,17 @@ ru: Smart Access Memory включён: драйвер AMD использует 
 en: AMD's setting is on: its driver can use it for your games.
 ru: Настройка AMD включена: драйвер может использовать окно в ваших играх.
 
+en: Intel's driver uses it by itself.
+ru: Драйвер Intel использует его сам.
+
 en: AMD's setting is OFF: its driver leaves it unused.
 ru: Настройка AMD ВЫКЛЮЧЕНА: драйвер окно не использует.
 
 en: AMD's driver is not installed.
 ru: Драйвер AMD не установлен.
 
-en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
-ru: Видеокарта NVIDIA или AMD не найдена, или её драйвер не отвечает. Здесь ничего нельзя переключить.
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+ru: Видеокарта NVIDIA, AMD или Intel Arc не найдена, или её драйвер не отвечает. Здесь ничего нельзя переключить.
 
 en: {0}: the big window is open, {1} (256 MB without it).
 ru: {0}: большое окно открыто, {1} (без него 256 MB).

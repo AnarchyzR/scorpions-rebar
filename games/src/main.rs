@@ -440,7 +440,7 @@ fn buttons() {
     say(ALL, text);
     // AMD Software is needed in the middle of "Find the best".
     enable(ALL, free && can && !looking && (!guided || amd == Some(Way::Software)));
-    enable(FIND, guided || free && games && !looking && !matches!(amd, Some(Way::Setting(_))));
+    enable(FIND, guided || free && games && !looking && !matches!(amd, Some(Way::Setting(_) | Way::Itself)));
     say(FIND, if guided { t!("Stop") } else { t!("Find the best") });
     if !same {
         place_controls();
@@ -636,10 +636,11 @@ fn all_alike(card: &Card) -> State {
 }
 
 /// In a test build, `--amd` shows this window as with an RX 6700 XT, `--amd-closed` without its big window,
-/// and `--amd-old` as with an RX 580, whose setting is then in a registry file of its own.
+/// and `--amd-old` as with an RX 580, whose setting is then in a registry file of its own. `--arc` and
+/// `--arc-closed` show it as with an Arc B580.
 #[cfg(debug_assertions)]
 fn made_up() -> Option<String> {
-    std::env::args().find(|a| a.starts_with("--amd"))
+    std::env::args().find(|a| a.starts_with("--amd") || a.starts_with("--arc"))
 }
 
 #[cfg(debug_assertions)]
@@ -672,6 +673,17 @@ fn amd_cards() -> Vec<amd::Card> {
 }
 
 fn read_card(nvidia: Option<u32>) -> Option<Card> {
+    #[cfg(debug_assertions)]
+    if let Some(kind) = made_up().filter(|k| k.starts_with("--arc")) {
+        return Some(Card {
+            name: "Intel(R) Arc(TM) B580 Graphics".into(),
+            id: "8086:e20b".into(),
+            memory: 12216,
+            window: if kind == "--arc-closed" { 256 } else { 16384 },
+            driver: "32.0.101.6127".into(),
+            amd: Some(Radeon::ARC),
+        });
+    }
     #[cfg(debug_assertions)]
     if let Some(kind) = made_up() {
         let old = kind == "--amd-old";
@@ -720,7 +732,11 @@ fn checked(card: Option<Card>) {
 
 /// Opens AMD Software, or turns the setting that the older cards have.
 fn turn_amd(way: Way) {
-    let Way::Setting(state) = way else { return open_amd_software() };
+    let state = match way {
+        Way::Setting(state) => state,
+        Way::Software => return open_amd_software(),
+        Way::Itself => return,
+    };
     let (cards, on) = (amd_cards(), state != amd::State::On);
     // "No" is what the Enter key takes.
     if ask(&amd::question(&amd::names(&cards), on), 4 | 0x100 | 0x20) != 6 {
@@ -1196,6 +1212,7 @@ fn measured(m: Measured) {
             if kept.is_err() { t!("(It could not be saved.)") } else { "" },
             match way {
                 Some(Way::Setting(_)) => t!("To compare, turn AMD's setting above, restart the PC, and measure again at the same spot."),
+                Some(Way::Itself) => t!("To compare, measure at the same spot once with the big window and once without it."),
                 _ => t!("To compare the settings, pick it and click Find the best."),
             },
         ]),

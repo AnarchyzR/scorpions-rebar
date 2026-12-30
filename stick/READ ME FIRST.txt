@@ -24,6 +24,10 @@ press R first and send us the report. RX 400, RX 500, Vega and
 Radeon VII also need a setting in Windows: Scorpion's Rebar Setup turns it
 on and off for you. See "AMD cards" on the page.
 
+INTEL ARC CARDS ARE A FIRST TEST (A310 to A770, B570, B580): nobody has
+tried this on a real one yet. Read "Intel Arc cards" on the page, press R
+first and send us the report.
+
 A LAPTOP? Windows can end in a blue screen there. Read "Laptops" on the
 page first. The program waits for your key there.
 
@@ -34,7 +38,8 @@ own list. There you turn it on for all your games with one click, and
 or as fast and smoother.
 
 WITH AN AMD CARD: open it as well. It says whether AMD's driver uses the
-big window, and measures what a game gains from it.
+big window, and measures what a game gains from it. With an Intel Arc card
+there is nothing to switch, and it measures as well.
 
 TO SWITCH THE PC OFF, hold Shift while you click Shut down. Without Shift,
 Windows keeps a part of itself for the next start, and that has not been

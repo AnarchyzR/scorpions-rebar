@@ -182,8 +182,8 @@ tr: Hazır. AMD kartınız için bir şey daha var.
 en: Done. What to do now:
 tr: Tamam. Şimdi yapılacaklar:
 
-en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
-tr: Kurulum {0}   -   NVIDIA ve AMD kartları için Resizable BAR, flaşlama yok
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+tr: Kurulum {0}   -   NVIDIA, AMD ve Arc kartları için Resizable BAR, flaşlama yok
 
 en: It is still working. Please wait until it is done.
 tr: Program hâlâ çalışıyor. Lütfen bitmesini bekleyin.
@@ -321,6 +321,9 @@ tr: NVIDIA kartıyla: NVIDIA sürücüsü büyük pencereyi yalnızca kendi list
 
 en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
 tr: AMD kartıyla: AMD sürücüsünün büyük pencereyi kullanıp kullanmadığını söyler ve bir oyunun ne kazandığını ölçer.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+tr: Intel Arc kartıyla: değiştirilecek bir şey yoktur, Intel sürücüsü büyük pencereyi kendiliğinden kullanır. Bir oyunun ne kazandığını ölçer.
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 tr: AMD'nin Windows'taki ayarı kartınız için açık: yapılacak başka bir şey yok.
@@ -751,6 +754,9 @@ tr: (Kaydedilemedi.)
 en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
 tr: Karşılaştırmak için yukarıdan AMD'nin ayarını değiştirin, bilgisayarı yeniden başlatın ve aynı yerde yeniden ölçün.
 
+en: To compare, measure at the same spot once with the big window and once without it.
+tr: Karşılaştırmak için aynı yerde bir kez büyük pencereyle, bir kez de onsuz ölçün.
+
 en: To compare the settings, pick it and click Find the best.
 tr: Ayarları karşılaştırmak için onu seçin ve “En iyisini bul” düğmesine tıklayın.
 
@@ -804,6 +810,12 @@ tr: Henüz ölçülmedi.
 en: Turn AMD's setting on, restart the PC and measure it again.
 tr: AMD'nin ayarını açın, bilgisayarı yeniden başlatın ve yeniden ölçün.
 
+en: Start the PC with the big window and measure it again.
+tr: Bilgisayarı büyük pencereyle başlatın ve yeniden ölçün.
+
+en: Start the PC without the big window and measure it again.
+tr: Bilgisayarı büyük pencere olmadan başlatın ve yeniden ölçün.
+
 en: Turn AMD's setting off, restart the PC and measure it again.
 tr: AMD'nin ayarını kapatın, bilgisayarı yeniden başlatın ve yeniden ölçün.
 
@@ -815,6 +827,9 @@ tr: Smart Access Memory “{0}”
 
 en: with AMD's setting {0}
 tr: AMD'nin ayarı “{0}”
+
+en: with the big window {0}
+tr: büyük pencere “{0}”
 
 en: Open AMD Software
 tr: AMD Software'i aç
@@ -837,11 +852,17 @@ tr: AMD sürücüsünde bütün oyunlar için tek bir düğme vardır, Smart Acc
 en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
 tr: AMD'nin ayarı, bilgisayarın bir sonraki yeniden başlatılmasından itibaren bütün oyunlar için geçerlidir. Bazı oyunlar hızlanır, bazıları yavaşlar. Yeni bir AMD sürücüsü bunu geri alabilir: o zaman yeniden buraya bakın.
 
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+tr: Intel Arc kartında değiştirilecek bir şey yoktur: büyük pencere açıkken Intel sürücüsü onu kendiliğinden kullanır.
+
 en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
 tr: Yukarıdan bir oyun seçin ve “En iyisini bul” düğmesine tıklayın. Oyunu Smart Access Memory açıkken ve kapalıyken ölçer, her adımı söyler ve hangisinin daha iyi olduğunu bildirir. Sonra sonuçları bize gönderin: hangi oyunların kazandığını gösterir.
 
 en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
 tr: Bir oyunda hareketli bir yerde kıpırdamadan durun ve Ctrl+Alt+B tuşlarına basın: bir kez öter, bir dakika ölçer ve iki kez öter. Sonra yukarıdan AMD'nin ayarını değiştirin, bilgisayarı yeniden başlatın ve aynı yerde yeniden ölçün: liste hangisinin daha iyi olduğunu söyler. Sonra sonuçları bize gönderin: hangi oyunların kazandığını gösterir.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+tr: Bir oyunda hareketli bir yerde kıpırdamadan durun ve Ctrl+Alt+B tuşlarına basın: bir kez öter, bir dakika ölçer ve iki kez öter. Sonra bilgisayarı büyük pencere olmadan başlatın (USB bellekte N) ve aynı yerde yeniden ölçün: liste hangisinin daha iyi olduğunu söyler. Sonra sonuçları bize gönderin: hangi oyunların kazandığını gösterir.
 
 en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
 tr: AMD'nin ayarı değiştirildi. Önce bilgisayarı yeniden başlatın: o zamana kadar sürücü eskisi gibi davranır.
@@ -861,14 +882,17 @@ tr: Smart Access Memory açık: AMD sürücüsü pencereyi oyunlarınızda kulla
 en: AMD's setting is on: its driver can use it for your games.
 tr: AMD'nin ayarı açık: sürücü pencereyi oyunlarınızda kullanabilir.
 
+en: Intel's driver uses it by itself.
+tr: Intel sürücüsü onu kendiliğinden kullanır.
+
 en: AMD's setting is OFF: its driver leaves it unused.
 tr: AMD'nin ayarı KAPALI: sürücü pencereyi kullanmıyor.
 
 en: AMD's driver is not installed.
 tr: AMD sürücüsü kurulu değil.
 
-en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
-tr: NVIDIA veya AMD kartı bulunamadı ya da sürücüsü yanıt vermiyor. Burada hiçbir şey değiştirilemez.
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+tr: NVIDIA, AMD veya Intel Arc kartı bulunamadı ya da sürücüsü yanıt vermiyor. Burada hiçbir şey değiştirilemez.
 
 en: {0}: the big window is open, {1} (256 MB without it).
 tr: {0}: büyük pencere açık, {1} (onsuz 256 MB).

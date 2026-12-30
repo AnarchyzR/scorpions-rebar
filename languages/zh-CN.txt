@@ -182,8 +182,8 @@ zh-CN: 已准备好。还有一件事，与您的 AMD 显卡有关。
 en: Done. What to do now:
 zh-CN: 完成。接下来这样做：
 
-en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
-zh-CN: 安装程序 {0}   -   为 NVIDIA 和 AMD 显卡打开 Resizable BAR，无需刷写
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+zh-CN: 安装程序 {0}   -   为 NVIDIA、AMD 和 Arc 显卡打开 Resizable BAR，无需刷写
 
 en: It is still working. Please wait until it is done.
 zh-CN: 还在进行中。请等到完成。
@@ -321,6 +321,9 @@ zh-CN: NVIDIA 显卡：NVIDIA 驱动只在它自己名单上的游戏中使用�
 
 en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
 zh-CN: AMD 显卡：它会告诉您 AMD 驱动是否在使用大窗口，并测量游戏能提升多少。
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+zh-CN: Intel Arc 显卡：没有需要切换的设置，Intel 驱动会自动使用大窗口。它会测量游戏能提升多少。
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 zh-CN: 您的显卡在 Windows 中的 AMD 设置已开启：不需要再做什么。
@@ -751,6 +754,9 @@ zh-CN: （无法保存。）
 en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
 zh-CN: 要进行比较，请在上面切换 AMD 的设置，重启电脑，然后在同一地点再测量一次。
 
+en: To compare, measure at the same spot once with the big window and once without it.
+zh-CN: 要进行比较，请在同一地点用大窗口测量一次，不用大窗口再测量一次。
+
 en: To compare the settings, pick it and click Find the best.
 zh-CN: 要比较各种设置，请选择它并点击“找出最佳设置”。
 
@@ -804,6 +810,12 @@ zh-CN: 尚未测量。
 en: Turn AMD's setting on, restart the PC and measure it again.
 zh-CN: 开启 AMD 的设置，重启电脑，然后再测量一次。
 
+en: Start the PC with the big window and measure it again.
+zh-CN: 用大窗口启动电脑，然后再测量一次。
+
+en: Start the PC without the big window and measure it again.
+zh-CN: 不用大窗口启动电脑，然后再测量一次。
+
 en: Turn AMD's setting off, restart the PC and measure it again.
 zh-CN: 关闭 AMD 的设置，重启电脑，然后再测量一次。
 
@@ -815,6 +827,9 @@ zh-CN: Smart Access Memory 为“{0}”
 
 en: with AMD's setting {0}
 zh-CN: AMD 的设置为“{0}”
+
+en: with the big window {0}
+zh-CN: 大窗口为“{0}”
 
 en: Open AMD Software
 zh-CN: 打开 AMD Software
@@ -837,11 +852,17 @@ zh-CN: AMD 驱动只有一个对所有游戏生效的开关，即 Smart Access M
 en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
 zh-CN: AMD 的设置对所有游戏生效，从下次重启电脑开始。有些游戏变快，有些变慢。新的 AMD 驱动可能会把它还原：到时请再来这里查看。
 
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+zh-CN: Intel Arc 显卡没有需要切换的设置：大窗口打开后，Intel 驱动会自动使用它。
+
 en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
 zh-CN: 在上面选择一个游戏，点击“找出最佳设置”。它会在 Smart Access Memory 开启和关闭时分别测量这个游戏，告诉您每一步怎么做，并说明哪个更好。然后请把结果发给我们：这样就能看出哪些游戏有提升。
 
 en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
 zh-CN: 在游戏中热闹的地点站着不动，按 Ctrl+Alt+B：它会响一声，测量一分钟，然后响两声。然后在上面切换 AMD 的设置，重启电脑，在同一地点再测量一次：列表会显示哪个更好。然后请把结果发给我们：这样就能看出哪些游戏有提升。
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+zh-CN: 在游戏中热闹的地点站着不动，按 Ctrl+Alt+B：它会响一声，测量一分钟，然后响两声。然后不用大窗口启动电脑（在 U 盘的画面上按 N），在同一地点再测量一次：列表会显示哪个更好。然后请把结果发给我们：这样就能看出哪些游戏有提升。
 
 en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
 zh-CN: AMD 的设置已更改。请先重启电脑：在此之前驱动仍和以前一样。
@@ -861,14 +882,17 @@ zh-CN: Smart Access Memory 已开启：AMD 驱动正在为您的游戏使用大�
 en: AMD's setting is on: its driver can use it for your games.
 zh-CN: AMD 的设置已开启：驱动可以为您的游戏使用大窗口。
 
+en: Intel's driver uses it by itself.
+zh-CN: Intel 驱动会自动使用它。
+
 en: AMD's setting is OFF: its driver leaves it unused.
 zh-CN: AMD 的设置【已关闭】：驱动没有使用大窗口。
 
 en: AMD's driver is not installed.
 zh-CN: 没有安装 AMD 驱动。
 
-en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
-zh-CN: 没有找到 NVIDIA 或 AMD 显卡，或者它的驱动没有响应。这里无法切换任何设置。
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+zh-CN: 没有找到 NVIDIA、AMD 或 Intel Arc 显卡，或者它的驱动没有响应。这里无法切换任何设置。
 
 en: {0}: the big window is open, {1} (256 MB without it).
 zh-CN: {0}：大窗口已打开，{1}（没有打开时是 256 MB）。

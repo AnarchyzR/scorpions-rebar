@@ -142,11 +142,26 @@ pub fn detail(state: &State, runs: &[Run], path: &str, window: u64) -> String {
     .into()
 }
 
-/// The same with an AMD card, where all games have what `now` says.
+/// With an Arc card, it is the window itself that is there or not: the runs are compared across both.
+fn as_one(runs: &[Run], window: u64) -> Vec<Run> {
+    runs.iter().map(|r| Run { window, ..r.clone() }).collect()
+}
+
+/// The same with an AMD or Arc card, where all games have what `now` says.
 pub fn detail_amd(way: Way, now: Option<Level>, runs: &[Run], path: &str, window: u64) -> String {
-    let m = measured(runs, file(path), window);
+    let all = if way == Way::Itself { as_one(runs, window) } else { runs.to_vec() };
+    let m = measured(&all, file(path), window);
     match count(&m) {
         0 => t!("Not measured yet.").into(),
+        1 if way == Way::Itself => {
+            let (l, a) = LEVELS.into_iter().find_map(|l| m[l as usize].map(|a| (l, a))).unwrap();
+            let other = if l == Level::Off {
+                t!("Start the PC with the big window and measure it again.")
+            } else {
+                t!("Start the PC without the big window and measure it again.")
+            };
+            join(&[&t!("{0} fps.", format!("{} {:.0}", l.said(), a.fps)), other])
+        }
         1 if way != Way::Software => {
             let (l, a) = LEVELS.into_iter().find_map(|l| m[l as usize].map(|a| (l, a))).unwrap();
             let other = if l == Level::Off {
@@ -166,16 +181,17 @@ pub fn set_to(way: Option<Way>, level: Level) -> String {
         None => t!("set to {0}", level.said()),
         Some(Way::Software) => t!("with Smart Access Memory {0}", level.said()),
         Some(Way::Setting(_)) => t!("with AMD's setting {0}", level.said()),
+        Some(Way::Itself) => t!("with the big window {0}", level.said()),
     }
 }
 
-/// The button above the games with an AMD card, and whether it can do anything.
+/// The button above the games with an AMD or Arc card, and whether it can do anything.
 pub fn button_amd(way: Way) -> (&'static str, bool) {
     match way {
         Way::Software => (t!("Open AMD Software"), true),
         Way::Setting(Setting::On) => (t!("Turn it off for all games"), true),
         Way::Setting(Setting::Off) => (t!("Turn it on for all games"), true),
-        Way::Setting(Setting::NoDriver) => (t!("Turn it on for all games"), false),
+        Way::Setting(Setting::NoDriver) | Way::Itself => (t!("Turn it on for all games"), false),
     }
 }
 
@@ -199,7 +215,7 @@ pub fn measuring() -> &'static str {
     )
 }
 
-/// The line below the games with an AMD card.
+/// The line below the games with an AMD or Arc card.
 pub fn hint_amd(way: Way) -> &'static str {
     match way {
         Way::Software => {
@@ -212,10 +228,11 @@ pub fn hint_amd(way: Way) -> &'static str {
                 "AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again."
             )
         }
+        Way::Itself => t!("There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself."),
     }
 }
 
-/// How to measure with an AMD card.
+/// How to measure with an AMD or Arc card.
 pub fn measuring_amd(way: Way) -> &'static str {
     match way {
         Way::Software => {
@@ -226,6 +243,11 @@ pub fn measuring_amd(way: Way) -> &'static str {
         Way::Setting(_) => {
             t!(
                 "Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain."
+            )
+        }
+        Way::Itself => {
+            t!(
+                "Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain."
             )
         }
     }
@@ -245,6 +267,7 @@ fn about_amd(r: &Radeon) -> &'static str {
         (None, _) => unknown_amd(r),
         (Some(Level::Off), Way::Software) => t!("Smart Access Memory is OFF: no game uses it."),
         (Some(_), Way::Software) => t!("Smart Access Memory is on: AMD's driver uses it for your games."),
+        (_, Way::Itself) => t!("Intel's driver uses it by itself."),
         (_, Way::Setting(Setting::On)) => t!("AMD's setting is on: its driver can use it for your games."),
         (_, Way::Setting(Setting::Off)) => t!("AMD's setting is OFF: its driver leaves it unused."),
         (_, Way::Setting(Setting::NoDriver)) => t!("AMD's driver is not installed."),
@@ -258,7 +281,7 @@ pub fn size(mb: u64) -> String {
 /// The first lines of the window.
 pub fn about(card: Option<&Card>) -> String {
     let Some(c) = card else {
-        return t!("No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.").into();
+        return t!("No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.").into();
     };
     if c.window > SMALL {
         let open = t!("{0}: the big window is open, {1} (256 MB without it).", c.name, size(c.window));
@@ -283,7 +306,7 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
             let open = if c.window > SMALL { "open" } else { "NOT open" };
             writeln!(t, "Window:  {}, {open}", size(c.window)).unwrap();
             writeln!(t, "Driver:  {}", c.driver).unwrap();
-            if let Some(r) = c.amd {
+            if let Some(r) = c.amd.filter(|r| r.way != Way::Itself) {
                 let sam = match r.sam {
                     Some(Sam::On) => "on",
                     Some(Sam::Off) => "off",
@@ -291,7 +314,7 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
                     None => "the driver does not say",
                 };
                 let setting = match r.way {
-                    Way::Software => "",
+                    Way::Software | Way::Itself => "",
                     Way::Setting(Setting::On) => "; the setting is on",
                     Way::Setting(Setting::Off) => "; the setting is off",
                     Way::Setting(Setting::NoDriver) => "; no driver",
@@ -299,7 +322,7 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
                 writeln!(t, "AMD:     Smart Access Memory: {sam}{setting}{}", if r.waits { ", from the next restart" } else { "" }).unwrap();
             }
         }
-        None => t.push_str("Card:    no NVIDIA or AMD card found\n"),
+        None => t.push_str("Card:    no NVIDIA, AMD or Intel Arc card found\n"),
     }
     for (what, text) in pc {
         writeln!(t, "{:<9}{text}", format!("{what}:")).unwrap();
@@ -347,8 +370,14 @@ pub fn log(version: &str, card: Option<&Card>, pc: &[(&str, String)], store: &St
         let mut windows: Vec<u64> = runs.iter().map(|r| r.window).collect();
         windows.sort();
         windows.dedup();
+        let mut all = store.runs.clone();
+        if card.is_some_and(|c| c.amd == Some(Radeon::ARC)) {
+            // Off is the small window there: one comparison, under the size of the big one.
+            windows.drain(..windows.len() - 1);
+            all = as_one(&all, windows[0]);
+        }
         for w in windows {
-            for m in together(&store.runs, exe, w) {
+            for m in together(&all, exe, w) {
                 let Some((from, a)) = LEVELS.into_iter().find_map(|l| m[l as usize].map(|a| (l, a))) else { continue };
                 for l in LEVELS.into_iter().filter(|l| *l > from) {
                     let Some(b) = m[l as usize] else { continue };

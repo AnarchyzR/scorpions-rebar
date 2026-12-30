@@ -31,6 +31,8 @@ pub enum Way {
     Software,
     /// By the setting of `amd.rs`, from the next restart on: RX 400, RX 500, RX Vega, Radeon VII.
     Setting(State),
+    /// Not at all: Intel's driver uses it for its Arc cards whenever it is there.
+    Itself,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +45,9 @@ pub struct Radeon {
 }
 
 impl Radeon {
+    /// What stands for one of Intel's Arc cards, which has no switch either.
+    pub const ARC: Radeon = Radeon { way: Way::Itself, sam: None, waits: false };
+
     /// `root`: where Windows keeps the setting.
     pub fn read(root: isize, device: u16, cards: &[amd::Card]) -> Radeon {
         let way = if amd::needs(device) { Way::Setting(amd::state(cards).unwrap_or(State::NoDriver)) } else { Way::Software };
@@ -53,6 +58,7 @@ impl Radeon {
     pub fn level(&self) -> Option<Level> {
         match (self.way, self.sam) {
             _ if self.waits => None,
+            (Way::Itself, _) => Some(Level::On),
             (Way::Setting(State::On), _) | (Way::Software, Some(Sam::On)) => Some(Level::On),
             (Way::Setting(_), _) | (Way::Software, Some(Sam::Off)) => Some(Level::Off),
             (Way::Software, _) => None,
@@ -64,6 +70,11 @@ impl Radeon {
 /// numbers, and no memory of their own.
 pub fn is_card(device: u16) -> bool {
     matches!(device, 0x6600..=0x6fff | 0x7300..=0x7fff)
+}
+
+/// The same for Intel's Arc cards, also those the stick does not know: for laptops, and the Pro ones.
+pub fn is_arc(device: u16) -> bool {
+    matches!(device, 0x5690..=0x56bf | 0xe200..=0xe2ff)
 }
 
 /// Asks AMD's driver about the card with this device number.

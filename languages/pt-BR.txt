@@ -182,8 +182,8 @@ pt-BR: Está pronto. Falta mais uma coisa, para a sua placa AMD.
 en: Done. What to do now:
 pt-BR: Pronto. O que fazer agora:
 
-en: Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed
-pt-BR: Instalador {0}   -   Resizable BAR para placas NVIDIA e AMD, sem flashear nada
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+pt-BR: Instalador {0}   -   Resizable BAR para placas NVIDIA, AMD e Arc, sem flashear nada
 
 en: It is still working. Please wait until it is done.
 pt-BR: Ainda está trabalhando. Espere até terminar.
@@ -321,6 +321,9 @@ pt-BR: Com uma placa NVIDIA: o driver da NVIDIA só usa a janela grande nos jogo
 
 en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
 pt-BR: Com uma placa AMD: ele diz se o driver da AMD usa a janela grande, e mede quanto um jogo ganha.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+pt-BR: Com uma placa Intel Arc: não há nada para mudar, o driver da Intel usa a janela grande sozinho. Ele mede quanto um jogo ganha.
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 pt-BR: O ajuste da AMD no Windows está ativado para a sua placa: não há mais nada a fazer.
@@ -751,6 +754,9 @@ pt-BR: (Não foi possível salvar.)
 en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
 pt-BR: Para comparar, mude acima o ajuste da AMD, reinicie o PC e meça de novo no mesmo lugar.
 
+en: To compare, measure at the same spot once with the big window and once without it.
+pt-BR: Para comparar, meça no mesmo lugar uma vez com a janela grande e uma vez sem ela.
+
 en: To compare the settings, pick it and click Find the best.
 pt-BR: Para comparar os ajustes, escolha-o e clique em “Achar o melhor”.
 
@@ -804,6 +810,12 @@ pt-BR: Ainda não medido.
 en: Turn AMD's setting on, restart the PC and measure it again.
 pt-BR: Ative o ajuste da AMD, reinicie o PC e meça de novo.
 
+en: Start the PC with the big window and measure it again.
+pt-BR: Inicie o PC com a janela grande e meça de novo.
+
+en: Start the PC without the big window and measure it again.
+pt-BR: Inicie o PC sem a janela grande e meça de novo.
+
 en: Turn AMD's setting off, restart the PC and measure it again.
 pt-BR: Desative o ajuste da AMD, reinicie o PC e meça de novo.
 
@@ -815,6 +827,9 @@ pt-BR: com o Smart Access Memory em “{0}”
 
 en: with AMD's setting {0}
 pt-BR: com o ajuste da AMD em “{0}”
+
+en: with the big window {0}
+pt-BR: com a janela grande em “{0}”
 
 en: Open AMD Software
 pt-BR: Abrir o AMD Software
@@ -837,11 +852,17 @@ pt-BR: O driver da AMD tem um único botão para todos os jogos, o Smart Access 
 en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
 pt-BR: O ajuste da AMD vale para todos os jogos, a partir da próxima reinicialização do PC. Alguns jogos ganham, outros ficam mais lentos. Um driver novo da AMD pode desfazê-lo: nesse caso, olhe aqui de novo.
 
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+pt-BR: Com uma placa Intel Arc não há nada para mudar: quando a janela grande está aberta, o driver da Intel a usa sozinho.
+
 en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
 pt-BR: Escolha um jogo acima e clique em “Achar o melhor”. Ele mede o jogo com o Smart Access Memory ativado e desativado, explica cada passo e diz o que é melhor. Depois mande os resultados para a gente: eles mostram quais jogos ganham.
 
 en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
 pt-BR: Fique parado em um lugar movimentado de um jogo e aperte Ctrl+Alt+B: ele apita, mede por um minuto e apita duas vezes. Depois mude acima o ajuste da AMD, reinicie o PC e meça de novo no mesmo lugar: a lista diz o que é melhor. Depois mande os resultados para a gente: eles mostram quais jogos ganham.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+pt-BR: Fique parado em um lugar movimentado de um jogo e aperte Ctrl+Alt+B: ele apita, mede por um minuto e apita duas vezes. Depois inicie o PC sem a janela grande (N no pendrive) e meça de novo no mesmo lugar: a lista diz o que é melhor. Depois mande os resultados para a gente: eles mostram quais jogos ganham.
 
 en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
 pt-BR: O ajuste da AMD foi mudado. Primeiro reinicie o PC: até lá, o driver continua como antes.
@@ -861,14 +882,17 @@ pt-BR: O Smart Access Memory está ativado: o driver da AMD a usa nos seus jogos
 en: AMD's setting is on: its driver can use it for your games.
 pt-BR: O ajuste da AMD está ativado: o driver pode usá-la nos seus jogos.
 
+en: Intel's driver uses it by itself.
+pt-BR: O driver da Intel a usa sozinho.
+
 en: AMD's setting is OFF: its driver leaves it unused.
 pt-BR: O ajuste da AMD está DESATIVADO: o driver não a usa.
 
 en: AMD's driver is not installed.
 pt-BR: O driver da AMD não está instalado.
 
-en: No NVIDIA or AMD card was found, or its driver does not answer. Nothing can be switched here.
-pt-BR: Nenhuma placa NVIDIA ou AMD foi encontrada, ou o driver dela não responde. Aqui não dá para mudar nada.
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+pt-BR: Nenhuma placa NVIDIA, AMD ou Intel Arc foi encontrada, ou o driver dela não responde. Aqui não dá para mudar nada.
 
 en: {0}: the big window is open, {1} (256 MB without it).
 pt-BR: {0}: a janela grande está aberta, {1} (256 MB sem ela).

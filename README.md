@@ -56,6 +56,8 @@ the reports stay in English.
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
+- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.4) knows the A310 to A770, B570 and B580.
+  **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
 What you get:
 
@@ -102,7 +104,8 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB), RTX 2070, RTX 2080 Super, RTX 2080 Ti,
 GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on have not
-been tried yet, and neither has Linux. **Not possible:** GTX 10 and older, and AMD's R9, R7 and older.
+been tried yet, and neither have Intel's Arc cards (only in a [test version](#intel-arc-cards)) and Linux.
+**Not possible:** GTX 10 and older, and AMD's R9, R7 and older.
 
 <details>
 <summary><b>NVIDIA cards, one by one</b></summary>
@@ -116,7 +119,7 @@ been tried yet, and neither has Linux. **Not possible:** GTX 10 and older, and A
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.3) has the fix, and nobody has tried it on a real PC yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.4) has the fix, and nobody has tried it on a real PC yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -151,6 +154,21 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 </details>
 
 <details>
+<summary><b>Intel Arc cards, one by one</b></summary>
+
+| Card | Window | Status |
+|---|---|---|
+| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.4), not tried on a real card yet |
+| Arc A750, A580, A380 | 8 GB | 🟡 The same |
+| Arc A310 | 4 GB | 🟡 The same |
+| Arc B580, B570 | 16 GB | 🟡 The same |
+| Arc in laptops, Arc Pro | | ❌ Not known to this program yet. A report (press **R**) from one helps |
+
+What to know first is in [Intel Arc cards](#intel-arc-cards).
+
+</details>
+
+<details>
 <summary><b>Windows, Linux and Secure Boot</b></summary>
 
 | System | Status |
@@ -175,7 +193,7 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
 ([issue #5](../../issues/5)). On one AMD board, with a Ryzen 5 2600, 1.9.0 does not work
-([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.3) has a fix. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
+([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.4) has a fix. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.
 
@@ -385,12 +403,42 @@ and nothing in the BIOS or on the card.
 
 </details>
 
+## Intel Arc cards
+
+> **A first test.** The [test version](../../releases/tag/v1.9.1-test.4) knows the Arc A310, A380, A580, A750, A770, B570
+> and B580. We have no Arc card, so it has only been tried on a simulated one. Press **R** first: that report
+> changes nothing. Please [send it to us](../../issues/new/choose), and tell us how it went.
+
+<details>
+<summary><b>What to know before you try it</b></summary>
+
+- **It should be worth it more than on other cards.** Intel says that Resizable BAR
+  [must be on for the best speed](https://www.intel.com/content/www/us/en/support/articles/000091128.html) with Arc
+  cards. Many owners got it on old boards [with a modified BIOS](https://github.com/xCuri0/ReBarUEFI/issues/275),
+  so the cards and Intel's Windows driver can do it.
+- **All or nothing.** A window smaller than the card's memory is no good here: Intel's driver
+  [left it unused on an A380](https://github.com/xCuri0/ReBarUEFI/issues/11#issuecomment-1381224672), and with 1 GB
+  on an A750 some games [showed a garbled picture](https://github.com/xCuri0/ReBarUEFI/issues/11#issuecomment-1560088931).
+  So if the board has no room for all of it, the program says so and changes nothing. That can happen with the
+  16 GB of an A770, B570 or B580 on old boards whose processor reaches only 64 GB of addresses.
+- **Nothing to turn on in Windows.** Is it on? *GPU-Z* shows the window's size under *Advanced*, *Resizable BAR*,
+  and the window for your games shows it too.
+- **One server kept restarting.** A Dell T430 with an A750 switched itself off and on under heavy load, with the
+  window opened by [another tool, on Linux](https://github.com/RodBurlamaqui/Intel-ARC-Rebar/issues/28). Nobody
+  found out why. So save your work first, and try it with something you can lose.
+- **No picture, or Windows doesn't see the card?** Some boards need *Primary Graphics Adapter* (or *Primary
+  Display*) set to *PCI Express* in the BIOS setup.
+- On **Linux**, look at [arc-rebar](https://github.com/RodBurlamaqui/Intel-ARC-Rebar) too: it does this from
+  inside Linux, and has been used on real Arc cards.
+
+</details>
+
 ## Laptops
 
 > **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
 > Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
 > please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
-> [test version](../../releases/tag/v1.9.1-test.3) for now: 1.9.0 does not have it.
+> [test version](../../releases/tag/v1.9.1-test.4) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -658,6 +706,8 @@ a little different:
   all games, as the setup does. It counts from the next restart, so measure a game with **Ctrl+Alt+B**, turn
   the setting, restart the PC, and measure it again at the same spot: the list then says which was better.
 - With AMD's graphics inside the processor and an NVIDIA card, it is about the NVIDIA card.
+- **With an Intel Arc card** (test version) there is nothing to switch. Measure a game with **Ctrl+Alt+B**, start
+  the PC without the big window (**N**), and measure it again at the same spot: the list says which was better.
 - On Windows 10, a new AMD driver can turn *Smart Access Memory* off by itself: AMD lists that as a known
   problem of its driver 26.9.2. The window shows it.
 
@@ -678,7 +728,7 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.3) has the fix. Please send the report if it says the same |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.4) has the fix. Please send the report if it says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
@@ -718,9 +768,9 @@ their partitions. No serial numbers and none of your files. The report stays on 
 3. On RTX 20 and GTX 16: sets the size bits in the card's register `0x610`, so that its own
    Resizable BAR capability offers the bigger sizes. RTX 30 and newer and AMD's cards offer them
    already. Either way it takes the first size that holds all of the card's memory (2 GB for older
-   AMD cards with 4).
+   AMD cards with 4). Intel's Arc cards offer them too (in the test version).
 4. Moves the card's windows there and makes the slot's window wide enough for them (and that of the
-   two bridges AMD's cards carry themselves from Vega on), puts a mark into
+   two bridges AMD's cards carry themselves from Vega on, as Intel's do), puts a mark into
    the card's memory and reads it back at the new address. With more than one card it does this for
    each, one after the other, each window in a place of its own; if any card fails, all of them are
    put back. Only if every mark is right does it start the
@@ -739,7 +789,7 @@ keeps the key you approved in a list of its own ([see above](#with-secure-boot-o
 <details>
 <summary><b>How it is tested</b></summary>
 
-[`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 73 kinds of card on 7 kinds
+[`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 81 kinds of card on 7 kinds
 of board, PCs with two cards (also a Turing card beside a newer one), Windows and Linux on one disk or
 two, Linux live sticks, a start program that changes the
 screen's mode, a start through shim, the firmware's own list of systems, and every failure we could
@@ -845,6 +895,9 @@ This stands on what others found out. No code of theirs is used in the program.
 <details>
 <summary><b>Who found what: noon-at-cgn, terminatorul, gosjpa, guamlauncher-commits, gajiujiu and more</b></summary>
 
+- [arc-rebar](https://github.com/RodBurlamaqui/Intel-ARC-Rebar) by RodBurlamaqui opens the window of Intel's Arc
+  cards from inside Linux. It showed that 8 MB of registers of the card's own bridge are in the way, and
+  have to move too. Its users' reports, and Intel's own Linux driver, show how these cards are laid out.
 - [geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize) by noon-at-cgn (MIT)
   found that register `0x610` does this without flashing, and uses it on Linux.
 - [NvStrapsReBar](https://github.com/terminatorul/NvStrapsReBar) by terminatorul brought Resizable
@@ -921,5 +974,6 @@ name of its own. The licence goes for every earlier release too, whatever the ol
 zip says. shim, on the Secure Boot stick, keeps its own licence. The only official downloads are on this
 repository's Releases page.
 
-Not made, supported or approved by NVIDIA or AMD. NVIDIA, GeForce, RTX and GTX are trademarks of
-NVIDIA Corporation; AMD and Radeon are trademarks of Advanced Micro Devices, Inc.
+Not made, supported or approved by NVIDIA, AMD or Intel. NVIDIA, GeForce, RTX and GTX are trademarks of
+NVIDIA Corporation; AMD and Radeon are trademarks of Advanced Micro Devices, Inc.; Intel and Arc are
+trademarks of Intel Corporation.

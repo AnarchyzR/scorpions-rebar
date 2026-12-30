@@ -1,7 +1,7 @@
 //! The card and its window, as Windows has set them up. The size is the one Windows gave the card's
 //! memory window, not the one `nvidia-smi` shows: that can be the size the card merely offers.
 
-use crate::radeon::{Radeon, is_card};
+use crate::radeon::{Radeon, is_arc, is_card};
 use crate::report::SMALL;
 use crate::switch::Level;
 use crate::win::{LOCAL_MACHINE, narrow, registry_text, wide};
@@ -12,7 +12,7 @@ use std::ptr::null_mut;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Card {
     pub name: String,
-    /// `10de:1e89`, or `1002:73bf` for one of AMD's.
+    /// `10de:1e89`, or `1002:73bf` for one of AMD's, `8086:56a0` for one of Intel's.
     pub id: String,
     /// MB of memory on the card.
     pub memory: u64,
@@ -20,7 +20,7 @@ pub struct Card {
     pub window: u64,
     /// `610.47`
     pub driver: String,
-    /// Only with one of AMD's: how its window is turned on and off.
+    /// Only with one of AMD's or Intel's: how its window is turned on and off, for all games.
     pub amd: Option<Radeon>,
 }
 
@@ -30,7 +30,7 @@ impl Card {
         (if self.window > SMALL { self.window } else { self.memory.next_power_of_two() }) << 20
     }
 
-    /// What all games have now, with one of AMD's cards: without the big window, there is nothing to use.
+    /// What all games have now, with one of AMD's or Intel's cards: without the big window, there is nothing to use.
     pub fn level(&self) -> Option<Level> {
         if self.window > SMALL { self.amd?.level() } else { Some(Level::Off) }
     }
@@ -61,11 +61,14 @@ pub fn read(nvidia: Option<u32>) -> Option<Card> {
     let mut card = pick(cards(nvidia.unwrap_or(0)), nvidia.is_some())?;
     if let Some(device) = card.id.strip_prefix("1002:").and_then(|d| u16::from_str_radix(d, 16).ok()) {
         card.amd = Some(Radeon::read(LOCAL_MACHINE, device, &amd::cards()));
+    } else if card.id.starts_with("8086:") {
+        card.amd = Some(Radeon::ARC);
     }
     Some(card)
 }
 
-/// Of each maker the card with the most memory; NVIDIA's before AMD's, unless only AMD's has its window.
+/// Of NVIDIA's cards the one with the most memory, and of the others; NVIDIA's goes first, unless only the
+/// other has its window.
 pub fn pick(cards: Vec<Card>, nvidia: bool) -> Option<Card> {
     let (n, a): (Vec<Card>, Vec<Card>) = cards.into_iter().partition(|c| c.id.starts_with("10de:"));
     let most = |c: Vec<Card>| c.into_iter().max_by_key(|c| c.memory);
@@ -75,7 +78,22 @@ pub fn pick(cards: Vec<Card>, nvidia: bool) -> Option<Card> {
     }
 }
 
-/// NVIDIA's and AMD's cards in this PC, without the graphics inside a processor.
+/// The maker and the number of a card this is about, from `PCI\VEN_10DE&DEV_1E89&...`: not the graphics
+/// inside a processor.
+pub fn known(id: &str) -> Option<(u16, u16)> {
+    let id = id.to_uppercase();
+    let (maker, rest) = id.strip_prefix("PCI\\VEN_")?.split_once("&DEV_")?;
+    let (maker, device) = (u16::from_str_radix(maker, 16).ok()?, u16::from_str_radix(rest.get(..4)?, 16).ok()?);
+    match maker {
+        0x10de => true,
+        0x1002 => is_card(device),
+        0x8086 => is_arc(device),
+        _ => false,
+    }
+    .then_some((maker, device))
+}
+
+/// The cards in this PC.
 fn cards(nvidia: u32) -> Vec<Card> {
     let filter = wide("{4d36e968-e325-11ce-bfc1-08002be10318}");
     let mut list;
@@ -93,10 +111,7 @@ fn cards(nvidia: u32) -> Vec<Card> {
     list.split(|&c| c == 0)
         .map(String::from_utf16_lossy)
         .filter_map(|id| {
-            let device = amd::device_of(&id);
-            if !id.to_uppercase().starts_with("PCI\\VEN_10DE&DEV_") && !device.is_some_and(is_card) {
-                return None;
-            }
+            let (maker, device) = known(&id)?;
             let mut dev = 0;
             if unsafe { CM_Locate_DevNodeW(&mut dev, wide(&id).as_ptr(), 0) } != 0 {
                 return None;
@@ -104,13 +119,13 @@ fn cards(nvidia: u32) -> Vec<Card> {
             let key = format!(r"SYSTEM\CurrentControlSet\Control\Class\{}", property(dev, 0xa));
             Some(Card {
                 name: property(dev, 1),
-                id: format!("{}:{}", if device.is_some() { "1002" } else { "10de" }, id.get(17..21)?.to_lowercase()),
+                id: format!("{maker:04x}:{device:04x}"),
                 memory: number(&key, "HardwareInformation.qwMemorySize") >> 20,
                 window: windows(dev).into_iter().max().unwrap_or(0) >> 20,
-                driver: match device {
-                    // AMD's own number, `26.9.2`; Windows' where there is none.
-                    Some(_) => ["RadeonSoftwareVersion", "DriverVersion"].iter().find_map(|v| registry_text(&key, v)).unwrap_or_default(),
-                    None => format!("{}.{:02}", nvidia / 100, nvidia % 100),
+                driver: match maker {
+                    0x10de => format!("{}.{:02}", nvidia / 100, nvidia % 100),
+                    // AMD's own number, `26.9.2`; Windows' where there is none, as with Intel's.
+                    _ => ["RadeonSoftwareVersion", "DriverVersion"].iter().find_map(|v| registry_text(&key, v)).unwrap_or_default(),
                 },
                 amd: None,
             })

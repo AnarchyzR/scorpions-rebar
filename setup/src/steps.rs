@@ -189,6 +189,7 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
             },
             t!("With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. There you turn it on for all your games with one click, and \"Find the best\" measures a game and leaves it at the best setting: faster, or as fast and smoother.").into(),
             t!("With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.").into(),
+            t!("With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.").into(),
         ])
     };
     steps.push(match amd {

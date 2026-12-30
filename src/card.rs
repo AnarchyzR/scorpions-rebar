@@ -39,11 +39,19 @@ const MEMORY_RADEON: u64 = 0x378c;
 /// The BAR of AMD's registers.
 const REGISTERS: u32 = 0x24;
 
+/// Where Intel's Arc cards say it (Linux's xe, `SG_TILE_ADDR_RANGE`, for all of them): bits 17:8, in GB.
+const MEMORY_ARC: u64 = 0x10_83a0;
+
 /// The two bridges that AMD's cards from Vega on carry themselves, between the slot and the chip:
 /// the one at the slot, the one at the chip (device ids; the vendor is AMD, under one of its two
 /// numbers). Navi's are the same on all of its cards (Linux, drivers/pci/quirks.c); then Vega 10's
 /// and Vega 20's.
 const ON_CARD: [(u16, u16); 3] = [(0x1478, 0x1479), (0x1470, 0x1471), (0x14a0, 0x14a1)];
+
+/// The same on Intel's Arc cards, with a third beside the one at the chip, for the card's sound: the
+/// one at the slot, the one at the chip, the one for the sound (owners' reports of an A310, A380, A750,
+/// A770, B580 and Pro B50). Those of the A series have the same number.
+const ON_ARC: [(u16, u16, u16); 3] = [(0x4fa0, 0x4fa4, 0x4fa4), (0x4fa1, 0x4fa4, 0x4fa4), (0xe2ff, 0xe2f0, 0xe2f1)];
 
 /// How a card gets its big window.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -60,15 +68,20 @@ pub enum Kind {
     Vega,
     /// AMD's RX 5000 and newer: behind two bridges as well; AMD's driver uses the window by itself.
     Navi,
+    /// Intel's Arc: the capability lists the big sizes, behind two bridges on the card. The one at the
+    /// slot has 8 MB of registers of its own, which lie in the slot's window beside the card's and move
+    /// with it (Linux cannot make the window bigger because of them: arc-rebar's owner found out why).
+    Arc,
 }
 
 impl Kind {
     /// The BAR through which the card's memory is seen: where it is in the configuration space, and
-    /// its number. BAR1 on NVIDIA's cards, BAR0 on AMD's.
+    /// its number. BAR1 on NVIDIA's cards, BAR0 on AMD's, BAR2 on Intel's.
     pub fn bar(self) -> (u32, u32) {
         match self {
             Kind::Strap | Kind::Native => (0x14, 1),
             Kind::Polaris | Kind::Vega | Kind::Navi => (0x10, 0),
+            Kind::Arc => (0x18, 2),
         }
     }
 
@@ -79,6 +92,7 @@ impl Kind {
             Kind::Native => (0x10, MEMORY_MB),
             Kind::Polaris => (REGISTERS, MEMORY_POLARIS),
             Kind::Vega | Kind::Navi => (REGISTERS, MEMORY_RADEON),
+            Kind::Arc => (0x10, MEMORY_ARC),
         }
     }
 
@@ -88,6 +102,7 @@ impl Kind {
             Kind::Strap => memory_of(v),
             // Some of these cards have garbage in the upper half (amdgpu, `gmc_v8_0_mc_init`).
             Kind::Polaris if v != u32::MAX && v & 0xffff != 0 => memory_mb_of(v & 0xffff),
+            Kind::Arc => memory_mb_of((v >> 8 & 0x3ff) << 10).filter(|_| v != u32::MAX),
             _ => memory_mb_of(v),
         }
     }
@@ -102,6 +117,12 @@ impl Kind {
     /// start on the cards it has no Resizable BAR for (ReBarUEFI's users found it); 2 GB works.
     fn not_4_gb(self) -> bool {
         matches!(self, Kind::Polaris | Kind::Vega)
+    }
+
+    /// Whether the driver uses only a window that holds all of the card's memory. Intel's does, and with
+    /// 1 GB on an A750 some games showed a broken picture (both from ReBarUEFI's users, its issue #11).
+    pub fn all_or_nothing(self) -> bool {
+        self == Kind::Arc
     }
 }
 
@@ -140,6 +161,8 @@ pub struct Mover {
     pub hi: u32,
     pub size: u64,
     pub usb: bool,
+    /// The registers of a bridge on the card: they go behind that bridge's own window, not into it.
+    pub bridge: bool,
     /// Set when it moves: the function's command register, and the BAR's new address.
     pub command: u16,
     pub new: u64,
@@ -147,7 +170,7 @@ pub struct Mover {
 
 impl Mover {
     pub const NONE: Mover =
-        Mover { io: core::ptr::null_mut(), handle: core::ptr::null_mut(), off: 0, lo: 0, hi: 0, size: 0, usb: false, command: 0, new: 0 };
+        Mover { io: core::ptr::null_mut(), handle: core::ptr::null_mut(), off: 0, lo: 0, hi: 0, size: 0, usb: false, bridge: false, command: 0, new: 0 };
 
     pub fn home(&self) -> u64 {
         u64::from(self.hi) << 32 | u64::from(self.lo & 0xffff_fff0)
@@ -274,12 +297,36 @@ pub fn family(vendor: u16, device: u16) -> Option<Family> {
     match vendor {
         NVIDIA => geforce(device),
         AMD => radeon(device),
+        INTEL => arc(device),
         _ => None,
     }
 }
 
 const NVIDIA: u16 = 0x10de;
 const AMD: u16 = 0x1002;
+const INTEL: u16 = 0x8086;
+
+/// Whether it is a graphics card of a maker this program knows. Intel's graphics inside a processor is
+/// on the first bus, and no card.
+fn is_graphics(d: &Dev) -> bool {
+    d.is_display() && (matches!(d.vendor, NVIDIA | AMD) || d.vendor == INTEL && d.bus != 0)
+}
+
+/// Intel's Arc cards for desktops, one by one, as the PCI ID database has them. Not in it: laptops', and
+/// the Pro cards, of which the B50 has the chip's registers in the big window too.
+fn arc(device: u16) -> Option<Family> {
+    let name = match device {
+        0x56a0 => "DG2 (Arc A770)",
+        0x56a1 => "DG2 (Arc A750)",
+        0x56a2 => "DG2 (Arc A580)",
+        0x56a5 => "DG2 (Arc A380)",
+        0x56a6 => "DG2 (Arc A310)",
+        0xe20b => "BMG (Arc B580)",
+        0xe20c => "BMG (Arc B570)",
+        _ => return None,
+    };
+    Some(Family { name, kind: Kind::Arc })
+}
 
 /// AMD's cards from the RX 400 series on, which all list the big sizes themselves. The ranges are the
 /// chips' own, as the PCI ID database has them; graphics inside a processor is not in it (it has no
@@ -409,6 +456,7 @@ const SECOND: &str = "the card sits behind a second bridge (a chipset slot, a ri
 const ELSEWHERE: &str = "the card's window is not where the slot's window is";
 const NO_ADDRESS: &str = "the BIOS gave the card's window no address";
 const STAYS: &str = "another part of the card lies in the same window and cannot move";
+const DRIVEN: &str = "the card's registers lie in the same window, and the firmware's screen needs them where they are";
 const ASLEEP: &str = "the BIOS left the card in a power-saving state";
 const NOT_STARTED: &str = "the BIOS left the card off, and its memory does not answer either when it is switched on";
 
@@ -462,16 +510,22 @@ unsafe fn read_off(bs: &BootServices, out: &mut Out, gpu: &Dev, bridges: &[Dev],
     if same { Ok(v) } else { Err("the card's memory access did not go back to how it was; a restart puts it back") }
 }
 
-/// The bridges above the card, the slot's first. AMD's cards from Vega on carry two themselves: they
-/// count only if they are the ones known to be on such cards, with nothing else on their buses.
+/// The bridges above the card, the slot's first. AMD's cards from Vega on and Intel's carry two
+/// themselves: they count only if they are the ones known to be on such cards, with nothing else on their
+/// buses (on Intel's, the bridge for the sound).
 fn above(pc: &Pc, gpu: &Dev, kind: Kind) -> Result<([Dev; PORTS], usize), &'static str> {
     let Some(bridge) = pc.above(gpu) else { return Err("the slot's bridge above the card was not found") };
     let Some(up) = pc.above(bridge) else { return Ok(([*bridge, Dev::NONE, Dev::NONE], 1)) };
     let amd = [up, bridge].iter().all(|d| matches!(d.vendor, AMD | 0x1022));
+    let arc = [up, bridge].iter().all(|d| d.vendor == INTEL);
+    let sound = ON_ARC.iter().find(|o| kind == Kind::Arc && arc && (o.0, o.1) == (up.device, bridge.device)).map(|o| o.2);
     let on_card = matches!(kind, Kind::Vega | Kind::Navi) && amd && ON_CARD.contains(&(up.device, bridge.device));
-    let alone = |b: &Dev| pc.functions().iter().filter(|d| d.seg == b.seg && d.bus == b.bus).count() == 1;
+    let alone = |b: &Dev, but: Option<u16>| {
+        let known = |d: &Dev| d.is_bridge() && d.vendor == INTEL && Some(d.device) == but;
+        !pc.functions().iter().any(|d| d.seg == b.seg && d.bus == b.bus && d.io != b.io && !known(d))
+    };
     match pc.above(up) {
-        Some(slot) if on_card && alone(up) && alone(bridge) && pc.above(slot).is_none() => Ok(([*slot, *up, *bridge], 3)),
+        Some(slot) if (on_card || sound.is_some()) && alone(up, None) && alone(bridge, sound) && pc.above(slot).is_none() => Ok(([*slot, *up, *bridge], 3)),
         _ => Err(SECOND),
     }
 }
@@ -520,10 +574,14 @@ impl Found {
 pub unsafe fn find(bs: &BootServices, out: &mut Out, pc: &Pc) -> Result<Found, &'static str> {
     let _ = writeln!(out, "\n== Graphics card ==");
     let mut unknown = false;
-    let graphics = || pc.functions().iter().filter(|d| matches!(d.vendor, NVIDIA | AMD) && d.is_display());
+    let graphics = || pc.functions().iter().filter(|d| is_graphics(d));
     for d in graphics() {
         let f = family(d.vendor, d.device);
-        let maker = if d.vendor == AMD { "AMD" } else { "NVIDIA" };
+        let maker = match d.vendor {
+            AMD => "AMD",
+            INTEL => "Intel",
+            _ => "NVIDIA",
+        };
         let _ = writeln!(out, "{maker} {:02x}:{:02x}.{}: {:04x}, {}", d.bus, d.dev, d.func, d.device, f.map_or("not from a series this program knows", |f| f.name));
         unknown |= f.is_none();
     }
@@ -531,9 +589,9 @@ pub unsafe fn find(bs: &BootServices, out: &mut Out, pc: &Pc) -> Result<Found, &
     let total = known().count();
     if total == 0 {
         return Err(if unknown {
-            "the graphics card is not from a series this program knows (GTX 16, RTX 20 to 50, RX 400 to 9000)"
+            "the graphics card is not from a series this program knows (GTX 16, RTX 20 to 50, RX 400 to 9000, Arc A310 to A770, B570, B580)"
         } else {
-            "no NVIDIA or AMD graphics card was found"
+            "no NVIDIA, AMD or Intel Arc graphics card was found"
         });
     }
     let mut found = Found::NONE;
@@ -719,8 +777,17 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
     }
 
     // The bridges on the card have registers of their own, below 4 GB: they stay, so none may lie in
-    // the window. Read from their BARs: the firmware's list has a bridge's window among them.
-    for p in &c.ports()[1..] {
+    // the window. Read from their BARs: the firmware's list has a bridge's window among them. Those of
+    // the bridge at the slot on Intel's cards lie in it, and move.
+    let mut fixed = &ports[1..nports];
+    if c.kind == Kind::Arc && let Some((up, rest)) = fixed.split_first() {
+        // SAFETY: as the caller says.
+        unsafe { others(bs, &up.dev, &mut c)? };
+        if c.nmovers > 0 {
+            fixed = rest;
+        }
+    }
+    for p in fixed {
         let (Some(lo), Some(hi)) = (cfg(p.dev.io, 0x10), cfg(p.dev.io, 0x14)) else {
             return Err("a bridge on the card could not be read");
         };
@@ -736,8 +803,23 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         // SAFETY: as the caller says.
         unsafe { others(bs, d, &mut c)? };
     }
+    if c.kind == Kind::Arc {
+        if c.movers().iter().any(|m| m.io == gpu.io) {
+            return Err(DRIVEN);
+        }
+        // Behind the bridge for the sound nothing may lie there: it would be cut off.
+        let below = |d: &&Dev| d.seg == gpu.seg && d.bus > ports[0].dev.bus && d.bus >= usize::from(ports[0].dev.secondary) && d.bus <= usize::from(ports[0].dev.subordinate);
+        for d in pc.functions().iter().filter(below).filter(|d| d.bus != gpu.bus && !c.is_port(d.io)) {
+            let mut inside = d.is_bridge() && bridge_window(d.io).is_some_and(|w| w.meets(&window));
+            // SAFETY: as the caller says.
+            unsafe { bars(bs, d.io, |_, w| inside |= window.meets(&Range { base: w.min, limit: w.min.saturating_add(w.len - 1) })) };
+            if inside {
+                return Err(STAYS);
+            }
+        }
+    }
     let n = c.nmovers;
-    c.movers[..n].sort_unstable_by(|a, b| b.size.cmp(&a.size));
+    c.movers[..n].sort_unstable_by(|a, b| a.bridge.cmp(&b.bridge).then(b.size.cmp(&a.size)));
     let _ = writeln!(
         out,
         "BAR{number} {} at {:#x} in the slot's window {:#x}-{:#x}; {} other BARs there",
@@ -748,23 +830,26 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         c.nmovers
     );
     for m in c.movers() {
-        let _ = writeln!(out, "  {} KB at {:#x}{}", m.size >> 10, m.home(), if m.usb { " (USB)" } else { "" });
+        let _ = writeln!(out, "  {} KB at {:#x}{}", m.size >> 10, m.home(), if m.usb { " (USB)" } else if m.bridge { " (the card's bridge)" } else { "" });
     }
     Ok(c)
 }
 
 /// The prefetchable BARs of `d` but the card's big window into `c.movers`, with the sizes the firmware
-/// knows: nothing is written to find them.
+/// knows: nothing is written to find them. `d` is a function of the card, or one of the bridges on it.
 ///
 /// # Safety
 /// `bs` is the firmware's; `d.io` its PCI I/O protocol.
 unsafe fn others(bs: &BootServices, d: &Dev, c: &mut Card) -> Result<(), &'static str> {
+    // A bridge has two BARs, and its registers lie beside its own window, in those above it.
+    let bridge = c.ports().iter().position(|p| p.dev.io == d.io);
+    let last = if bridge.is_some() { 0x14 } else { 0x24 };
     let mut off = 0x10u32;
-    while off <= 0x24 {
+    while off <= last {
         let Some(lo) = cfg(d.io, off) else { return Err("a function of the card could not be read") };
         let wide = lo & 7 == 4;
         let hi = if wide { cfg(d.io, off + 4).unwrap_or(0) } else { 0 };
-        let mut m = Mover { io: d.io, handle: d.handle, off, lo, hi, usb: d.is_usb(), ..Mover::NONE };
+        let mut m = Mover { io: d.io, handle: d.handle, off, lo, hi, usb: d.is_usb(), bridge: bridge.is_some(), ..Mover::NONE };
         let home = m.home();
         let at = Range { base: home, limit: home };
         if lo & 1 == 0 && home != 0 && home != c.home() && c.window.holds(&at) {
@@ -776,7 +861,7 @@ unsafe fn others(bs: &BootServices, d: &Dev, c: &mut Card) -> Result<(), &'stati
                     }
                 });
             }
-            let inside = c.ports().iter().all(|p| p.window.holds(&at));
+            let inside = c.ports().iter().enumerate().all(|(k, p)| p.window.holds(&at) == bridge.is_none_or(|b| k < b));
             if !wide || !inside || !m.size.is_power_of_two() || m.size > 64 << 20 || c.nmovers == c.movers.len() || !mapped(home) {
                 return Err(STAYS);
             }

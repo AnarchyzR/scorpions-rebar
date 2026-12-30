@@ -276,13 +276,15 @@ fn control_same(card: &Card, controls: &[u32; PORTS]) -> bool {
     card.ports().iter().zip(controls).all(|(p, &v)| cfg(p.dev.io, 0x3c) == Some(v))
 }
 
-/// One card on the way: its other BARs with their new places, the end of its slot's new window,
-/// the control register of every bridge above it, and what was read and done.
+/// One card on the way: its other BARs with their new places, the end of its slot's new window and of
+/// the windows of the bridges on the card (they end before those bridges' own registers), the control
+/// register of every bridge above it, and what was read and done.
 #[derive(Clone, Copy)]
 struct Moving {
     movers: [Mover; 8],
     n: usize,
     limit: u64,
+    inner: u64,
     controls: [u32; PORTS],
     /// What the USB controller's BARs held before, the first pixel before the mark, the mark read
     /// back at home.
@@ -302,6 +304,7 @@ impl Moving {
         movers: [Mover::NONE; 8],
         n: 0,
         limit: 0,
+        inner: 0,
         controls: [0; PORTS],
         before: [0; 8],
         under: 0,
@@ -389,9 +392,14 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, k
         s.n = card.nmovers;
         s.movers[..s.n].copy_from_slice(card.movers());
         let mut next = at + size;
+        s.inner = next - 1;
         for m in &mut s.movers[..s.n] {
             m.new = next.next_multiple_of(m.size);
             next = m.new + m.size;
+            // The bridges' own registers are the last.
+            if !m.bridge {
+                s.inner = next.next_multiple_of(1 << 20) - 1;
+            }
             let Some(c) = cfg(m.io, 4) else { return Ended::Untouched("a function of the card could not be read") };
             m.command = c as u16;
         }
@@ -547,9 +555,10 @@ unsafe fn open(o: &Open, s: &mut Moving) {
             cfg_write(m.io, m.off, (m.new as u32) | (m.lo & 0xf));
             cfg_write(m.io, m.off + 4, (m.new >> 32) as u32);
         }
-        let low = (at as u32) >> 16 & 0xfff0 | (s.limit as u32) & 0xfff0_0000;
-        for p in card.ports().iter().rev() {
-            window_write(p.dev.io, low, (at >> 32) as u32, (s.limit >> 32) as u32, at >= p.window.base);
+        for (k, p) in card.ports().iter().enumerate().rev() {
+            let limit = if k == 0 { s.limit } else { s.inner };
+            let low = (at as u32) >> 16 & 0xfff0 | (limit as u32) & 0xfff0_0000;
+            window_write(p.dev.io, low, (at >> 32) as u32, (limit >> 32) as u32, at >= p.window.base);
         }
         decode(card, movers, true);
         // SAFETY: every BAR is at its new address, decoding on, the slot's window over them, the
@@ -611,8 +620,9 @@ unsafe fn close(o: &Open, s: &Moving) -> bool {
         same &= cfg(m.io, m.off) == Some(m.lo) && cfg(m.io, m.off + 4) == Some(m.hi);
     }
     if same {
+        // A bridge that was off stays on until the first pixel is back.
         for m in movers.iter().filter(|m| m.io != gpu.io) {
-            command_write(m.io, m.command);
+            command_write(m.io, if m.bridge { m.command | 2 } else { m.command });
         }
         if !s.there() {
             command_write(gpu.io, card.command | 2);

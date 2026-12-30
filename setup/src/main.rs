@@ -870,7 +870,7 @@ unsafe fn paint(h: HWND) {
         let up = if lang::now() == Lang::English { 0 } else { 8 };
         line("Scorpion's Rebar", 14 - up, fonts[2], 0xff_ff_ff);
         line(
-            &t!("Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed", env!("CARGO_PKG_VERSION")),
+            &t!("Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed", env!("CARGO_PKG_VERSION")),
             48 - up,
             fonts[0],
             0xc0_c0_c0,

@@ -1227,7 +1227,7 @@ fn the_texts_fit_the_window() {
         let update = button(&lang::fill(t("Update to {0}"), &[&"1.10.0"]), 0).max(button(&update::progress(100), 0));
         row("update", room(bold, t("1.  Your PC"), None).0 + 10 + update, 580);
         row("place", room(bold, t("2.  Where should it go?"), None).0 + 10 + of("Look again"), 580);
-        let line = lang::fill(t("Setup {0}   -   Resizable BAR for NVIDIA and AMD cards, with nothing flashed"), &[&"1.10.0"]);
+        let line = lang::fill(t("Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed"), &[&"1.10.0"]);
         row("title", room(plain, &line, None).0, 620 - 98 - 4);
         if l != Lang::English {
             row("unchecked", room(plain, &lang::unchecked(), None).0, 620 - 98 - 4);
