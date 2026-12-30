@@ -76,7 +76,9 @@ New-Item -ItemType Directory -Force $cache | Out-Null
 foreach ($name in $pinned.Keys) {
     $file = Join-Path $cache $name
     if (-not (Test-Path $file) -or (Get-FileHash $file -Algorithm SHA256).Hash -ne $pinned[$name]) {
-        Invoke-WebRequest -UseBasicParsing -Uri "$fedora/$name" -OutFile $file
+        # Under its own name: PowerShell calls itself a browser, and Fedora sends browsers a page to click
+        # through instead of the file.
+        Invoke-WebRequest -UseBasicParsing -UserAgent 'make-stick/1.0' -Uri "$fedora/$name" -OutFile $file
     }
     if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $pinned[$name]) { throw "$name from Fedora is not the expected file" }
 }
