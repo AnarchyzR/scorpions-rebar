@@ -122,10 +122,10 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 
 ## Does it work on my card?
 
-**It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2070 Super,
-RTX 2080 Super, RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE and RX 560, in Windows 10 and 11, and a GTX 1660 Ti in a
-laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not confirmed yet, and neither are
-[Intel's Arc cards](#intel-arc-cards).
+**It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070 (also in a
+laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, GTX 1650, GTX 1660 Super and AMD's RX 6750 GRE and RX 560, in
+Windows 10 and 11, and a GTX 1660 Ti in a laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not
+confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
@@ -141,6 +141,7 @@ laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not confirme
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
+| RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur: Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs the [test version](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
@@ -149,7 +150,8 @@ laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not confirme
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
 | GTX 1660 Ti in a laptop (TU116, `10de:2191`) | 8 GB | ✅ Works on Linux (Nobara 44), on a Lenovo Legion 5 15ARH05H with Secure Boot off: Resizable BAR shows as on, as its owner says, [reported in issue #11](../../issues/11). Not tried in Windows yet, where a laptop [needs more care](#laptops) |
-| GTX 1660, 1660 Super, 1660 Ti (TU116) | 8 GB | 🟢 Expected to work: same chip as the 1660 Ti above. Not reported from a desktop PC yet, so please [tell us](../../issues/new/choose) |
+| GTX 1660 Super (TU116, `10de:21c4`) | 8 GB | ✅ Works in Windows 11 with Secure Boot off: 8192 MB, seen in `nvidia-smi`. It is a desktop card on an adapter in the M.2 slot of a laptop, an MSI GP65 Leopard 10SFK (Core i7-10750H), [reported in issue #15](../../issues/15) |
+| GTX 1660, 1660 Ti (TU116) | 8 GB | 🟢 Expected to work: same chip as the two above. Not reported from a desktop PC yet, so please [tell us](../../issues/new/choose) |
 | GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
@@ -227,7 +229,9 @@ them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried 
 with a Ryzen 7 9700X and Secure Boot on ([issue #9](../../issues/9)), and so does a Gigabyte X570 AORUS MASTER with a
 Ryzen 9 3900X, started from the BIOS setup ([issue #13](../../issues/13)). A first laptop
 works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)), and a second one with Linux, a Lenovo
-Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). An ASUS Z97-P works with the test version
+Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). So do an HP OMEN 17
+([discussion #8](../../discussions/8)) and an MSI GP65 with a desktop card in its M.2 slot
+([issue #15](../../issues/15)), both in Windows 11. An ASUS Z97-P works with the test version
 ([issue #14](../../issues/14)). Other Intel and AMD
 boards, Linux with Secure Boot on, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
 simulation, so a report from such a PC helps the most.
@@ -261,7 +265,7 @@ Know this first:
   1.9.1 on there is a fix for RTX 20 and GTX 16 cards, but so far only our own PC has tried it. Before you know
   that yours can sleep, set sleep to *Never* in Windows' power settings, as many PCs go to sleep by themselves. The
   screen can still turn off. [More about sleep](#sleep).
-- **Laptops:** it works on a first one, but Windows can end in a blue screen there. See [Laptops](#laptops)
+- **Laptops:** it works on the first ones, but Windows can end in a blue screen there. See [Laptops](#laptops)
   first.
 
 <details>
@@ -648,7 +652,8 @@ and nothing in the BIOS or on the card.
 > of 256 MB, and still there after three and a half hours, with the charger plugged in. That is only one, so press
 > **R** first on yours: that report changes nothing. Please [send it to us](../../issues/new/choose). What the
 > program does below is new in 1.9.1: 1.9.0 does not have it. On a second laptop, a Lenovo Legion 5 with a GTX 1660 Ti,
-> it works with Linux ([issue #11](../../issues/11)). *Keep it awake* is for Windows only.
+> it works with Linux ([issue #11](../../issues/11)). *Keep it awake* is for Windows only. A third one, an HP OMEN 17
+> with an RTX 2070, shows Resizable BAR as on in Windows 11 ([discussion #8](../../discussions/8)).
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -987,6 +992,7 @@ Windows' Explorer, and neither does the report on it.
 | The program's partition shows up as a drive in Windows | You can hide it: *Disk Management*, right-click it, *Change Drive Letter and Paths...*, *Remove*. The PC still starts from it. Give it a letter again before you update it |
 | The Games program, AMD card: *does not say whether Smart Access Memory is on* | AMD's driver is missing or too old to tell: install a newer one |
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
+| The Games program: *NVAPI_NOT_SUPPORTED (-104)*, setting `0x000f00ff` | A mistake up to 1.9.2 and 1.9.3-test.6, seen with NVIDIA driver 596.49: *1.5 GB* and *Full* need a driver from 610 on. Leave the game on *On*, or install a newer NVIDIA driver |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
 </details>
