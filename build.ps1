@@ -27,13 +27,19 @@ Where your key is, or is made. own-key in this folder, if not given.
 .PARAMETER SkipTests
 Builds without the tests.
 
+.PARAMETER Release
+Builds the files of a release into dist\release, as GitHub does it for each version of this project. No key is
+needed or made: the Secure Boot stick gets the project's own signature from secure-boot\signature.txt, and that
+fits only the unchanged source of that version.
+
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File build.ps1
 #>
-param([string]$KeyFolder, [switch]$SkipTests)
+param([string]$KeyFolder, [switch]$SkipTests, [switch]$Release)
 
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
+if ($Release -and $KeyFolder) { throw 'a release takes the signature in secure-boot\signature.txt, not a key' }
 if (-not $KeyFolder) { $KeyFolder = Join-Path $repo 'own-key' }
 
 function Invoke-In([string]$folder, [string]$exe, [string[]]$arguments) {
@@ -48,7 +54,7 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'cargo not f
 $key = Join-Path $KeyFolder 'scorpions-rebar.key'
 $crt = Join-Path $KeyFolder 'scorpions-rebar.crt'
 if ((Test-Path $key) -ne (Test-Path $crt)) { throw "$KeyFolder has only one half of a key" }
-if (-not (Test-Path $key)) {
+if (-not $Release -and -not (Test-Path $key)) {
     $openssl = (Get-Command openssl.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (-not $openssl) { $openssl = "$env:ProgramFiles\Git\mingw64\bin\openssl.exe", "$env:ProgramFiles\Git\usr\bin\openssl.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1 }
     if (-not $openssl) { throw 'openssl.exe not found: install Git for Windows from https://git-scm.com/download/win' }
@@ -81,10 +87,37 @@ if (-not $SkipTests) {
     Invoke-In $repo 'cargo' @('test', '--target', 'x86_64-pc-windows-msvc')
     Invoke-In (Join-Path $repo 'games') 'cargo' @('test')
 }
-& (Join-Path $repo 'secure-boot\make-stick.ps1') -KeyFolder $KeyFolder -OwnKey
+$sticks = Join-Path $repo 'secure-boot\make-stick.ps1'
+if ($Release) { & $sticks } else { & $sticks -KeyFolder $KeyFolder -OwnKey }
 # The setup packs both sticks, so it comes after them.
 if (-not $SkipTests) { Invoke-In (Join-Path $repo 'setup') 'cargo' @('test') }
 Invoke-In (Join-Path $repo 'setup') 'cargo' @('build', '--release')
+
+if ($Release) {
+    $version = (Select-String -Path (Join-Path $repo 'Cargo.toml') -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+    $to = Join-Path $repo 'dist\release'
+    if (Test-Path $to) { Remove-Item $to -Recurse -Force }
+    New-Item -ItemType Directory $to | Out-Null
+    $name = Join-Path $to "Scorpions-Rebar-$version"
+    Copy-Item (Join-Path $repo 'setup\target\release\scorpions-rebar-setup.exe') "$name-Setup.exe"
+    # The programs that people have update themselves to official versions only, and need this one for it.
+    if ($version -notmatch '-') { Copy-Item (Join-Path $repo 'games\target\release\scorpions-rebar-games.exe') "$name-Games.exe" }
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    foreach ($pair in @('stick', "$name.zip"), @('stick-secure-boot', "$name-Secure-Boot.zip")) {
+        $folder = Join-Path $repo "dist\$($pair[0])"
+        $zip = [IO.Compression.ZipFile]::Open($pair[1], 'Create')
+        try {
+            foreach ($f in Get-ChildItem $folder -Recurse -File | Sort-Object FullName) {
+                $inside = $f.FullName.Substring($folder.Length + 1).Replace('\', '/')
+                [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $inside, 'Optimal') | Out-Null
+            }
+        } finally { $zip.Dispose() }
+    }
+    ''
+    "Done: $to"
+    Get-ChildItem $to | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
+    return
+}
 
 $to = Join-Path $repo 'dist\own-build'
 if (Test-Path $to) { Remove-Item $to -Recurse -Force }

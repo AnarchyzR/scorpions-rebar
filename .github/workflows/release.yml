@@ -1,0 +1,65 @@
+# Builds the files of a release from the source, on one of GitHub's PCs, whenever a version gets its tag. They go
+# into a draft: the maintainer looks at them, writes the text and publishes it by hand.
+#
+# No key is in here or on GitHub. The start program comes out the same on every PC, so the project's signature
+# in secure-boot/signature.txt fits it; if a single byte of it were different, the build would stop.
+#
+# GitHub signs a note for each file that says which source and which run it came from. Anybody can check it:
+#   gh attestation verify <file> --repo Wallsy19/scorpions-rebar
+#
+# Run by hand (Actions, "release", "Run workflow"), it only builds: no draft, no note.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag names this version
+        if: github.event_name == 'push'
+        shell: powershell
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw "the tag is $env:GITHUB_REF_NAME, the source says $version" }
+      - name: Test and build
+        shell: powershell
+        run: .\build.ps1 -Release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/release
+          if-no-files-found: error
+          retention-days: 14
+  draft:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind= ;; esac
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag $kind --title "$GITHUB_REF_NAME" --notes "Built from the source by $RUN" release/*

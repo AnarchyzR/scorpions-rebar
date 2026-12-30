@@ -1073,6 +1073,20 @@ with it. On GitHub every run makes a new key and throws the private half away.
 
 Your setup and Games program still tell you about our newer versions. [How to turn that off](#newer-versions).
 
+**Our own releases** come from GitHub too, every version after 1.9.3-test.4. When a version gets its tag,
+[`release.yml`](.github/workflows/release.yml) runs all the tests and builds the files from the source, where
+everybody can watch. GitHub then signs a note for each file, saying which source it came from. To check a file you
+downloaded, with GitHub's own [`gh`](https://cli.github.com):
+
+```powershell
+gh attestation verify Scorpions-Rebar-<version>-Setup.exe --repo Wallsy19/scorpions-rebar
+```
+
+The project's key is not on GitHub. The start program comes out the same on every PC, byte by byte, so it is signed
+where the key is, and only the signature goes into the source:
+[`secure-boot/signature.txt`](secure-boot/signature.txt). GitHub builds the program again and puts that signature
+behind it. If a single byte were different, the build would stop.
+
 <details>
 <summary><b>Piece by piece, and what each part is</b></summary>
 
@@ -1092,8 +1106,9 @@ coded. Only a new logo needs that script, and Pillow for it; the build does not.
 The sticks are made by [`secure-boot\make-stick.ps1`](secure-boot/make-stick.ps1): it
 fetches Fedora's shim and checks it, signs the program with the project's key (only the maintainer
 has the private half; [`scorpions-rebar.cer`](secure-boot/scorpions-rebar.cer) is the public one) or, with
-`-OwnKey`, with one of your own,
-and puts it all into `dist\stick-secure-boot`. It makes the plain stick as well, in `dist\stick`, and
+`-OwnKey`, with one of your own. Without a key it takes the project's signature from `signature.txt`, which fits
+only the unchanged source of that version. It
+puts it all into `dist\stick-secure-boot`. It makes the plain stick as well, in `dist\stick`, and
 puts the window for the games on both.
 
 The setup is a project of its own in [`setup`](setup). It packs both of those sticks, so they have to
@@ -1133,6 +1148,48 @@ the project's key. The list, `Scorpions-Rebar-Update.txt`, goes into the release
 [`setup/src/update.rs`](setup/src/update.rs).
 
 </details>
+
+## Code signing policy
+
+The setup and the Games program are **not signed yet**, so Windows says *Unknown publisher*. We are applying to
+SignPath Foundation, who sign open source programs for free. If they take the project, this counts from the first
+signed version on:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+> [SignPath Foundation](https://signpath.org)
+
+- **What gets signed:** the setup and the Games program, only as [GitHub built them](#build) from the source in
+  this repository. Windows then shows *SignPath Foundation* as the publisher.
+- **Who decides:** Committer, reviewer and approver is [Wallsy19](https://github.com/Wallsy19), who makes this project.
+  Changes from others come as a pull request, and are read and approved before they go in. Every release is approved
+  by hand before it is signed.
+- **Something wrong with a signed file?** Please [open an issue](../../issues/new/choose).
+
+### Privacy
+
+The programs send nothing about you, your PC or your games to anybody. A report goes out only if you post it
+yourself.
+
+There is one connection they make on their own: from 1.9.0 on, the setup and the Games program ask GitHub for a newer
+version when you open them. GitHub sees your internet address then, as with every visit
+([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+[How to turn that off](#newer-versions). The program on the stick has no network at all.
+
+### How to remove it
+
+Nothing gets installed in Windows. What you turned on goes away in the same place:
+
+| What | How it goes away |
+|---|---|
+| The big window | Start the PC without the stick |
+| *Every time* (the start without a menu) | **Take it out** in the setup |
+| AMD's setting for the older cards | **Turn it off** in the setup |
+| *Keep it awake* on a laptop | **Let it sleep** in the setup |
+| NVIDIA's settings for your games | **Undo everything** in the Games program |
+| The key you approved for Secure Boot | [Take it out again](#with-secure-boot-on), at the end of that part |
+
+Do these first, then delete the setup and empty the stick, or delete the partition in Windows' *Disk Management*. What
+you measured is in `C:\ProgramData\Scorpions Rebar`: delete that folder too.
 
 ## Credits
 
