@@ -37,8 +37,9 @@ then starts Windows or Linux.
 [Digital Focus](https://www.digitalfocus.news/news/articleView.html?idxno=27049) (Korean),
 [Joho Todai](https://joho-todai.com/rtx-20-gtx-16-resizable-bar-scorpions-rebar/) (Japanese)
 
-- **NVIDIA:** RTX 20 and GTX 16 on any board that starts through UEFI and has Above 4G Decoding, and
-  RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting.
+- **NVIDIA:** RTX 20 and GTX 16 on any board that has UEFI (most since about 2012) and Above 4G Decoding,
+  and RTX 30, 40 and 50 on boards whose BIOS has no Resizable BAR setting. Windows installed the old way
+  (*Legacy*) [works too](#windows-installed-the-old-way).
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
