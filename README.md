@@ -68,6 +68,8 @@ the reports stay in English.
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
+- **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) only.
+  **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
@@ -118,7 +120,8 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070, RTX 2080 Super,
 RTX 2080 Ti, GTX 1650 and AMD's RX 6750 GRE, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on have not
 been tried yet, and neither have [Intel's Arc cards](#intel-arc-cards) and Linux.
-**Not possible:** GTX 10 and older, and AMD's R9, R7 and older.
+**A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
+**Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
 <details>
 <summary><b>NVIDIA cards, one by one</b></summary>
@@ -143,7 +146,9 @@ been tried yet, and neither have [Intel's Arc cards](#intel-arc-cards) and Linux
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 10 and older | | ❌ Not possible: NVIDIA's Windows driver does not take it |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
+| GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
 The RTX 2060 6 GB was made with two different chips. *GPU-Z* shows yours next to *GPU*: TU104 or TU106.
 
@@ -523,6 +528,34 @@ and nothing in the BIOS or on the card.
 
 </details>
 
+## GTX 10 and Titan V
+
+> **This is a first try, in a test version only:** [1.9.3-test.1](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1). Nobody has tried it in Windows yet, as far
+> as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
+> button, take the stick out and start again: then all is as before. Please
+> [tell us](../../issues/new/choose) how it went, also if it didn't work.
+
+<details>
+<summary><b>What to know before you try it</b></summary>
+
+- **Why it may work now.** These cards have no Resizable BAR. The registers people changed before only made the card
+  *say* it had a big window. It still answered 256 MB of it, and NVIDIA's Windows driver crashed. In December 2026
+  [Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR) found the register that sets the real
+  size, and opened 16 GB on a GTX 1080 Ti on Linux, with NVIDIA's normal driver.
+- **What this program does.** It sets that register too, and then checks that the card's memory really answers far
+  behind the first 256 MB. If it doesn't, everything is put back, and the screen says so. It also looks first if the
+  register says what it should on your card. If not, it changes nothing.
+- **Which cards.** Only the GTX 1080 Ti is known to do it. That the other GTX 10 cards and the Titan V have the same
+  register is our guess.
+- **It waits for a key.** On these cards the big window never comes by itself from the stick: you read a warning and
+  press Enter.
+- **No sleep.** The card forgets the window in sleep, and there is no fix for these cards yet. Set sleep to *Never* in
+  Windows' power settings before you try it.
+- **Faster games?** Nobody knows yet. NVIDIA never offered this on these cards, so its driver may not use the window
+  in games at all.
+
+</details>
+
 ## Intel Arc cards
 
 > **Nobody has tried it on a real one yet.** From 1.9.1 on, the program knows the Arc A310, A380, A580, A750, A770,
@@ -896,7 +929,8 @@ their partitions. No serial numbers and none of your files. The report stays on 
 3. On RTX 20 and GTX 16: sets the size bits in the card's register `0x610`, so that its own
    Resizable BAR capability offers the bigger sizes. RTX 30 and newer and AMD's cards offer them
    already. Either way it takes the first size that holds all of the card's memory (2 GB for older
-   AMD cards with 4). Intel's Arc cards offer them too (from 1.9.1 on).
+   AMD cards with 4). Intel's Arc cards offer them too (from 1.9.1 on). GTX 10 cards and the Titan V have no such
+   capability: there the test version sets the size in the card's register `0x1708`.
 4. Moves the card's windows there and makes the slot's window wide enough for them (and that of the
    two bridges AMD's cards carry themselves from Vega on, as Intel's do), puts a mark into
    the card's memory and reads it back at the new address. With more than one card it does this for
@@ -1038,6 +1072,8 @@ This stands on what others found out. No code of theirs is used in the program.
   have to move too. Its users' reports, and Intel's own Linux driver, show how these cards are laid out.
 - [geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize) by noon-at-cgn (MIT)
   found that register `0x610` does this without flashing, and uses it on Linux.
+- [Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR) found the register that opens a real big
+  window on a GTX 1080 Ti (`0x1708`), and tried it on Linux. Without that there would be no test for GTX 10 cards here.
 - [NvStrapsReBar](https://github.com/terminatorul/NvStrapsReBar) by terminatorul brought Resizable
   BAR to RTX 20 and GTX 16 cards first, with a modified BIOS. It builds on
   [ReBarUEFI](https://github.com/xCuri0/ReBarUEFI) by xCuri0.

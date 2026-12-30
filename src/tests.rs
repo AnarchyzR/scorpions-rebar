@@ -74,6 +74,34 @@ pub mod model {
         pub no_size: bool,
         pub dead: bool,
         pub radeon: Option<Radeon>,
+        pub pascal: Option<Pascal>,
+    }
+
+    /// What a Pascal or Volta card has besides: the register that says how much of its window it answers
+    /// (offset 0x1708), what the window shows (0x1704), and ways to fail.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Pascal {
+        pub size: u32,
+        pub block: u32,
+        pub how: How,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub enum How {
+        /// As Carl-Llewellyn's GTX 1080 Ti.
+        Works,
+        /// The register takes nothing.
+        Deaf,
+        /// It takes a big size, but not the old one again.
+        Stuck,
+        /// The register holds what is written, but the window stays as it was.
+        Ignores,
+        /// The window gets big, but nothing answers behind the first 256 MB; the other way, the first 256 MB
+        /// answer again and again.
+        Hollow,
+        Wraps,
+        /// It answers up to 4 GB.
+        Half,
     }
 
     /// What an AMD card has besides: the bridges it carries itself (at the slot, at the chip), and
@@ -149,6 +177,7 @@ pub mod model {
         pub rebar_at: u32,
         /// An AMD card.
         pub radeon: Option<Radeon>,
+        pub pascal: Option<Pascal>,
         /// The cards after the first, whose are the fields above.
         pub more: Vec<Gpu>,
         /// Where configuration space is in memory, if ACPI says so; and whether the firmware refuses
@@ -246,6 +275,19 @@ pub mod model {
         }
     }
 
+    impl Pascal {
+        /// Where in the card's memory the window's offset `o` ends up.
+        fn answers(&self, o: u64) -> Option<u64> {
+            let small = 256 << 20;
+            match self.how {
+                How::Hollow => (o < small).then_some(o),
+                How::Wraps => Some(o % small),
+                How::Half => (o < 4 << 30).then_some(o),
+                _ => Some(o),
+            }
+        }
+    }
+
     impl M {
         /// Every card: the first, whose are the fields of `M`, then the others.
         pub fn gpus(&self) -> Vec<Gpu> {
@@ -259,6 +301,7 @@ pub mod model {
                 no_size: self.no_size,
                 dead: self.dead,
                 radeon: self.radeon,
+                pascal: self.pascal,
             };
             std::iter::once(first).chain(self.more.iter().copied()).collect()
         }
@@ -285,6 +328,9 @@ pub mod model {
             self.bar1_size_of(&self.gpus()[0])
         }
         pub fn bar1_size_of(&self, g: &Gpu) -> u64 {
+            if let Some(p) = g.pascal {
+                return (64 << 20) << if p.how == How::Ignores { 2 } else { p.size & 0xf };
+            }
             (1u64 << 20) << (self.f[g.gpu].cfg[&g.control_at()] >> 8 & 0x3f)
         }
         /// The function and the offset in one of its BARs an address reaches, through a slot.
@@ -377,6 +423,10 @@ pub mod model {
             match m.reach(at) {
                 Some((i, off, o)) if m.gpu_number(i).is_some_and(|k| m.gpus()[k].bar() == off) => {
                     let k = m.gpu_number(i).unwrap();
+                    if let Some(p) = m.gpus()[k].pascal {
+                        let Some(o) = p.answers(o) else { return u32::MAX };
+                        return if o < m.gpus()[k].card_mb << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 };
+                    }
                     if o < 256 << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 }
                 }
                 Some((i, off, o)) => (i as u32) << 24 | off << 16 | o as u32,
@@ -393,6 +443,10 @@ pub mod model {
         with(|m| match m.reach(at) {
             Some((i, off, o)) if m.gpu_number(i).is_some_and(|k| m.gpus()[k].bar() == off) => {
                 let k = m.gpu_number(i).unwrap();
+                let Some(o) = m.gpus()[k].pascal.map_or(Some(o), |p| p.answers(o)) else { return };
+                if m.gpus()[k].pascal.is_some() && o >= m.gpus()[k].card_mb << 20 {
+                    m.bad.push(format!("write {o:#x} in the window, where the card has no memory"));
+                }
                 m.memory.insert(M::key(k, o), v);
             }
             _ => m.bad.push(format!("write {at:#x}, where the card's memory is not")),
@@ -405,7 +459,7 @@ pub mod model {
         let raw = f.cfg.get(&off).copied().unwrap_or(0);
         let Some(g) = m.gpu_number(i).map(|k| m.gpus()[k]) else { return raw };
         let bar = g.bar();
-        if off == g.sizes_at() {
+        if off == g.sizes_at() && g.pascal.is_none() {
             m.sizes(&g)
         } else if off == bar || off == bar + 4 {
             let both = (u64::from(f.cfg[&(bar + 4)]) << 32 | u64::from(f.cfg[&bar])) & !(m.bar1_size_of(&g) - 1);
@@ -491,7 +545,7 @@ pub mod model {
         } else {
             let bar = m.f[i].bars.iter().any(|&(o, _)| o == off || o + 4 == off);
             match off {
-                0x610 if i == g.gpu && g.native.is_none() => {
+                0x610 if i == g.gpu && g.native.is_none() && g.pascal.is_none() => {
                     if v & !0xf80 != m.f[i].cfg[&off] & !0xf80 {
                         m.bad.push(format!("0x610 = {v:#x}: more than its size bits"));
                     }
@@ -499,7 +553,7 @@ pub mod model {
                         m.f[i].cfg.insert(off, v);
                     }
                 }
-                o if i == g.gpu && o == g.control_at() => {
+                o if i == g.gpu && o == g.control_at() && g.pascal.is_none() => {
                     let size = v >> 8 & 0x3f;
                     if m.sizes(&g) >> (size + 4) & 1 == 0 {
                         m.bad.push(format!("size {size} asked for, which the card does not list"));
@@ -536,6 +590,10 @@ pub mod model {
                 assert_eq!((f.bars[usize::from(bar)].0, off), (0x24, r.memory_at), "only the memory size is read there");
                 return if m.register_lies { u32::MAX } else { r.says.unwrap_or(g.card_mb as u32) };
             }
+            if let Some(p) = g.pascal.filter(|_| off == 0x1704 || off == 0x1708) {
+                assert_eq!(bar, 0);
+                return if off == 0x1704 { p.block } else { p.size };
+            }
             let at = if g.native.is_some() { 0x11_83a4 } else { 0x10_0ce0 };
             assert_eq!((bar, off), (0, at), "only the memory size is read there");
             if m.register_lies {
@@ -550,8 +608,40 @@ pub mod model {
         unsafe { *p.cast::<u32>() = v };
         0
     }
-    pub unsafe extern "efiapi" fn mem_write(_io: *mut PciIo, _w: u32, _b: u8, _o: u64, _n: usize, _p: *mut c_void) -> Status {
-        panic!("the card's BAR0 is never written");
+    /// The card's BAR0: only a Pascal or Volta card's is ever written, and only the size of its window.
+    pub unsafe extern "efiapi" fn mem_write(io: *mut PciIo, w: u32, bar: u8, off: u64, n: usize, p: *mut c_void) -> Status {
+        let v = unsafe { *p.cast::<u32>() };
+        with(|m| {
+            let k = m.gpu_number(who(io)).expect("only a card's BAR0 is written");
+            let g = m.gpus()[k];
+            let mut p = g.pascal.expect("only a Pascal or Volta card's BAR0 is written");
+            assert_eq!((w, bar, off, n), (2, 0, 0x1708, 1), "only the size of the window is written there");
+            m.writes += 1;
+            if m.tpl != 16 {
+                m.bad.push("the size of the window written with the timer work going on".into());
+            }
+            if !m.f[g.gpu].on() || !g.ports().iter().all(|&p| m.f[p].on()) {
+                m.bad.push("the size of the window written while the card was off".into());
+                return;
+            }
+            if v & !0x8000_000f != 0 || v >> 31 == 0 || !(2..=9).contains(&(v & 0xf)) {
+                m.bad.push(format!("the size of the window: {v:#x}"));
+                return;
+            }
+            if p.how == How::Deaf || p.how == How::Stuck && v & 0xf == 2 {
+                return;
+            }
+            p.size = v;
+            if k == 0 { m.pascal = Some(p) } else { m.more[k - 1].pascal = Some(p) }
+            // Its registers are reached through BAR0: the window must never lie over them.
+            let f = &m.f[g.gpu];
+            let (size, own) = (m.bar1_size_of(&g).max((64 << 20) << (v & 0xf)), f.bar(0x10));
+            let base = f.bar(0x14) & !(size - 1);
+            if base <= own && own < base + size {
+                m.bad.push(format!("the window at {base:#x} grew over the card's registers"));
+            }
+        });
+        0
     }
     pub unsafe extern "efiapi" fn location(io: *mut PciIo, s: *mut usize, b: *mut usize, d: *mut usize, f: *mut usize) -> Status {
         let at = with(|m| m.f[who(io)].at);
@@ -1607,6 +1697,70 @@ fn native_pc(board: Board, card: (u32, &str, u64, u32, u32)) -> M {
     m
 }
 
+/// GTX 10 and the Titan V: device id, name, memory in MB.
+type Old = (u32, &'static str, u64);
+const PASCAL: [Old; 17] = [
+    (0x1b02, "Titan Xp", 12288),
+    (0x1b06, "GTX 1080 Ti", 11264),
+    (0x1b80, "GTX 1080", 8192),
+    (0x1b81, "GTX 1070", 8192),
+    (0x1b82, "GTX 1070 Ti", 8192),
+    (0x1b83, "GTX 1060 (GP104)", 6144),
+    (0x1be0, "GTX 1080 laptop", 8192),
+    (0x1c02, "GTX 1060 3 GB", 3072),
+    (0x1c03, "GTX 1060", 6144),
+    (0x1c04, "GTX 1060 5 GB", 5120),
+    (0x1c20, "GTX 1060 laptop", 6144),
+    (0x1c81, "GTX 1050", 2048),
+    (0x1c82, "GTX 1050 Ti", 4096),
+    (0x1c83, "GTX 1050 3 GB", 3072),
+    (0x1c8c, "GTX 1050 Ti laptop", 4096),
+    (0x1d01, "GT 1030", 2048),
+    (0x1d81, "Titan V", 12288),
+];
+
+/// The same PC with a GTX 10 or a Titan V: no USB controller, no Resizable BAR capability, the size of the
+/// window in a register of its own.
+fn pascal_pc(board: Board, card: Old) -> M {
+    let (id, name, mb) = card;
+    let mut m = pc(board, (id, name, mb, false));
+    let g = m.gpu;
+    m.pascal = Some(pascal(&mut m, g, 0, mb));
+    // At the menu, and below the warning.
+    m.keys = yes();
+    m
+}
+
+/// ENTER, and ENTER again.
+fn yes() -> VecDeque<(u32, char)> {
+    [(3, '\r'), (3, '\r')].into()
+}
+
+/// The registers of the card number `k` at function `gpu` made those of a GTX 1080 Ti, and something in its
+/// memory at every place where the program may look.
+fn pascal(m: &mut M, gpu: usize, k: usize, mb: u64) -> Pascal {
+    for o in [0xbb0, 0xbc0] {
+        m.f[gpu].cfg.remove(&o);
+    }
+    for bit in 28..(mb << 20).next_power_of_two().ilog2() {
+        m.memory.insert(M::key(k, 1 << bit), 0x7700_0000 | bit);
+    }
+    Pascal { size: 2, block: 0, how: How::Works }
+}
+
+fn gtx_1080_ti() -> Old {
+    PASCAL[1]
+}
+
+/// Everything is as it was but for the bit that has the card take a size.
+fn untouched_pascal(before: &M, after: &M, frame: u64) {
+    untouched(before, after, frame);
+    for (b, a) in before.gpus().iter().zip(after.gpus()) {
+        let (Some(b), Some(a)) = (b.pascal, a.pascal) else { continue };
+        assert_eq!((a.size & 0xf, a.block), (b.size & 0xf, b.block));
+    }
+}
+
 /// A Turing card's registers made those of a newer card: no size register, its capability at `at`
 /// in a list of three.
 fn newer(f: &mut Fun, at: u32) {
@@ -2389,7 +2543,7 @@ fn every_time_a_failure_is_seen_and_heard() {
     // It cannot be tried: why is there for 5 seconds, then Windows as always.
     let ways: [(Change, &str, bool); 2] = [
         (|m| m.parts[0].read_only = true, "a start that hangs would not be noticed", false),
-        (|m| m.f[m.gpu].cfg.insert(0, 0x1b80_10de).map_or((), |_| ()), "No big window on this PC", true),
+        (|m| m.f[m.gpu].cfg.insert(0, 0x17c8_10de).map_or((), |_| ()), "No big window on this PC", true),
     ];
     for (change, why, saved) in ways {
         let mut m = every(Board::RyzenLow);
@@ -2447,8 +2601,9 @@ fn normal_windows_and_the_report_change_nothing() {
 #[test]
 fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
     type Change = fn(&mut M);
-    let ways: [(&str, Change, &str); 16] = [
-        ("a GTX 1080", |m| set(m, 0, 0x1b80_10de), "not from a series this program knows"),
+    let ways: [(&str, Change, &str); 17] = [
+        ("a GTX 980 Ti", |m| set(m, 0, 0x17c8_10de), "not from a series this program knows"),
+        ("a Tesla P100", |m| set(m, 0, 0x15f8_10de), "not from a series this program knows"),
         ("an H100 without a screen", |m| set(m, 0, 0x2331_10de), "not from a series this program knows"),
         ("AMD graphics inside the processor", |m| set(m, 0, 0x1638_1002), "not from a series this program knows"),
         ("an R9 380", |m| set(m, 0, 0x6939_1002), "not from a series this program knows"),
@@ -2497,6 +2652,221 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
     }
 }
 
+// GTX 10 and the Titan V.
+
+#[test]
+fn every_gtx_10_and_the_titan_v_on_every_board_get_their_window() {
+    for board in BOARDS {
+        for card in PASCAL {
+            let (before, after, _) = boot(pascal_pc(board, card));
+            let name = format!("{board:?}, {}", card.1);
+            assert!(after.bad.is_empty(), "{name}: {:#?}\n{}", after.bad, after.text);
+            assert_eq!(after.started, Some(1), "{name}: Windows did not start\n{}", after.text);
+            assert!(shown(&after).contains(&format!("Card: {}", family(card.0))), "{name}\n{}", after.text);
+            let (got, want) = (after.bar1_size() >> 20, card.2.next_power_of_two());
+            if board == Board::IntelOld && want > 8192 {
+                assert!(got >= want / 4, "{name}: {got} MB");
+            } else {
+                assert_eq!(got, want, "{name}\n{}", after.text);
+            }
+            assert_eq!(after.pascal.unwrap().size, 0x8000_0000 | (got / 64).ilog2(), "{name}");
+            // Nothing of Turing's is written, and the card's memory is as it was.
+            assert_eq!(after.f[after.gpu].cfg[&0x610], 0x1001, "{name}");
+            assert_eq!(before.memory, after.memory, "{name}");
+            let r = report(&after);
+            assert!(r.contains("its window: size register 0x00000002, what it shows 0x00000000") && r.contains("far out in the window it answers: yes"), "{name}:\n{r}");
+            assert!(after.tables.is_empty(), "{name}");
+            steps_stay_inside(&before, &after);
+        }
+    }
+}
+
+#[test]
+fn a_gtx_10_that_fails_puts_everything_back() {
+    type Change = fn(&mut M);
+    fn how(m: &mut M, how: How) {
+        m.pascal.as_mut().unwrap().how = how;
+    }
+    let part = "answers only a part of it";
+    let ways: [(&str, Change, &str); 7] = [
+        ("the register takes nothing", |m| how(m, How::Deaf), "does not offer that size"),
+        ("the window stays small", |m| how(m, How::Ignores), "did not take that size"),
+        ("nothing behind 256 MB", |m| how(m, How::Hollow), part),
+        ("the first 256 MB again and again", |m| how(m, How::Wraps), part),
+        ("only 4 GB answer", |m| how(m, How::Half), part),
+        ("the new address is dead", |m| m.dead = true, "did not answer at the new address"),
+        ("Windows comes back", |m| m.comes_back = true, "Windows did not start"),
+    ];
+    for board in BOARDS {
+        for (name, change, says) in ways {
+            // With the card above 4 GB already a dead address cannot be told from its own; and 36 address
+            // bits may have no room for more than the 4 GB that answer.
+            if name == "the new address is dead" && board != Board::RyzenLow || name == "only 4 GB answer" && board == Board::IntelOld {
+                continue;
+            }
+            for card in [gtx_1080_ti(), PASCAL[16]] {
+                let mut m = pascal_pc(board, card);
+                change(&mut m);
+                let (before, after, frame) = boot(m);
+                assert!(after.bad.is_empty(), "{board:?}, {name}: {:#?}\n{}", after.bad, after.text);
+                assert!(shown(&after).contains(says), "{board:?}, {name}:\n{}", after.text);
+                assert!(after.waiting && !after.reset, "{board:?}, {name}:\n{}", after.text);
+                assert_eq!(after.bar1_size(), 256 << 20, "{board:?}, {name}");
+                untouched_pascal(&before, &after, frame);
+                assert!(after.parts[0].files.contains_key(FAILED_FILE), "{board:?}, {name}: the next start must know");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_gtx_10_whose_size_does_not_go_back_restarts_the_pc() {
+    let mut m = pascal_pc(Board::RyzenLow, gtx_1080_ti());
+    m.pascal.as_mut().unwrap().how = How::Stuck;
+    m.comes_back = true;
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.reset && shown(&after).contains("The PC restarts"), "{}", after.text);
+}
+
+#[test]
+fn a_gtx_10_that_is_not_as_known_is_left_alone() {
+    type Change = fn(&mut M);
+    fn set(m: &mut M, size: u32, block: u32) {
+        *m.pascal.as_mut().unwrap() = Pascal { size, block, how: How::Ignores };
+    }
+    let other = "does not say the size its window has";
+    let ways: [(&str, Change, &str); 9] = [
+        ("another size", |m| set(m, 1, 0), other),
+        ("no size at all", |m| set(m, 0, 0), other),
+        ("something else in it", |m| set(m, 0x102, 0), other),
+        ("an error code", |m| set(m, 0xbadf_1002, 0), other),
+        ("nothing answers", |m| set(m, u32::MAX, u32::MAX), other),
+        ("a table of the BIOS", |m| set(m, 2, 0x8000_1234), "through a table of its own"),
+        ("the other register in use", |m| {
+            let g = m.gpu;
+            m.f[g].cfg.insert(0x610, 0x1a01);
+        }, "already in use"),
+        ("no memory size", |m| m.register_lies = true, "did not say how much memory it has"),
+        ("no address", |m| {
+            let (g, s) = (m.gpu, m.slot);
+            m.f[g].cfg.extend([(0x14, 0xc), (0x18, 0)]);
+            m.f[s].cfg.extend([(0x24, 0x1_fff1), (0x28, 0), (0x2c, 0)]);
+        }, "gave the card's window no address"),
+    ];
+    for board in [Board::RyzenLow, Board::Intel] {
+        for (name, change, says) in ways {
+            let mut m = pascal_pc(board, gtx_1080_ti());
+            change(&mut m);
+            let (before, after, frame) = boot(m);
+            assert!(shown(&after).contains(says), "{board:?}, {name}:\n{}", after.text);
+            assert_eq!((after.writes, after.started), (0, Some(1)), "{board:?}, {name}:\n{}", after.text);
+            untouched(&before, &after, frame);
+            assert_eq!(before.pascal, after.pascal);
+        }
+    }
+}
+
+#[test]
+fn a_gtx_10_changes_nothing_for_normal_and_the_report() {
+    for board in BOARDS {
+        for key in ['n', 'r'] {
+            let mut m = pascal_pc(board, gtx_1080_ti());
+            m.keys = [(3, key)].into();
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert_eq!((after.writes, before.pascal), (0, after.pascal), "{board:?} {key}");
+            untouched(&before, &after, frame);
+        }
+    }
+}
+
+#[test]
+fn a_gtx_10_waits_for_a_key_below_a_warning() {
+    for card in [gtx_1080_ti(), PASCAL[16]] {
+        // Nobody is there, or presses Enter only once: it waits, for as long as it takes.
+        for keys in [&[][..], &[(3, '\r')], &[(3, '\r'), (9000, 'x')]] {
+            let mut m = pascal_pc(Board::RyzenHigh, card);
+            m.keys = keys.iter().copied().collect();
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert!(after.waiting && after.writes == 0 && after.started.is_none(), "{}", after.text);
+            assert!(shown(&after).contains("nobody has tried the big window on such a card in Windows yet"), "{}", after.text);
+            untouched(&before, &after, frame);
+        }
+        // N there: Windows as always, and the report says why.
+        for first in ['\r', 'r'] {
+            let mut m = pascal_pc(Board::RyzenHigh, card);
+            m.keys = [(3, first), (3, 'n')].into();
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert_eq!((after.writes, after.started), (0, (first == '\r').then_some(1)), "{}", after.text);
+            assert_eq!(report(&after).contains("no big window: it was not wanted this time"), first == '\r');
+            untouched(&before, &after, frame);
+        }
+    }
+    // Every other card goes on without a key.
+    let (_, after, _) = boot(pc(Board::RyzenHigh, mine()));
+    assert!(after.big_when_started && !shown(&after).contains("This is a test"), "{}", after.text);
+    // Started by the PC itself, where it worked before: nothing to see, and no key.
+    let mut m = every(Board::RyzenHigh);
+    let g = m.gpu;
+    m.f[g].cfg.insert(0, 0x1b80_10de);
+    m.card_mb = 8192;
+    m.pascal = Some(pascal(&mut m, g, 0, 8192));
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && silent(&after), "{}", after.text);
+}
+
+#[test]
+fn a_card_with_nvidias_own_big_window_is_left_alone() {
+    // As a Tesla P40 has it: 32 GB, the bit set.
+    for board in [Board::RyzenHigh, Board::Ryzen7000, Board::Intel] {
+        let (_, mut m, frame) = boot(pascal_pc(board, (0x1b30, "Quadro P6000", 24576)));
+        assert_eq!(m.pascal.unwrap().size, 0x8000_0009);
+        m.screen_at = m.screen_at.map(|_| frame);
+        let g = m.gpu;
+        m.f[g].bars.iter_mut().find(|b| b.0 == 0x14).unwrap().1 = 32 << 30;
+        let m = M { tpl: 4, started: None, loaded: None, writes: 0, text: String::new(), opened: vec![], keys: VecDeque::new(), ..m };
+        let (before, after, frame) = boot(m);
+        clean(&after);
+        assert!(shown(&after).contains("Resizable BAR is on already"), "{board:?}: {}", after.text);
+        assert_eq!((after.writes, after.started), (0, Some(1)));
+        untouched(&before, &after, frame);
+    }
+}
+
+#[test]
+fn a_gtx_10_beside_another_card_both_get_their_window() {
+    for board in BOARDS {
+        for old in [0, 1] {
+            let (a, b) = if old == 0 { ((0x1b80, "", 8192, false), mine()) } else { (mine(), (0x1b80, "", 8192, false)) };
+            let mut m = two_pc(board, a, b);
+            let g = m.gpus()[old].gpu;
+            let p = pascal(&mut m, g, old, 8192);
+            if old == 0 { m.pascal = Some(p) } else { m.more[0].pascal = Some(p) }
+            m.keys = yes();
+            for fails in [false, true] {
+                let mut m = m.clone();
+                m.comes_back = fails;
+                let (before, after, frame) = boot(m);
+                assert!(after.bad.is_empty(), "{board:?}, {old}: {:#?}\n{}", after.bad, after.text);
+                if fails {
+                    untouched_pascal(&before, &after, frame);
+                    continue;
+                }
+                for g in after.gpus() {
+                    // 36 address bits have less room for two.
+                    let least = if board == Board::IntelOld { 2048 } else { 8192 };
+                    assert!(after.bar1_size_of(&g) >> 20 >= least, "{board:?}, {old}:\n{}", after.text);
+                }
+                assert_eq!(before.memory, after.memory);
+            }
+        }
+    }
+}
+
 /// The PCs of issue #6: the screen runs on the processor's graphics, and the firmware left the card
 /// off; `slot` as well as the card.
 fn left_off(slot: bool) -> Vec<(String, M)> {
@@ -2506,6 +2876,8 @@ fn left_off(slot: bool) -> Vec<(String, M)> {
             ("RTX 2060 laptop", pc(board, CARDS[14])),
             ("GTX 1650 laptop", pc(board, CARDS[18])),
             ("RTX 4060 laptop", native_pc(board, NATIVE[17])),
+            ("GTX 1050 Ti laptop", pascal_pc(board, PASCAL[14])),
+            ("GTX 1080 laptop", pascal_pc(board, PASCAL[6])),
             ("RX 6750 GRE", amd_pc(board, *AMD.iter().find(|c| c.0 == 0x73df).unwrap())),
             ("Arc A750", arc_pc(board, ARC[2])),
         ];
@@ -2651,6 +3023,9 @@ fn a_card_left_off_that_fails_is_off_again() {
             if m.no_size && (m.native.is_some() || m.radeon.is_some()) {
                 continue;
             }
+            if let Some(p) = m.pascal.as_mut().filter(|_| m.no_size) {
+                p.how = How::Deaf;
+            }
             let (before, after, frame) = boot(m);
             assert!(after.bad.is_empty(), "{name}, {way}: {:#?}\n{}", after.bad, after.text);
             assert!(shown(&after).contains("Everything was put back"), "{name}, {way}:\n{}", after.text);
@@ -2689,7 +3064,7 @@ fn a_card_left_off_that_does_not_wake_is_left_alone() {
 #[test]
 fn the_report_leaves_a_card_off_that_was_off() {
     for (name, mut m) in [false, true].into_iter().flat_map(left_off) {
-        m.keys.push_back((2, 'r'));
+        m.keys = [(2, 'r')].into();
         let (before, after, frame) = boot(m);
         clean(&after);
         untouched(&before, &after, frame);
@@ -3323,8 +3698,12 @@ fn the_newer_families_are_known_and_others_are_not() {
     for (id, kind) in [(0x1e89, Kind::Strap), (0x2187, Kind::Strap), (0x2204, Kind::Native), (0x2460, Kind::Native), (0x25ac, Kind::Native), (0x2685, Kind::Native), (0x28e1, Kind::Native), (0x2bb1, Kind::Native), (0x2c59, Kind::Native), (0x2d98, Kind::Native), (0x2f58, Kind::Native)] {
         assert_eq!(family(id).map(|f| f.kind), Some(kind), "{id:#x}");
     }
-    // Pascal, data-centre chips, sound functions, Rubin.
-    for id in [0x1b80, 0x20b0, 0x2331, 0x228b, 0x22e8, 0x2901, 0x2e12, 0x2f80, 0x3040] {
+    for (id, name) in [(0x1b06, "GTX 1080 Ti"), (0x1b80, "GTX 1080,"), (0x1b83, "some 1060"), (0x1c03, "GTX 1060"), (0x1c82, "GTX 1050 Ti"), (0x1d01, "GT 1030"), (0x1d81, "Titan V")] {
+        let f = family(id).unwrap();
+        assert!(f.kind == Kind::Fixed && f.name.contains(name), "{id:#x}: {}", f.name);
+    }
+    // Maxwell, the P100, data-centre chips, sound functions, Rubin.
+    for id in [0x13c2, 0x17c8, 0x15f8, 0x1aff, 0x20b0, 0x2331, 0x228b, 0x22e8, 0x2901, 0x2e12, 0x2f80, 0x3040] {
         assert!(family(id).is_none(), "{id:#x}");
     }
     use crate::card::memory_mb_of;
@@ -4301,6 +4680,19 @@ fn a_newer_card_gets_no_table_as_it_needs_none() {
     // Not a word that Scorpion's Rebar Games would warn of.
     assert!(after.big_when_started && after.tables.is_empty());
     assert!(report(&after).contains("no table needed") && !report(&after).contains(crate::wake::NO_TABLE), "{}", report(&after));
+}
+
+#[test]
+fn a_gtx_10_gets_no_table_and_the_report_says_so() {
+    let mut m = sleeper();
+    let g = m.gpu;
+    m.f[g].cfg.insert(0, 0x1b06_10de);
+    m.card_mb = 11264;
+    m.pascal = Some(pascal(&mut m, g, 0, 11264));
+    m.keys = yes();
+    let (_, after, _) = boot(m);
+    assert!(after.big_when_started && after.tables.is_empty(), "{}", after.text);
+    assert!(report(&after).contains("no table for waking: there is none for such a card yet"), "{}", report(&after));
 }
 
 #[test]

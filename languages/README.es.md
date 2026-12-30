@@ -23,8 +23,8 @@ Una memoria USB da Resizable BAR a tarjetas **NVIDIA** y **AMD** cuando la BIOS 
 | Estado | Tarjeta |
 |---|---|
 | ✅ Funciona (probado por nosotros o por usuarios) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB |
-| 🟡 Aún sin probar: cuéntanos cómo te fue | Las demás RTX 20 y GTX 16; en placas cuya BIOS no tiene la opción Resizable BAR, las RTX 30, 40 y 50 y las AMD RX 400 a RX 9000, RX Vega y Radeon VII |
-| ❌ No es posible | GTX 10 y anteriores; AMD R9, R7 y anteriores; gráficos integrados en el procesador; placas sin UEFI |
+| 🟡 Aún sin probar: cuéntanos cómo te fue | Las demás RTX 20 y GTX 16; en placas cuya BIOS no tiene la opción Resizable BAR, las RTX 30, 40 y 50 y las AMD RX 400 a RX 9000, RX Vega y Radeon VII; GTX 10 y Titan V, solo con una [versión de prueba](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.1) |
+| ❌ No es posible | GTX 900 y anteriores; AMD R9, R7 y anteriores; gráficos integrados en el procesador; placas sin UEFI |
 
 ¿Tu tarjeta aún no se ha probado? La primera vez, pulsa **R**: solo crea un informe y no cambia nada. Por favor, [envíanoslo](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
 

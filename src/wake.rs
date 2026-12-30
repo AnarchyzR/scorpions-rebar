@@ -75,6 +75,10 @@ pub unsafe fn install(st: &SystemTable, out: &mut Out, pc: &Pc, note: &[u8], car
             let _ = writeln!(out, "{}: {NO_TABLE}this is a laptop", o.card.name);
             continue;
         }
+        if o.card.kind == Kind::Fixed {
+            let _ = writeln!(out, "{}: {NO_TABLE}there is none for such a card yet, and it forgets its window in sleep", o.card.name);
+            continue;
+        }
         if o.card.kind != Kind::Strap {
             let _ = writeln!(out, "{}: no table needed, as far as other tools' users report: Windows gives such a card its size back", o.card.name);
             continue;

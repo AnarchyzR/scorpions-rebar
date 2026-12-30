@@ -1,6 +1,7 @@
 //! Scorpion's Rebar: starts Windows or Linux with a window into the graphics card's memory as big
 //! as that memory (Resizable BAR), where the BIOS does not offer it: on NVIDIA's Turing family (RTX
-//! 20, GTX 16) through a register of the card, on RTX 30 and newer, on AMD's cards from the RX 400
+//! 20, GTX 16) and, as a first try, on Pascal and Volta (GTX 10, Titan V) through a register of the card,
+//! on RTX 30 and newer, on AMD's cards from the RX 400
 //! series on and on Intel's Arc with the sizes the card lists itself. Started from a USB stick or a small partition, through the PC's one-time boot menu. It
 //! flashes nothing and installs nothing; a restart without it is a normal start.
 //!
@@ -40,6 +41,9 @@ use files::{FAILED, NotSaved, REPORT, Start, System};
 use launch::Ended;
 use report::{Both, GREEN, LIGHT_RED, NONE, Out, PLAIN, RED, RESULT, Screen, Size, WHITE, YELLOW, mb};
 use uefi::*;
+
+/// What the owner of a GTX 10 or a Titan V reads before the first big window.
+const UNTRIED: &str = "This is a test: nobody has tried the big window on such a card in Windows yet, as far as we know. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -296,6 +300,20 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                 return plain_after(image, st, &mut screen, list, "Nothing was changed. ", quiet);
             }
         };
+        // On a GTX 10 or a Titan V it is a first try. A stick in a PC that Windows restarts after a crash must
+        // not go round in circles, and the warning has to be read first. (A start by itself has its own ways
+        // to notice that.)
+        if start == Start::Chosen && plan.cards().iter().any(|o| o.card.kind.untried()) {
+            screen.paint(YELLOW);
+            let _ = writeln!(screen, "\n{UNTRIED}\n");
+            screen.paint(PLAIN);
+            let _ = writeln!(screen, "Press ENTER for the big window, or N to start as always.");
+            if ask(st, &mut screen, None, format_args!("")) != Some(Choice::Big) {
+                let _ = writeln!(out, "\n{RESULT}{when}{NONE}it was not wanted this time");
+                let _ = files::save(bs, own, REPORT, Some(&out));
+                return plain(image, st, &mut screen, list, "Nothing was changed. ");
+            }
+        }
         // The system first: without it nothing is changed.
         let Some(target) = pick(st, &mut screen, list) else {
             return plain(image, st, &mut screen, &[], "Nothing was changed. ");

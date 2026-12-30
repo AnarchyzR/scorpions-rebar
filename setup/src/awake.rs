@@ -55,12 +55,12 @@ pub fn never(version: &str) -> Value {
     seconds(if version.is_some_and(|v| v[..] < NO_NEVER[..]) { 0 } else { WEEK })
 }
 
-/// The cards of NVIDIA's that the program on the stick knows, from RTX 20 and GTX 16 on: a test
+/// The cards of NVIDIA's that the program on the stick knows, from GTX 10 on: a test
 /// compares it with the list there.
 pub fn needs(id: &str) -> bool {
     let id = id.to_uppercase();
     let device = id.strip_prefix("PCI\\VEN_10DE&DEV_").and_then(|r| u16::from_str_radix(r.get(..4)?, 16).ok());
-    device.is_some_and(|d| d >= 0x1e00)
+    device.is_some_and(|d| d >= 0x1b00)
 }
 
 /// The sound parts of such a card, if this is a laptop and their driver is NVIDIA's or Windows' own; they

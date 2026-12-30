@@ -70,7 +70,7 @@ SLEEP: the card forgets the big window then, and the screen can stay black
 until you switch the PC off. With an RTX 20 or GTX 16,
 Scorpions-Rebar-Games.exe says whether your PC can sleep with it. If it does
 not say so, set sleep to "Never" in Windows' power settings. Never let a
-laptop sleep with it.
+laptop sleep with it, or a PC with a GTX 10 or a Titan V.
 
 The window stays open until you restart. Restart without the stick and the
 PC is as before. NVIDIA's settings stay as you set them: "Undo everything"

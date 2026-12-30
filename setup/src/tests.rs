@@ -829,14 +829,14 @@ fn only_the_cards_sound_driver_is_changed() {
     // The cards: every one of NVIDIA's that the program on the stick knows, and none before them.
     let mut known = 0;
     let source = include_str!("../../src/card.rs");
-    for line in source.lines().map(str::trim).filter(|l| l.starts_with("0x") && (l.ends_with(", Strap),") || l.ends_with(", Native),"))) {
+    for line in source.lines().map(str::trim).filter(|l| l.starts_with("0x") && [", Strap),", ", Native),"].iter().any(|e| l.ends_with(e)) || l.contains("=> \"GP1") || l.contains("=> \"GV1")) {
         for d in line.split(" => ").next().unwrap().split("..=") {
             assert!(awake::needs(&format!("PCI\\VEN_10DE&DEV_{}&SUBSYS_1", d.trim_start_matches("0x"))), "{line}");
             known += 1;
         }
     }
-    assert!(known >= 40, "{known}");
-    for other in [r"PCI\VEN_10DE&DEV_1D81&SUBSYS_1", r"PCI\VEN_10DE&DEV_1B80", r"PCI\VEN_1002&DEV_73DF", r"PCI\VEN_10DE&DEV_1", ""] {
+    assert!(known >= 52, "{known}");
+    for other in [r"PCI\VEN_10DE&DEV_17C8&SUBSYS_1", r"PCI\VEN_10DE&DEV_15F8", r"PCI\VEN_1002&DEV_73DF", r"PCI\VEN_10DE&DEV_1", ""] {
         assert!(!awake::needs(other), "{other}");
     }
 }
