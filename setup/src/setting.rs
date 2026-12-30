@@ -14,6 +14,8 @@ const DRIVERS: &str = r"SYSTEM\CurrentControlSet\Control\Class";
 const WAITS: &str = r"SOFTWARE\Scorpions Rebar waits for a restart";
 /// Behind a value's name in the note: there was no such value.
 const ABSENT: &str = " was not there";
+/// In the note, if it is of what was in Windows' own driver. Without it, it is of the maker's.
+const OF_WINDOWS: &str = "from Windows' own driver";
 
 /// A setting: a few values of one driver.
 pub struct Setting {
@@ -22,14 +24,23 @@ pub struct Setting {
     /// Where the values are, behind the driver's key.
     pub below: &'static str,
     pub names: &'static [&'static str],
-    /// What each of them is when the setting is on, with this version of the driver, and as it comes.
-    pub on: fn(version: &str) -> Value,
-    pub plain: fn() -> Option<Value>,
+    /// What each of them is when the setting is on, with this driver, and what they are as it comes.
+    pub on: fn(&Driver) -> Value,
+    pub plain: fn(&Driver) -> Values,
     /// What was there before, one key for each card. Only an administrator can write there.
     pub saved: &'static str,
     /// How the device begins that the driver's key has to be for, by the card's id.
     pub made_for: fn(&str) -> Option<String>,
+    /// The same of Windows' own driver for all devices of the kind, if it has these values too.
+    pub windows: Option<&'static str>,
     pub no_driver: fn() -> &'static str,
+}
+
+/// A card's driver, as Windows notes it in the driver's key.
+pub struct Driver {
+    pub version: String,
+    /// It is Windows' own for all devices of the kind, not the maker's.
+    pub windows: bool,
 }
 
 /// A card that needs a setting.
@@ -40,6 +51,8 @@ pub struct Card {
     pub id: String,
     /// Its driver's key: `{4d36e968-...}\0001`.
     pub key: String,
+    /// The setting is one of Windows' own driver here, as the maker's is not installed.
+    pub windows: bool,
     pub state: State,
 }
 
@@ -68,24 +81,24 @@ pub fn failed(what: &str, code: i32) -> String {
     t!("{0} (Windows' error {1}).", what, code)
 }
 
-type Values = Vec<Option<Value>>;
+pub type Values = Vec<Option<Value>>;
 
 impl Setting {
     /// A card as Windows tells of it: its name, its place, its driver's key.
     pub fn card(&self, root: isize, name: &str, id: &str, key: &str) -> Card {
-        let mut c = Card { name: name.trim().into(), id: id.into(), key: key.into(), state: State::NoDriver };
-        c.state = match self.key(root, &c, false) {
-            Err(_) => State::NoDriver,
-            Ok((k, on)) if self.names.iter().all(|n| k.get(n).ok().flatten().as_ref() == Some(&on)) => State::On,
-            Ok(_) => State::Off,
-        };
+        let mut c = Card { name: name.trim().into(), id: id.into(), key: key.into(), windows: false, state: State::NoDriver };
+        if let Ok((k, driver)) = self.key(root, &c, false) {
+            let on = (self.on)(&driver);
+            let is_on = self.names.iter().all(|n| k.get(n).ok().flatten().as_ref() == Some(&on));
+            (c.windows, c.state) = (driver.windows, if is_on { State::On } else { State::Off });
+        }
         c
     }
 
-    /// The key with the values, of exactly this card, and what they are there when the setting is on.
-    /// Never another card's: Windows notes in each driver's key which device it is for, and it has to be
-    /// this one. With Windows' own stand-in driver it is not.
-    fn key(&self, root: isize, card: &Card, write: bool) -> Result<(Key, Value), String> {
+    /// The key with the values, of exactly this card, and whose driver it is. Never another card's:
+    /// Windows notes in each driver's key which device it is for, and it has to be this one, or all of
+    /// the kind where that driver has the values too.
+    fn key(&self, root: isize, card: &Card, write: bool) -> Result<(Key, Driver), String> {
         let number = card.key.to_lowercase().strip_prefix(self.class).and_then(|n| n.strip_prefix('\\')).map(str::to_string);
         if !number.is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit())) {
             return Err(t!("Windows has no driver key for this card.").into());
@@ -94,12 +107,13 @@ impl Setting {
         let unopened = |e| failed(t!("The driver's key could not be opened"), e);
         let key = Key::open(root, &path, write).map_err(unopened)?;
         let text = |name| key.get(name).ok().flatten().map(|v| v.text().to_lowercase()).unwrap_or_default();
-        if !(self.made_for)(&card.id).is_some_and(|w| text("MatchingDeviceId").starts_with(&w)) {
+        let device = text("MatchingDeviceId");
+        let driver = Driver { version: text("DriverVersion"), windows: self.windows == Some(device.as_str()) };
+        if !(self.made_for)(&card.id).is_some_and(|w| driver.windows || device.starts_with(&w)) {
             return Err((self.no_driver)().into());
         }
-        let on = (self.on)(&text("DriverVersion"));
         let key = if self.below.is_empty() { key } else { Key::open(root, &format!("{path}\\{}", self.below), write).map_err(unopened)? };
-        Ok((key, on))
+        Ok((key, driver))
     }
 
     fn saved_path(&self, card: &Card) -> String {
@@ -133,21 +147,23 @@ impl Setting {
 
     /// Turns the setting on for this card, from the next restart on.
     pub fn turn_on(&self, root: isize, card: &Card) -> Result<(), String> {
-        let (key, on) = self.key(root, card, true)?;
+        let (key, driver) = self.key(root, card, true)?;
         let before = self.read(&key)?;
-        let on = Some(on);
+        let on = Some((self.on)(&driver));
         if before.iter().all(|v| *v == on) {
             return Ok(());
         }
         // First what was there. A value that is on already but was noted as something else before is
-        // this program's own, from a try that was cut short.
+        // this program's own, from a try that was cut short. What was noted of another driver than the
+        // one that is there now, NVIDIA's or Windows' own, counts for nothing.
         let unnoted = |e| failed(t!("What was there before could not be noted, so nothing was changed"), e);
         let saved = Key::create(root, &self.saved_path(card)).map_err(unnoted)?;
         let note = || -> Result<(), i32> {
+            let same = saved.get(OF_WINDOWS)?.is_some() == driver.windows;
             for (v, n) in before.iter().zip(self.names) {
                 let absent = format!("{n}{ABSENT}");
                 let noted = saved.get(n)?.is_some() || saved.get(&absent)?.is_some();
-                if *v == on && noted {
+                if *v == on && noted && same {
                     continue;
                 }
                 match v {
@@ -161,21 +177,27 @@ impl Setting {
                     }
                 }
             }
+            if driver.windows { saved.set(OF_WINDOWS, &Value::number(1))? } else { saved.remove(OF_WINDOWS)? }
             saved.flush()
         };
         note().map_err(unnoted)?;
         self.write(&key, &vec![on; self.names.len()], &before)
     }
 
-    /// Puts back what was there before. Without a note of it (somebody set the values by hand), they
-    /// become what the driver comes with.
+    /// Puts back what was there before. Without a note of it (somebody set the values by hand, or the
+    /// note is of another driver), they become what the driver comes with.
     pub fn turn_off(&self, root: isize, card: &Card) -> Result<(), String> {
-        let (key, _) = self.key(root, card, true)?;
+        let (key, driver) = self.key(root, card, true)?;
         let before = self.read(&key)?;
-        let old = match Key::open(root, &self.saved_path(card), false) {
-            Ok(saved) => self.names.iter().map(|n| saved.get(n)).collect::<Result<Values, i32>>().map_err(|e| failed(t!("The note of what was there before could not be read"), e))?,
-            Err(_) => vec![(self.plain)(); self.names.len()],
+        let noted = || -> Result<Option<Values>, i32> {
+            let Ok(saved) = Key::open(root, &self.saved_path(card), false) else { return Ok(None) };
+            if saved.get(OF_WINDOWS)?.is_some() != driver.windows {
+                return Ok(None);
+            }
+            self.names.iter().map(|n| saved.get(n)).collect::<Result<_, _>>().map(Some)
         };
+        let noted = noted().map_err(|e| failed(t!("The note of what was there before could not be read"), e))?;
+        let old = noted.unwrap_or_else(|| (self.plain)(&driver));
         self.write(&key, &old, &before)?;
         // The note is used up. Where it stays, it does no harm: the next one takes its place.
         remove_key(root, &self.saved_path(card));
@@ -222,8 +244,9 @@ impl Setting {
         }
         if !self.below.is_empty() {
             let k = Key::create(root, &format!("{DRIVERS}\\{key}\\{}", self.below)).unwrap();
-            for n in self.names {
-                if let Some(v) = (self.plain)() {
+            let driver = Driver { version: version.into(), windows: self.windows.is_some_and(|w| w.eq_ignore_ascii_case(matching)) };
+            for (n, v) in self.names.iter().zip((self.plain)(&driver)) {
+                if let Some(v) = v {
                     k.set(n, &v).unwrap();
                 }
             }

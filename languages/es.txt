@@ -77,8 +77,8 @@ es: {0}: en un portátil, puede salir una pantalla azul con la ventana grande si
 en: Keep it awake
 es: Mantener despierta
 
-en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
-es: ¿Mantener despierta la tarjeta gráfica?\n\n{0}\n\nWindows apaga esta tarjeta cuando nada la usa. Entonces la ventana grande puede perderse y Windows falla con una pantalla azul. Esto cambia dos valores del controlador de sonido de NVIDIA en el Registro de Windows, para que la tarjeta siga encendida. Lo que había antes queda anotado, y «Dejar dormir», aquí mismo, lo restaura.\n\nLa batería durará menos: un usuario vio que la tarjeta gastaba hasta 15 vatios. Usuarios de una herramienta parecida dicen que ayuda; nosotros aún no lo hemos probado en un portátil real. Cuenta a partir del próximo reinicio.
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+es: ¿Mantener despierta la tarjeta gráfica?\n\n{0}\n\nWindows apaga esta tarjeta cuando nada la usa. Entonces la ventana grande puede perderse y Windows falla con una pantalla azul. Esto cambia dos valores del controlador de sonido de la tarjeta en el Registro de Windows, para que la tarjeta siga encendida. Lo que había antes queda anotado, y «Dejar dormir», aquí mismo, lo restaura.\n\nLa batería durará menos: un usuario vio que la tarjeta gastaba hasta 15 vatios. {1} Cuenta a partir del próximo reinicio.
 
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 es: ¿Dejar que la tarjeta gráfica vuelva a dormir?\n\n{0}\n\nLos dos valores del Registro de Windows vuelven a ser los de antes. Cuenta a partir del próximo reinicio. Con la ventana grande, Windows puede volver a fallar con una pantalla azul.
@@ -88,6 +88,18 @@ es: {0} se mantiene despierta a partir del próximo reinicio. Abre entonces otra
 
 en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
 es: {0} se duerme a pesar del ajuste. Con la ventana grande puede salir una pantalla azul: avísanos en GitHub.
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+es: El controlador de sonido de NVIDIA no está instalado, así que se cambia el del propio Windows. Nadie lo ha probado aún en un portátil real: abre otra vez este instalador después del reinicio y te dirá si la tarjeta sigue despierta.
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+es: Usuarios de una herramienta parecida dicen que ayuda, y en un primer portátil mantuvo despierta la tarjeta.
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+es: {0} se duerme a pesar del ajuste. Instala el controlador HD Audio de NVIDIA y vuelve a mirar aquí.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+es: La tarjeta gráfica de este portátil se duerme a pesar del ajuste, así que Windows puede fallar con una pantalla azul con la ventana grande. El controlador de sonido de la propia NVIDIA puede ayudar: abre el instalador de NVIDIA, elige «Custom» (personalizada) y marca «HD Audio Driver». Después abre otra vez este instalador y haz clic en «Mantener despierta». Hasta entonces, pulsa N.
 
 en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
 es: La tarjeta se mantiene despierta a partir del próximo reinicio. Abre entonces otra vez este programa: comprueba si funciona con tu controlador.\n\nSi Windows tiene problemas: inícialo sin la memoria USB, abre otra vez este programa y haz clic en «Dejar dormir».

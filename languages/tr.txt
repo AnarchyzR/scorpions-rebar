@@ -77,8 +77,8 @@ tr: {0}: dizüstü bilgisayarda Windows kartı kapattığında büyük pencere m
 en: Keep it awake
 tr: Uyanık tut
 
-en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
-tr: Ekran kartı uyanık tutulsun mu?\n\n{0}\n\nWindows, hiçbir şey kullanmadığında bu kartı kapatır. O zaman büyük pencere kaybolabilir ve Windows mavi ekranla çöker. Bu işlem, kart açık kalsın diye Windows kayıt defterinde NVIDIA'nın ses sürücüsünün iki değerini değiştirir. Önceki değerler not edilir ve buradaki “Uyumasına izin ver” bunları geri koyar.\n\nPil daha kısa dayanır: bir kullanıcı, kartın 15 watt'a kadar çektiğini gördü. Benzer bir aracın kullanıcıları işe yaradığını söylüyor; biz henüz gerçek bir dizüstü bilgisayarda denemedik. Bir sonraki yeniden başlatmadan itibaren geçerlidir.
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+tr: Ekran kartı uyanık tutulsun mu?\n\n{0}\n\nWindows, hiçbir şey kullanmadığında bu kartı kapatır. O zaman büyük pencere kaybolabilir ve Windows mavi ekranla çöker. Bu işlem, kart açık kalsın diye Windows kayıt defterinde kartın ses sürücüsünün iki değerini değiştirir. Önceki değerler not edilir ve buradaki “Uyumasına izin ver” bunları geri koyar.\n\nPil daha kısa dayanır: bir kullanıcı, kartın 15 watt'a kadar çektiğini gördü. {1} Bir sonraki yeniden başlatmadan itibaren geçerlidir.
 
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 tr: Ekran kartının yeniden uyumasına izin verilsin mi?\n\n{0}\n\nWindows kayıt defterindeki iki değer önceki hâline döner. Bir sonraki yeniden başlatmadan itibaren geçerlidir. Büyük pencereyle Windows yine mavi ekranla çökebilir.
@@ -88,6 +88,18 @@ tr: {0} yeniden başlatmadan sonra uyanık kalır. Denetlemek için bu programı
 
 en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
 tr: {0} ayara rağmen uyuyor. Büyük pencereyle mavi ekran çıkabilir: lütfen bize GitHub'da bildirin.
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+tr: NVIDIA'nın ses sürücüsü yüklü değil, bu yüzden Windows'un kendi sürücüsü ayarlanır. Bunu gerçek bir dizüstü bilgisayarda henüz kimse denemedi: yeniden başlattıktan sonra bu kurulum programını tekrar açın, kartın uyanık kalıp kalmadığını söyler.
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+tr: Benzer bir aracın kullanıcıları işe yaradığını söylüyor, ilk dizüstü bilgisayarda da kartı uyanık tuttu.
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+tr: {0} ayara rağmen uyuyor. NVIDIA'nın HD Audio sürücüsünü yükleyin, sonra buraya yeniden bakın.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+tr: Bu dizüstü bilgisayarın ekran kartı ayara rağmen uyuyor, bu yüzden büyük pencereyle Windows mavi ekranla çökebilir. NVIDIA'nın kendi ses sürücüsü yardımcı olabilir: NVIDIA'nın yükleyicisini başlatın, “Custom” (özel) seçeneğini seçin ve “HD Audio Driver” kutusunu işaretleyin. Sonra bu kurulum programını yeniden açın ve “Uyanık tut” düğmesine tıklayın. O zamana kadar N tuşuna basın.
 
 en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
 tr: Kart, bir sonraki yeniden başlatmadan itibaren uyanık kalır. Sonra bu programı yeniden açın: sürücünüzle işe yarayıp yaramadığını denetler.\n\nWindows sorun çıkarırsa: onu USB bellek olmadan başlatın, bu programı yeniden açın ve “Uyumasına izin ver” düğmesine tıklayın.

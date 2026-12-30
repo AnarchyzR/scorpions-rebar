@@ -77,8 +77,8 @@ ru: {0}: на ноутбуке большое окно может привест
 en: Keep it awake
 ru: Не давать спать
 
-en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
-ru: Не давать видеокарте засыпать?\n\n{0}\n\nWindows отключает эту видеокарту, когда её ничто не использует. Тогда большое окно может пропасть, и Windows аварийно завершается с синим экраном. Программа изменит два значения звукового драйвера NVIDIA в реестре Windows, чтобы видеокарта оставалась включённой. Прежние значения записываются, и «Разрешить сон» здесь же вернёт их.\n\nБатареи хватит на меньшее время: у одного пользователя видеокарта потребляла до 15 ватт. Пользователи похожей программы говорят, что это помогает; мы ещё не пробовали это на настоящем ноутбуке. Действует со следующей перезагрузки.
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+ru: Не давать видеокарте засыпать?\n\n{0}\n\nWindows отключает эту видеокарту, когда её ничто не использует. Тогда большое окно может пропасть, и Windows аварийно завершается с синим экраном. Программа изменит два значения звукового драйвера видеокарты в реестре Windows, чтобы видеокарта оставалась включённой. Прежние значения записываются, и «Разрешить сон» здесь же вернёт их.\n\nБатареи хватит на меньшее время: у одного пользователя видеокарта потребляла до 15 ватт. {1} Действует со следующей перезагрузки.
 
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 ru: Снова разрешить видеокарте засыпать?\n\n{0}\n\nДва значения в реестре Windows станут такими, какими были раньше. Действует со следующей перезагрузки. С большим окном Windows снова может аварийно завершиться с синим экраном.
@@ -88,6 +88,18 @@ ru: {0} не будет засыпать после перезагрузки. З
 
 en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
 ru: {0} засыпает вопреки настройке. С большим окном возможен синий экран: сообщите нам на GitHub.
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+ru: Звуковой драйвер NVIDIA не установлен, поэтому изменяется собственный драйвер Windows. На настоящем ноутбуке этого ещё никто не пробовал: после перезагрузки снова откройте эту программу, и она скажет, не засыпает ли видеокарта.
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+ru: Пользователи похожей программы говорят, что это помогает, и на первом ноутбуке видеокарта с этим не засыпала.
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+ru: {0} засыпает вопреки настройке. Установите драйвер NVIDIA HD Audio и загляните сюда снова.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+ru: Видеокарта этого ноутбука засыпает вопреки настройке, поэтому с большим окном Windows может аварийно завершиться с синим экраном. Может помочь собственный звуковой драйвер NVIDIA: запустите установщик NVIDIA, выберите «Custom» (выборочная установка) и отметьте «HD Audio Driver». Затем снова откройте эту программу и нажмите «Не давать спать». До тех пор нажимайте N.
 
 en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
 ru: Видеокарта не будет засыпать со следующей перезагрузки. Затем снова откройте эту программу: она проверит, работает ли это с вашим драйвером.\n\nЕсли у Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Разрешить сон».

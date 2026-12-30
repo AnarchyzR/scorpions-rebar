@@ -630,7 +630,8 @@ fn cards() -> (Vec<Card>, Vec<Card>) {
             // Made once: later it is only looked at again.
             static MADE: std::sync::OnceLock<Card> = std::sync::OnceLock::new();
             let c = MADE.get_or_init(|| {
-                let c = awake::made_up(registry(), "0001", "NVIDIA GeForce RTX 2060", r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092", "1.4.6.6");
+                let (driver, version) = if std::env::args().any(|a| a == "--no-driver") { (r"HDAUDIO\FUNC_01", "10.0.26100.1") } else { (r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092", "1.4.6.6") };
+                let c = awake::made_up(registry(), "0001", "NVIDIA GeForce RTX 2060", driver, version);
                 if made_up_asleep() {
                     awake::switch(registry(), std::slice::from_ref(&c), true).unwrap();
                     setup::setting::restarted(registry());
@@ -713,7 +714,7 @@ fn switch_setting(which: Which, names: &str, on: bool) {
     }
     let question = match which {
         Which::Amd => amd::question(names, on),
-        Which::Awake => awake::question(names, on),
+        Which::Awake => awake::question(names, on, app(|a| a.found.borrow().as_ref().is_some_and(|f| f.awake.iter().any(|c| c.windows)))),
     };
     if ask(&question, 4 | 0x100 | 0x20) != 6 {
         return;

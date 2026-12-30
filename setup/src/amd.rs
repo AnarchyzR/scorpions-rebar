@@ -16,9 +16,10 @@ const SETTING: Setting = Setting {
     below: "",
     names: &NAMES,
     on: |_| Value::number(1),
-    plain: || None,
+    plain: |_| vec![None; NAMES.len()],
     saved: r"SOFTWARE\Scorpions Rebar\AMD",
     made_for: |id| device_of(id).map(|d| format!("pci\\ven_1002&dev_{d:04x}")),
+    windows: None,
     no_driver: || t!("AMD's driver is not installed for this card."),
 };
 

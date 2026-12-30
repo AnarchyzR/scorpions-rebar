@@ -585,10 +585,14 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 - **Off again:** click **Let it sleep**. The setup noted what was there before, and puts that back.
 - **It costs battery:** one user saw the card take up to 15 watts.
 - **After a new NVIDIA driver,** look in the setup whether it is still on.
-- **No *Keep it awake* there?** It needs NVIDIA's own sound driver. If that was left out when NVIDIA's driver was
-  installed, Windows uses its own, and the setup does not see the card's sound part. Install NVIDIA's *HD Audio*
-  (NVIDIA's installer has it under *Custom*), restart, and open the setup again. Some laptops hide the sound part
-  altogether: then a blue screen stays possible, and it is better to press **N**.
+- **NVIDIA's sound driver is not installed?** It can be left out when NVIDIA's driver is installed, and Windows
+  uses one of its own for the card's sound part then. 1.9.1 does not offer *Keep it awake* there. From 1.9.2 on, the
+  setup sets the same two values of Windows' own driver to 0, which
+  [turns the timer off](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/audio-device-class-inactivity-timer-implementation).
+  **Nobody has tried that on a real laptop yet.** If the setup says after the restart that the card sleeps all the
+  same: start NVIDIA's installer, choose *Custom*, tick *HD Audio Driver*, and click **Keep it awake** again.
+- **No *Keep it awake* there at all?** Some laptops hide the card's sound part. Then a blue screen stays possible,
+  and it is better to press **N**.
 
 </details>
 
@@ -1057,7 +1061,8 @@ This stands on what others found out. No code of theirs is used in the program.
 - [guamlauncher-commits](https://github.com/guamlauncher-commits) found why the program refused the
   RTX 2060 in a Razer Blade 15: the BIOS leaves the card's memory access off there. The fix, to switch
   it on, read the card and put it back, was their idea too ([issue #6](../../issues/6)). They were also the first
-  to open the big window on a laptop, and found that the setup needs NVIDIA's own sound driver there.
+  to open the big window on a laptop, and found that the setup did not see the card's sound part there without
+  NVIDIA's own sound driver.
 - [gosjpa](https://github.com/gosjpa) found why the program saw no free place on a Ryzen 5 2600 PC: it looked
   far above the addresses the processor has. They sent the exact numbers and said how to fix it, and the
   simulated PC has their board now ([issue #7](../../issues/7)).

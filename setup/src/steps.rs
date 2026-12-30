@@ -114,7 +114,8 @@ pub fn awake(names: &str, now: Now) -> (String, &'static str) {
         Now::Off => return (t!("{0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.", names), t!("Keep it awake")),
         Now::Waits => t!("{0} stays awake from the next restart on. Open this setup again then: it checks that.", names),
         Now::Awake => t!("{0} stays awake. A new driver can undo it: then look here again.", names),
-        Now::Asleep => t!("{0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.", names),
+        Now::Asleep { windows: true } => t!("{0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.", names),
+        Now::Asleep { windows: false } => t!("{0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.", names),
     };
     (line, t!("Let it sleep"))
 }
@@ -248,7 +249,10 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
             steps.push(t!("Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click \"Keep it awake\".").into())
         }
         Some(Now::Waits) => steps.push(t!("On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.").into()),
-        Some(Now::Asleep) => {
+        Some(Now::Asleep { windows: true }) => {
+            steps.push(t!("This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose \"Custom\" and tick \"HD Audio Driver\". Then open this setup again and click \"Keep it awake\". Press N until then.").into())
+        }
+        Some(Now::Asleep { windows: false }) => {
             steps.push(t!("This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.").into())
         }
     }

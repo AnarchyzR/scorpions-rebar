@@ -646,6 +646,8 @@ const SOUND: &str = r"HDAUDIO\FUNC_01&VEN_10DE&DEV_0092";
 /// Versions of NVIDIA's sound driver: one that takes 0 for never, and one that may not.
 const TAKES_0: &str = "1.4.5.7";
 const NOT_0: &str = "1.4.6.6";
+/// Windows' own driver for all sound parts.
+const WINDOWS: (&str, &str) = (r"HDAUDIO\FUNC_01", "10.0.19041.3636");
 const SOUNDS: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}";
 
 /// The sound driver's three values as they are: this program changes the first two alone.
@@ -666,21 +668,23 @@ fn set_times(root: isize, values: &[Option<Value>]) {
 
 #[test]
 fn a_laptops_card_stays_awake_and_sleeps_again() {
-    awake_and_asleep("awake", TAKES_0, 0);
-    awake_and_asleep("awake-newer", NOT_0, 604_800);
+    awake_and_asleep("awake", (SOUND, TAKES_0), 0, [4, 4]);
+    awake_and_asleep("awake-newer", (SOUND, NOT_0), 604_800, [4, 4]);
+    awake_and_asleep("awake-windows", WINDOWS, 0, [30, 0]);
 }
 
-fn awake_and_asleep(registry: &str, version: &str, never: u32) {
+fn awake_and_asleep(registry: &str, driver: (&str, &str), never: u32, plain: [u32; 2]) {
     let root = private_registry(registry);
     // The board's own sound at 0000, as on many laptops.
     awake::made_up(root, "0000", "Realtek", r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897", "6.0.9971.1");
-    let card = awake::made_up(root, "0001", "NVIDIA GeForce RTX 2060", SOUND, version);
+    let card = awake::made_up(root, "0001", "NVIDIA GeForce RTX 2060", driver.0, driver.1);
     let look = || awake::card(root, &card.name, &card.id, &card.key);
     let s = |n| Some(awake::seconds(n));
     assert_eq!((card.state, awake::seconds(4)), (State::Off, Value { kind: 3, data: vec![4, 0, 0, 0] }));
+    assert_eq!((card.windows, times(root, "0001")), (driver == WINDOWS, vec![s(plain[0]), s(plain[1]), None]));
     let realtek = times(root, "0000");
-    // As NVIDIA's driver comes, with times of somebody's own, half done, and without any.
-    for before in [vec![s(4), s(4), s(3)], vec![s(30), s(300), s(3)], vec![s(0), s(4), s(3)], vec![None, None, None]] {
+    // As the driver comes, with times of somebody's own, half done, and without any.
+    for before in [vec![s(plain[0]), s(plain[1]), s(3)], vec![s(30), s(300), s(3)], vec![s(0), s(4), s(3)], vec![None, None, None]] {
         set_times(root, &before);
         awake::switch(root, &[look()], true).unwrap();
         assert_eq!((times(root, "0001"), look().state), (vec![s(never), s(never), before[2].clone()], State::On));
@@ -703,11 +707,40 @@ fn awake_and_asleep(registry: &str, version: &str, never: u32) {
         }
         assert_eq!(times(root, "0000"), realtek);
     }
-    // Set by hand or by another tool before: off is then what NVIDIA's driver comes with.
+    // Set by hand or by another tool before: off is then what the driver comes with.
     set_times(root, &[s(never), s(never), s(3)]);
     assert_eq!(look().state, State::On);
     awake::switch(root, &[look()], false).unwrap();
-    assert_eq!(times(root, "0001"), [s(4), s(4), s(3)]);
+    assert_eq!(times(root, "0001"), [s(plain[0]), s(plain[1]), s(3)]);
+}
+
+/// NVIDIA's driver is installed over Windows' own, or taken out again, while the setting is on: what was
+/// noted of the one never gets into the other.
+#[test]
+fn the_note_of_another_sound_driver_counts_for_nothing() {
+    let s = |n| Some(awake::seconds(n));
+    let drivers = [(WINDOWS, [30, 0], 0), ((SOUND, TAKES_0), [4, 4], 0), ((SOUND, NOT_0), [4, 4], 604_800)];
+    for (i, (old, ..)) in drivers.iter().enumerate() {
+        for (k, (new, plain, never)) in drivers.iter().enumerate().filter(|(k, _)| (*k == 0) != (i == 0)) {
+            let root = private_registry(&format!("awake-other-{i}{k}"));
+            let install = |d: &(&str, &str)| awake::made_up(root, "0001", "RTX", d.0, d.1);
+            let look = |c: &awake::Card| awake::card(root, &c.name, &c.id, &c.key);
+            for by_hand in [false, true] {
+                awake::switch(root, &[install(old)], true).unwrap();
+                let c = install(new);
+                assert_eq!((c.state, c.windows, times(root, "0001")), (State::Off, k == 0, vec![s(plain[0]), s(plain[1]), None]));
+                if by_hand {
+                    set_times(root, &[s(*never), s(*never), None]);
+                } else {
+                    awake::switch(root, std::slice::from_ref(&c), true).unwrap();
+                }
+                assert_eq!((look(&c).state, times(root, "0001")), (State::On, vec![s(*never), s(*never), None]));
+                awake::switch(root, &[look(&c)], false).unwrap();
+                assert_eq!(times(root, "0001"), [s(plain[0]), s(plain[1]), None], "{old:?} {new:?} {by_hand}");
+                assert_eq!(Key::open(root, r"SOFTWARE\Scorpions Rebar", false).err(), Some(2), "nothing of ours is left");
+            }
+        }
+    }
 }
 
 /// 1.4.6.3 is said to ignore a 0, so from 1.4.6 on it is a week, and with a version nobody can read.
@@ -753,29 +786,38 @@ fn whether_it_is_really_awake() {
     awake::switch(root, &[look()], true).unwrap();
     assert_eq!((now(true), now(false)), (Some(Now::Waits), Some(Now::Waits)), "it sleeps until the restart");
     crate::setting::restarted(root);
-    assert_eq!((now(true), now(false)), (Some(Now::Asleep), Some(Now::Awake)));
+    assert_eq!((now(true), now(false)), (Some(Now::Asleep { windows: false }), Some(Now::Awake)));
     awake::switch(root, &[look()], false).unwrap();
     crate::setting::restarted(root);
     assert_eq!((now(true), now(false)), (Some(Now::Off), Some(Now::Off)));
     assert_eq!(awake::now(root, &[]), None);
+    let card = awake::made_up(root, "0002", "RTX", WINDOWS.0, WINDOWS.1);
+    awake::switch(root, &[card.clone()], true).unwrap();
+    crate::setting::restarted(root);
+    let card = awake::card(root, &card.name, &card.id, &card.key);
+    assert_eq!([true, false].map(|sleeps| awake::now_with(root, &[card.clone()], |_| sleeps)), [Some(Now::Asleep { windows: true }), Some(Now::Awake)]);
     // A part that is not there: Windows says nothing, and nobody is told that it sleeps.
     assert_eq!(crate::setting::asleep(&card.id), None);
 }
 
 #[test]
-fn only_nvidias_sound_driver_is_changed() {
+fn only_the_cards_sound_driver_is_changed() {
     let root = private_registry("awake-right-card");
     let mut wrong = vec![
         awake::made_up(root, "0000", "", r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897", TAKES_0),
-        // Windows' own driver for every sound part.
-        awake::made_up(root, "0001", "", r"HDAUDIO\FUNC_01", TAKES_0),
+        awake::made_up(root, "0001", "", r"HDAUDIO\FUNC_02", TAKES_0),
     ];
     let right = awake::made_up(root, "0002", "RTX", SOUND, TAKES_0);
     for key in ["", r"{4d36e96c-e325-11ce-bfc1-08002be10318}", r"{4d36e96c-e325-11ce-bfc1-08002be10318}\0009", r"{4d36e968-e325-11ce-bfc1-08002be10318}\0002"] {
         wrong.push(awake::Card { key: key.into(), ..right.clone() });
     }
     wrong.push(awake::Card { id: r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897\1".into(), ..right.clone() });
-    let before: Vec<_> = ["0000", "0001", "0002"].map(|n| times(root, n)).into();
+    // Windows' own driver, but for the board's sound.
+    let board = awake::made_up(root, "0003", "", WINDOWS.0, WINDOWS.1);
+    assert_eq!(board.state, State::Off);
+    wrong.push(awake::Card { id: r"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897\1".into(), ..board });
+    let all = ["0000", "0001", "0002", "0003"];
+    let before: Vec<_> = all.map(|n| times(root, n)).into();
     for c in &wrong {
         assert_eq!(awake::card(root, &c.name, &c.id, &c.key).state, State::NoDriver, "{c:?}");
         for state in [State::On, State::Off] {
@@ -783,7 +825,7 @@ fn only_nvidias_sound_driver_is_changed() {
             assert!(awake::switch(root, &[c.clone()], state == State::Off).is_err(), "{c:?}");
         }
     }
-    assert_eq!(["0000", "0001", "0002"].map(|n| times(root, n)).to_vec(), before);
+    assert_eq!(all.map(|n| times(root, n)).to_vec(), before);
     // The cards: every one of NVIDIA's that the program on the stick knows, and none before them.
     let mut known = 0;
     let source = include_str!("../../src/card.rs");
@@ -807,7 +849,7 @@ fn the_next_steps_fit_a_laptop() {
     assert!(!next(false, None).contains("laptop") && !next(false, None).contains("awake"));
     // No setting to offer: an AMD card, or a laptop that hides the sound part of NVIDIA's.
     assert!(next(true, None).contains("leave the lid open") && next(true, None).contains("cannot keep this card awake. It is better to press N for now"));
-    for now in [Now::Off, Now::Waits, Now::Awake, Now::Asleep] {
+    for now in [Now::Off, Now::Waits, Now::Awake, Now::Asleep { windows: false }, Now::Asleep { windows: true }] {
         assert!(!next(true, Some(now)).contains("cannot keep this card awake"), "{now:?}");
     }
     // On a laptop the program waits for a key, so a start by itself is no help; and it may lack the setting.
@@ -821,10 +863,17 @@ fn the_next_steps_fit_a_laptop() {
     for now in [Now::Waits, Now::Awake] {
         assert!(next(true, Some(now)).contains("stays awake until you click \"Let it sleep\""));
     }
-    let asleep = next(true, Some(Now::Asleep));
-    assert!(asleep.contains("Press N for now") && !asleep.contains("stays awake") && !steps::awake("X", Now::Asleep).0.contains("awake"));
-    assert_eq!([Now::Off, Now::Waits, Now::Awake, Now::Asleep].map(|n| steps::awake("X", n).1), ["Keep it awake", "Let it sleep", "Let it sleep", "Let it sleep"]);
-    assert!(awake::question("X", true).contains("battery") && awake::question("X", false).contains("blue screen"));
+    for (windows, press) in [(false, "Press N for now"), (true, "Press N until then")] {
+        let asleep = next(true, Some(Now::Asleep { windows }));
+        let line = steps::awake("X", Now::Asleep { windows }).0;
+        assert!(asleep.contains(press) && !asleep.contains("stays awake") && !line.contains("awake"));
+        assert!(asleep.contains("\"HD Audio Driver\"") == windows && line.contains("HD Audio driver") == windows);
+        // What is known of it, and what is not.
+        let question = awake::question("X", true, windows);
+        assert!(question.contains("Nobody has tried that") == windows && question.contains("a first laptop") != windows, "{question}");
+    }
+    assert_eq!([Now::Off, Now::Waits, Now::Awake, Now::Asleep { windows: true }].map(|n| steps::awake("X", n).1), ["Keep it awake", "Let it sleep", "Let it sleep", "Let it sleep"]);
+    assert!(awake::question("X", true, false).contains("battery") && awake::question("X", false, false).contains("blue screen"));
 }
 
 // Newer versions.
@@ -1101,7 +1150,8 @@ fn the_translations_keep_the_facts() {
         "Smart Access Memory", "Resizable BAR", "GPU-Z", "Advanced", "Ctrl+Alt+B", "Windows", "VSync", "fps", "ProgramData", "bcdboot", "diskpart", "Windows Boot Manager",
         "Scorpions-Rebar-Games.exe", "scorpions-rebar.cer", "scorpions-rebar-games.txt", "READ ME FIRST.txt", "account.microsoft.com/devices/recoverykey",
         "RX 400", "RX 500", "RX Vega", "Radeon VII", ".exe",
-        // The blue screens speak English.
+        // NVIDIA's installer, by its English words; and the blue screens speak English.
+        "HD Audio", "\"Custom\"", "\"HD Audio Driver\"",
         "Security Violation", "Press any key", "Enroll key from disk", "View key 0", "\"Continue\"", "\"No\"", "\"Yes\"", "\"Reboot\"", "Enter", "Shift", "F12", "F11", "F8", "F9",
     ];
     // What a button is called in a text, and what stands on it.
@@ -1205,7 +1255,7 @@ fn the_texts_fit_the_window() {
             let (text, b) = steps::amd("Radeon RX 580 Series", state);
             fits("amd", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
         }
-        for now in [awake::Now::Off, awake::Now::Waits, awake::Now::Awake, awake::Now::Asleep] {
+        for now in [awake::Now::Off, awake::Now::Waits, awake::Now::Awake, awake::Now::Asleep { windows: false }, awake::Now::Asleep { windows: true }] {
             let (text, b) = steps::awake("NVIDIA GeForce RTX 2080 with Max-Q Design", now);
             fits("awake", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
         }

@@ -27,15 +27,20 @@ const WEEK: u32 = 7 * 24 * 60 * 60;
 
 const DISPLAY: &str = "{4d36e968-e325-11ce-bfc1-08002be10318}";
 const SOUND: &str = r"hdaudio\func_01&ven_10de";
+/// Windows' own driver for any maker's sound part: it is there if NVIDIA's was left out. The two values
+/// are Windows' and not NVIDIA's idea, so it has them as well, and 0 is never for it.
+const WINDOWS: &str = r"hdaudio\func_01";
 
 const SETTING: Setting = Setting {
     class: "{4d36e96c-e325-11ce-bfc1-08002be10318}",
     below: "PowerSettings",
     names: &NAMES,
-    on: never,
-    plain: || Some(seconds(4)),
+    on: |d| if d.windows { seconds(0) } else { never(&d.version) },
+    // Windows' own never sleeps on mains by itself, only on battery.
+    plain: |d| if d.windows { [30, 0] } else { [4, 4] }.map(|n| Some(seconds(n))).into(),
     saved: r"SOFTWARE\Scorpions Rebar\NVIDIA sound",
     made_for: |id| id.to_lowercase().starts_with(SOUND).then(|| SOUND.into()),
+    windows: Some(WINDOWS),
     no_driver: || t!("Windows has no driver key for this card."),
 };
 
@@ -44,7 +49,7 @@ pub fn seconds(n: u32) -> Value {
     Value { kind: 3, data: n.to_le_bytes().into() }
 }
 
-/// The time that keeps the sound part awake with this version of the driver, `1.4.5.7`.
+/// The time that keeps the sound part awake with this version of NVIDIA's driver, `1.4.5.7`.
 pub fn never(version: &str) -> Value {
     let version: Option<Vec<u32>> = version.split('.').map(|n| n.parse().ok()).collect();
     seconds(if version.is_some_and(|v| v[..] < NO_NEVER[..]) { 0 } else { WEEK })
@@ -58,8 +63,8 @@ pub fn needs(id: &str) -> bool {
     device.is_some_and(|d| d >= 0x1e00)
 }
 
-/// The sound parts of such a card, if this is a laptop and NVIDIA's sound driver is there; they go by the
-/// card's name. It only reads.
+/// The sound parts of such a card, if this is a laptop and their driver is NVIDIA's or Windows' own; they
+/// go by the card's name. It only reads.
 pub fn cards() -> Vec<Card> {
     if !laptop() {
         return Vec::new();
@@ -97,8 +102,9 @@ pub enum Now {
     /// It is set, and counts from the next restart.
     Waits,
     Awake,
-    /// It is set, and the sound part sleeps all the same: this driver does something else.
-    Asleep,
+    /// It is set, and the sound part sleeps all the same: this driver does something else. If that is
+    /// Windows' own, NVIDIA's may do better.
+    Asleep { windows: bool },
 }
 
 /// How it is now, as Windows says.
@@ -110,18 +116,26 @@ pub fn now(root: isize, cards: &[Card]) -> Option<Now> {
 pub fn now_with(root: isize, cards: &[Card], sleeps: impl Fn(&str) -> bool) -> Option<Now> {
     Some(match state(cards)? {
         State::On if waits_for_restart(root) => Now::Waits,
-        State::On if cards.iter().any(|c| sleeps(&c.id)) => Now::Asleep,
-        State::On => Now::Awake,
+        State::On => match cards.iter().find(|c| sleeps(&c.id)) {
+            Some(c) => Now::Asleep { windows: c.windows },
+            None => Now::Awake,
+        },
         _ => Now::Off,
     })
 }
 
-/// The question before that.
-pub fn question(names: &str, on: bool) -> String {
+/// The question before that. `windows`: the driver is Windows' own.
+pub fn question(names: &str, on: bool, windows: bool) -> String {
     if on {
+        let known = if windows {
+            t!("NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.")
+        } else {
+            t!("Users of a similar tool say that it helps, and it kept the card of a first laptop awake.")
+        };
         t!(
-            "Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and \"Let it sleep\" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.",
-            names
+            "Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and \"Let it sleep\" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.",
+            names,
+            known
         )
     } else {
         t!(

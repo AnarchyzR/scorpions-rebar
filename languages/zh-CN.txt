@@ -77,8 +77,8 @@ zh-CN: {0}：在笔记本电脑上，Windows 关闭显卡时，大窗口可能�
 en: Keep it awake
 zh-CN: 保持唤醒
 
-en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of NVIDIA's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. Users of a similar tool say that it helps; we have not tried it on a real laptop yet. It counts from the next restart.
-zh-CN: 让显卡保持唤醒吗？\n\n{0}\n\n没有程序使用这张显卡时，Windows 会将其关闭。此时大窗口可能丢失，Windows 会蓝屏崩溃。此操作会更改 Windows 注册表中 NVIDIA 声音驱动的两个值，使显卡保持开启。原来的值会被记录下来，点击这里的“允许休眠”即可恢复。\n\n电池续航会缩短：有用户发现显卡耗电最高达 15 瓦。类似工具的用户表示这样做有效；我们尚未在真实的笔记本电脑上试过。下次重启后生效。
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+zh-CN: 让显卡保持唤醒吗？\n\n{0}\n\n没有程序使用这张显卡时，Windows 会将其关闭。此时大窗口可能丢失，Windows 会蓝屏崩溃。此操作会更改 Windows 注册表中显卡声音驱动的两个值，使显卡保持开启。原来的值会被记录下来，点击这里的“允许休眠”即可恢复。\n\n电池续航会缩短：有用户发现显卡耗电最高达 15 瓦。{1}下次重启后生效。
 
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
 zh-CN: 允许显卡再次休眠吗？\n\n{0}\n\nWindows 注册表中的两个值会恢复为原来的值。下次重启后生效。之后使用大窗口时，Windows 可能再次蓝屏崩溃。
@@ -88,6 +88,18 @@ zh-CN: {0} 从下次重启起保持唤醒。重启后请再次打开本安装程
 
 en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
 zh-CN: {0} 仍然会休眠，设置没有起作用。使用大窗口时可能蓝屏：请在 GitHub 上告诉我们。
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+zh-CN: 未安装 NVIDIA 的声音驱动，因此会更改 Windows 自带的驱动。还没有人在真实的笔记本电脑上试过：重启后请再次打开本安装程序，它会告诉您显卡是否保持唤醒。
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+zh-CN: 类似工具的用户表示这样做有效，在第一台笔记本电脑上它也让显卡保持了唤醒。
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+zh-CN: {0} 仍然会休眠，设置没有起作用。请安装 NVIDIA 的 HD Audio 驱动，然后再来这里查看。
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+zh-CN: 尽管已更改设置，这台笔记本电脑的显卡仍会休眠，因此使用大窗口时 Windows 可能蓝屏崩溃。NVIDIA 自己的声音驱动可能有帮助：运行 NVIDIA 的安装程序，选择“Custom”（自定义），并勾选“HD Audio Driver”。然后再次打开本安装程序，点击“保持唤醒”。在此之前请按 N。
 
 en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
 zh-CN: 从下次重启起，显卡将保持唤醒。重启后请再次打开本程序：它会检查该设置对您的驱动是否有效。\n\n如果 Windows 出现问题：请不插 U 盘启动 Windows，再次打开本程序，然后点击“允许休眠”。
