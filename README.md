@@ -163,7 +163,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | GTX 1660 Ti (TU116, `10de:2182`) | 8 GB | ✅ Works in Windows 11 on an AMD board (ASRock B450M-HDV R4.0, Ryzen 5 1600 AF) with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on, as its owner says, [reported in issue #17](../../issues/17) |
 | GTX 1660 (TU116) | 8 GB | 🟢 Expected to work: same chip as the three above. Not reported yet, so please [tell us](../../issues/new/choose) |
 | GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
-| RTX 3060 12 GB (`10de:2504`) | 16 GB | ✅ Works in Windows 11 on an Intel board whose BIOS has no Above 4G Decoding at all, as its owner says (Gigabyte Z97M-DS3H, Core i5-4690K), with the [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.11): 16384 MB, seen in GPU-Z, [reported in issue #12](../../issues/12). The first RTX 30 card with this program |
+| RTX 3060 12 GB (`10de:2504`) | 16 GB | ✅ Works in Windows on an AMD board (Gigabyte B450 AORUS ELITE, Ryzen 5 2600X) with 1.9.1 and 1.9.2: 16384 MB, seen in GPU-Z, [reported in discussion #8](../../discussions/8). Works in Windows 11 too on an Intel board whose BIOS has no Above 4G Decoding at all, as its owner says (Gigabyte Z97M-DS3H, Core i5-4690K), with the [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.11): 16384 MB, seen in GPU-Z, [reported in issue #12](../../issues/12). The first RTX 30 card with this program |
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Works on the RTX 3060 above; the others are not tried yet, so please [tell us](../../issues/new/choose) |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
@@ -237,7 +237,8 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
 ([issue #5](../../issues/5)). On two AMD boards with a Ryzen 5 2600, 1.9.0 does not work
 ([issue #7](../../issues/7)). 1.9.1 has a fix, and with it one of
-them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried it yet. A newer AMD board works, an MSI B850 GAMING PLUS WIFI
+them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried it yet. A Gigabyte B450 AORUS ELITE with a
+Ryzen 5 2600X works since 1.9.1 too ([discussion #8](../../discussions/8)). A newer AMD board works, an MSI B850 GAMING PLUS WIFI
 with a Ryzen 7 9700X and Secure Boot on ([issue #9](../../issues/9)), and so does a Gigabyte X570 AORUS MASTER with a
 Ryzen 9 3900X, started from the BIOS setup ([issue #13](../../issues/13)). A first laptop
 works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)), and a second one with Linux, a Lenovo
