@@ -61,6 +61,39 @@ pub mod model {
         Intel,
     }
 
+    /// How the firmware's calls for its map of all addresses go, where the processor caches everything.
+    #[derive(Clone, Copy, PartialEq, Debug, Default)]
+    pub enum Bios {
+        #[default]
+        Works,
+        /// It does not show them; its table is none; it lets no core be asked; it knows only the low addresses.
+        Hidden,
+        Garbage,
+        NoCores,
+        Low,
+        /// Something is there already, or behind a while.
+        Taken,
+        TakenBehind,
+        /// The processor caches it in another way than memory.
+        Through,
+        /// It does not take the place; has no registers left; says yes and does nothing, or half of it.
+        AddFails,
+        Full,
+        Lies,
+        Half,
+        /// The cores do not say the same at first. One is forgotten; one does not come back; it does not say how
+        /// many there are.
+        Apart,
+        Forgets,
+        Hangs,
+        /// One core never answers, from the first question on.
+        Mute,
+        Uncounted,
+        /// It keeps a register that it should have cleared; does not take the place out again.
+        Keeps,
+        Stays,
+    }
+
     /// A card: its graphics function, its slot, its USB controller, its memory in MB, its family
     /// (`native` as in [`M`]), and ways for it alone to fail.
     #[derive(Clone, Copy, Debug, Default)]
@@ -102,8 +135,9 @@ pub mod model {
         Wraps,
         /// Behind the first 256 MB it answers with an error value.
         Refuses,
-        /// It answers up to 4 GB.
+        /// It answers up to 4 GB. From there on it says that it lets nothing through, as the GTX 1080 Ti of issue 23.
         Half,
+        Guards,
     }
 
     /// What an AMD card has besides: the bridges it carries itself (at the slot, at the chip), and
@@ -170,14 +204,19 @@ pub mod model {
         /// Where the firmware's page tables end; a hole in them.
         pub pages_end: u64,
         pub hole: Option<Range>,
-        /// Everything above the memory counts as cached; the place the cache is kept out of; why it cannot be, and
-        /// whether that shows only when it is done.
+        /// Everything above the memory counts as cached.
         pub cached: bool,
-        pub uncached: Option<Range>,
-        pub no_uncache: Option<&'static str>,
-        pub uncache_fails: bool,
-        /// How often the cache was kept out of a place or let in again.
-        pub uncaches: usize,
+        /// How the firmware's calls go that can change that; what it was told is there; the pairs of registers it
+        /// wrote for it, and how often it was asked to.
+        pub bios: Bios,
+        pub space: Option<Range>,
+        pub pairs: Vec<(u64, u64)>,
+        pub asked: usize,
+        /// A core did not come back when it was asked.
+        pub silent: bool,
+        /// The processor's other cores, and which one runs now (0: the first).
+        pub cores: usize,
+        pub core: usize,
         /// What the cache holds: where a card's memory was written through it.
         pub cache: HashMap<u64, u32>,
         pub screen_at: Option<u64>,
@@ -306,7 +345,7 @@ pub mod model {
             match self.how {
                 How::Hollow | How::Refuses => (o < small).then_some(o),
                 How::Wraps => Some(o % small),
-                How::Half => (o < 4 << 30).then_some(o),
+                How::Half | How::Guards => (o < 4 << 30).then_some(o),
                 _ => Some(o),
             }
         }
@@ -404,9 +443,13 @@ pub mod model {
     pub unsafe fn msr(n: u32) -> u64 {
         with(|m| match n {
             0xc001_001d if m.cpu == Cpu::Amd => m.memory_end,
-            0x2ff => if m.cached { 0xc06 } else { 0xc00 },
+            0x2ff => if !m.cached { 0xc00 } else if m.bios == Bios::Through { 0xc04 } else { 0xc06 },
             0xfe => 0x508,
-            0x200..=0x20f => 0,
+            0x200..=0x20f => {
+                let i = (n - 0x200) as usize;
+                let (base, mask) = pairs(m).get(i / 2).copied().unwrap_or((0x1234_5000, 0));
+                if i % 2 == 0 { base } else { mask }
+            }
             _ => panic!("this processor has no register {n:#x}"),
         })
     }
@@ -439,34 +482,138 @@ pub mod model {
     pub fn page_entry_maps(at: u64) -> bool {
         with(|m| at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit))
     }
+    /// The pairs of registers of the core that runs now: what is below 4 GB and not memory, then what was added.
+    fn pairs(m: &M) -> Vec<(u64, u64)> {
+        let low = [(0x8000_0000, pair(m, 0x8000_0000, 2 << 30).1), (0xdead_0000, 0x7f_ff00_0000)];
+        let forgotten = m.bios == Bios::Forgets && m.core == 2;
+        let apart = m.bios == Bios::Apart && m.core == 2;
+        low[..if m.cached && !apart { 2 } else { 0 }].iter().chain(m.pairs.iter().filter(|_| !forgotten)).copied().collect()
+    }
+    fn pair(m: &M, at: u64, size: u64) -> (u64, u64) {
+        (at, !(size - 1) & ((1 << m.bits) - 1) | 0x800)
+    }
     /// Whether the cache stands between the processor and `at`.
     fn through_cache(m: &M, at: u64) -> bool {
-        m.cached && at >= FOUR_GB && at >= m.memory_end && m.uncached.is_none_or(|r| !r.holds(&Range { base: at, limit: at }))
+        m.cached && at >= FOUR_GB && at >= m.memory_end && !m.pairs.iter().any(|(base, mask)| at & mask >> 12 << 12 == *base)
     }
-    pub fn can_uncache(room: Range) -> Result<usize, &'static str> {
+
+    // The firmware's calls for its map of all addresses, and for the processor's cores.
+    pub fn dxe(m: &M) -> DxeServices {
+        let hdr = TableHeader { signature: if m.bios == Bios::Garbage { 0 } else { 0x5652_4553_5f45_5844 }, revision: 0, header_size: 0, crc32: 0, reserved: 0 };
+        DxeServices { hdr, add: space_add, allocate: 0, free: 0, remove: space_remove, describe: space_describe, set: space_set }
+    }
+    unsafe extern "efiapi" fn space_describe(at: u64, d: *mut Space) -> Status {
+        calm("the map of all addresses read");
         with(|m| {
-            assert!(room.base >= FOUR_GB && room.base >= m.memory_end, "{room:x?} is memory");
-            m.no_uncache.map_or(Ok(((room.limit - room.base) >> 30) as usize + 1), Err)
+            let null = core::ptr::null_mut();
+            let behind = m.memory_end + (2 << 30);
+            let (base, end, kind) = match (m.space, m.bios) {
+                _ if at < m.memory_end => (0, m.memory_end, 2),
+                (_, Bios::Low) => return NOT_FOUND,
+                (Some(r), _) if r.base <= at && at <= r.limit => (r.base, r.limit + 1, 3),
+                (_, Bios::Taken) => (m.memory_end, 1 << m.bits, 1),
+                (_, Bios::TakenBehind) if at < behind + (4 << 30) => (m.memory_end, behind + (4 << 30), 0),
+                (_, Bios::TakenBehind) => (behind + (4 << 30), 1 << m.bits, 3),
+                _ => (m.memory_end, 1 << m.bits, 0),
+            };
+            unsafe { *d = Space { base, len: end - base, can: 0, is: 0, kind, image: null, device: null } };
+            0
         })
     }
-    pub unsafe fn uncache(room: Range, on: bool) -> bool {
+    unsafe extern "efiapi" fn space_add(kind: u32, base: u64, len: u64, can: u64) -> Status {
+        calm("a place added to the map of all addresses");
         with(|m| {
-            if m.tpl != 16 {
-                m.bad.push("the page tables were changed with the firmware's timer work going on".into());
+            if (kind, can, m.space) != (3, 9, None) || base < m.memory_end || base < FOUR_GB {
+                m.bad.push(format!("{base:#x} added as {kind}, {can:#x}, after {:x?}", m.space));
+            }
+            if m.bios == Bios::AddFails {
+                return ACCESS_DENIED;
+            }
+            m.space = Some(Range { base, limit: base + len - 1 });
+            0
+        })
+    }
+    unsafe extern "efiapi" fn space_remove(base: u64, len: u64) -> Status {
+        calm("a place taken out of the map of all addresses");
+        with(|m| {
+            if m.space != Some(Range { base, limit: base + len - 1 }) {
+                m.bad.push(format!("{base:#x} taken out of {:x?}", m.space));
+            }
+            if m.bios == Bios::Stays {
+                return ACCESS_DENIED;
+            }
+            m.space = None;
+            0
+        })
+    }
+    unsafe extern "efiapi" fn space_set(base: u64, len: u64, how: u64) -> Status {
+        calm("the cache changed");
+        with(|m| {
+            m.asked += 1;
+            if m.space != Some(Range { base, limit: base + len - 1 }) {
+                m.bad.push(format!("the cache of {base:#x} changed, where only {:x?} is", m.space));
             }
             if m.gpus().iter().any(|g| m.f[g.gpu].bar(g.bar()) & !0xf >= FOUR_GB && m.f[g.gpu].on()) {
                 m.bad.push("the cache was changed below a window that is open".into());
             }
-            m.uncaches += 1;
-            if m.uncache_fails {
-                return false;
+            if how == 8 {
+                m.pairs.truncate(usize::from(m.bios == Bios::Keeps));
+                return 0;
             }
-            if on == m.uncached.is_some() || m.uncached.is_some_and(|r| r != room) {
-                m.bad.push(format!("the cache of {room:x?}: {on}, after {:x?}", m.uncached));
+            assert_eq!(how, 1);
+            let (mut at, mut left, mut new) = (base, len, vec![]);
+            while left != 0 {
+                let size = (1 << at.trailing_zeros()).min(1 << left.ilog2());
+                new.push(pair(m, at, size));
+                (at, left) = (at + size, left - size);
             }
-            m.uncached = on.then_some(room);
-            true
+            match m.bios {
+                Bios::Full => return (1 << 63) | 9,
+                Bios::Lies => return 0,
+                Bios::Half => _ = new.pop(),
+                _ => {}
+            }
+            assert!(new.len() <= 6);
+            m.pairs = new;
+            0
         })
+    }
+    pub fn mp() -> MpServices {
+        MpServices { count: cores_count, about: 0, start_all: cores_start }
+    }
+    unsafe extern "efiapi" fn cores_count(_t: *mut MpServices, all: *mut usize, on: *mut usize) -> Status {
+        calm("the cores counted");
+        let n = with(|m| 1 + m.cores);
+        // One is switched off.
+        unsafe { (*all, *on) = (n + 1, n) };
+        if with(|m| m.bios == Bios::Uncounted) { DEVICE_ERROR } else { 0 }
+    }
+    unsafe extern "efiapi" fn cores_start(_t: *mut MpServices, run: unsafe extern "efiapi" fn(*mut c_void), alone: u8, event: Handle, time: usize, what: *mut c_void, failed: *mut *mut usize) -> Status {
+        calm("the cores started");
+        assert!(alone == 0 && event.is_null() && time != 0 && failed.is_null());
+        let (n, hangs) = with(|m| {
+            // What the owner has in hand if a core never comes back.
+            let last = m.parts[m.own].files.get("\\scorpions-rebar.txt").and_then(|t| String::from_utf8_lossy(t).lines().last().map(str::to_owned));
+            let step = ["the processor's other cores are asked", "the BIOS is asked to keep", "the cache is let in again"];
+            if !last.as_deref().and_then(|l| l.strip_prefix("step: ")).is_some_and(|l| step.iter().any(|s| l.starts_with(s))) {
+                m.bad.push(format!("the cores were asked, and the report ends with {last:?}"));
+            }
+            if m.silent {
+                m.bad.push("the cores were asked again after one did not come back".into());
+            }
+            let hangs = m.bios == Bios::Mute || m.bios == Bios::Hangs && m.asked != 0;
+            m.silent = hangs;
+            (m.cores, hangs)
+        });
+        assert!(n != 0, "there are no others");
+        for i in 1..=n {
+            with(|m| m.core = i);
+            if !(hangs && i == n) {
+                unsafe { run(what) };
+            }
+        }
+        with(|m| m.core = 0);
+        if hangs { (1 << 63) | 18 } else { 0 }
     }
     pub unsafe fn peek(at: u64) -> u32 {
         with(|m| {
@@ -483,7 +630,7 @@ pub mod model {
                 Some((i, off, o)) if m.gpu_number(i).is_some_and(|k| m.gpus()[k].bar() == off) => {
                     let k = m.gpu_number(i).unwrap();
                     if let Some(p) = m.gpus()[k].pascal {
-                        let Some(o) = p.answers(o) else { return if p.how == How::Refuses { 0xbad0_acf0 } else { u32::MAX } };
+                        let Some(o) = p.answers(o) else { return match p.how { How::Refuses => 0xbad0_acf0, How::Guards => 0xbad0_ac12, _ => u32::MAX } };
                         return if o < m.gpus()[k].card_mb << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 };
                     }
                     if o < 256 << 20 { m.memory.get(&M::key(k, o)).copied().unwrap_or(0) } else { 0xbad0_acf0 }
@@ -912,6 +1059,13 @@ pub mod model {
         0
     }
     pub unsafe extern "efiapi" fn the_one(g: *const Guid, _k: *mut c_void, p: *mut *mut c_void) -> Status {
+        if unsafe { *g } == MP_SERVICES {
+            if with(|m| m.bios == Bios::NoCores) {
+                return NOT_FOUND;
+            }
+            unsafe { *p = Box::leak(Box::new(mp())) as *mut MpServices as *mut c_void };
+            return 0;
+        }
         assert!(unsafe { *g } == ACPI_TABLE);
         if with(|m| m.no_tables) {
             return NOT_FOUND;
@@ -1257,6 +1411,9 @@ pub mod model {
             m.started_options = options;
             m.big_when_started = m.bar1_size() > 256 << 20;
             let mut bad = Vec::new();
+            if m.bios == Bios::Forgets && !m.pairs.is_empty() {
+                bad.push("the system gets cores that do not agree".into());
+            }
             let mut any_big = false;
             for (k, g) in m.gpus().iter().enumerate() {
                 let f = &m.f[g.gpu];
@@ -1466,7 +1623,8 @@ fn acpi(m: &M) -> (&'static [ConfigurationTable], Vec<u64>) {
     root.resize(24, 0);
     root.extend(table(b"XSDT", &list).to_le_bytes());
     root.resize(36, 0);
-    let entries = [(SIMPLE_FS, 0), (ACPI, keep(root))].map(|(guid, at)| ConfigurationTable { guid, at: at as *const _ });
+    let dxe = Box::leak(Box::new(model::dxe(m))) as *const DxeServices as u64;
+    let entries = [(SIMPLE_FS, 0), (if m.bios == Bios::Hidden { SIMPLE_FS } else { DXE_SERVICES }, dxe), (ACPI, keep(root))].map(|(guid, at)| ConfigurationTable { guid, at: at as *const _ });
     (Box::leak(Box::new(entries)), dsdts)
 }
 
@@ -2845,9 +3003,11 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
 #[test]
 fn every_gtx_10_and_the_titan_v_on_every_board_get_their_window() {
     for board in BOARDS {
-        for card in PASCAL {
-            let (before, after, _) = boot(pascal_pc(board, card));
-            let name = format!("{board:?}, {}", card.1);
+        for (card, how) in PASCAL.into_iter().map(|c| (c, How::Works)).chain([(gtx_1080_ti(), How::Guards), (PASCAL[16], How::Guards)]) {
+            let mut m = pascal_pc(board, card);
+            m.pascal.as_mut().unwrap().how = how;
+            let (before, after, _) = boot(m);
+            let name = format!("{board:?}, {}, {how:?}", card.1);
             assert!(after.bad.is_empty(), "{name}: {:#?}\n{}", after.bad, after.text);
             assert_eq!(after.started, Some(1), "{name}: Windows did not start\n{}", after.text);
             assert!(shown(&after).contains(&format!("Card: {}", family(card.0))), "{name}\n{}", after.text);
@@ -2893,7 +3053,8 @@ fn a_gtx_10_that_fails_puts_everything_back() {
             if name == "the new address is dead" && board != Board::RyzenLow || name == "only 4 GB answer" && board == Board::IntelOld {
                 continue;
             }
-            for card in [gtx_1080_ti(), PASCAL[16]] {
+            // The one with 6 GB is asked at 4 GB last.
+            for card in [gtx_1080_ti(), PASCAL[16], PASCAL.into_iter().find(|c| c.2 == 6144).unwrap()] {
                 let mut m = pascal_pc(board, card);
                 change(&mut m);
                 let (before, after, frame) = boot(m);
@@ -2914,7 +3075,9 @@ fn the_report_says_what_a_gtx_10_answered_at_each_place() {
     let far = &format!("{:#010x}", !MARK);
     let line = |mb: u64, held: &str, says: &str, first: &str| format!("  at {mb} MB it held {held}, with {far} written {says}, the first pixel {first}\n");
     let mark = "MARK";
+    let yet = "yes, but from 4096 MB on its memory lets nothing through yet";
     let ways = [
+        (How::Guards, yet, vec![line(2048, "0x7700001f", far, mark), line(4096, "0xbad0ac12", "0xbad0ac12", mark), line(8192, "0xbad0ac12", "0xbad0ac12", mark)]),
         (How::Works, "yes", vec![line(128, "0x7700001b", far, mark), line(256, "0x7700001c", far, mark), line(4096, "0x77000020", far, mark), line(8192, "0x77000021", far, mark)]),
         (How::Hollow, "NO", vec![line(128, "0x7700001b", far, mark), line(256, "0xffffffff", "0xffffffff", mark)]),
         (How::Wraps, "NO", vec![line(128, "0x7700001b", far, mark), line(256, mark, far, far), line(8192, mark, far, far)]),
@@ -4978,7 +5141,7 @@ fn no_4g(intel: bool) -> M {
         m.f[0] = fun((0, 0, 0), 0x3e30_8086, 0x060000);
         m.f[0].cfg.extend([(0xa8, 0x4000_0001), (0xac, 8)]);
     }
-    (m.profile, m.keys) = (1, yes());
+    (m.profile, m.keys, m.cores) = (1, yes(), 3);
     m.dsdt = board_code(&[&crs()], &[]);
     m
 }
@@ -5065,18 +5228,28 @@ fn a_board_with_nothing_above_4_gb_gets_everything_back_where_the_system_comes_b
 
 #[test]
 fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out() {
-    // Issue 21: an Intel board of 2017 with a newer processor; and the same on a Ryzen, and with two cards.
-    for (name, m) in [("intel", no_4g(true)), ("ryzen", no_4g(false)), ("two cards", two_cards_no_4g())] {
+    // Issue 21: an Intel board of 2017 with a newer processor; the same on a Ryzen, with two cards, and with one core.
+    for (name, m) in [("intel", no_4g(true)), ("ryzen", no_4g(false)), ("two cards", two_cards_no_4g()), ("one core", M { cores: 0, ..no_4g(true) })] {
         let plain = boot(m.clone()).1;
-        assert!((plain.uncaches, plain.uncached) == (0, None) && !report(&plain).contains("cache is kept out"), "{name}: {}", report(&plain));
+        clean(&plain);
+        assert!((plain.asked, plain.space, plain.pairs.len()) == (0, None, 0) && !report(&plain).contains("cache"), "{name}: {}", report(&plain));
         let (before, after, _) = boot(M { cached: true, ..m });
         clean(&after);
         assert!(after.big_when_started && after.started == Some(1), "{name}: {}", after.text);
-        // The same places as on a board without that, and the cache kept out of all the system is told of.
-        assert_eq!(after.f, plain.f, "{name}");
-        assert_eq!(after.uncaches, 1, "{name}");
-        let r = after.uncached.expect("the cache kept out");
-        for t in [format!("the system is told that {:#x}-{:#x} is for cards", r.base, r.limit), "step: the processor's cache is kept out of the window's place".into(), "cached, but".into()] {
+        // The same places as on a board without that, and the cache kept out of all the system is told of, and
+        // of nothing else.
+        assert_eq!((&after.f, after.asked), (&plain.f, 1), "{name}");
+        let r = after.space.expect("the firmware was told");
+        let size = |mask: u64| 1u64 << (mask >> 12 << 12).trailing_zeros();
+        assert_eq!((after.pairs[0].0, after.pairs.iter().map(|p| size(p.1)).sum()), (r.base, r.limit - r.base + 1), "{name}");
+        for t in [
+            format!("the system is told that {:#x}-{:#x} is for cards", r.base, r.limit),
+            format!("step: the BIOS is asked to keep the cache out of {:#x}-{:#x}", r.base, r.limit),
+            "the processor's memory types: 6, 0x80000000-0xffffffff 0; 1 of 8 pairs in use".into(),
+            format!("; {} of 8 pairs in use", 1 + after.pairs.len()),
+            format!(", {:#x}-", r.base),
+            format!("all {} cores say so", 1 + after.cores),
+        ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
         assert!(shown(&after).contains("This is a test."), "{name}: {}", after.text);
@@ -5087,120 +5260,66 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
 #[test]
 fn a_board_that_caches_everything_there_gets_everything_back() {
     type Change = fn(&mut M);
-    // What fails; what the screen says; whether the window was opened; how often the cache was changed.
-    let ways: [(&str, Change, &str, bool, usize); 3] = [
-        ("Windows comes back", |m| m.comes_back = true, "Windows did not start", true, 2),
-        ("the new address is dead", |m| m.dead = true, "did not answer at the new address", true, 2),
-        ("the cache stays", |m| m.uncache_fails = true, "cache could not be kept out of the window's place", false, 1),
+    // What fails; what the screen says; whether the window was opened; how often the cache was changed; whether
+    // the PC has to restart for it.
+    let ways: [(&str, Change, &str, bool, usize, bool); 12] = [
+        ("Windows comes back", |m| m.comes_back = true, "Windows did not start", true, 2, false),
+        ("the new address is dead", |m| m.dead = true, "did not answer at the new address", true, 2, false),
+        ("the board's table is locked", |m| m.locked = true, "could not be changed in memory", false, 0, false),
+        ("the place is not taken", |m| m.bios = Bios::AddFails, "did not take the window's place as one for cards", false, 0, false),
+        ("no registers left", |m| m.bios = Bios::Full, "could not keep the processor's cache out", false, 2, false),
+        ("nothing happens", |m| m.bios = Bios::Lies, "cache is still in the window's place", false, 2, false),
+        ("half of it happens", |m| m.bios = Bios::Half, "cache is still in the window's place", false, 2, false),
+        ("one core is forgotten", |m| m.bios = Bios::Forgets, "not all of the processor's cores say the same", false, 2, false),
+        ("one core does not come back", |m| m.bios = Bios::Hangs, "other cores did not answer", false, 1, true),
+        ("a register is kept", |m| (m.bios, m.comes_back) = (Bios::Keeps, true), "Windows did not start", true, 2, true),
+        ("the place stays", |m| (m.bios, m.comes_back) = (Bios::Stays, true), "Windows did not start", true, 2, true),
+        ("the place stays, no window", |m| (m.bios, m.dead) = (Bios::Stays, true), "did not answer at the new address", true, 2, true),
     ];
     for intel in [true, false] {
-        for (name, change, says, opened, n) in ways {
+        for (name, change, says, opened, n, restarts) in ways {
             let mut m = M { cached: true, ..no_4g(intel) };
             change(&mut m);
             let (before, after, frame) = boot(m);
             clean(&after);
-            assert!(shown(&after).contains(says) && shown(&after).contains("Everything was put back"), "{name}: {}", after.text);
-            assert_eq!((after.opened.iter().any(|(_, r)| r.base >= 4 << 30), after.waiting, after.uncaches, after.uncached), (opened, true, n, None), "{name}: {}", after.text);
+            let end = if restarts { "The PC restarts, which puts everything back" } else { "Everything was put back" };
+            assert!(shown(&after).contains(says) && shown(&after).contains(end), "{name}: {}", after.text);
+            assert_eq!((after.opened.iter().any(|(_, r)| r.base >= 4 << 30), after.waiting, after.reset, after.asked), (opened, !restarts, restarts, n), "{name}: {}", after.text);
+            assert!(restarts || (after.space, after.pairs.len()) == (None, 0), "{name}");
             untouched(&before, &after, frame);
             assert!(after.tables.iter().all(Vec::is_empty), "{name}");
         }
     }
-    // Where the page tables do not let it: nothing is tried.
-    let (before, after, frame) = boot(M { cached: true, no_uncache: Some("a page of it begins before it"), ..no_4g(true) });
+    // The card keeps its size: the PC restarts, and the BIOS is asked for nothing more before that.
+    let (_, after, _) = boot(M { cached: true, stuck: true, comes_back: true, ..no_4g(true) });
+    assert!(after.reset && shown(&after).contains("The PC restarts, which puts everything back"), "{}", after.text);
+    assert_eq!((after.asked, report(&after).contains("the cache is let in again")), (1, false), "{}", report(&after));
+    assert!(after.parts[0].files.contains_key(FAILED_FILE));
+    // A board with something above 4 GB already: the BIOS is not asked there.
+    let (before, after, frame) = boot(M { cached: true, profile: 1, cores: 3, keys: yes(), ..pc(Board::RyzenHigh, mine()) });
     clean(&after);
-    assert_eq!((after.writes, after.uncaches, after.started, after.tables.len()), (0, 0, Some(1), 0), "{}", after.text);
-    assert!(report(&after).contains("cached, and it stays so: a page of it begins before it") && shown(&after).contains("no free place above 4 GB"), "{}", report(&after));
+    assert_eq!((after.writes, after.asked, after.space, after.started), (0, 0, None, Some(1)), "{}", after.text);
+    assert!(report(&after).contains("free, but cached"), "{}", report(&after));
     untouched(&before, &after, frame);
-}
-
-/// Page tables in memory: `size` is that of the pages from 4 GB to 64 GB, all mapped to themselves.
-fn page_tables(size: u64) -> HashMap<u64, u64> {
-    let mut t = HashMap::from([(0x1000, 0x2003)]);
-    for g in 0..64u64 {
-        let own = 0x10_0000 + (g << 12);
-        if g >= 4 && size == 1 << 30 {
-            t.insert(0x2000 + g * 8, g << 30 | 0x83);
-            continue;
-        }
-        t.insert(0x2000 + g * 8, own | 3);
-        for i in 0..512u64 {
-            let at = g << 30 | i << 21;
-            let small = 0x20_0000 + (g << 21) + (i << 12);
-            t.insert(own + i * 8, if g >= 4 && size == 4096 && g == 8 { small | 3 } else { at | 0x83 });
-            if g == 8 && size == 4096 {
-                t.extend((0..512u64).map(|k| (small + k * 8, at | k << 12 | 3)));
-            }
-        }
-    }
-    t
-}
-
-#[test]
-fn the_page_tables_keep_the_cache_out_of_the_place_alone() {
-    use crate::pages::{Pages, all, leaf, set};
-    use crate::pc::Range;
-    for (size, room, n) in [
-        (1u64 << 30, Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 }, 9),
-        (2 << 20, Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 }, 4096 + 32),
-        (4096, Range { base: 8 << 30, limit: (9 << 30) + (64 << 20) - 1 }, (512 * 512) + 32),
+    // Where the BIOS cannot be asked for it: nothing is tried, and Windows starts as always.
+    for (bios, says) in [
+        (Bios::Hidden, "does not show its calls for that"),
+        (Bios::Garbage, "does not show its calls for that"),
+        (Bios::NoCores, "does not let the other cores be asked"),
+        (Bios::Uncounted, "does not say how many cores"),
+        (Bios::Apart, "not all of the processor's cores say the same"),
+        (Bios::Mute, "other cores did not answer"),
+        (Bios::Low, "does not know such high addresses"),
+        (Bios::Taken, "has something there already"),
+        (Bios::TakenBehind, "has something there already"),
+        (Bios::Through, "does not cache it in the usual way"),
     ] {
-        let first = page_tables(size);
-        let t = std::cell::RefCell::new(first.clone());
-        let read = |at: u64| t.borrow().get(&at).copied().unwrap_or(0);
-        assert_eq!(all(0x1000, room, false, read), Ok(Pages { n, locked: false }), "{size:#x}");
-        let mut told = vec![];
-        assert_eq!(set(0x1000, room, true, read, |at, v| _ = t.borrow_mut().insert(at, v), |at| told.push(at)), Ok(()));
-        assert_eq!((told.len(), told[0], all(0x1000, room, true, read).map(|p| p.n)), (n, room.base, Ok(n)));
-        // Each changed entry is one of that place, and only those two bits of it.
-        let now = t.borrow().clone();
-        let changed: Vec<_> = first.iter().filter(|(at, v)| now[at] != **v).collect();
-        assert_eq!((changed.len(), now.len()), (n, first.len()));
-        assert!(changed.iter().all(|(at, v)| now[at] == **v | 0x18 && room.base <= **v & !0xfff && **v & !0xfff <= room.limit));
-        for at in [0x1000, room.base - 4096, room.limit + (1 << 30)] {
-            assert_eq!(leaf(0x1000, at, read).unwrap().entry & 0x18, 0, "{at:#x}");
-        }
-        // A second time it is refused; let in again, all is as it was.
-        assert!(set(0x1000, room, true, read, |_, _| panic!("written"), |_| ()).is_err());
-        assert_eq!(set(0x1000, room, false, read, |at, v| _ = t.borrow_mut().insert(at, v), |_| ()), Ok(()));
-        assert!(*t.borrow() == first);
+        let (before, after, frame) = boot(M { cached: true, bios, card_mb: if bios == Bios::TakenBehind { 16384 } else { 8192 }, ..no_4g(true) });
+        clean(&after);
+        assert_eq!((after.writes, after.asked, after.space, after.started, after.tables.len()), (0, 0, None, Some(1), 0), "{bios:?}: {}", after.text);
+        assert!(report(&after).contains(says) && shown(&after).contains("no free place above 4 GB"), "{bios:?}: {}", report(&after));
+        untouched(&before, &after, frame);
     }
-}
-
-#[test]
-fn page_tables_that_are_not_as_they_have_to_be_stay_as_they_are() {
-    use crate::pages::{Pages, all, set};
-    use crate::pc::Range;
-    let room = Range { base: 8 << 30, limit: (16 << 30) + (64 << 20) - 1 };
-    let last = 0x10_0000 + (16u64 << 12) + 31 * 8;
-    type Change<'a> = &'a dyn Fn(&mut HashMap<u64, u64>);
-    let ways: [(&str, u64, Change, &str); 9] = [
-        ("one is missing", 2 << 20, &|t| _ = t.insert(last, 0), "does not map all of it"),
-        ("one is read-only", 2 << 20, &|t| _ = t.insert(last, t[&last] & !2), "does not map all of it"),
-        ("one leads elsewhere", 2 << 20, &|t| _ = t.insert(last, t[&last] + (2 << 20)), "does not map all of it"),
-        ("one is write-through", 2 << 20, &|t| _ = t.insert(last, t[&last] | 8), "already say something else"),
-        ("one is uncached", 2 << 20, &|t| _ = t.insert(last, t[&last] | 0x18), "already say something else"),
-        ("one is of the other half", 2 << 20, &|t| _ = t.insert(last, t[&last] | 1 << 12), "already say something else"),
-        ("a big one of the other half", 1 << 30, &|t| _ = t.insert(0x2000 + 16 * 8, 16 << 30 | 0x1083), "already say something else"),
-        ("the tables are not mapped", 2 << 20, &|t| _ = t.insert(0x10_0000, 0), "does not map its own page tables"),
-        ("nothing at all", 2 << 20, &|t| t.clear(), "does not map all of it"),
-    ];
-    for (name, size, change, says) in ways {
-        let mut t = page_tables(size);
-        change(&mut t);
-        let read = |at: u64| t.get(&at).copied().unwrap_or(0);
-        let why = set(0x1000, room, true, read, |_, _| panic!("{name}: written"), |_| panic!("{name}: told")).unwrap_err();
-        assert!(why.contains(says), "{name}: {why}");
-    }
-    // A page that begins before the place: something else could be in it.
-    let t = page_tables(1 << 30);
-    let read = |at: u64| t.get(&at).copied().unwrap_or(0);
-    let half = Range { base: (8 << 30) + (512 << 20), limit: (9 << 30) - 1 };
-    assert_eq!(all(0x1000, half, false, read), Err("a page of it begins before it"));
-    // Write-protected ones are known: the tables lie in the first 2 MB, or all below the last level's.
-    let mut t = page_tables(2 << 20);
-    t.insert(0x10_0000, t[&0x10_0000] & !2);
-    let read = |at: u64| t.get(&at).copied().unwrap_or(0);
-    assert_eq!(all(0x1000, room, false, read), Ok(Pages { n: 4096 + 32, locked: true }));
 }
 
 #[test]
@@ -5314,7 +5433,7 @@ fn two_cards_no_4g() -> M {
     m.f[gone[1]] = fun((8, 0, 3), 0x149c_1022, 0x0c0330);
     m.f[0] = other.f[0].clone();
     m.roots.clear();
-    (m.cpu, m.bits, m.profile, m.dsdt, m.keys) = (Cpu::Intel, 39, 1, other.dsdt, yes());
+    (m.cpu, m.bits, m.profile, m.dsdt, m.keys, m.cores) = (Cpu::Intel, 39, 1, other.dsdt, yes(), 3);
     m
 }
 

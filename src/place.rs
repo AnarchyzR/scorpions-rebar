@@ -3,7 +3,7 @@
 //! reads. Whether the card really answers there is tried before Windows starts (launch.rs).
 
 use crate::card::Card;
-use crate::cpu::{amd_config, amd_processor, can_uncache, intel_processor, mapped, memory_type, msr, physical_bits};
+use crate::cpu::{amd_config, amd_processor, intel_processor, mapped, memory_type, msr, physical_bits};
 use crate::pc::{Dev, FOUR_GB, Pc, Range, Ranges, bars, bridge_window, cfg};
 use crate::report::{Hex, Out, Size};
 use crate::uefi::BootServices;
@@ -177,9 +177,8 @@ fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> Option<Range
 }
 
 /// The best free place for a window of `1 MB << give` with [`BEHIND`] after it, inside `part` (one of
-/// [`Map::parts`]). With `cached`: one that the processor caches, where the firmware's page tables can keep the
-/// cache out.
-pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cached: bool) -> Option<u64> {
+/// [`Map::parts`]). With `cached`: one that the processor caches, where that says that the cache can be kept out.
+pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cached: Option<&dyn Fn(Range) -> Result<(), &'static str>>) -> Option<u64> {
     let size = (1u64 << 20) << give;
     let mut told = 0;
     let mut good = |at: u64, within: Range| -> bool {
@@ -187,25 +186,20 @@ pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cache
         if at < m.floor || room.limit > m.ceiling || !within.holds(&room) || m.used.list().iter().any(|u| u.meets(&room)) {
             return false;
         }
-        if cached {
-            let can = can_uncache(room);
-            if told < 4 {
-                told += 1;
-                let _ = match can {
-                    Ok(n) => writeln!(out, "{} at {at:#x}: cached, but {n} entries of the firmware's page tables can change that", Size(give)),
-                    Err(why) => writeln!(out, "{} at {at:#x}: cached, and it stays so: {why}", Size(give)),
-                };
-            }
-            return can.is_ok();
-        }
         let spots = [at, at + size / 2, at + size - 4, room.limit - 3];
         let reach = spots.iter().all(|&s| mapped(s));
         let plain = spots.iter().all(|&s| memory_type(s) <= 1);
-        if !(reach && plain) && told < 4 {
+        let why = match cached {
+            _ if !reach => Some("not in the firmware's page tables"),
+            _ if plain => None,
+            None => Some("cached"),
+            Some(can) => can(room).err(),
+        };
+        if let Some(why) = why && told < 4 {
             told += 1;
-            let _ = writeln!(out, "{} at {at:#x}: free, but {}", Size(give), if reach { "cached" } else { "not in the firmware's page tables" });
+            let _ = writeln!(out, "{} at {at:#x}: free, but {why}", Size(give));
         }
-        reach && plain
+        why.is_none()
     };
     let mut found = None;
     if m.untold {

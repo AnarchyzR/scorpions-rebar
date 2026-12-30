@@ -21,6 +21,10 @@ pub const GRAPHICS_OUTPUT: Guid = Guid(0x9042_a9de, 0x23dc, 0x4a38, [0x96, 0xfb,
 pub const ACPI: Guid = Guid(0x8868_e871, 0xe4f1, 0x11d3, [0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81]);
 /// Takes a table of ACPI's from a program: in memory, until the next restart.
 pub const ACPI_TABLE: Guid = Guid(0xffe0_6bdd, 0x6107, 0x46a6, [0x7b, 0xb2, 0x5a, 0x9c, 0x7e, 0xc5, 0x27, 0x5c]);
+/// The firmware's calls for its map of all addresses, in its list of tables.
+pub const DXE_SERVICES: Guid = Guid(0x05ad_34ba, 0x6f02, 0x4214, [0x95, 0x2e, 0x4d, 0xa0, 0x39, 0x8e, 0x2b, 0xb9]);
+/// Has the processor's other cores run something (EFI_MP_SERVICES_PROTOCOL).
+pub const MP_SERVICES: Guid = Guid(0x3fdd_a605, 0xa76e, 0x4f46, [0xad, 0x29, 0x12, 0xf4, 0x53, 0x1b, 0x3d, 0x08]);
 /// The firmware's own variables, `BootOrder` and `Boot####` among them. Only read.
 pub const GLOBAL_VARIABLE: Guid = Guid(0x8be4_df61, 0x93ca, 0x11d2, [0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c]);
 
@@ -140,6 +144,52 @@ pub struct BootServices {
     pub protocols_per_handle: usize,
     pub locate_handle_buffer: unsafe extern "efiapi" fn(u32, *const Guid, *mut c_void, *mut usize, *mut *mut Handle) -> Status,
     pub locate_protocol: unsafe extern "efiapi" fn(*const Guid, *mut c_void, *mut *mut c_void) -> Status,
+}
+
+/// "DXE_SERV".
+pub const DXE_SIGNATURE: u64 = 0x5652_4553_5f45_5844;
+
+/// EFI_DXE_SERVICES (the Platform Initialization specification), as far as it is called: a part of all addresses
+/// is added as something, taken out again, told about, and given how it is cached.
+#[repr(C)]
+pub struct DxeServices {
+    pub hdr: TableHeader,
+    pub add: unsafe extern "efiapi" fn(u32, u64, u64, u64) -> Status,
+    pub allocate: usize,
+    pub free: usize,
+    pub remove: unsafe extern "efiapi" fn(u64, u64) -> Status,
+    pub describe: unsafe extern "efiapi" fn(u64, *mut Space) -> Status,
+    pub set: unsafe extern "efiapi" fn(u64, u64, u64) -> Status,
+}
+
+/// EFI_GCD_MEMORY_SPACE_DESCRIPTOR.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Space {
+    pub base: u64,
+    pub len: u64,
+    pub can: u64,
+    pub is: u64,
+    pub kind: u32,
+    pub image: Handle,
+    pub device: Handle,
+}
+
+/// [`Space::kind`]: nothing is there (EfiGcdMemoryTypeNonExistent); cards' memory (MemoryMappedIo).
+pub const NOTHING: u32 = 0;
+pub const CARDS: u32 = 3;
+/// How a part is cached, or can be: EFI_MEMORY_UC, EFI_MEMORY_WB.
+pub const UNCACHED: u64 = 1;
+pub const WRITE_BACK: u64 = 8;
+
+/// EFI_MP_SERVICES_PROTOCOL: how many cores there are and how many of them are on; all others run something: what,
+/// one after the other or not, what to signal at the end (nothing: the call waits), for how long at most in
+/// microseconds, what they are given, and the list of those that did not get done.
+#[repr(C)]
+pub struct MpServices {
+    pub count: unsafe extern "efiapi" fn(*mut MpServices, *mut usize, *mut usize) -> Status,
+    pub about: usize,
+    pub start_all: unsafe extern "efiapi" fn(*mut MpServices, unsafe extern "efiapi" fn(*mut c_void), u8, Handle, usize, *mut c_void, *mut *mut usize) -> Status,
 }
 
 /// EFI_ACPI_TABLE_PROTOCOL: a table and its length, and the key to take it back with.

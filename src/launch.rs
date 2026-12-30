@@ -4,10 +4,10 @@
 //! Nothing here outlives a restart: these are working registers, not the BIOS or the card's flash.
 
 use crate::card::{Card, Kind, MAX, Mover, PORTS, SIZE_OVERRIDE, TAKE, WINDOW_BLOCK, WINDOW_SIZE};
-use crate::cpu::{can_uncache, mapped, peek, poke, uncache};
+use crate::cpu::{mapped, peek, poke};
 use crate::entries;
 use crate::files::Os;
-use crate::pc::{Range, cfg, cfg_write, command_write, errors};
+use crate::pc::{cfg, cfg_write, command_write, errors};
 use crate::place::BEHIND;
 use crate::report::{Hex, Out, Size, mb};
 use crate::uefi::*;
@@ -96,8 +96,15 @@ struct Spot {
 /// From the middle of 256 MB up to 16 GB: as many as [`Card::spots`] gives.
 const SPOTS: usize = 8;
 
-/// Whether the card's memory answers far out in its window at `at`, each place for itself. What was there is
-/// put back. `spots`: what each place said, for the report; nothing is asked behind one that does not answer
+/// What a card's own memory says to what it does not let through: a GTX 1080 Ti does so from 4 GB on, as long as
+/// its driver is not there (issue 23). The card got the request, so the window is as big as it says. That is all
+/// Carl-Llewellyn's check asks for too, and there the driver uses the whole window after it.
+fn refused(v: u32) -> bool {
+    v >> 8 == 0xba_d0ac
+}
+
+/// Whether the card's memory answers far out in its window at `at`, each place for itself. Right behind the old
+/// window it has to hold a value; further out it may also refuse. What was there is put back. `spots`: what each place said, for the report; nothing is asked behind one that does not answer
 /// at all.
 ///
 /// # Safety
@@ -117,7 +124,8 @@ unsafe fn answers_far(card: &Card, at: u64, size: u64, spots: &mut [Option<Spot>
             break;
         }
     }
-    card.far(size).all(|o| spots.iter().flatten().any(|s| s.out == o && s.says == FAR && s.first == MARK))
+    let good = |s: &Spot| s.first == MARK && (s.says == FAR || s.out > card.own_size && refused(s.says));
+    spots.iter().flatten().all(good) && card.far(size).all(|o| spots.iter().flatten().any(|s| s.out == o))
 }
 
 /// Pascal and Volta: the registers of the window's size and of what it shows, as they are now.
@@ -475,15 +483,12 @@ fn decode(card: &Card, movers: &[Mover], on: bool) {
 ///    report saved, and the system started. Else, and if it comes back, all of it is undone, the last
 ///    card first, and compared.
 ///
-/// `cached`: the place of all windows, where the processor caches it. Its cache is kept out before step 3, and
-/// let in again if all is undone.
-///
 /// `keep` saves the report, before every step that could stop the PC.
 ///
 /// # Safety
 /// `bs` is the firmware's, each card what it showed, each place one [`crate::place::choose`]
 /// found, none over another; at most [`MAX`] cards.
-pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: Option<Range>, os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
+pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
     let many = cards.len() > 1;
     let tag = |k: usize| Tag(many.then_some(k));
     let mut all = [Moving::NONE; MAX];
@@ -524,9 +529,6 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: O
             spans[nspans] = (m.home(), m.size, m.new);
             nspans += 1;
         }
-    }
-    if let Some(Err(why)) = cached.map(can_uncache) {
-        return Ended::Untouched(why);
     }
     let spans = &spans[..nspans];
     // SAFETY: as the caller says.
@@ -578,17 +580,12 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: O
         // SAFETY: as above.
         let _ = writeln!(out, "{}", unsafe { entries::close_gaps(bs) });
     }
-    if cached.is_some() {
-        let _ = writeln!(out, "step: the processor's cache is kept out of the window's place");
-    }
     let _ = writeln!(out, "step: the window is moved");
     keep(out);
 
     // SAFETY: the firmware's boot services; restored below.
     let level = unsafe { (bs.raise_tpl)(HELD) };
-    // SAFETY: the place is free and above the PC's memory, and so is all that comes after it.
-    let plain = cached.is_none_or(|r| unsafe { uncache(r, true) });
-    for (o, s) in cards.iter().zip(state.iter_mut()).filter(|_| plain) {
+    for (o, s) in cards.iter().zip(state.iter_mut()) {
         // SAFETY: as the caller says; the timer work is held.
         unsafe { open(o, s) };
         if !s.there() {
@@ -608,7 +605,11 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: O
         let fixed = cards[k].card.kind == Kind::Fixed;
         let _ = writeln!(out, "{}the card {} {} and asks for {} MB", tag(k), if fixed { "has the size register at" } else { "lists" }, Hex(s.listed), s.got.map_or(0, mb));
         if s.moved && fixed {
-            let _ = writeln!(out, "{}far out in the window it answers: {}", tag(k), if s.far { "yes" } else { "NO" });
+            let _ = write!(out, "{}far out in the window it answers: {}", tag(k), if s.far { "yes" } else { "NO" });
+            let _ = match s.spots.iter().flatten().find(|p| s.far && p.says != FAR) {
+                Some(p) => writeln!(out, ", but from {} MB on its memory lets nothing through yet", mb(p.out)),
+                None => writeln!(out),
+            };
             for p in s.spots.iter().flatten() {
                 let _ = writeln!(out, "  at {} MB it held {}, with {} written {}, the first pixel {}", mb(p.out), Hex(Some(p.held)), Hex(Some(FAR)), Hex(Some(p.says)), Hex(Some(p.first)));
             }
@@ -641,11 +642,6 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], cached: O
         // SAFETY: the level is raised.
         same &= unsafe { close(o, s) };
     }
-    if !plain {
-        why = "the processor's cache could not be kept out of the window's place";
-    }
-    // SAFETY: as above, and nothing is at that place any more. Where it failed, every entry has to say what it did.
-    same &= cached.is_none_or(|r| if plain { unsafe { uncache(r, false) } } else { can_uncache(r).is_ok() });
     // SAFETY: the modes changed above, the level raised first.
     unsafe {
         if there {
