@@ -7,6 +7,7 @@
 
 pub mod amd;
 pub mod awake;
+pub mod boot;
 pub mod disks;
 pub mod lang;
 pub mod package;

@@ -12,6 +12,9 @@ pub const REPORT: &str = "\\scorpions-rebar.txt";
 /// There while the last try did not end well: the next start then waits for a key.
 pub const FAILED: &str = "\\scorpions-rebar-failed.txt";
 const WINDOWS: &str = "\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
+/// The name of the firmware's entry that Scorpion's Rebar Setup makes when somebody wants the PC to start
+/// with the big window by itself.
+pub const OWN_ENTRY: &str = "Scorpion's Rebar";
 /// What a firmware starts from a disk that no entry names; on this program's stick, this program.
 const FALLBACK: &str = "\\EFI\\BOOT\\BOOTX64.EFI";
 /// Linux's start programs, in the folder a distribution keeps under `\EFI`: shim, which starts the
@@ -156,6 +159,31 @@ pub unsafe fn there(bs: &BootServices, partition: Handle, name: &str) -> bool {
         let found = exists(root, &path);
         ((*root).close)(root);
         found
+    }
+}
+
+/// The beginning of the file `name` on `partition`, as much of it as `room` holds: its length. 0 if
+/// there is none.
+///
+/// # Safety
+/// As for [`root`]; `room` holds `cap` bytes.
+pub unsafe fn read(bs: &BootServices, partition: Handle, name: &str, room: *mut u8, cap: usize) -> usize {
+    let path = wide::<48>(name);
+    // SAFETY: as for `save`.
+    unsafe {
+        let Some(root) = root(bs, partition) else { return 0 };
+        let mut file: *mut File = null_mut();
+        let mut len = cap;
+        if ((*root).open)(root, &mut file, path.as_ptr(), READ, 0) == 0 {
+            if ((*file).read)(file, &mut len, room.cast()) != 0 {
+                len = 0;
+            }
+            ((*file).close)(file);
+        } else {
+            len = 0;
+        }
+        ((*root).close)(root);
+        len.min(cap)
     }
 }
 
@@ -465,15 +493,45 @@ unsafe fn partitions(bs: &BootServices, list: &mut [Part; 32]) -> usize {
     n
 }
 
+/// `Boot####`, ended by 0.
+fn entry_name(number: u16) -> [u16; 9] {
+    let mut name = [0u16; 9];
+    for (o, c) in name.iter_mut().zip(b"Boot".iter().copied().chain((0..4).rev().map(|k| b"0123456789ABCDEF"[usize::from(number >> (4 * k) & 0xf)]))) {
+        *o = c.into();
+    }
+    name
+}
+
+/// Whether the firmware started this program through [`OWN_ENTRY`]: then most likely nobody is
+/// waiting at the keyboard. It only reads.
+///
+/// # Safety
+/// `rt` is the firmware's.
+pub unsafe fn by_own_entry(rt: &RuntimeServices) -> bool {
+    let (mut number, mut size) = (0u16, 2usize);
+    let mut buf = [0u64; 512];
+    let mut len = size_of_val(&buf);
+    // SAFETY: as the caller says; the variables are read into `number` and `buf`.
+    let b = unsafe {
+        if (rt.get_variable)(wide::<12>("BootCurrent").as_ptr(), &GLOBAL_VARIABLE, null_mut(), &mut size, (&raw mut number).cast()) != 0 || size != 2 {
+            return false;
+        }
+        if (rt.get_variable)(entry_name(number).as_ptr(), &GLOBAL_VARIABLE, null_mut(), &mut len, buf.as_mut_ptr().cast()) != 0 || len > size_of_val(&buf) {
+            return false;
+        }
+        core::slice::from_raw_parts(buf.as_ptr().cast::<u8>(), len)
+    };
+    // Its attributes and its path's length, then its name.
+    let name = b.get(6..).unwrap_or(&[]).as_chunks::<2>().0.iter().map(|&c| u16::from_le_bytes(c)).take_while(|&c| c != 0);
+    name.eq(OWN_ENTRY.encode_utf16())
+}
+
 /// The firmware's entry `Boot####` as a start program on one of `parts`, or why it is not one.
 ///
 /// # Safety
 /// `bs` and `rt` are the firmware's.
 unsafe fn entry(bs: &BootServices, rt: &RuntimeServices, out: &mut Out, number: u16, parts: &[Part]) -> Result<System, &'static str> {
-    let mut name = [0u16; 9];
-    for (o, c) in name.iter_mut().zip(b"Boot".iter().copied().chain((0..4).rev().map(|k| b"0123456789ABCDEF"[usize::from(number >> (4 * k) & 0xf)]))) {
-        *o = c.into();
-    }
+    let name = entry_name(number);
     let mut buf = [0u64; 512];
     let mut size = size_of_val(&buf);
     // SAFETY: as the caller says; the variable is read into `buf`.

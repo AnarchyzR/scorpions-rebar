@@ -113,8 +113,8 @@ zh-CN: 使用大窗口时，Windows 为省电而关闭这台笔记本电脑的�
 en: Do not let the laptop sleep while the big window is on, and leave the lid open.
 zh-CN: 大窗口开启期间，请勿让笔记本电脑进入睡眠，也不要合上盖子。
 
-en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
-zh-CN: 已经成功用过几次了？那就可以不用启动菜单：在 BIOS 设置中，把同一个“UEFI:”项放到启动顺序的第一位。之后电脑会在 10 秒后以大窗口启动，按 N 则像平时一样启动 Windows。
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+zh-CN: 已经成功用过几次了？那就可以不用启动菜单：在 Windows 以大窗口运行时，再次打开本安装程序并点击“试一次”。试过一次之后，电脑每次都可以自动这样启动。
 
 en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
 zh-CN: 要关闭电脑，请按住 Shift 键再点击“关机”。不按 Shift 时，Windows 会把自身的一部分保留到下次启动，而我们还没有在大窗口下试过这种情况。
@@ -956,3 +956,129 @@ zh-CN: 无法替换本程序的文件：{0}
 
 en: Windows did not start the new version: {0}
 zh-CN: Windows 没有启动新版本：{0}
+
+en: The PC's boot list could not be read
+zh-CN: 无法读取电脑的启动列表
+
+en: The PC's boot list looks strange, so it is left alone.
+zh-CN: 电脑的启动列表看起来不正常，因此不做改动。
+
+en: The PC's boot list has no room for another entry.
+zh-CN: 电脑的启动列表中没有空间再添加一项。
+
+en: The PC's boot list could not be changed
+zh-CN: 无法更改电脑的启动列表
+
+en: This PC's BIOS did not keep the change.
+zh-CN: 这台电脑的 BIOS 没有保存更改。
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+zh-CN: 恢复旧的列表也失败了。如果电脑现在不能自动启动 Windows，请在启动菜单中选择“Windows Boot Manager”，并在 BIOS 设置中把它放到第一位。
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+zh-CN: 电脑的启动列表中没有其他可启动的项目，因此没有做任何更改。
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+zh-CN: 另一个程序已经选定了电脑下次启动的项目。请先重启一次，然后再试。没有做任何更改。
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+zh-CN: 试用的启动项已不在电脑的启动列表中。没有做任何更改。
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+zh-CN: 电脑不再自动以它启动。只是它的启动项还在，但不起任何作用：
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+zh-CN: 要试一次吗？\n\n{0}\n\nWindows 和 Linux 在电脑的启动列表中都有自己的启动项，Scorpion's Rebar 也会在末尾得到一个。其他启动项不会改变。只有下一次启动会进入它：10 秒后自动开启大窗口。\n\n如果之后 Windows 没有出现，请按住电源键直到电脑关闭，再重新开机：电脑会像平时一样启动。
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
+zh-CN: 要每次都以大窗口启动吗？\n\n{0}\n\n它的启动项会移到电脑启动列表的最前面，Windows 的启动项紧随其后。每次启动会等待按键 10 秒，然后自动开启大窗口。按 N 则像平时一样启动 Windows。如果没有这个 U 盘或分区，电脑会直接启动 Windows。\n\n如果某次启动出了问题，请关机再开机：距上次启动不到 10 分钟的启动会像平时一样进入 Windows。\n\n此设置会一直保留，直到您在这里点击“移除”。
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+zh-CN: 要重新放到第一位吗？\n\n{0}\n\n现在电脑启动列表的第一位是别的项目：可能是 Windows 更新或 BIOS 造成的。其他启动项不会改变。
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+zh-CN: 要把 Scorpion's Rebar 从电脑的启动列表中移除吗？\n\n只会删除它自己的启动项。之后电脑会像以前一样启动。通过启动菜单仍然可以以大窗口启动。
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+zh-CN: Windows 所在的驱动器已加密：请准备好 BitLocker 恢复密钥，Windows 可能会要求输入。
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+zh-CN: 试用已设置好。请重启电脑，不用启动菜单，并让 U 盘一直插着。然后再次打开本安装程序：它会告诉您是否成功。
+
+en: From the next start on, the PC starts with the big window by itself.
+zh-CN: 从下次启动起，电脑会自动以大窗口启动。
+
+en: It is out of the PC's boot list.
+zh-CN: 它已从电脑的启动列表中移除。
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+zh-CN: Windows 的快速启动会在您关机时让 Windows 的一部分休眠，并在下次启动时唤醒。还没有人试过它与大窗口一起使用的情况，所以需要先把它关闭。\n\n关闭方法：打开控制面板，依次进入“硬件和声音”、“电源选项”、“选择电源按钮的功能”、“更改当前不可用的设置”。取消勾选“启用快速启动”并保存。然后在这里点击“重新查找”。
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+zh-CN: 自您打开此窗口以来，这台电脑发生了变化。没有执行任何操作：请重新查看这一行。
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+zh-CN: 试用已设置好：请重启电脑，然后再次打开本安装程序，它会告诉您是否成功。
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+zh-CN: 当前的 Windows 不是由试用启动的，或者没有大窗口。请先移除，然后可以再试一次。
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+zh-CN: 电脑的启动列表中有一项对应的 U 盘或分区现在不在。
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+zh-CN: 电脑会自动以大窗口启动，但 Windows 的快速启动又打开了：请将其关闭，或移除此项。
+
+en: The PC starts with the big window by itself. N at the start is for Windows as always.
+zh-CN: 电脑会自动以大窗口启动。启动时按 N 则像平时一样启动 Windows。
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+zh-CN: 它在电脑启动列表的第一位，但当前的 Windows 是以其他方式启动的，或者没有插 U 盘。
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+zh-CN: 每次都这样启动？需要先关闭 Windows 的快速启动。
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+zh-CN: 每次都这样启动？请先通过启动菜单以大窗口启动一次，然后再来这里查看。
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+zh-CN: 每次都这样启动？那么电脑上只能保留一个 Scorpion's Rebar 的 U 盘或分区。
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+zh-CN: 每次都这样启动？{0}: 需要先换成本安装程序的文件：请在下面选择它。
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+zh-CN: 每次都这样启动？{0}: 需要先换成 Secure Boot 版本：请在下面选择它。
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+zh-CN: 每次都这样启动？{0}: 无法做到。需要使用由本安装程序制作的 U 盘。
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+zh-CN: 每次都这样启动？无法从这里更改这台电脑的启动列表，只能在 BIOS 设置中更改。
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+zh-CN: 不用启动菜单，每次都以大窗口启动？先从试一次开始。
+
+en: The try worked. Should the PC start with the big window every time?
+zh-CN: 试用成功。要让电脑每次都以大窗口启动吗？
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+zh-CN: 电脑启动列表的第一位换成了别的项目，因此大窗口不再自动开启。
+
+en: Try it
+zh-CN: 试一次
+
+en: Every time
+zh-CN: 每次
+
+en: Put it first
+zh-CN: 放到第一位
+
+en: Take it out
+zh-CN: 移除
+
+en: How?
+zh-CN: 怎么做？
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+zh-CN: 已经这样做了？Windows 的快速启动已打开：请点击“重启”，不要点“关机”。

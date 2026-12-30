@@ -113,8 +113,8 @@ ru: С большим окном Windows может аварийно завер�
 en: Do not let the laptop sleep while the big window is on, and leave the lid open.
 ru: Не переводите ноутбук в сон, пока большое окно включено, и не закрывайте крышку.
 
-en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
-ru: Несколько раз всё сработало? Тогда можно обойтись без меню загрузки: в настройках BIOS поставьте ту же строку «UEFI:» первой в порядке загрузки. После этого ПК через 10 секунд запускается с большим окном, а N запускает Windows как обычно.
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+ru: Несколько раз всё сработало? Тогда можно обойтись без меню загрузки: пока Windows работает с большим окном, снова откройте эту программу установки и нажмите «Попробовать». После одной пробы ПК сможет всегда запускаться так сам.
 
 en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
 ru: Чтобы выключить ПК, удерживайте Shift, когда нажимаете «Завершение работы». Без Shift Windows сохраняет часть себя для следующего запуска, а с большим окном мы это ещё не проверяли.
@@ -956,3 +956,129 @@ ru: Не удалось заменить файл этой программы: {
 
 en: Windows did not start the new version: {0}
 ru: Windows не запустила новую версию: {0}
+
+en: The PC's boot list could not be read
+ru: Не удалось прочитать список загрузки ПК
+
+en: The PC's boot list looks strange, so it is left alone.
+ru: Список загрузки ПК выглядит странно, поэтому программа его не трогает.
+
+en: The PC's boot list has no room for another entry.
+ru: В списке загрузки ПК нет места для ещё одной записи.
+
+en: The PC's boot list could not be changed
+ru: Не удалось изменить список загрузки ПК
+
+en: This PC's BIOS did not keep the change.
+ru: BIOS этого ПК не сохранил изменение.
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+ru: Вернуть прежний список тоже не удалось. Если ПК теперь сам не запускает Windows, выберите «Windows Boot Manager» в меню загрузки и поставьте его первым в настройках BIOS.
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+ru: В списке загрузки ПК нет ничего другого, что он мог бы запустить, поэтому ничего не изменено.
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+ru: Другая программа уже выбрала, что ПК запустит в следующий раз. Перезагрузите его один раз и попробуйте снова. Ничего не изменено.
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+ru: Записи для пробы больше нет в списке загрузки ПК. Ничего не изменено.
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+ru: ПК больше не запускается с ней сам. Осталась только её запись, и она ничего не делает:
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+ru: Попробовать один раз?\n\n{0}\n\nУ Windows и Linux есть запись в списке загрузки ПК, и Scorpion's Rebar тоже получит свою, в самом конце. Другие записи не меняются. К ней пойдёт только следующий запуск: через 10 секунд большое окно включится само.\n\nЕсли Windows после этого не появится, удерживайте кнопку питания, пока ПК не выключится, и включите его снова: он запустится как обычно.
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
+ru: Всегда запускать с большим окном?\n\n{0}\n\nЕго запись станет первой в списке загрузки ПК, а запись Windows останется за ней. Каждый запуск 10 секунд ждёт нажатия клавиши, затем большое окно включается само. N запускает Windows как обычно. Без флешки или раздела ПК сразу запускает Windows.\n\nЕсли запуск не удался, выключите ПК и включите снова: запуск менее чем через 10 минут после предыдущего идёт в Windows как обычно.\n\nТак останется, пока вы не нажмёте здесь «Убрать».
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+ru: Снова поставить первым?\n\n{0}\n\nСейчас первым в списке загрузки ПК стоит что-то другое: так бывает после обновления Windows или из-за BIOS. Другие записи не меняются.
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+ru: Убрать Scorpion's Rebar из списка загрузки ПК?\n\nУдаляется только его собственная запись. ПК будет запускаться как раньше. Через меню загрузки по-прежнему можно запускаться с большим окном.
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+ru: Диск Windows зашифрован: приготовьте ключ восстановления BitLocker, Windows может его запросить.
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+ru: Проба подготовлена. Перезагрузите ПК без меню загрузки и не вынимайте флешку. Затем снова откройте эту программу установки: она скажет, сработало ли.
+
+en: From the next start on, the PC starts with the big window by itself.
+ru: Со следующего запуска ПК сам запускается с большим окном.
+
+en: It is out of the PC's boot list.
+ru: Программы больше нет в списке загрузки ПК.
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+ru: Быстрый запуск Windows при выключении ПК усыпляет часть Windows и будит её при следующем запуске. Как это работает с большим окном, ещё никто не проверял, поэтому сначала его нужно отключить.\n\nЧтобы отключить его, откройте Панель управления: «Оборудование и звук», «Электропитание», «Действия кнопок питания», «Изменение параметров, которые сейчас недоступны». Снимите флажок «Включить быстрый запуск» и сохраните. Затем нажмите здесь «Искать снова».
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+ru: С тех пор как вы открыли это окно, на этом ПК что-то изменилось. Ничего не сделано: посмотрите на строку ещё раз.
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+ru: Проба подготовлена: перезагрузите ПК и снова откройте эту программу. Она скажет, сработало ли.
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+ru: Эта Windows запущена не пробой или без большого окна. Уберите запись, и можно попробовать снова.
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+ru: В списке загрузки ПК есть запись для флешки или раздела, которых сейчас нет.
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+ru: ПК сам запускается с большим окном, но быстрый запуск Windows снова включён: отключите его или уберите запись.
+
+en: The PC starts with the big window by itself. N at the start is for Windows as always.
+ru: ПК сам запускается с большим окном. N при запуске — Windows как обычно.
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+ru: Она первая в списке загрузки ПК, но эта Windows запущена иначе или без флешки.
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+ru: Всегда запускать так? Для этого быстрый запуск Windows должен быть отключён.
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+ru: Всегда запускать так? Сначала один раз запустите ПК с большим окном через меню загрузки. Затем загляните сюда снова.
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+ru: Всегда запускать так? Тогда оставьте в ПК только одну флешку или один раздел со Scorpion's Rebar.
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+ru: Всегда запускать так? На {0}: сначала нужны файлы этой программы установки: выберите её ниже.
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+ru: Всегда запускать так? На {0}: сначала нужна версия для Secure Boot: выберите её ниже.
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+ru: Всегда запускать так? С {0}: это невозможно. Это работает с флешкой, которую сделала эта программа.
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+ru: Всегда запускать так? Список загрузки этого ПК нельзя изменить отсюда, только в настройках BIOS.
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+ru: Всегда запускать с большим окном, без меню загрузки? Сначала одна проба.
+
+en: The try worked. Should the PC start with the big window every time?
+ru: Проба удалась. Должен ли ПК всегда запускаться с большим окном?
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+ru: Первым в списке загрузки ПК стало что-то другое, поэтому большое окно больше не включается само.
+
+en: Try it
+ru: Попробовать
+
+en: Every time
+ru: Всегда
+
+en: Put it first
+ru: Поставить первым
+
+en: Take it out
+ru: Убрать
+
+en: How?
+ru: Как?
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+ru: Уже сделали? Быстрый запуск Windows включён: тогда выбирайте «Перезагрузка», а не «Завершение работы».

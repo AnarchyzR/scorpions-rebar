@@ -17,6 +17,7 @@
 #![cfg_attr(test, allow(dead_code))]
 
 mod card;
+mod clock;
 mod cpu;
 mod files;
 mod launch;
@@ -28,6 +29,7 @@ mod report;
 mod tests;
 mod uefi;
 
+use clock::{Clock, STARTED};
 use core::ffi::c_void;
 use core::fmt::Write;
 use core::ptr::{null, null_mut};
@@ -108,6 +110,14 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let mut buf: *mut c_void = null_mut();
         let cap = 256 * 1024;
         let room = (bs.allocate_pool)(LOADER_DATA, cap, &mut buf) == 0 && !buf.is_null();
+        // When the last start with the big window was: the report of it is still there.
+        let last = match own {
+            Some(p) if room => {
+                let len = files::read(bs, p, REPORT, buf.cast(), cap);
+                Clock::in_report(core::slice::from_raw_parts(buf.cast::<u8>(), len))
+            }
+            _ => None,
+        };
         let mut out = Out { buf: buf.cast(), cap: if room { cap } else { 0 }, len: 0 };
         header(st, &mut out);
         let mut list = [System::NONE; 9];
@@ -122,8 +132,25 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             let _ = writeln!(screen, "The last start with the big window did not work (the report is in {REPORT}).\n");
             screen.paint(PLAIN);
         }
-        // On a laptop neither: the warning has to be read first.
+        // Started by the PC itself, through the entry that the setup made in its boot list: then nobody
+        // may be there to press a key, and a start that hangs must not come again and again. After one
+        // that failed or may have hung, the system starts as always by itself.
+        let by_itself = files::by_own_entry(&*st.runtime);
+        let clock = Clock::now(&*st.runtime);
+        // A laptop waits for a key in any case.
         let laptop = pc::mobile(st);
+        let soon = by_itself && !failed && clock.zip(last).is_some_and(|(now, last)| now.soon_after(last));
+        let careful = by_itself && !laptop && (failed || soon || clock.is_none());
+        if soon && careful {
+            screen.paint(YELLOW);
+            let _ = writeln!(screen, "The last start with the big window was less than 10 minutes ago. If it did not work, just wait: this time the PC starts as always. If all was well, press Enter.\n");
+            screen.paint(PLAIN);
+        } else if careful && !failed {
+            screen.paint(YELLOW);
+            let _ = writeln!(screen, "This BIOS does not tell the time, so a start that hangs would not be noticed. That is why the big window does not come by itself here.\n");
+            screen.paint(PLAIN);
+        }
+        // On a laptop neither: the warning has to be read first.
         if laptop {
             // Reported with NvStrapsReBar on a Razer Blade of 2019 (its issue #69).
             screen.paint(YELLOW);
@@ -131,13 +158,17 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             screen.paint(PLAIN);
         }
         menu(&mut screen, list);
-        let choice = if failed || laptop {
+        let key = if laptop || failed && !careful {
             let _ = writeln!(screen, "Press one of these keys.");
-            ask(st, &mut screen, None)
+            ask(st, &mut screen, None, format_args!(""))
+        } else if careful {
+            ask(st, &mut screen, Some(10), format_args!("{} as always", list.first().map_or("the system", System::title)))
         } else {
-            ask(st, &mut screen, Some(10))
+            ask(st, &mut screen, Some(10), format_args!("the big window"))
         };
-        if failed {
+        let choice = key.unwrap_or(if careful { Choice::Normal } else { Choice::Big });
+        // Until somebody has seen it, the note stays.
+        if failed && key.is_some() {
             let _ = files::save(bs, own, FAILED, None);
         }
         if choice == Choice::Normal {
@@ -150,6 +181,9 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             return plain(image, st, &mut screen, list, "");
         }
 
+        if choice == Choice::Big && let Some(now) = clock {
+            let _ = writeln!(out, "\n{STARTED}{now}");
+        }
         let mut pc = pc::Pc::NEW;
         pc::look(st, &mut out, &mut pc);
         let plan = plan(bs, &mut out, &pc);
@@ -194,6 +228,10 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             where_it_is(&mut screen, saved, &drive);
             return restart(st, &mut screen);
         }
+        if saved.is_err() && by_itself && key.is_none() {
+            where_it_is(&mut screen, saved, &drive);
+            return plain(image, st, &mut screen, list, "Without it, a start that hangs would not be noticed, so the big window does not come by itself. Nothing was changed. ");
+        }
         if saved.is_err() {
             where_it_is(&mut screen, saved, &drive);
             let _ = writeln!(screen, "It goes on without a report in 5 seconds.\n");
@@ -236,7 +274,8 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                 screen.paint(PLAIN);
                 where_it_is(&mut screen, saved, &drive);
                 next_time(&mut screen, noted);
-                restart(st, &mut screen)
+                // The next start is a careful one, and gets to the system without a key.
+                restart_in(st, &mut screen, (by_itself && key.is_none()).then_some(30))
             }
             Ended::NotBack(why) => {
                 // The screen may show nothing any more: it restarts by itself.
@@ -502,30 +541,30 @@ unsafe fn pick(st: &SystemTable, screen: &mut Screen, list: &[System]) -> Option
         key_line(screen, i + 1, format_args!("  {}, {}", s.title(), s.place()));
     }
     // SAFETY: as the caller says.
-    let key = unsafe { key(st, Some(15), |c| (b'1'..b'1' + list.len() as u8).contains(&c), |left| countdown(screen, "number 1", left)) };
+    let key = unsafe { key(st, Some(15), |c| (b'1'..b'1' + list.len() as u8).contains(&c), |left| countdown(screen, format_args!("number 1"), left)) };
     let _ = writeln!(screen);
     Some(list[key.map_or(0, |c| usize::from(c - b'1'))])
 }
 
-/// The choice at the start; no key within `seconds`: the big window.
+/// The choice at the start; `None` without a key within `seconds`. `what`: what comes then.
 ///
 /// # Safety
 /// `st` is the firmware's system table.
-unsafe fn ask(st: &SystemTable, screen: &mut Screen, seconds: Option<u32>) -> Choice {
+unsafe fn ask(st: &SystemTable, screen: &mut Screen, seconds: Option<u32>, what: core::fmt::Arguments<'_>) -> Option<Choice> {
     // SAFETY: as the caller says.
-    let key = unsafe { key(st, seconds, |c| matches!(c, b'\r' | b'N' | b'R'), |left| countdown(screen, "the big window", left)) };
+    let key = unsafe { key(st, seconds, |c| matches!(c, b'\r' | b'N' | b'R'), |left| countdown(screen, what, left)) };
     if seconds.is_some() {
         let _ = writeln!(screen);
     }
-    match key {
-        Some(b'N') => Choice::Normal,
-        Some(b'R') => Choice::Report,
+    key.map(|k| match k {
+        b'N' => Choice::Normal,
+        b'R' => Choice::Report,
         _ => Choice::Big,
-    }
+    })
 }
 
 /// What comes without a key, and in how many seconds, over the line's last count.
-fn countdown(screen: &mut Screen, what: &str, left: u32) {
+fn countdown(screen: &mut Screen, what: core::fmt::Arguments<'_>, left: u32) {
     let _ = write!(screen, "\rWithout a key, {what} in ");
     screen.paint(YELLOW);
     let _ = write!(screen, "{left}");
@@ -581,12 +620,21 @@ unsafe fn key(st: &SystemTable, seconds: Option<u32>, wanted: impl Fn(u8) -> boo
 /// # Safety
 /// `st` is the firmware's system table.
 unsafe fn restart(st: &SystemTable, screen: &mut Screen) -> Status {
+    // SAFETY: as the caller says.
+    unsafe { restart_in(st, screen, None) }
+}
+
+/// The same, but no longer than `seconds`.
+///
+/// # Safety
+/// `st` is the firmware's system table.
+unsafe fn restart_in(st: &SystemTable, screen: &mut Screen, seconds: Option<u32>) -> Status {
     screen.paint(WHITE);
     let _ = writeln!(screen, "Press any key to restart the PC.");
     screen.paint(PLAIN);
     // SAFETY: as the caller says.
     unsafe {
-        key(st, None, |_| true, |_| {});
+        key(st, seconds, |_| true, |left| countdown(screen, format_args!("the restart"), left));
         reset(st)
     }
 }

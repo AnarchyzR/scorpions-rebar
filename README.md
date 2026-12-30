@@ -56,7 +56,7 @@ the reports stay in English.
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.4) knows the A310 to A770, B570 and B580.
+- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.5) knows the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
 What you get:
@@ -64,8 +64,8 @@ What you get:
 - **For every game and program.** The window is opened on the card itself before Windows or Linux
   starts. It stays open for everything until you restart.
 - **You don't need the boot menu every time.** Leave the stick in, or let the setup put the program on a
-  small partition of your drive. Put that first in your BIOS's boot order, and every start opens the big
-  window by itself. [How to do that](#start-with-it-every-time).
+  small partition of your drive. Every start can then open the big window by itself: the setup of the
+  [test version](../../releases/tag/v1.9.1-test.5) has a button for it. [How that works](#start-with-it-every-time).
 - **Easy to use in Windows.** With an NVIDIA card, NVIDIA's driver uses the window for the games on
   its own list. The stick brings [a window for your games](#choose-your-games) that turns it on for
   all of them with one click, and finds the best setting for a game. With an AMD card, that window says
@@ -75,7 +75,8 @@ What you get:
   setting: [what people measured](#what-people-measured).
 - **Little to undo.** Restart without the stick and the PC is as before. Only the settings of the
   graphics driver that you changed stay: NVIDIA's until you click *Undo everything* in that window,
-  AMD's until you click *Turn it off* in the setup or in that window. With the Secure Boot stick, the key
+  AMD's until you click *Turn it off* in the setup or in that window. If you had the setup make every start
+  automatic, that stays until you click *Take it out* there. With the Secure Boot stick, the key
   you approved stays on the PC as well, until you [take it out](#with-secure-boot-on).
 - **Careful.** It only touches a card whose registers it knows, checks that the card really answers
   before it starts Windows or Linux, and puts everything back if anything is off.
@@ -116,10 +117,11 @@ been tried yet, and neither have Intel's Arc cards (only in a [test version](#in
 | GTX 1650 (TU117, `10de:1f82`) | 4 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime B660, Core i5-12600KF), [reported in issue #1](../../issues/1) |
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
-| GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
+| GTX 1650 (TU106, `10de:1f0a`) | 4 GB | 🟠 Nearly: on the first one, in a Ryzen 5 2600 PC, a test version opened the window and started Windows, but Windows then had 256 MB again. We are [looking into it](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
+| Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.4) has the fix, and nobody has tried it on a real PC yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.5) has the fix, and nobody has tried it on a real PC yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -158,7 +160,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 
 | Card | Window | Status |
 |---|---|---|
-| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.4), not tried on a real card yet |
+| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.5), not tried on a real card yet |
 | Arc A750, A580, A380 | 8 GB | 🟡 The same |
 | Arc A310 | 4 GB | 🟡 The same |
 | Arc B580, B570 | 16 GB | 🟡 The same |
@@ -192,8 +194,9 @@ way. It works with CSM on and Secure Boot off (the plain stick), and with CSM of
 Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../../issues/5), and
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
-([issue #5](../../issues/5)). On one AMD board, with a Ryzen 5 2600, 1.9.0 does not work
-([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.4) has a fix. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
+([issue #5](../../issues/5)). On two AMD boards with a Ryzen 5 2600, 1.9.0 does not work
+([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.5) has a fix. With it, the window
+opened on one of them, an MSI B450M-A PRO MAX, but Windows did not keep it yet. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.
 
@@ -218,9 +221,10 @@ Know this first:
 
 - **BitLocker or device encryption:** Windows may ask for your **recovery key** when Secure Boot is
   turned off or the PC starts another way. Have the key, or suspend BitLocker first.
-- **Not tried yet:** sleep and hibernation with the window open. Restart instead, or hold **Shift** while you
-  click *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows
-  into hibernation when you shut down, and we have not tried that with the window either.
+- **Restart, don't shut down:** click *Restart* before you start from the stick, or hold **Shift** while you click
+  *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows into
+  hibernation and wakes it at the next start, and it may then have the small window it had before. Sleep and
+  hibernation with the window open are not tried yet either.
 - **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
   first.
 
@@ -336,15 +340,48 @@ rather than the one it has.
 
 ### Start with it every time
 
-Has it worked a few times from the boot menu? Then you can skip the menu. In the BIOS setup, put the stick's
-or the partition's `UEFI:` line first in the boot order. The PC then always starts through this program: it
-waits 10 seconds and goes on with the big window. **Enter** skips the wait, **N** starts Windows as always.
-Our own test PC starts like this, from a small partition on its drive.
+Has it worked a few times from the boot menu? Then you can skip the menu. The PC then always starts through this
+program: it waits 10 seconds and goes on with the big window. **Enter** skips the wait, **N** starts Windows as
+always. There are two ways:
 
-If the program can't open the window, it waits for your key at the next start. If Windows itself doesn't come
-up, press **N** next time. Not every BIOS can start from a partition: then leave the stick in. If Windows is
-first again after a big update, change the order back. On a laptop, read [Laptops](#laptops) first;
-from 1.9.1 on, the program waits for your key there.
+- **With the setup** (new in the [test version](../../releases/tag/v1.9.1-test.5), not tried on a real PC yet): start
+  with the big window, open the setup in Windows and click **Try it**. Restart, and the next start goes through
+  the program by itself, once. Did it work? Then open the setup again and click **Every time**. **Take it out**
+  ends it again.
+- **In the BIOS setup:** put the stick's or the partition's `UEFI:` line first in the boot order. Our own test PC
+  starts like this, from a small partition on its drive.
+
+Not every BIOS can start from a partition: then use a stick and leave it in. On a laptop, read [Laptops](#laptops)
+first; from 1.9.1 on, the program waits for your key there, and the setup does not offer this.
+
+<details>
+<summary><b>What the setup changes, and what keeps it from going wrong</b></summary>
+
+Your board keeps a list of what it can start. Windows and Linux add themselves to it when you install them, and
+the setup adds Scorpion's Rebar in the same way. That is one entry (`Boot####`), its place in the order
+(`BootOrder`), and for the try a note for the next start alone (`BootNext`). The BIOS itself is not touched. Unlike
+the big window, this stays after a restart, until you take it out, and it is only there if you ask for it.
+
+- **First one try.** The board forgets that note as soon as it starts. If Windows does not come up, hold the power
+  button and switch the PC on again: it starts as always. *Every time* is only there after a try that worked.
+- **Only where it can work.** The big window has to be open right now, and the stick has to have the setup's own
+  files, in the version that fits your Secure Boot. Windows' *Fast Startup* has to be off, as nobody has tried
+  that with the big window yet. The setup says what is missing, and how to turn *Fast Startup* off.
+- **Nobody else's entry is changed or removed.** Windows stays right behind. The setup reads back everything it
+  writes, and puts the old list back if anything is off.
+- **A start that hangs does not come again and again.** If the PC starts through its entry less than 10 minutes
+  after the last start with the big window, the program starts Windows as always, without a key. It also does that
+  after a start where the window could not be opened, until you press a key there.
+- **Without the stick,** the PC starts Windows directly.
+- **Something else is first again,** as after a big update of Windows? Open the setup: it says so, and puts it
+  first again if you want. Some BIOSes drop the entry while the stick is out: then begin with *Try it* again.
+- **BitLocker:** have your recovery key ready, Windows may ask for it.
+- **Windows installed the old way:** the setup can only do this while Windows was started through the stick.
+
+If you put it first in the BIOS setup yourself, the program cannot know that the PC started by itself. If it can't
+open the window, it waits for your key at the next start. If Windows itself doesn't come up, press **N** next time.
+
+</details>
 
 ## AMD cards
 
@@ -405,7 +442,7 @@ and nothing in the BIOS or on the card.
 
 ## Intel Arc cards
 
-> **A first test.** The [test version](../../releases/tag/v1.9.1-test.4) knows the Arc A310, A380, A580, A750, A770, B570
+> **A first test.** The [test version](../../releases/tag/v1.9.1-test.5) knows the Arc A310, A380, A580, A750, A770, B570
 > and B580. We have no Arc card, so it has only been tried on a simulated one. Press **R** first: that report
 > changes nothing. Please [send it to us](../../issues/new/choose), and tell us how it went.
 
@@ -438,7 +475,7 @@ and nothing in the BIOS or on the card.
 > **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
 > Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
 > please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
-> [test version](../../releases/tag/v1.9.1-test.4) for now: 1.9.0 does not have it.
+> [test version](../../releases/tag/v1.9.1-test.5) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -728,12 +765,13 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.4) has the fix. Please send the report if it says the same |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.5) has the fix. Please send the report if it says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
 | *the card does not have the size register* | This card cannot do it this way. Please send the report |
 | *the card itself offers no window bigger than 256 MB* | This card's own firmware has no Resizable BAR. The program never changes the card, so it cannot help here |
+| The program opened the window, but in Windows it is still 256 MB, or *GPU-Z* says *Disabled* | Did you shut the PC down before? With *Fast Startup* on, Windows then only wakes up, maybe with the old window. Click *Restart* in Windows and start from the stick again. Still small? Please [send us the report](../../issues/new/choose) |
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
 | Older AMD card: the window is there, but AMD's driver does not use it | Start the setup and look beside your card's name: is AMD's setting on? See [AMD cards](#amd-cards) |
@@ -782,8 +820,9 @@ their partitions. No serial numbers and none of your files. The report stays on 
 </details>
 
 All it changes are working registers and the firmware's working memory. They forget everything at a restart.
-The program writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or Linux.
-It writes only its own report on the stick, and a note there if a start failed. On the Secure Boot stick, shim
+The program on the stick writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or
+Linux. It writes only its own report on the stick, and a note there if a start failed. The setup for Windows can add
+the program to your board's boot list, only if you ask for it ([see above](#start-with-it-every-time)). On the Secure Boot stick, shim
 keeps the key you approved in a list of its own ([see above](#with-secure-boot-on)).
 
 <details>
@@ -794,6 +833,9 @@ of board, PCs with two cards (also a Turing card beside a newer one), Windows an
 two, Linux live sticks, a start program that changes the
 screen's mode, a start through shim, the firmware's own list of systems, and every failure we could
 think of. That proves its logic, not your hardware.
+
+The setup's tests ([`setup/src/tests`](setup/src/tests)) do the same for the boot list, on made-up boards: every
+write there fails in four ways, one after the other, and the list has to be as it was before.
 
 </details>
 

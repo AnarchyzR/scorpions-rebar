@@ -97,6 +97,62 @@ pub fn layout(b: &[u8], size: u64) -> (Style, Vec<Part>, (u64, u64), bool) {
     (if hybrid { Style::None } else { style }, parts, usable, dynamic)
 }
 
+/// Where a partition is in its disk's own table, as a PC's board sees it: counted in the disk's sectors.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Spot {
+    pub gpt: bool,
+    /// Its place in the table, from 1 on.
+    pub number: u32,
+    pub start: u64,
+    pub sectors: u64,
+    /// The partition's own GUID, or the MBR disk's signature and zeros.
+    pub signature: [u8; 16],
+}
+
+/// The partition that begins `offset` bytes into the disk. It only reads the table.
+pub fn spot(number: u32, offset: u64) -> Option<Spot> {
+    let sector = u32_at(&Open::device(&path(number), false)?.ask(ASK_GEOMETRY, &[], 256)?, 20);
+    let disk = Open::device(&path(number), true)?;
+    spot_in(sector.into(), offset, |at, len| disk.read_at(at, len))
+}
+
+/// The same with somebody else's disk. Whole sectors are read, as a disk asks for it.
+pub fn spot_in(sector: u64, offset: u64, read: impl Fn(u64, usize) -> Option<Vec<u8>>) -> Option<Spot> {
+    if ![512, 4096].contains(&sector) || offset == 0 || !offset.is_multiple_of(sector) {
+        return None;
+    }
+    let whole = |bytes: u64| bytes.next_multiple_of(sector) as usize;
+    let start = offset / sector;
+    let mbr = read(0, whole(512))?;
+    if mbr.get(510..512)? != [0x55, 0xaa] {
+        return None;
+    }
+    // Its type, its first sector, how many.
+    let four: Vec<(u8, u64, u64)> = (0..4).map(|i| &mbr[446 + 16 * i..]).map(|e| (e[4], u32_at(e, 8).into(), u32_at(e, 12).into())).collect();
+    if four.iter().any(|e| e.0 == 0xee) {
+        let header = read(sector, whole(512))?;
+        if !header.starts_with(b"EFI PART") {
+            return None;
+        }
+        let (at, count, size) = (u64_at(&header, 72), u32_at(&header, 80), u32_at(&header, 84) as usize);
+        if at < 2 || !(1..=1024).contains(&count) || ![128, 256, 512].contains(&size) {
+            return None;
+        }
+        let table = read(at.checked_mul(sector)?, whole(u64::from(count) * size as u64))?;
+        let i = (0..count as usize).find(|i| guid_at(&table, i * size) != [0; 16] && u64_at(&table, i * size + 32) == start)?;
+        let (signature, last) = (guid_at(&table, i * size + 16), u64_at(&table, i * size + 40));
+        return (signature != [0; 16] && last >= start).then(|| Spot { gpt: true, number: i as u32 + 1, start, sectors: last - start + 1, signature });
+    }
+    let i = four.iter().position(|e| e.0 != 0 && ![0x05, 0x0f, 0x85].contains(&e.0) && e.2 != 0 && e.1 == start)?;
+    // Some boards count the places, others only those in use: only where both come to the same.
+    if four[..i].iter().any(|e| e.0 == 0 || e.2 == 0) {
+        return None;
+    }
+    let mut signature = [0; 16];
+    signature[..4].copy_from_slice(&mbr[440..444]);
+    (signature != [0; 16]).then(|| Spot { gpt: false, number: i as u32 + 1, start, sectors: four[i].2, signature })
+}
+
 /// A GPT table lies behind the first sector, for disks of either sector size.
 pub fn gpt_behind(start: &[u8]) -> bool {
     [512, 4096].iter().any(|&at| start.get(at..at + 8) == Some(b"EFI PART"))

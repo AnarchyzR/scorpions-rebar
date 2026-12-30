@@ -3,8 +3,9 @@
 
 use crate::radeon::{Radeon, is_arc, is_card};
 use crate::report::SMALL;
+use crate::setting::windows;
 use crate::switch::Level;
-use crate::win::{LOCAL_MACHINE, narrow, registry_text, wide};
+use crate::win::{LOCAL_MACHINE, fast, narrow, registry_number, registry_text, wide};
 use crate::amd;
 use std::ffi::c_void;
 use std::ptr::null_mut;
@@ -42,12 +43,6 @@ unsafe extern "system" {
     fn CM_Get_Device_ID_ListW(filter: *const u16, list: *mut u16, len: u32, flags: u32) -> u32;
     fn CM_Locate_DevNodeW(dev: *mut u32, id: *const u16, flags: u32) -> u32;
     fn CM_Get_DevNode_Registry_PropertyW(dev: u32, what: u32, kind: *mut u32, data: *mut c_void, len: *mut u32, flags: u32) -> u32;
-    fn CM_Get_First_Log_Conf(conf: *mut usize, dev: u32, flags: u32) -> u32;
-    fn CM_Get_Next_Res_Des(next: *mut usize, at: usize, kind: u32, found: *mut u32, flags: u32) -> u32;
-    fn CM_Get_Res_Des_Data_Size(len: *mut u32, at: usize, flags: u32) -> u32;
-    fn CM_Get_Res_Des_Data(at: usize, data: *mut c_void, len: u32, flags: u32) -> u32;
-    fn CM_Free_Res_Des_Handle(at: usize) -> u32;
-    fn CM_Free_Log_Conf_Handle(conf: usize) -> u32;
 }
 
 #[link(name = "advapi32")]
@@ -121,7 +116,7 @@ fn cards(nvidia: u32) -> Vec<Card> {
                 name: property(dev, 1),
                 id: format!("{maker:04x}:{device:04x}"),
                 memory: number(&key, "HardwareInformation.qwMemorySize") >> 20,
-                window: windows(dev).into_iter().max().unwrap_or(0) >> 20,
+                window: windows(&id).into_iter().max().unwrap_or(0) >> 20,
                 driver: match maker {
                     0x10de => format!("{}.{:02}", nvidia / 100, nvidia % 100),
                     // AMD's own number, `26.9.2`; Windows' where there is none, as with Intel's.
@@ -147,40 +142,6 @@ fn number(key: &str, value: &str) -> u64 {
     data
 }
 
-/// The sizes of the card's memory windows in bytes: the ordinary ones and the large ones.
-fn windows(dev: u32) -> Vec<u64> {
-    let mut sizes = Vec::new();
-    unsafe {
-        let mut conf = 0;
-        if CM_Get_First_Log_Conf(&mut conf, dev, 2) != 0 {
-            return sizes;
-        }
-        for kind in [1, 7] {
-            let mut at = conf;
-            loop {
-                let mut next = 0;
-                let r = CM_Get_Next_Res_Des(&mut next, at, kind, null_mut(), 0);
-                if at != conf {
-                    CM_Free_Res_Des_Handle(at);
-                }
-                if r != 0 {
-                    break;
-                }
-                let mut len = 0;
-                CM_Get_Res_Des_Data_Size(&mut len, next, 0);
-                let mut b = vec![0u8; len as usize];
-                if CM_Get_Res_Des_Data(next, b.as_mut_ptr().cast(), len, 0) == 0 && b.len() >= 24 {
-                    let n = |i: usize| u64::from_le_bytes(b[i..i + 8].try_into().unwrap());
-                    sizes.push(n(16).saturating_sub(n(8)).saturating_add(1));
-                }
-                at = next;
-            }
-        }
-        CM_Free_Log_Conf_Handle(conf);
-    }
-    sizes
-}
-
 /// The rest of the PC, for the results: what decides how much a game can gain.
 pub fn pc() -> Vec<(&'static str, String)> {
     let text = |key: &str, value: &str| registry_text(key, value).map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
@@ -193,6 +154,8 @@ pub fn pc() -> Vec<(&'static str, String)> {
         ("CPU", text(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString").unwrap_or_default()),
         ("Board", board.join(" ")),
         ("Windows", format!("{windows} (build {build})")),
+        // Woken up instead of started, Windows can have the window it had before.
+        ("Startup", format!("Fast Startup is {}", if fast(registry_number) { "on" } else { "off" })),
     ]
 }
 

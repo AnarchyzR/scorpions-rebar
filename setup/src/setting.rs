@@ -63,7 +63,8 @@ pub fn names(cards: &[Card]) -> String {
     names.into_iter().map(String::from).reduce(|a, b| t!("{0} and {1}", a, b)).unwrap_or_default()
 }
 
-fn failed(what: &str, code: i32) -> String {
+/// What went wrong, with Windows' number for it.
+pub fn failed(what: &str, code: i32) -> String {
     t!("{0} (Windows' error {1}).", what, code)
 }
 
@@ -286,10 +287,51 @@ fn property(dev: u32, what: u32) -> String {
     narrow(&b)
 }
 
+/// The sizes of a device's memory windows in bytes, as Windows has set them up: the ordinary ones and
+/// the large ones.
+pub fn windows(id: &str) -> Vec<u64> {
+    let mut sizes = Vec::new();
+    unsafe {
+        let (mut dev, mut conf) = (0, 0);
+        if CM_Locate_DevNodeW(&mut dev, wide(id).as_ptr(), 0) != 0 || CM_Get_First_Log_Conf(&mut conf, dev, 2) != 0 {
+            return sizes;
+        }
+        for kind in [1, 7] {
+            let mut at = conf;
+            loop {
+                let mut next = 0;
+                let r = CM_Get_Next_Res_Des(&mut next, at, kind, null_mut(), 0);
+                if at != conf {
+                    CM_Free_Res_Des_Handle(at);
+                }
+                if r != 0 {
+                    break;
+                }
+                let mut len = 0;
+                CM_Get_Res_Des_Data_Size(&mut len, next, 0);
+                let mut b = vec![0u8; len as usize];
+                if CM_Get_Res_Des_Data(next, b.as_mut_ptr().cast(), len, 0) == 0 && b.len() >= 24 {
+                    let n = |i: usize| u64::from_le_bytes(b[i..i + 8].try_into().unwrap());
+                    sizes.push(n(16).saturating_sub(n(8)).saturating_add(1));
+                }
+                at = next;
+            }
+        }
+        CM_Free_Log_Conf_Handle(conf);
+    }
+    sizes
+}
+
 #[link(name = "cfgmgr32")]
 unsafe extern "system" {
     fn CM_Get_Device_ID_List_SizeW(len: *mut u32, filter: *const u16, flags: u32) -> u32;
     fn CM_Get_Device_ID_ListW(filter: *const u16, list: *mut u16, len: u32, flags: u32) -> u32;
     fn CM_Locate_DevNodeW(dev: *mut u32, id: *const u16, flags: u32) -> u32;
     fn CM_Get_DevNode_Registry_PropertyW(dev: u32, what: u32, kind: *mut u32, data: *mut c_void, len: *mut u32, flags: u32) -> u32;
+    fn CM_Get_First_Log_Conf(conf: *mut usize, dev: u32, flags: u32) -> u32;
+    fn CM_Get_Next_Res_Des(next: *mut usize, at: usize, kind: u32, found: *mut u32, flags: u32) -> u32;
+    fn CM_Get_Res_Des_Data_Size(len: *mut u32, at: usize, flags: u32) -> u32;
+    fn CM_Get_Res_Des_Data(at: usize, data: *mut c_void, len: u32, flags: u32) -> u32;
+    fn CM_Free_Res_Des_Handle(at: usize) -> u32;
+    fn CM_Free_Log_Conf_Handle(conf: usize) -> u32;
 }

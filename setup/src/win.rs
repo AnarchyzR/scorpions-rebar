@@ -270,6 +270,14 @@ pub fn registry_number(key: &str, value: &str) -> Option<u32> {
     (r == 0).then_some(data)
 }
 
+/// Whether Windows' Fast Startup is on: a rule for all PCs of a firm goes before the PC's own setting, and
+/// without hibernation there is none.
+pub fn fast(number: impl Fn(&str, &str) -> Option<u32>) -> bool {
+    let own = || number(r"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled");
+    let on = number(r"SOFTWARE\Policies\Microsoft\Windows\System", "HiberbootEnabled").or_else(own) == Some(1);
+    on && number(r"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled") != Some(0)
+}
+
 pub fn registry_text(key: &str, value: &str) -> Option<String> {
     let mut data = [0u16; 256];
     let mut len = 512u32;

@@ -14,6 +14,7 @@ use setup::targets::{Action, RULES, Target, targets};
 use setup::update::{self, Offer, Program, Version};
 use setup::win::*;
 use setup::setting::{Card, State};
+use setup::boot::{self, Act, Boot};
 use setup::{amd, awake, disks, steps, t};
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
@@ -62,6 +63,8 @@ const HEAD3: usize = 22;
 const TEXT: usize = 23;
 const SETTING: usize = 24;
 const SWITCH: usize = 25;
+const BOOT: usize = 26;
+const START: usize = 27;
 const LANGUAGE: usize = 30;
 const UPDATE: usize = 31;
 
@@ -77,6 +80,8 @@ struct Found {
     amd: Vec<Card>,
     /// A laptop's NVIDIA card, which is better kept awake.
     awake: Vec<Card>,
+    /// Whether the PC can start with the big window by itself, or does.
+    boot: Option<Boot>,
     /// A stick or partition with an older version on it.
     older: Option<Older>,
 }
@@ -202,7 +207,7 @@ fn main() {
         if std::env::args().any(|a| a == "--last-page") {
             let pc = Pc { uefi: Some(false), secure_boot: false, old_disk: true, encrypted: true, maker: "Gigabyte".into(), laptop: !cards().1.is_empty() };
             let (amd, awake) = cards();
-            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd, awake, older: None }));
+            app(|a| *a.found.borrow_mut() = Some(Found { pc, targets: Vec::new(), amd, awake, boot: None, older: None }));
             finished(Ok(Made { letter: 'E', package: Package::Secure, stick: true }));
         }
 
@@ -258,6 +263,7 @@ fn speak(l: Lang) {
         enable(MAKE, false);
         say(ABOUT, t!("Looking at this PC..."));
         show_setting(setting_now().is_some());
+        show_boot(boot_now().is_some());
         look();
     }
     place_controls();
@@ -271,6 +277,7 @@ fn label() {
         (PLAIN, t!("Plain version: Secure Boot off")),
         (SECURE, t!("Secure Boot version: Secure Boot on")),
         (SWITCH, t!("Turn it on")),
+        (START, t!("Try it")),
         (HEAD2, t!("2.  Where should it go?")),
         (AGAIN, t!("Look again")),
         (HEAD3, t!("3.  Make it")),
@@ -285,7 +292,7 @@ fn label() {
 }
 
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, u32, u32); 18] = [
+    let list: [(usize, &str, u32, u32); 20] = [
         (HEAD1, "STATIC", 0, 0),
         // Only when there is a newer version.
         (UPDATE, "BUTTON", TAB | GROUP, 0),
@@ -296,6 +303,9 @@ unsafe fn make_controls(instance: HANDLE) {
         // Only with a card that needs a setting in Windows.
         (SETTING, "STATIC", 0x80 | GROUP, 0),
         (SWITCH, "BUTTON", TAB, 0),
+        // Only with a stick or partition of ours, or an entry in the PC's boot list.
+        (BOOT, "STATIC", 0x80 | GROUP, 0),
+        (START, "BUTTON", TAB, 0),
         (HEAD2, "STATIC", GROUP, 0),
         (AGAIN, "BUTTON", TAB, 0),
         // Drawn by `draw_row`, with a text for screen readers; scrolls; tells when a row is picked.
@@ -332,7 +342,7 @@ unsafe fn make_controls(instance: HANDLE) {
     show(BAR, false);
     show(TEXT, false);
     enable(MAKE, false);
-    for id in [SETTING, SWITCH, UPDATE] {
+    for id in [SETTING, SWITCH, BOOT, START, UPDATE] {
         show(id, false);
     }
     for id in [PLAIN, SECURE] {
@@ -363,13 +373,14 @@ fn place_controls() {
         let update = app(|a| a.offer.borrow().as_ref().map(|o| needs(&update::button(o)).max(needs(&update::progress(100)))));
         let more = lang::more();
         let height = HEIGHT + 3 * more;
-        let (switch, again) = (wide_enough(SWITCH, 100), wide_enough(AGAIN, 100));
+        let (switch, start, again) = (wide_enough(SWITCH, 100), wide_enough(START, 100), wide_enough(AGAIN, 100));
         let (make, close, plain) = (wide_enough(MAKE, 100), wide_enough(CLOSE, 100), wide_enough(PLAIN, 250));
         let (about, hint, status) = (steps::ABOUT_ROOM, steps::HINT_ROOM, steps::STATUS_ROOM);
         let (left, wide_) = (20, WIDTH - 40);
-        // The line about a card's setting takes the place of one row of the list.
-        let line = if setting_now().is_some() { ROW } else { 0 };
-        let places: [(usize, i32, i32, i32, i32); 18] = [
+        // The lines about a card's setting and about the start each take the place of one row of the list.
+        let second = if setting_now().is_some() { ROW } else { 0 };
+        let line = second + if boot_now().is_some() { ROW } else { 0 };
+        let places: [(usize, i32, i32, i32, i32); 20] = [
             (HEAD1, left, BAND + 12, wide_ - update.filter(|_| !done).map_or(0, |u| u + 10), 22),
             (UPDATE, WIDTH - 20 - update.unwrap_or(0), BAND + 7, update.unwrap_or(0), 26),
             (ABOUT, left, BAND + 36, about.0, about.1 + more),
@@ -377,6 +388,8 @@ fn place_controls() {
             (SECURE, left + plain + 10, BAND + 92 + more, wide_ - plain - 10, 22),
             (SETTING, left, BAND + 124 + more, wide_ - switch - 16, steps::AMD_ROOM.1),
             (SWITCH, WIDTH - 20 - switch, BAND + 126 + more, switch, 26),
+            (BOOT, left, BAND + 124 + more + second, wide_ - start - 16, steps::AMD_ROOM.1),
+            (START, WIDTH - 20 - start, BAND + 126 + more + second, start, 26),
             (HEAD2, left, BAND + 126 + more + line, wide_ - again - 10, 22),
             (AGAIN, WIDTH - 20 - again, BAND + 122 + more + line, again, 26),
             (LIST, left, BAND + 152 + more + line, wide_, 4 * ROW + 4 - line),
@@ -433,7 +446,9 @@ fn look() {
         #[cfg(debug_assertions)]
         let older = made_up_older().or(older);
         let (amd, awake) = cards();
-        let found = Box::new(Found { pc: Pc::read(&disks), targets, amd, awake, older });
+        let pc = Pc::read(&disks);
+        let boot = boot_as_it_is(&disks, &targets, &pc);
+        let found = Box::new(Found { pc, targets, amd, awake, boot, older });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
 }
@@ -499,8 +514,9 @@ fn found(new: Found) {
     }
     let rows: Vec<String> = new.targets.iter().map(|t| format!("{}. {}", t.title, t.detail)).collect();
     let again = picked.and_then(|p| new.targets.iter().position(|t| *t == p));
-    let before = app(|a| a.found.borrow_mut().replace(new)).is_some_and(|f| !f.amd.is_empty() || !f.awake.is_empty());
-    show_setting(before);
+    let before = app(|a| a.found.borrow_mut().replace(new)).map_or((false, false), |f| (!f.amd.is_empty() || !f.awake.is_empty(), f.boot.is_some()));
+    show_setting(before.0);
+    show_boot(before.1);
     if !same || rows.is_empty() {
         send(LIST, 0x184, 0, 0);
         for r in &rows {
@@ -558,7 +574,7 @@ fn update_now() {
         return;
     }
     say(UPDATE, &update::progress(0));
-    let on: Vec<usize> = [UPDATE, MAKE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE]
+    let on: Vec<usize> = [UPDATE, MAKE, LIST, AGAIN, PLAIN, SECURE, SWITCH, START, LANGUAGE]
         .into_iter()
         .filter(|id| unsafe { IsWindowEnabled(control(*id)) } != 0)
         .collect();
@@ -718,6 +734,107 @@ fn switch_setting(which: Which, names: &str, on: bool) {
     };
 }
 
+/// How it is with the start by itself, in the PC as it is right now.
+fn boot_as_it_is(disks: &[setup::targets::Disk], targets: &[Target], pc: &Pc) -> Option<Boot> {
+    #[cfg(debug_assertions)]
+    if let Some(b) = made_up_boot() {
+        return b;
+    }
+    if pc.uefi != Some(true) {
+        return None;
+    }
+    boot::look(&boot::Board::open()?, LOCAL_MACHINE, disks, targets, pc, &boot::Around::read())
+}
+
+/// In a test build with `--boot=worked` and so on: a made-up answer. Nothing is written with it.
+#[cfg(debug_assertions)]
+fn made_up_boot() -> Option<Option<Boot>> {
+    use setup::boot::{Hurdle, Now, Place};
+    let what = std::env::args().find_map(|a| a.strip_prefix("--boot=").map(str::to_string))?;
+    let (now, hurdle) = match &what[..] {
+        "waits" => (Now::Waits, None),
+        "worked" => (Now::Worked, None),
+        "missed" => (Now::Missed, None),
+        "first" => (Now::First { through: true }, None),
+        "other" => (Now::First { through: false }, None),
+        "behind" => (Now::Behind, None),
+        "elsewhere" => (Now::Elsewhere, None),
+        "fast" => (Now::Out, Some(Hurdle::Fast)),
+        "window" => (Now::Out, Some(Hurdle::Window)),
+        "several" => (Now::Out, Some(Hurdle::Several)),
+        "files" => (Now::Out, Some(Hurdle::Files('E'))),
+        "none" => return Some(None),
+        _ => (Now::Out, None),
+    };
+    let place = Place { letter: 'E', title: "E: \"REBAR\" USB stick, 28.6 GB, on a made-up stick".into(), entry: Vec::new() };
+    Some(Some(Boot { now, hurdle, place: Some(place), fast: false, encrypted: true }))
+}
+
+fn boot_now() -> Option<Boot> {
+    app(|a| a.found.borrow().as_ref().and_then(|f| f.boot.clone()))
+}
+
+/// The line about it; `before`: it was there already.
+fn show_boot(before: bool) {
+    let now = boot_now();
+    if before != now.is_some() {
+        place_controls();
+    }
+    for id in [BOOT, START] {
+        show(id, now.is_some());
+    }
+    if let Some(b) = now {
+        let (line, button) = steps::boot(&b);
+        say(BOOT, &line);
+        if said(START) != button {
+            say(START, button);
+            place_controls();
+        }
+        enable(START, b.act() != Act::Not);
+    }
+}
+
+/// Asks, then changes the PC's boot list, if everything is still as the line says.
+fn change_boot() {
+    let Some(b) = boot_now() else { return };
+    let act = b.act();
+    if act == Act::HowFast {
+        ask(boot::how_fast(), 0x40);
+        return;
+    }
+    if act == Act::Not || ask(&boot::question(&b), 4 | 0x100 | 0x20) != 6 {
+        return;
+    }
+    let disks = disks::disks();
+    let targets = targets(&disks, &RULES);
+    let pc = Pc::read(&disks);
+    let result = if boot_as_it_is(&disks, &targets, &pc).as_ref() != Some(&b) {
+        Err(t!("Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.").to_string())
+    } else {
+        change_boot_now(&b)
+    };
+    let now = boot_as_it_is(&disks, &targets, &pc);
+    app(|a| {
+        if let Some(f) = a.found.borrow_mut().as_mut() {
+            f.boot = now;
+        }
+    });
+    show_boot(true);
+    match result {
+        Ok(()) => ask(boot::done(act), 0x40),
+        Err(e) => ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10),
+    };
+}
+
+fn change_boot_now(b: &Boot) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    if made_up_boot().is_some() {
+        return Ok(());
+    }
+    let board = boot::Board::open().ok_or(t!("Start this setup as administrator: without it, Windows does not let it change this setting."))?;
+    boot::work(&board, LOCAL_MACHINE, b)
+}
+
 fn picked() -> Option<Target> {
     let i = send(LIST, 0x188, 0, 0);
     app(|a| a.found.borrow().as_ref().and_then(|f| f.targets.get(usize::try_from(i).ok()?).cloned()))
@@ -754,7 +871,7 @@ fn make() {
 fn work(target: Target, package: Package) {
     let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     app(|a| a.working.set(true));
-    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH, LANGUAGE, UPDATE] {
+    for id in [MAKE, CLOSE, LIST, AGAIN, PLAIN, SECURE, SWITCH, START, LANGUAGE, UPDATE] {
         enable(id, false);
     }
     show(BAR, true);
@@ -781,6 +898,7 @@ fn finished(result: Result<Made, String>) {
                 enable(id, true);
             }
             show_setting(setting_now().is_some());
+            show_boot(boot_now().is_some());
             say(STATUS, t!("It did not work."));
             ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10);
             look();
@@ -795,7 +913,7 @@ fn finished(result: Result<Made, String>) {
                 });
                 switch_setting(which, &names, true);
             }
-            for id in [UPDATE, ABOUT, PLAIN, SECURE, SETTING, SWITCH, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
+            for id in [UPDATE, ABOUT, PLAIN, SECURE, SETTING, SWITCH, BOOT, START, HEAD2, AGAIN, LIST, HINT, HEAD3, STATUS, MAKE] {
                 show(id, false);
             }
             last_page(made);
@@ -908,6 +1026,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                         show_setting(true);
                     }
                 }
+                (START, 0) => change_boot(),
                 (PLAIN | SECURE, 0) => app(|a| a.chosen.set(true)),
                 (LIST, 1) => selected(),
                 (LANGUAGE, 1) => {

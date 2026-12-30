@@ -538,9 +538,13 @@ fn the_results_say_what_was_measured_and_nothing_private() {
         assert!(t.contains(part), "{part} is not in:\n{t}");
     }
     assert!(!t.contains("secret") && !t.contains("Library") && !t.contains(r"E:\"));
-    assert!(about(Some(&card)).contains("open, 8 GB"));
-    assert!(about(Some(&Card { window: 256, ..card })).contains("NOT open"));
-    assert!(about(None).contains("No NVIDIA, AMD or Intel Arc card"));
+    assert!(about(Some(&card), false).contains("open, 8 GB"));
+    // Woken up by Fast Startup, Windows can have the small window again: said only where it is small.
+    assert!(!about(Some(&card), true).contains("Restart"));
+    let closed = Card { window: 256, ..card };
+    assert!(about(Some(&closed), true).contains("click Restart, not Shut down"));
+    assert!(about(Some(&closed), false).contains("NOT open") && !about(Some(&closed), false).contains("Restart"));
+    assert!(about(None, false).contains("No NVIDIA, AMD or Intel Arc card"));
 }
 
 /// 1.6.0 could not see the newer switch, and noted "nothing" for it where NVIDIA has a value: going back
@@ -608,13 +612,13 @@ fn what_an_amd_card_has_now_is_only_said_when_it_is_certain() {
         (Radeon { waits: true, ..r(Way::Setting(On), None) }, None, "Restart the PC first"),
     ] {
         let c = amd_card("1002:73df", 12272, 16384, radeon);
-        let text = about(Some(&c));
+        let text = about(Some(&c), false);
         assert_eq!(c.level(), level, "{radeon:?}");
         assert!(text.contains("open, 16 GB") && text.contains(words), "{text}");
         // Without the big window there is nothing to use, whatever is set.
         let closed = Card { window: 256, ..c };
         assert_eq!(closed.level(), Some(Level::Off));
-        let text = about(Some(&closed));
+        let text = about(Some(&closed), false);
         assert!(text.contains("NOT open") && text.contains("no game can use it"), "{text}");
     }
 }
@@ -729,8 +733,8 @@ fn an_arc_card_has_nothing_to_switch_and_is_compared_across_the_window() {
     let open = Card { name: "Intel Arc".into(), driver: "32.0.101.6127".into(), ..amd_card("8086:e20b", 12216, 16384, Radeon::ARC) };
     let closed = Card { window: 256, ..open.clone() };
     assert_eq!((open.level(), closed.level()), (Some(Level::On), Some(Level::Off)));
-    assert!(about(Some(&open)).contains("open, 16 GB") && about(Some(&open)).contains("Intel's driver uses it by itself"));
-    assert!(about(Some(&closed)).contains("NOT open") && about(Some(&closed)).contains("no game can use it"));
+    assert!(about(Some(&open), false).contains("open, 16 GB") && about(Some(&open), false).contains("Intel's driver uses it by itself"));
+    assert!(about(Some(&closed), false).contains("NOT open") && about(Some(&closed), false).contains("no game can use it"));
     assert!(!button_amd(Way::Itself).1);
     let detail = |runs: &[Run], c: &Card| detail_amd(Way::Itself, c.level(), runs, r"E:\y.exe", c.window);
     let mut runs = vec![run("y.exe", Level::On, 16384, 60.0)];
@@ -788,11 +792,11 @@ fn the_texts_fit_the_window() {
                 amds.extend([false, true].map(|waits| Some(Radeon { way, sam, waits })));
             }
         }
-        fits("about", &about(None), report::ABOUT_ROOM);
+        fits("about", &about(None, false), report::ABOUT_ROOM);
         for amd in amds {
             for window in [256, 16384] {
                 let c = Card { name: "NVIDIA GeForce RTX 2080 Super".into(), id: String::new(), memory: 8192, window, driver: String::new(), amd };
-                fits("about", &about(Some(&c)), report::ABOUT_ROOM);
+                fits("about", &about(Some(&c), true), report::ABOUT_ROOM);
             }
         }
         fits("hint", report::hint(), report::HINT_ROOM);

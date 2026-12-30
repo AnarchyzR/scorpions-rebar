@@ -139,10 +139,27 @@ pub struct BootServices {
     pub locate_handle_buffer: unsafe extern "efiapi" fn(u32, *const Guid, *mut c_void, *mut usize, *mut *mut Handle) -> Status,
 }
 
+/// EFI_TIME.
+#[repr(C)]
+#[derive(Default)]
+pub struct Time {
+    pub year: u16,
+    pub month: u8,
+    pub day: u8,
+    pub hour: u8,
+    pub minute: u8,
+    pub second: u8,
+    pub pad: u8,
+    pub nanosecond: u32,
+    pub zone: i16,
+    pub daylight: u8,
+    pub pad2: u8,
+}
+
 #[repr(C)]
 pub struct RuntimeServices {
     pub hdr: TableHeader,
-    pub get_time: usize,
+    pub get_time: unsafe extern "efiapi" fn(*mut Time, *mut c_void) -> Status,
     pub set_time: usize,
     pub get_wakeup_time: usize,
     pub set_wakeup_time: usize,

@@ -141,6 +141,8 @@ pub mod model {
         pub own_file: String,
         /// The firmware's variables: `BootOrder`, `Boot####`.
         pub vars: HashMap<String, Vec<u8>>,
+        /// What the firmware's clock says; `None`: that it has an error.
+        pub clock: Option<crate::clock::Clock>,
         /// RTX 30 and newer: the biggest size the card lists, `1 MB << top`, and where its Resizable
         /// BAR capability is. `None`: a Turing card.
         pub native: Option<u32>,
@@ -762,6 +764,11 @@ pub mod model {
         }
         0
     }
+    pub unsafe extern "efiapi" fn get_time(t: *mut Time, _c: *mut c_void) -> Status {
+        let Some(c) = with(|m| m.clock) else { return DEVICE_ERROR };
+        unsafe { *t = Time { year: c.year, month: c.month, day: c.day, hour: c.hour, minute: c.minute, second: 59, zone: 2047, ..Time::default() } };
+        0
+    }
     pub unsafe extern "efiapi" fn set_variable(_n: *const u16, _g: *const Guid, _a: u32, _s: usize, _d: *const c_void) -> Status {
         with(|m| m.bad.push("a firmware variable was written".into()));
         (1 << 63) | 8
@@ -865,6 +872,14 @@ pub mod model {
     }
     unsafe extern "efiapi" fn read(f: *mut File, n: *mut usize, p: *mut c_void) -> Status {
         let o = unsafe { &mut *f.cast::<Open>() };
+        // A file: its bytes, from the beginning.
+        if let Some(b) = with(|m| m.parts[o.part].files.get(o.name.as_ref().unwrap()).cloned()) {
+            unsafe {
+                *n = b.len().min(*n);
+                std::ptr::copy_nonoverlapping(b.as_ptr(), p.cast::<u8>(), *n);
+            }
+            return 0;
+        }
         let list = with(|m| children(&m.parts[o.part], o.name.as_ref().expect("a folder")));
         let Some((name, folder)) = list.get(o.next) else {
             unsafe { *n = 0 };
@@ -1235,6 +1250,7 @@ fn boot(m: M) -> (M, M, u64) {
                 (&raw mut (*boot).set_watchdog_timer).write(watchdog);
                 (&raw mut (*boot).disconnect_controller).write(let_go);
                 (&raw mut (*boot).locate_handle_buffer).write(locate);
+                (&raw mut (*run).get_time).write(get_time);
                 (&raw mut (*run).get_variable).write(get_variable);
                 (&raw mut (*run).set_variable).write(set_variable);
                 (&raw mut (*run).reset_system).write(reset);
@@ -1971,6 +1987,175 @@ fn after_a_failure_nothing_happens_without_a_key() {
     clean(&after);
     assert!(after.big_when_started);
     assert!(!after.parts[0].files.contains_key(FAILED_FILE));
+}
+
+/// A PC whose boot list starts the program by itself: the setup's entry goes first, then Windows.
+fn by_itself(board: Board) -> M {
+    let mut m = pc(board, mine());
+    let file = |part: usize, path: &str| vec![hd_node(part), file_node(path), end_node()];
+    entries(&mut m, &[
+        (7, load_option(true, crate::files::OWN_ENTRY, &file(0, OWN_FILE), &[])),
+        (0, load_option(true, "Windows Boot Manager", &file(1, WINDOWS_FILE), b"WINDOWS")),
+    ]);
+    m.vars.insert("BootCurrent".into(), vec![7, 0]);
+    m.clock = Some(at(5));
+    m
+}
+
+/// Some minutes after three o'clock on New Year's Eve; or before.
+fn at(minutes: i32) -> crate::clock::Clock {
+    let m = 15 * 60 + minutes;
+    crate::clock::Clock { year: 2026, month: 12, day: 31, hour: (m / 60) as u8, minute: (m % 60) as u8 }
+}
+
+#[test]
+fn started_by_the_pc_itself_it_opens_the_window_and_notes_the_time() {
+    let (_, after, _) = boot(by_itself(Board::RyzenHigh));
+    clean(&after);
+    assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+    assert_eq!(after.started_options, b"WINDOWS");
+    assert!(shown(&after).contains("Without a key, the big window in 10 seconds."), "{}", after.text);
+    assert!(report(&after).contains("big window, by the PC's clock: 2026-12-31 15:05"), "{}", report(&after));
+}
+
+#[test]
+fn a_start_soon_after_the_last_one_goes_to_windows_as_always() {
+    let first = boot(by_itself(Board::RyzenHigh)).1;
+    let again = |m: i32, keys: &[(u32, char)]| {
+        let mut m = M { clock: Some(at(m)), keys: keys.iter().copied().collect(), ..by_itself(Board::RyzenHigh) };
+        m.parts = first.parts.clone();
+        m
+    };
+    // Windows hung, and somebody held the power button: also with a clock that begins anew each time.
+    for minutes in [5, 6, 14, -4] {
+        let (before, after, frame) = boot(again(minutes, &[]));
+        clean(&after);
+        assert_eq!((after.started_file.as_deref(), after.writes, after.big_when_started), (Some(WINDOWS_FILE), 0, false), "{minutes}: {}", after.text);
+        assert!(shown(&after).contains("less than 10 minutes ago") && shown(&after).contains("Without a key, Windows as always in 10 seconds."), "{}", after.text);
+        untouched(&before, &after, frame);
+        // The report of the start that hung is still there.
+        assert_eq!(report(&after), report(&first));
+    }
+    // It did not hang: Enter opens the window, and the time is noted anew.
+    let (_, after, _) = boot(again(9, &[(3, '\r')]));
+    clean(&after);
+    assert!(after.big_when_started && report(&after).contains("15:09"), "{}", after.text);
+    // Later it comes by itself again.
+    for minutes in [15, 200, -5] {
+        let (_, after, _) = boot(again(minutes, &[]));
+        clean(&after);
+        assert!(after.big_when_started && !shown(&after).contains("minutes ago"), "{minutes}: {}", after.text);
+    }
+    // Through the boot menu there is a person: nothing is different for them.
+    let mut m = again(6, &[]);
+    m.vars.insert("BootCurrent".into(), vec![0, 0]);
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && !shown(&after).contains("minutes ago"), "{}", after.text);
+}
+
+#[test]
+fn a_report_or_an_ordinary_start_is_no_start_with_the_window() {
+    // R: the report has no time in it, so the next start is not careful.
+    let (_, after, _) = boot(M { keys: VecDeque::from([(3, 'r')]), ..by_itself(Board::Intel) });
+    clean(&after);
+    assert!(!report(&after).contains("by the PC's clock"), "{}", report(&after));
+    let mut m = M { clock: Some(at(6)), ..by_itself(Board::Intel) };
+    m.parts = after.parts;
+    assert!(boot(m).1.big_when_started);
+}
+
+#[test]
+fn by_itself_it_never_waits_for_a_key_after_a_failure() {
+    // The window fails: everything back, and the PC restarts without a key.
+    let (before, after, frame) = boot(M { comes_back: true, ..by_itself(Board::RyzenLow) });
+    clean(&after);
+    assert!(after.reset && !after.waiting && shown(&after).contains("Without a key, the restart in 30 seconds."), "{}", after.text);
+    untouched(&before, &after, frame);
+    // The next starts, however late, go to Windows as always, until somebody has pressed a key.
+    let mut parts = after.parts;
+    for minutes in [6, 40] {
+        let mut m = M { clock: Some(at(minutes)), ..by_itself(Board::RyzenLow) };
+        m.parts = parts;
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert_eq!((after.started_file.as_deref(), after.writes), (Some(WINDOWS_FILE), 0), "{}", after.text);
+        assert!(shown(&after).contains("did not work") && shown(&after).contains("Without a key, Windows as always in 10 seconds."), "{}", after.text);
+        assert!(after.parts[0].files.contains_key(FAILED_FILE));
+        parts = after.parts;
+    }
+    for (key, big) in [('\r', true), ('n', false)] {
+        let mut m = M { clock: Some(at(60)), keys: VecDeque::from([(3, key)]), ..by_itself(Board::RyzenLow) };
+        m.parts = parts.clone();
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert_eq!((after.started, after.big_when_started), (Some(1), big));
+        assert!(!after.parts[0].files.contains_key(FAILED_FILE));
+    }
+}
+
+#[test]
+fn by_itself_without_a_clock_or_a_note_there_is_no_window() {
+    // No clock, or one that says nonsense.
+    let odd = crate::clock::Clock { month: 13, ..at(0) };
+    for clock in [None, Some(odd)] {
+        let (before, after, frame) = boot(M { clock, ..by_itself(Board::Intel) });
+        clean(&after);
+        assert_eq!((after.started_file.as_deref(), after.writes), (Some(WINDOWS_FILE), 0), "{}", after.text);
+        assert!(shown(&after).contains("does not tell the time"), "{}", after.text);
+        untouched(&before, &after, frame);
+        // With a key it is there.
+        assert!(boot(M { clock, keys: VecDeque::from([(3, '\r')]), ..by_itself(Board::Intel) }).1.big_when_started);
+        // And without the entry it is as before.
+        let mut m = M { clock, ..by_itself(Board::Intel) };
+        m.vars.remove("BootCurrent");
+        assert!(boot(m).1.big_when_started);
+    }
+    // The report cannot be saved: a start that hangs would come again and again.
+    let make = |keys: &[(u32, char)]| {
+        let mut m = M { keys: keys.iter().copied().collect(), ..by_itself(Board::Intel) };
+        m.parts[0].read_only = true;
+        m
+    };
+    let (before, after, frame) = boot(make(&[]));
+    clean(&after);
+    assert_eq!((after.started_file.as_deref(), after.writes), (Some(WINDOWS_FILE), 0), "{}", after.text);
+    assert!(shown(&after).contains("a start that hangs would not be noticed"), "{}", after.text);
+    untouched(&before, &after, frame);
+    assert!(boot(make(&[(3, '\r')])).1.big_when_started);
+}
+
+#[test]
+fn a_laptop_waits_for_a_key_in_any_case() {
+    let first = boot(M { keys: VecDeque::from([(3, '\r')]), ..by_itself(Board::IntelLaptop) }).1;
+    let mut m = M { profile: 2, clock: Some(at(6)), ..by_itself(Board::IntelLaptop) };
+    m.parts = first.parts;
+    let (_, after, _) = boot(m);
+    assert!(after.waiting && after.writes == 0 && !shown(&after).contains("minutes ago"), "{}", after.text);
+}
+
+#[test]
+fn the_clock_counts_over_every_border() {
+    let c = |text: &str| crate::clock::Clock::in_report(format!("x\r\nbig window, by the PC's clock: {text}\r\ny").as_bytes());
+    for (a, b) in [
+        ("2026-12-31 23:55", "2027-01-01 00:04"),
+        ("2028-02-28 23:59", "2028-02-29 00:00"),
+        ("2028-02-29 23:59", "2028-03-01 00:08"),
+        ("2027-02-28 23:59", "2027-03-01 00:08"),
+        ("2100-02-28 23:59", "2100-03-01 00:08"),
+        ("2026-04-30 23:59", "2026-05-01 00:08"),
+    ] {
+        let (a, b) = (c(a).unwrap(), c(b).unwrap());
+        assert!(b.soon_after(a) && a.soon_after(b), "{a} {b}");
+        assert_eq!(format!("{a}").len(), 16);
+    }
+    for (a, b) in [("2026-12-31 15:00", "2026-12-31 15:10"), ("2026-12-31 15:00", "2027-01-01 15:00"), ("2026-12-01 15:00", "2027-01-01 15:00"), ("2025-12-31 15:00", "2026-12-31 15:00")] {
+        assert!(!c(b).unwrap().soon_after(c(a).unwrap()), "{a} {b}");
+    }
+    for bad in ["", "2026-12-31", "2026-13-31 15:00", "2026-00-31 15:00", "2026-12-32 15:00", "2026-12-31 24:00", "2026-12-31 15:60", "2026/12/31 15:00", "2026-12-31 1x:00", "0000-12-31 15:00"] {
+        assert_eq!(c(bad), None, "{bad}");
+    }
+    assert_eq!(crate::clock::Clock::in_report(b"Scorpion's Rebar 1.5.0"), None);
 }
 
 #[test]

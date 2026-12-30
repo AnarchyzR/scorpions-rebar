@@ -279,7 +279,8 @@ pub fn size(mb: u64) -> String {
 }
 
 /// The first lines of the window.
-pub fn about(card: Option<&Card>) -> String {
+/// `fast`: Windows' Fast Startup is on. After *Shut down*, Windows wakes up as it was then, with the small window.
+pub fn about(card: Option<&Card>, fast: bool) -> String {
     let Some(c) = card else {
         return t!("No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.").into();
     };
@@ -293,7 +294,8 @@ pub fn about(card: Option<&Card>) -> String {
         } else {
             t!("Start the PC through Scorpion's Rebar first: until then the switches do nothing.")
         };
-        join(&[closed.as_str(), rest])
+        let woken = if fast { t!("Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.") } else { "" };
+        join(&[closed.as_str(), rest, woken])
     }
 }
 

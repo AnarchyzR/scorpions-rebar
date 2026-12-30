@@ -2,6 +2,7 @@
 
 use crate::amd::State;
 use crate::awake::Now;
+use crate::boot::{self, Act, Boot, Hurdle};
 use crate::lang::join;
 use crate::package::{Package, fingerprint};
 use crate::pc::Pc;
@@ -118,6 +119,37 @@ pub fn awake(names: &str, now: Now) -> (String, &'static str) {
     (line, t!("Let it sleep"))
 }
 
+/// The line about starting with the big window by itself, and what the button beside it says.
+pub fn boot(b: &Boot) -> (String, &'static str) {
+    let act = b.act();
+    let line = match (b.now, b.hurdle) {
+        (boot::Now::Waits, _) => t!("The try is set: restart the PC, then open this setup again. It says whether it worked.").into(),
+        (boot::Now::Missed, _) => t!("This Windows was not started by the try, or not with the big window. Take it out, then you can try again.").into(),
+        (boot::Now::Elsewhere, _) => t!("The PC's boot list has an entry for a stick or partition that is not there now.").into(),
+        (boot::Now::First { .. }, _) if b.fast => t!("The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.").into(),
+        (boot::Now::First { through: true }, _) => t!("The PC starts with the big window by itself. N at the start is for Windows as always.").into(),
+        (boot::Now::First { through: false }, _) => t!("It is first in the PC's boot list, but this Windows was started another way, or without the stick.").into(),
+        (_, Some(Hurdle::Fast)) => t!("Start with it every time? Windows' Fast Startup has to be off for that.").into(),
+        (_, Some(Hurdle::Window)) => t!("Start with it every time? First start once with the big window, from the boot menu. Then look here again.").into(),
+        (_, Some(Hurdle::Several)) => t!("Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.").into(),
+        (_, Some(Hurdle::Files(l))) => t!("Start with it every time? {0}: needs the files of this setup first: pick it below.", l),
+        (_, Some(Hurdle::Secure(l))) => t!("Start with it every time? {0}: needs the Secure Boot version first: pick it below.", l),
+        (_, Some(Hurdle::Partition(l))) => t!("Start with it every time? {0}: cannot do that. It works with a stick that this setup made.", l),
+        (_, Some(Hurdle::List)) => t!("Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.").into(),
+        (boot::Now::Out, None) => t!("Start with the big window every time, without the boot menu? It begins with one try.").into(),
+        (boot::Now::Worked, None) => t!("The try worked. Should the PC start with the big window every time?").into(),
+        (boot::Now::Behind, None) => t!("Something else was put first in the PC's boot list, so the big window no longer comes by itself.").into(),
+    };
+    let button = match act {
+        Act::Not | Act::Try => t!("Try it"),
+        Act::EveryTime => t!("Every time"),
+        Act::FirstAgain => t!("Put it first"),
+        Act::TakeOut => t!("Take it out"),
+        Act::HowFast => t!("How?"),
+    };
+    (line, button)
+}
+
 /// What to do now, for this PC, this version and this place. `amd`: there is an AMD card that needs a
 /// setting in Windows, and how that is; `awake`: there is a laptop's NVIDIA card, and whether it is kept
 /// awake.
@@ -222,7 +254,7 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
         steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open.").into());
     } else {
         // Not for a laptop: there the program waits for a key.
-        steps.push(t!("Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same \"UEFI:\" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.").into());
+        steps.push(t!("Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click \"Try it\". After one try, the PC can start like that by itself every time.").into());
     }
     steps.push(t!("To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.").into());
 

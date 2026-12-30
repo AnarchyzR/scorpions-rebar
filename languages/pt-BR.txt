@@ -113,8 +113,8 @@ pt-BR: Com a janela grande, o Windows pode travar com uma tela azul quando desli
 en: Do not let the laptop sleep while the big window is on, and leave the lid open.
 pt-BR: Não deixe o notebook entrar em suspensão enquanto a janela grande estiver ativa, e deixe a tampa aberta.
 
-en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
-pt-BR: Já funcionou algumas vezes? Então você pode dispensar o menu de boot: na configuração da BIOS, coloque a mesma linha “UEFI:” em primeiro lugar na ordem de boot. O PC então inicia com a janela grande após 10 segundos, e N inicia o Windows como sempre.
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+pt-BR: Já funcionou algumas vezes? Então você pode dispensar o menu de boot: enquanto o Windows roda com a janela grande, abra este instalador de novo e clique em “Testar”. Depois de um teste, o PC pode iniciar assim sozinho sempre.
 
 en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
 pt-BR: Para desligar o PC, segure Shift enquanto clica em Desligar. Sem Shift, o Windows guarda uma parte de si mesmo para a próxima inicialização, e ainda não testamos isso com a janela grande.
@@ -956,3 +956,129 @@ pt-BR: Não foi possível substituir o arquivo deste programa: {0}
 
 en: Windows did not start the new version: {0}
 pt-BR: O Windows não abriu a versão nova: {0}
+
+en: The PC's boot list could not be read
+pt-BR: Não foi possível ler a lista de boot do PC
+
+en: The PC's boot list looks strange, so it is left alone.
+pt-BR: A lista de boot do PC está estranha, por isso não é alterada.
+
+en: The PC's boot list has no room for another entry.
+pt-BR: Não há lugar para mais uma entrada na lista de boot do PC.
+
+en: The PC's boot list could not be changed
+pt-BR: Não foi possível mudar a lista de boot do PC
+
+en: This PC's BIOS did not keep the change.
+pt-BR: A BIOS deste PC não guardou a mudança.
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+pt-BR: Também não foi possível restaurar a lista antiga. Se agora o PC não iniciar o Windows sozinho, escolha “Windows Boot Manager” no menu de boot e coloque-o em primeiro lugar na configuração da BIOS.
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+pt-BR: A lista de boot do PC não tem mais nada que o PC possa iniciar, por isso nada foi mudado.
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+pt-BR: Outro programa já escolheu o que o PC inicia da próxima vez. Reinicie-o uma vez e tente de novo. Nada foi mudado.
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+pt-BR: A entrada do teste não está mais na lista de boot do PC. Nada foi mudado.
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+pt-BR: O PC não inicia mais com ele sozinho. Só a entrada dele ainda está lá, e não faz nada:
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+pt-BR: Testar uma vez?\n\n{0}\n\nO Windows e o Linux têm uma entrada na lista de boot do PC, e o Scorpion's Rebar também ganha uma, no fim. Nenhuma outra entrada é mudada. Só a próxima inicialização vai para ela: após 10 segundos a janela grande vem sozinha.\n\nSe o Windows não abrir, segure o botão de ligar até o PC desligar e ligue-o de novo: ele inicia como sempre.
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
+pt-BR: Iniciar sempre com a janela grande?\n\n{0}\n\nA entrada dele vai para o topo da lista de boot do PC, e a do Windows fica logo atrás. Cada inicialização espera 10 segundos por uma tecla, e então a janela grande vem sozinha. N inicia o Windows como sempre. Sem o pendrive ou a partição, o PC inicia o Windows diretamente.\n\nSe uma inicialização der errado, desligue e ligue o PC: uma inicialização menos de 10 minutos depois da última vai para o Windows como sempre.\n\nIsto fica até você clicar aqui em “Remover”.
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+pt-BR: Colocar em primeiro lugar de novo?\n\n{0}\n\nAgora outra coisa está em primeiro lugar na lista de boot do PC: uma atualização do Windows pode fazer isso, ou a BIOS. Nenhuma outra entrada é mudada.
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+pt-BR: Remover o Scorpion's Rebar da lista de boot do PC?\n\nSó a entrada dele sai. O PC então inicia como antes. Com o menu de boot, você ainda pode iniciar com a janela grande.
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+pt-BR: A unidade do Windows está criptografada: tenha em mãos sua chave de recuperação do BitLocker, o Windows pode pedi-la.
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+pt-BR: O teste está pronto. Reinicie o PC sem o menu de boot e deixe o pendrive conectado. Depois abra este instalador de novo: ele diz se funcionou.
+
+en: From the next start on, the PC starts with the big window by itself.
+pt-BR: A partir da próxima inicialização, o PC inicia sozinho com a janela grande.
+
+en: It is out of the PC's boot list.
+pt-BR: Ele não está mais na lista de boot do PC.
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+pt-BR: A inicialização rápida do Windows põe uma parte do Windows para dormir quando você desliga o PC e a acorda na próxima inicialização. Ninguém testou ainda como isso funciona com a janela grande, por isso ela precisa estar desligada primeiro.\n\nPara desligá-la, abra o Painel de Controle: Hardware e Sons, Opções de Energia, “Escolher a função dos botões de energia”, “Alterar configurações não disponíveis no momento”. Desmarque “Ligar inicialização rápida” e salve. Depois clique aqui em “Procurar de novo”.
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+pt-BR: Algo mudou neste PC desde que você abriu esta janela. Nada foi feito: olhe a linha de novo.
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+pt-BR: O teste está pronto: reinicie o PC e abra este instalador de novo. Ele diz se funcionou.
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+pt-BR: Este Windows não foi iniciado pelo teste, ou não com a janela grande. Remova e tente de novo.
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+pt-BR: A lista de boot do PC tem uma entrada para um pendrive ou partição que não está aqui agora.
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+pt-BR: O PC inicia sozinho com a janela grande, mas a inicialização rápida do Windows está ligada de novo: desligue-a ou remova isto.
+
+en: The PC starts with the big window by itself. N at the start is for Windows as always.
+pt-BR: O PC inicia sozinho com a janela grande. N na inicialização é para o Windows como sempre.
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+pt-BR: Está em primeiro na lista de boot do PC, mas este Windows foi iniciado de outro jeito ou sem o pendrive.
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+pt-BR: Iniciar sempre assim? Para isso, a inicialização rápida do Windows precisa estar desligada.
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+pt-BR: Iniciar sempre assim? Primeiro inicie uma vez com a janela grande pelo menu de boot. Depois olhe aqui de novo.
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+pt-BR: Iniciar sempre assim? Então deixe no PC só um pendrive ou partição do Scorpion's Rebar.
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+pt-BR: Iniciar sempre assim? {0}: precisa antes dos arquivos deste instalador: escolha-a abaixo.
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+pt-BR: Iniciar sempre assim? {0}: precisa antes da versão para Secure Boot: escolha-a abaixo.
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+pt-BR: Iniciar sempre assim? Com {0}: não dá. Funciona com um pendrive feito por este instalador.
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+pt-BR: Iniciar sempre assim? A lista de boot deste PC não pode ser mudada daqui, só na configuração da BIOS.
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+pt-BR: Iniciar sempre com a janela grande, sem o menu de boot? Começa com um teste.
+
+en: The try worked. Should the PC start with the big window every time?
+pt-BR: O teste funcionou. O PC deve iniciar sempre com a janela grande?
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+pt-BR: Outra coisa foi para o primeiro lugar na lista de boot do PC, por isso a janela grande não vem mais sozinha.
+
+en: Try it
+pt-BR: Testar
+
+en: Every time
+pt-BR: Sempre
+
+en: Put it first
+pt-BR: Pôr primeiro
+
+en: Take it out
+pt-BR: Remover
+
+en: How?
+pt-BR: Como?
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+pt-BR: Já fez isso? A inicialização rápida do Windows está ligada: então clique em Reiniciar, não em Desligar.

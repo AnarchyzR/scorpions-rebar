@@ -316,7 +316,7 @@ fn speak(l: Lang) {
     unsafe { SetWindowPos(window(), null_mut(), 0, 0, w, h, 0x16) };
     label();
     if !app(|a| a.looking.get()) {
-        say(ABOUT, &app(|a| report::about(a.card.borrow().as_ref())));
+        say(ABOUT, &app(|a| report::about(a.card.borrow().as_ref(), fast(registry_number))));
         fill(None);
     }
     say(STATUS, &status());
@@ -543,7 +543,7 @@ fn found(new: Found) {
     if app(|a| a.look_again.replace(false)) {
         return look();
     }
-    say(ABOUT, &report::about(new.card.as_ref()));
+    say(ABOUT, &report::about(new.card.as_ref(), fast(registry_number)));
     let first = app(|a| {
         *a.rows.borrow_mut() = new.rows;
         a.card.replace(new.card).is_none()
@@ -719,7 +719,7 @@ fn checked(card: Option<Card>) {
     if radeon().is_none() || app(|a| a.card.borrow().as_ref() == Some(&card)) {
         return;
     }
-    say(ABOUT, &report::about(Some(&card)));
+    say(ABOUT, &report::about(Some(&card), fast(registry_number)));
     app(|a| {
         for r in a.rows.borrow_mut().iter_mut() {
             r.state = all_alike(&card);

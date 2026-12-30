@@ -54,9 +54,14 @@ WITH AN AMD CARD: open it as well. It says whether AMD's driver uses the
 big window, and measures what a game gains from it. With an Intel Arc card
 there is nothing to switch, and it measures as well.
 
-TO SWITCH THE PC OFF, hold Shift while you click Shut down. Without Shift,
-Windows keeps a part of itself for the next start, and that has not been
-tried with the big window yet.
+START WITH IT EVERY TIME: has it worked a few times? Then open Scorpion's
+Rebar Setup while Windows runs with the big window, and click "Try it".
+After one try, the PC can start like that by itself. "Take it out" there
+ends it again.
+
+RESTART, DON'T SHUT DOWN, before you start from this stick, or hold Shift
+while you click Shut down. Without Shift, Windows keeps a part of itself for
+the next start, and may then have the small window it had before.
 
 The window stays open until you restart. Restart without the stick and the
 PC is as before. NVIDIA's settings stay as you set them: "Undo everything"

@@ -11,6 +11,8 @@ use crate::win::{HANDLE, Key, Value, failing_write, font, private_registry, room
 use crate::{amd, amd::State, awake};
 use std::collections::{BTreeSet, HashMap};
 
+mod boot;
+
 fn volume(letter: char, fs: &str, contents: Contents) -> Volume {
     Volume { letter, label: String::new(), fs: fs.into(), free: 100 * GB, in_use: false, encrypted: Some(false), asleep: false, contents }
 }
@@ -808,10 +810,10 @@ fn the_next_steps_fit_a_laptop() {
     for now in [Now::Off, Now::Waits, Now::Awake, Now::Asleep] {
         assert!(!next(true, Some(now)).contains("cannot keep this card awake"), "{now:?}");
     }
-    // On a laptop the program waits for a key, so the boot order is no help; and it may lack the setting.
+    // On a laptop the program waits for a key, so a start by itself is no help; and it may lack the setting.
     for (laptop, awake) in [(false, None), (true, None), (true, Some(Now::Awake))] {
         let t = next(laptop, awake);
-        assert!(t.contains("first in the boot order") != laptop && t.contains("No such setting") == laptop && t.contains("hold Shift"), "{t}");
+        assert!(t.contains("click \"Try it\"") != laptop && t.contains("No such setting") == laptop && t.contains("hold Shift"), "{t}");
     }
     assert!(next(true, Some(Now::Off)).contains("click \"Keep it awake\"") && !next(true, Some(Now::Off)).contains("stays awake"));
     assert!(next(true, Some(Now::Waits)).contains("press N the first time"));
@@ -1029,7 +1031,7 @@ fn texts_in_the_code() -> BTreeSet<String> {
     for folder in ["src", "../games/src"] {
         for file in std::fs::read_dir(format!("{}/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
             let path = file.unwrap().path();
-            if path.ends_with("tests.rs") {
+            if path.ends_with("tests.rs") || path.is_dir() {
                 continue;
             }
             let code = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
@@ -1096,7 +1098,7 @@ fn every_text_is_in_every_language() {
 fn the_translations_keep_the_facts() {
     let names = [
         "Scorpion's Rebar", "Secure Boot", "BIOS", "CSM", "Above 4G Decoding", "BitLocker", "USB", "FAT32", "UEFI:", "NVIDIA", "AMD", "AMD Software",
-        "Smart Access Memory", "Resizable BAR", "GPU-Z", "Advanced", "Ctrl+Alt+B", "Windows", "VSync", "fps", "ProgramData", "bcdboot", "diskpart",
+        "Smart Access Memory", "Resizable BAR", "GPU-Z", "Advanced", "Ctrl+Alt+B", "Windows", "VSync", "fps", "ProgramData", "bcdboot", "diskpart", "Windows Boot Manager",
         "Scorpions-Rebar-Games.exe", "scorpions-rebar.cer", "scorpions-rebar-games.txt", "READ ME FIRST.txt", "account.microsoft.com/devices/recoverykey",
         "RX 400", "RX 500", "RX Vega", "Radeon VII", ".exe",
         // The blue screens speak English.
@@ -1104,7 +1106,7 @@ fn the_translations_keep_the_facts() {
     ];
     // What a button is called in a text, and what stands on it.
     let buttons = [
-        ("Find the best", "Find the best"), ("\"Turn it on\"", "Turn it on"), ("\"Turn it off\"", "Turn it off"), ("\"Keep it awake\"", "Keep it awake"), ("\"Let it sleep\"", "Let it sleep"), ("Undo everything", "Undo everything"),
+        ("Find the best", "Find the best"), ("\"Turn it on\"", "Turn it on"), ("\"Turn it off\"", "Turn it off"), ("\"Keep it awake\"", "Keep it awake"), ("\"Let it sleep\"", "Let it sleep"), ("\"Try it\"", "Try it"), ("\"Take it out\"", "Take it out"), ("\"Look again\"", "Look again"), ("Undo everything", "Undo everything"),
         ("ress Stop", "Stop"), ("Use Copy", "Copy"), ("set it to Off", "Off"), ("On: as", "On"), ("and Full:", "Full"), ("On. Not", "On"), ("Off. NVIDIA", "Off"),
         ("Off, although", "Off"), ("These stay off", "Off"),
     ];
@@ -1206,6 +1208,10 @@ fn the_texts_fit_the_window() {
         for now in [awake::Now::Off, awake::Now::Waits, awake::Now::Awake, awake::Now::Asleep] {
             let (text, b) = steps::awake("NVIDIA GeForce RTX 2080 with Max-Q Design", now);
             fits("awake", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
+        }
+        for b in boot::every_boot() {
+            let (text, b) = steps::boot(&b);
+            fits("boot", &text, (580 - 16 - button(b, 100), steps::AMD_ROOM.1));
         }
         let status = (steps::STATUS_ROOM.0, steps::STATUS_ROOM.1 + more);
         for a in [None, Some(Action::Stick { size: 0 }), Some(Action::Create { shrink: None }), Some(Action::Update { letter: 'E' }), Some(Action::Fill { letter: 'E' })] {

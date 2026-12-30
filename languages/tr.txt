@@ -113,8 +113,8 @@ tr: Büyük pencereyle Windows, güç tasarrufu için bu dizüstü bilgisayarın
 en: Do not let the laptop sleep while the big window is on, and leave the lid open.
 tr: Büyük pencere açıkken dizüstü bilgisayarı uyku moduna almayın ve kapağını açık bırakın.
 
-en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
-tr: Birkaç kez çalıştı mı? O zaman önyükleme menüsüne gerek kalmaz: BIOS ayarlarında aynı “UEFI:” satırını önyükleme sırasında ilk sıraya koyun. Bilgisayar bundan sonra 10 saniye içinde büyük pencereyle başlar, N ise Windows'u her zamanki gibi başlatır.
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+tr: Birkaç kez çalıştı mı? O zaman önyükleme menüsüne gerek kalmaz: Windows büyük pencereyle çalışırken bu kurulum programını yeniden açın ve “Dene” düğmesine tıklayın. Bir denemeden sonra bilgisayar her zaman kendiliğinden böyle başlayabilir.
 
 en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
 tr: Bilgisayarı kapatırken Shift tuşunu basılı tutun. Shift olmadan Windows kendisinin bir bölümünü sonraki başlatma için saklar ve bunu büyük pencereyle henüz denemedik.
@@ -956,3 +956,129 @@ tr: Bu programın dosyası değiştirilemedi: {0}
 
 en: Windows did not start the new version: {0}
 tr: Windows yeni sürümü başlatmadı: {0}
+
+en: The PC's boot list could not be read
+tr: Bilgisayarın önyükleme listesi okunamadı
+
+en: The PC's boot list looks strange, so it is left alone.
+tr: Bilgisayarın önyükleme listesi tuhaf görünüyor, bu yüzden ona dokunulmuyor.
+
+en: The PC's boot list has no room for another entry.
+tr: Bilgisayarın önyükleme listesinde yeni bir kayıt için yer yok.
+
+en: The PC's boot list could not be changed
+tr: Bilgisayarın önyükleme listesi değiştirilemedi
+
+en: This PC's BIOS did not keep the change.
+tr: Bu bilgisayarın BIOS'u değişikliği saklamadı.
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+tr: Eski liste de geri konamadı. Bilgisayar artık Windows'u kendiliğinden başlatmıyorsa önyükleme menüsünde “Windows Boot Manager” satırını seçin ve BIOS ayarlarında onu ilk sıraya koyun.
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+tr: Bilgisayarın önyükleme listesinde başlatabileceği başka bir şey yok, bu yüzden hiçbir şey değiştirilmedi.
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+tr: Bilgisayarın bir sonraki açılışta neyi başlatacağını başka bir program seçmiş. Bir kez yeniden başlatın, sonra yeniden deneyin. Hiçbir şey değiştirilmedi.
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+tr: Denemenin kaydı artık bilgisayarın önyükleme listesinde yok. Hiçbir şey değiştirilmedi.
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+tr: Bilgisayar artık onunla kendiliğinden başlamıyor. Yalnızca kaydı duruyor ve hiçbir şey yapmıyor:
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+tr: Bir kez denensin mi?\n\n{0}\n\nWindows ve Linux'un bilgisayarın önyükleme listesinde bir kaydı vardır; Scorpion's Rebar da en sona bir kayıt alır. Başka hiçbir kayıt değişmez. Yalnızca bir sonraki başlatma ona gider: 10 saniye sonra büyük pencere kendiliğinden gelir.\n\nWindows açılmazsa bilgisayar kapanana kadar güç düğmesini basılı tutun ve yeniden açın: her zamanki gibi başlar.
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start waits 10 seconds for a key, then the big window comes by itself. N starts Windows as always. Without the stick or partition, the PC starts Windows directly.\n\nIf a start goes wrong, switch the PC off and on again: a start less than 10 minutes after the last one goes to Windows as always.\n\nThis stays until you click "Take it out" here.
+tr: Her zaman büyük pencereyle mi başlatılsın?\n\n{0}\n\nKaydı, bilgisayarın önyükleme listesinin başına geçer; Windows'unki onun arkasında kalır. Her başlatma bir tuş için 10 saniye bekler, sonra büyük pencere kendiliğinden gelir. N, Windows'u her zamanki gibi başlatır. USB bellek ya da bölüm yoksa bilgisayar doğrudan Windows'u başlatır.\n\nBir başlatma ters giderse bilgisayarı kapatıp yeniden açın: öncekinden sonra 10 dakika geçmeden yapılan başlatma her zamanki gibi Windows'a gider.\n\nBuradaki “Çıkar” düğmesine tıklayana kadar böyle kalır.
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+tr: Yeniden ilk sıraya konsun mu?\n\n{0}\n\nBilgisayarın önyükleme listesinde şu anda başka bir şey ilk sırada: bunu bir Windows güncellemesi ya da BIOS yapmış olabilir. Başka hiçbir kayıt değişmez.
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+tr: Scorpion's Rebar bilgisayarın önyükleme listesinden çıkarılsın mı?\n\nYalnızca kendi kaydı gider. Bilgisayar bundan sonra eskisi gibi başlar. Önyükleme menüsüyle yine büyük pencereyle başlatabilirsiniz.
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+tr: Windows'un sürücüsü şifreli: BitLocker kurtarma anahtarınızı hazır bulundurun, Windows isteyebilir.
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+tr: Deneme hazır. Bilgisayarı önyükleme menüsü olmadan yeniden başlatın ve USB belleği takılı bırakın. Sonra bu kurulum programını yeniden açın: işe yarayıp yaramadığını söyler.
+
+en: From the next start on, the PC starts with the big window by itself.
+tr: Bir sonraki başlatmadan itibaren bilgisayar kendiliğinden büyük pencereyle başlar.
+
+en: It is out of the PC's boot list.
+tr: Artık bilgisayarın önyükleme listesinde değil.
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+tr: Windows'un hızlı başlatma özelliği, bilgisayarı kapattığınızda Windows'un bir bölümünü uyutur ve sonraki başlatmada uyandırır. Bunun büyük pencereyle nasıl çalıştığını henüz kimse denemedi, bu yüzden önce kapalı olması gerekir.\n\nKapatmak için Denetim Masası'nı açın: Donanım ve Ses, Güç Seçenekleri, “Güç düğmelerinin yapacaklarını seçin”, “Şu anda kullanılamayan ayarları değiştir”. “Hızlı başlatmayı aç” onayını kaldırın ve kaydedin. Sonra buradaki “Yeniden ara” düğmesine tıklayın.
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+tr: Bu pencereyi açtığınızdan beri bu bilgisayarda bir şey değişti. Hiçbir şey yapılmadı: lütfen satıra yeniden bakın.
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+tr: Deneme hazır: bilgisayarı yeniden başlatın, sonra bu programı yeniden açın. İşe yarayıp yaramadığını söyler.
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+tr: Bu Windows'u deneme başlatmadı ya da büyük pencere yok. Çıkarın, sonra yeniden deneyebilirsiniz.
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+tr: Bilgisayarın önyükleme listesinde, şu anda takılı olmayan bir USB bellek ya da bölüm için kayıt var.
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor, ama Windows'un hızlı başlatması yine açık: kapatın ya da bunu çıkarın.
+
+en: The PC starts with the big window by itself. N at the start is for Windows as always.
+tr: Bilgisayar kendiliğinden büyük pencereyle başlıyor. Başlangıçta N, Windows'u her zamanki gibi başlatır.
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+tr: Bilgisayarın önyükleme listesinde ilk sırada, ama bu Windows başka bir yolla ya da USB bellek olmadan başlatıldı.
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+tr: Her zaman böyle mi başlasın? Bunun için Windows'un hızlı başlatması kapalı olmalı.
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+tr: Her zaman böyle mi başlasın? Önce önyükleme menüsünden bir kez büyük pencereyle başlatın. Sonra buraya yeniden bakın.
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+tr: Her zaman böyle mi başlasın? O zaman bilgisayarda yalnızca bir Scorpion's Rebar USB belleği ya da bölümü bırakın.
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+tr: Her zaman böyle mi başlasın? {0}: için önce bu kurulum programının dosyaları gerekir: aşağıdan seçin.
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+tr: Her zaman böyle mi başlasın? {0}: için önce Secure Boot sürümü gerekir: aşağıdan seçin.
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+tr: Her zaman böyle mi başlasın? {0}: ile olmaz. Bu kurulum programının hazırladığı bir USB bellekle çalışır.
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+tr: Her zaman böyle mi başlasın? Bu bilgisayarın önyükleme listesi buradan değil, yalnızca BIOS ayarlarından değiştirilebilir.
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+tr: Önyükleme menüsü olmadan her zaman büyük pencereyle mi başlasın? Bir denemeyle başlar.
+
+en: The try worked. Should the PC start with the big window every time?
+tr: Deneme işe yaradı. Bilgisayar her zaman büyük pencereyle başlasın mı?
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+tr: Bilgisayarın önyükleme listesinde başka bir şey ilk sıraya geçti, bu yüzden büyük pencere artık kendiliğinden gelmiyor.
+
+en: Try it
+tr: Dene
+
+en: Every time
+tr: Her zaman
+
+en: Put it first
+tr: İlk sıraya koy
+
+en: Take it out
+tr: Çıkar
+
+en: How?
+tr: Nasıl?
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+tr: Bunu zaten yaptınız mı? Windows'un hızlı başlatması açık: o zaman Kapat'a değil, Yeniden başlat'a tıklayın.
