@@ -23,6 +23,7 @@ mod beep;
 mod card;
 mod clock;
 mod cpu;
+mod entries;
 mod files;
 mod launch;
 mod logo;
@@ -684,6 +685,10 @@ unsafe fn plain(image: Handle, st: &SystemTable, screen: &mut Screen, list: &[Sy
         screen.paint(PLAIN);
         match files::load(bs, image, &target) {
             Ok(h) => {
+                // As before a start with the window.
+                if target.os == files::Os::Windows && entries::long(bs).is_some() {
+                    entries::close_gaps(bs);
+                }
                 let status = (bs.start_image)(h, null_mut(), null_mut());
                 if screen.quiet {
                     open(st, screen);

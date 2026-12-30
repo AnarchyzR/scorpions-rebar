@@ -158,6 +158,13 @@ pub mod model {
         pub roots: Vec<Range>,
         pub memory_end: u64,
         pub kept: Vec<Range>,
+        /// More entries of the firmware's list of memory: what it is, where, how many pages. Whether the
+        /// firmware gives nothing of it away; what it gave: as what, where, how many pages.
+        pub list: Vec<(u32, u64, u64)>,
+        pub gives_nothing: bool,
+        pub given: Vec<(u32, u64, u64)>,
+        /// How long all of the list was when a system started.
+        pub list_when_started: usize,
         /// Where the firmware's page tables end; a hole in them.
         pub pages_end: u64,
         pub hole: Option<Range>,
@@ -712,6 +719,7 @@ pub mod model {
         let list = with(|m| {
             let mut l = vec![(7u32, 0u64, 0xa0u64), (7, FOUR_GB, (m.memory_end - FOUR_GB) >> 12)];
             l.extend(m.kept.iter().map(|r| (0, r.base, (r.limit - r.base + 1) >> 12)));
+            l.extend(&m.list);
             l
         });
         unsafe {
@@ -730,6 +738,30 @@ pub mod model {
             }
         }
         0
+    }
+    /// As the firmware does it: only what is free, and beside others of the same kind it becomes one with them.
+    pub unsafe extern "efiapi" fn allocate_pages(how: u32, kind: u32, pages: usize, at: *mut u64) -> Status {
+        calm("memory taken");
+        let (at, pages) = (unsafe { *at }, pages as u64);
+        with(|m| {
+            if how != 2 || !matches!(kind, 3 | 4) || at < 1 << 20 || pages > 256 {
+                m.bad.push(format!("{pages} pages taken at {at:#x}: how {how}, as {kind}"));
+            }
+            let Some(i) = m.list.iter().position(|&e| e == (7, at, pages)).filter(|_| !m.gives_nothing) else { return (1 << 63) | 14 };
+            m.given.push((kind, at, pages));
+            let mut one = (kind, at, pages);
+            m.list.swap_remove(i);
+            m.list.retain(|&(k, b, n)| {
+                let before = b + (n << 12) == one.1;
+                let same = k == kind && (before || one.1 + (one.2 << 12) == b);
+                if same {
+                    one = (kind, if before { b } else { one.1 }, one.2 + n);
+                }
+                !same
+            });
+            m.list.push(one);
+            0
+        })
     }
     pub unsafe extern "efiapi" fn allocate(_k: u32, n: usize, p: *mut *mut c_void) -> Status {
         unsafe { *p = Box::leak(vec![0u64; n.div_ceil(8)].into_boxed_slice()).as_mut_ptr().cast() };
@@ -1167,6 +1199,7 @@ pub mod model {
         with(|m| {
             m.started = m.loaded.as_ref().map(|l| l.0);
             m.dsdts_when_started = m.dsdts.iter().map(|&at| super::table_at(at)).collect();
+            m.list_when_started = 2 + m.kept.len() + m.list.len();
             m.tables_when_started = m.tables.iter().filter(|t| !t.is_empty()).count();
             m.started_file = m.loaded.as_ref().map(|l| l.1.clone());
             m.started_options = options;
@@ -1427,6 +1460,7 @@ fn boot(m: M) -> (M, M, u64) {
             unsafe {
                 (&raw mut (*boot).raise_tpl).write(raise);
                 (&raw mut (*boot).restore_tpl).write(restore);
+                (&raw mut (*boot).allocate_pages).write(allocate_pages);
                 (&raw mut (*boot).get_memory_map).write(memory_map);
                 (&raw mut (*boot).allocate_pool).write(allocate);
                 (&raw mut (*boot).free_pool).write(free);
@@ -5080,4 +5114,122 @@ fn a_damaged_table_never_stops_the_program() {
         }
     }
     assert!(found > 1000);
+}
+
+// A long list of memory.
+
+/// A list of `n` entries as a Gigabyte B550 has it after its boot menu: what the firmware took, code here and
+/// there, with tiny free gaps between, and one big free piece. In no order, as firmware may list it.
+fn crowded(n: usize) -> Vec<(u32, u64, u64)> {
+    let mut l = vec![(7, 0x100_0000, 0x9_0000)];
+    let mut at = 0xa000_0000u64;
+    for i in l.len()..n {
+        let (kind, pages) = match i % 8 {
+            1 | 5 => (7, 1 + i as u64 % 16),
+            3 if i % 24 == 3 => (7, 40),
+            3 => (7, 2),
+            7 => (0, 1),
+            _ if i % 5 == 0 => (3, 3),
+            _ => (4, 2 + i as u64 % 7),
+        };
+        l.push((kind, at, pages));
+        at += pages << 12;
+    }
+    let len = l.len() as u64;
+    l.sort_by_key(|e| (e.1 >> 12) * 7919 % (len * 31 + 1));
+    l
+}
+
+fn pages_in(m: &M) -> u64 {
+    m.list.iter().map(|e| e.2).sum()
+}
+
+#[test]
+fn a_long_list_of_memory_is_made_short_for_windows() {
+    for (board, n) in [(Board::RyzenLow, 1013), (Board::RyzenLow, 1100), (Board::Intel, 1500), (Board::RyzenLow, 899)] {
+        // With the big window, and started as always.
+        for keys in [yes(), [(3, 'n')].into()] {
+            let big = keys == yes();
+            let (before, after, _) = boot(M { list: crowded(n), keys, ..pc(board, mine()) });
+            clean(&after);
+            let name = format!("{n}, big {big}: {} at the start, {} gaps", after.list_when_started, after.given.len());
+            assert_eq!((after.started, after.big_when_started), (Some(1), big), "{name}");
+            assert!(after.list_when_started <= 900, "{name}");
+            // Nothing is lost, and the big free piece is as it was.
+            assert_eq!(pages_in(&before), pages_in(&after), "{name}");
+            assert!(after.list.contains(&(7, 0x100_0000, 0x9_0000)), "{name}");
+            if big {
+                let all = before.list.len() + 2 + before.kept.len();
+                assert!(report(&after).contains(&format!("the firmware's list of memory: {all} entries, ")), "{}", report(&after));
+                assert!(report(&after).contains(&format!("gaps closed, {} KB in all; the list now: {} entries, ", after.given.iter().map(|g| g.2 * 4).sum::<u64>(), after.list_when_started)), "{name}\n{}", report(&after));
+            }
+        }
+    }
+}
+
+#[test]
+fn a_list_of_memory_that_is_short_enough_is_left_alone() {
+    // Short enough; Linux, which has no such end; only a report.
+    for (n, os, key) in [(300, "windows", '\r'), (890, "windows", '\r'), (1100, "linux", '\r'), (1100, "linux", 'n'), (1100, "windows", 'r')] {
+        let mut m = M { list: crowded(n), keys: [(3, key), (3, '\r')].into(), ..pc(Board::RyzenLow, mine()) };
+        if os == "linux" {
+            m.parts[1].files.clear();
+            m.parts[1].label = "";
+            linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi", "grub.cfg"]);
+        }
+        let (before, after, _) = boot(m);
+        clean(&after);
+        assert!(after.given.is_empty() && after.list == before.list, "{n}, {os}, {key}");
+        assert_eq!(after.started.is_some(), key != 'r', "{n}, {os}, {key}: {}", after.text);
+        if key != 'n' {
+            assert!(report(&after).contains(&format!("the firmware's list of memory: {} entries, ", n + 2 + before.kept.len())), "{}", report(&after));
+            assert!(!report(&after).contains("gaps closed"));
+        }
+    }
+}
+
+#[test]
+fn a_firmware_that_gives_no_memory_still_starts_windows() {
+    let (before, after, _) = boot(M { list: crowded(1100), gives_nothing: true, ..pc(Board::RyzenLow, mine()) });
+    clean(&after);
+    assert!(after.big_when_started && after.list == before.list, "{}", after.text);
+    assert!(report(&after).contains("0 gaps closed, 0 KB in all") && report(&after).contains("still long: Windows may stop with 0xC000009A"), "{}", report(&after));
+}
+
+#[test]
+fn only_the_right_gaps_in_the_list_of_memory_are_closed() {
+    // Bigger gaps come second: here there are no small ones.
+    let list: Vec<_> = crowded(1100).into_iter().map(|(k, b, n)| if k == 7 && n < 256 { (7, 0x10_0000_0000 + b * 64, n + 20) } else { (k, b, n) }).collect();
+    let mut m = pc(Board::RyzenLow, mine());
+    m.list = list.iter().flat_map(|&(k, b, n)| if k == 7 && n < 256 { vec![(k, b, n), (4, b - 0x1000, 1)] } else { vec![(k, b, n)] }).collect();
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && after.given.len() > 200 && after.given.iter().all(|g| g.2 > 16), "{}", report(&after));
+
+    // Each at an address of its own: what is before the gap, the gap, what is after it; what the gap becomes.
+    let cases = [
+        (0x9000_0000u64, Some(3), Some(3), Some(3)),
+        (0x9010_0000, Some(4), Some(4), Some(4)),
+        (0x9020_0000, Some(3), Some(4), Some(4)),
+        (0x9030_0000, Some(4), Some(3), Some(4)),
+        (0x9040_0000, Some(3), None, Some(3)),
+        (0x9050_0000, None, Some(4), Some(4)),
+        (0x9060_0000, Some(0), Some(2), None),
+        (0x9070_0000, None, None, None),
+        // The lowest memory.
+        (0xc_0000, Some(4), Some(4), None),
+    ];
+    let mut m = pc(Board::RyzenLow, mine());
+    m.list = crowded(1000);
+    for (at, before, behind, _) in cases {
+        m.list.push((7, at, 2));
+        m.list.extend(before.map(|k| (k, at - 0x1000, 1)));
+        m.list.extend(behind.map(|k| (k, at + 0x2000, 1)));
+    }
+    let (_, after, _) = boot(m);
+    clean(&after);
+    for (at, before, behind, becomes) in cases {
+        let given = after.given.iter().find(|g| g.1 == at).map(|g| g.0);
+        assert_eq!(given, becomes, "{at:#x}: {before:?}, {behind:?}");
+    }
 }

@@ -67,7 +67,9 @@ PC is as before. NVIDIA's settings stay as you set them: "Undo everything"
 puts them back.
 
 If it does not work: restart without the stick, and open an issue on the
-page with scorpions-rebar.txt from the stick.
+page with scorpions-rebar.txt from the stick. If Windows stops with the error
+0xC000009A, do not use the boot menu key: go into the BIOS setup, and pick the
+stick under Save & Exit, Boot Override.
 
 Scorpion's Rebar by Wallsy: https://github.com/Wallsy19/scorpions-rebar
 Copyright (C) 2026 Wallsy. Open source under the GNU GPL, version 3, without

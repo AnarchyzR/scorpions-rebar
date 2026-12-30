@@ -2,6 +2,7 @@
 //! Everything here only reads.
 
 use crate::cpu::{config_peek, config_poke, mapped};
+use crate::entries::{Entry, Map};
 use crate::report::{Out, mb};
 use crate::uefi::*;
 use core::ffi::c_void;
@@ -597,19 +598,10 @@ pub unsafe fn look(st: &SystemTable, out: &mut Out, pc: &mut Pc) {
 unsafe fn memory(bs: &BootServices, out: &mut Out, pc: &mut Pc) {
     // SAFETY: as the caller says; the map lies in the buffer made for it.
     unsafe {
-        let (mut size, mut key, mut step, mut version) = (0usize, 0usize, 0usize, 0u32);
-        (bs.get_memory_map)(&mut size, null_mut(), &mut key, &mut step, &mut version);
-        size += 8192;
-        let mut map: *mut c_void = null_mut();
-        if (bs.allocate_pool)(LOADER_DATA, size, &mut map) != 0 {
-            return;
-        }
-        if (bs.get_memory_map)(&mut size, map, &mut key, &mut step, &mut version) == 0 && step >= 40 {
-            for i in 0..size / step {
-                let d = map.cast::<u8>().add(i * step);
-                let kind = read_unaligned(d.cast::<u32>());
-                let base = read_unaligned(d.add(8).cast::<u64>());
-                let len = read_unaligned(d.add(24).cast::<u64>()) << 12;
+        let mut length = None;
+        if let Some(map) = Map::read(bs) {
+            for Entry { kind, base, pages, .. } in map.entries() {
+                let len = pages << 12;
                 let Some(limit) = base.checked_add(len).filter(|&e| len > 0 && e > FOUR_GB).map(|e| e - 1) else { continue };
                 match kind {
                     // Reserved, and memory found bad.
@@ -621,11 +613,15 @@ unsafe fn memory(bs: &BootServices, out: &mut Out, pc: &mut Pc) {
                     _ => pc.memory_end = pc.memory_end.max(limit + 1),
                 }
             }
+            length = Some(map.count());
+            map.free(bs);
         }
-        (bs.free_pool)(map);
         let _ = writeln!(out, "\nthe PC's memory ends at {:#x} (the firmware's memory map)", pc.memory_end.max(FOUR_GB));
         for r in pc.kept.list() {
             let _ = writeln!(out, "kept by the firmware: {:#x}-{:#x}", r.base, r.limit);
+        }
+        if let Some(n) = length {
+            let _ = writeln!(out, "the firmware's list of memory: {n}");
         }
     }
 }

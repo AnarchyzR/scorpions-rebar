@@ -5,6 +5,7 @@
 
 use crate::card::{Card, Kind, MAX, Mover, PORTS, SIZE_OVERRIDE, TAKE, WINDOW_SIZE};
 use crate::cpu::{mapped, peek, poke};
+use crate::entries;
 use crate::files::Os;
 use crate::pc::{cfg, cfg_write, command_write};
 use crate::place::BEHIND;
@@ -522,6 +523,14 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
             let Some(c) = cfg(m.io, 4) else { return Ended::Back("a function of the card could not be read") };
             m.command = c as u16;
         }
+    }
+    // Now, as the USB driver left gaps of its own; and before the window, as it needs nothing of the card.
+    // SAFETY: the firmware's boot services.
+    if os == Os::Windows && let Some(n) = unsafe { entries::long(bs) } {
+        let _ = writeln!(out, "step: the firmware's list of memory is long for Windows, so its small gaps are closed: {n}");
+        keep(out);
+        // SAFETY: as above.
+        let _ = writeln!(out, "{}", unsafe { entries::close_gaps(bs) });
     }
     let _ = writeln!(out, "step: the window is moved");
     keep(out);

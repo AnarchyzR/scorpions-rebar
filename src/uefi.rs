@@ -104,7 +104,7 @@ pub struct BootServices {
     pub hdr: TableHeader,
     pub raise_tpl: unsafe extern "efiapi" fn(usize) -> usize,
     pub restore_tpl: unsafe extern "efiapi" fn(usize),
-    pub allocate_pages: usize,
+    pub allocate_pages: unsafe extern "efiapi" fn(u32, u32, usize, *mut u64) -> Status,
     pub free_pages: usize,
     pub get_memory_map: unsafe extern "efiapi" fn(*mut usize, *mut c_void, *mut usize, *mut usize, *mut u32) -> Status,
     pub allocate_pool: unsafe extern "efiapi" fn(u32, usize, *mut *mut c_void) -> Status,
