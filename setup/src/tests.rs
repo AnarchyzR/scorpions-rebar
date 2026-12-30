@@ -403,7 +403,15 @@ fn the_next_steps_fit_the_pc() {
     assert!(t.contains("Scorpions-Rebar-Games.exe on the stick"));
     assert!(t.contains("press F8") && t.contains("Secure Boot stays off") && !t.contains("CSM") && !t.contains("Enroll"));
     let t = steps::next(&new, Package::Secure, true, 'E', None, None);
-    assert!(t.contains("Turn Secure Boot ON") && t.contains("Enroll key from disk") && t.contains("d6 a7 e5 2c"));
+    assert!(t.contains("Turn Secure Boot ON") && t.contains("Enroll key from disk"));
+    // The key on the stick is the one the steps and the stick's own text name; with the project's, this one.
+    let [a, b] = crate::package::fingerprint();
+    let read_me = Package::Secure.files().iter().find(|f| f.path == "READ ME FIRST.txt").unwrap().data;
+    let read_me = std::str::from_utf8(read_me).unwrap();
+    assert!(t.contains(&a) && t.contains(&b) && read_me.contains(&a) && read_me.contains(&b) && a.len() == 29 && b.len() == 29, "{t}");
+    if crate::package::key() == update::CERTIFICATE {
+        assert_eq!([a, b], ["d6 a7 e5 2c 84 6c a2 80 67 7f", "ed 4c 03 9e 1a f9 ba b5 de 8d"]);
+    }
     let old = pc(false, false, true, true, "Gigabyte Technology Co., Ltd.");
     assert!(old.old_way() && !new.old_way());
     assert!(pc(true, true, true, false, "").old_way(), "started through such a stick already");

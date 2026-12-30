@@ -2,6 +2,7 @@
 /setup/target
 /games/target
 /dist
+/own-key
 # Signing keys never belong here: only the public secure-boot/scorpions-rebar.cer does.
 *.key
 *.pem

@@ -459,11 +459,20 @@ unsafe extern "system" {
     fn WaitForSingleObject(h: HANDLE, ms: u32) -> u32;
 }
 
-pub fn sha256(data: &[u8]) -> Option<[u8; 32]> {
-    let mut out = [0; 32];
-    // 0x41: Windows' SHA-256, ready to use.
-    let r = unsafe { BCryptHash(0x41, null(), 0, data.as_ptr(), u32::try_from(data.len()).ok()?, out.as_mut_ptr(), 32) };
+/// One of Windows' own, ready to use.
+fn hash<const N: usize>(algorithm: usize, data: &[u8]) -> Option<[u8; N]> {
+    let mut out = [0; N];
+    let r = unsafe { BCryptHash(algorithm, null(), 0, data.as_ptr(), u32::try_from(data.len()).ok()?, out.as_mut_ptr(), N as u32) };
     (r == 0).then_some(out)
+}
+
+pub fn sha256(data: &[u8]) -> Option<[u8; 32]> {
+    hash(0x41, data)
+}
+
+/// Only for a key's fingerprint, which the blue screens show in SHA-1.
+pub fn sha1(data: &[u8]) -> Option<[u8; 20]> {
+    hash(0x31, data)
 }
 
 /// The public half of an RSA key.

@@ -3,7 +3,7 @@
 use crate::amd::State;
 use crate::awake::Now;
 use crate::lang::join;
-use crate::package::Package;
+use crate::package::{Package, fingerprint};
 use crate::pc::Pc;
 use crate::t;
 use crate::targets::*;
@@ -169,8 +169,9 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     }
     if package == Package::Secure {
         // The key's fingerprint is no text for a language's file.
+        let [a, b] = fingerprint();
         steps.push(format!(
-            "{}\r\n        d6 a7 e5 2c 84 6c a2 80 67 7f\r\n        ed 4c 03 9e 1a f9 ba b5 de 8d\r\n    {}",
+            "{}\r\n        {a}\r\n        {b}\r\n    {}",
             t!(
                 "The first time only, in the blue screens: at \"Security Violation\" press Enter. At \"Press any key\" press a key within 10 seconds. Pick \"Enroll key from disk\", then the drive, then scorpions-rebar.cer. Under \"View key 0\" the fingerprint must be"
             ),

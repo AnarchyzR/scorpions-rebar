@@ -18,10 +18,14 @@ uses a copy in a temporary folder that is deleted at the end.
 .PARAMETER KeyFolder
 The folder with scorpions-rebar.key (private) and scorpions-rebar.crt.
 
+.PARAMETER OwnKey
+For a build with a key of your own, as build.ps1 makes it: the stick then carries your public key and its
+fingerprint. Without this, only the project's key is taken, so that no release is signed with another one.
+
 .EXAMPLE
 .\secure-boot\make-stick.ps1 -KeyFolder E:\keys\scorpions-rebar-signing
 #>
-param([Parameter(Mandatory = $true)][string]$KeyFolder)
+param([Parameter(Mandatory = $true)][string]$KeyFolder, [switch]$OwnKey)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -61,7 +65,9 @@ $crt = Join-Path $KeyFolder 'scorpions-rebar.crt'
 foreach ($f in $key, $crt) { if (-not (Test-Path $f)) { throw "missing: $f" } }
 $published = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (Join-Path $here 'scorpions-rebar.cer')
 $given = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 $crt
-if ($given.Thumbprint -ne $published.Thumbprint) { throw "the key's certificate is not secure-boot\scorpions-rebar.cer" }
+$ours = $given.Thumbprint -eq $published.Thumbprint
+if (-not $ours -and -not $OwnKey) { throw "the key's certificate is not secure-boot\scorpions-rebar.cer" }
+if ($ours -and $OwnKey) { throw "this is the project's key, not one of your own" }
 
 # Fedora's files, fetched once into target\fedora-shim and checked every time.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -100,7 +106,7 @@ try {
     # Windows checks the signature too: it must be ours and match the file. The key is not one
     # Windows trusts, so "not trusted" is expected; a wrong hash or signer is not.
     $sig = Get-AuthenticodeSignature -FilePath $signed
-    if (-not $sig.SignerCertificate -or $sig.SignerCertificate.Thumbprint -ne $published.Thumbprint) { throw "not signed with the project's key" }
+    if (-not $sig.SignerCertificate -or $sig.SignerCertificate.Thumbprint -ne $given.Thumbprint) { throw "not signed with the given key" }
     if ($sig.Status -in @('HashMismatch', 'NotSigned', 'Incompatible', 'NotSupportedFileFormat')) { throw "signature: $($sig.Status)" }
 
     if (Test-Path $out) { Remove-Item $out -Recurse -Force }
@@ -112,17 +118,28 @@ try {
 } finally {
     Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
 }
-Copy-Item (Join-Path $here 'scorpions-rebar.cer') $out
+[IO.File]::WriteAllBytes((Join-Path $out 'scorpions-rebar.cer'), $given.RawData)
 Copy-Item (Join-Path $here 'SHIM LICENCES.txt') $out
 $plain = Join-Path $repo 'dist\stick'
 if (Test-Path $plain) { Remove-Item $plain -Recurse -Force }
 New-Item -ItemType Directory -Force (Join-Path $plain 'EFI\BOOT') | Out-Null
 Copy-Item $built (Join-Path $plain 'EFI\BOOT\BOOTX64.EFI')
+# READ ME FIRST.txt names the key to approve: two lines of ten bytes, as the blue screen shows them.
+$lines = foreach ($c in $published, $given) {
+    $hex = ($c.Thumbprint.ToLower() -replace '(..)(?!$)', '$1 ')
+    , @($hex.Substring(0, 29), $hex.Substring(30))
+}
 $version = (Select-String -Path (Join-Path $repo 'Cargo.toml') -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 foreach ($stick in @($plain, (Join-Path $repo 'stick')), @($out, $here)) {
     Copy-Item (Join-Path $repo 'LICENSE.md') $stick[0]
     Copy-Item $games (Join-Path $stick[0] 'Scorpions-Rebar-Games.exe')
     $readme = [IO.File]::ReadAllText((Join-Path $stick[1] 'READ ME FIRST.txt')).Replace('{VERSION}', $version)
+    if ($stick[0] -eq $out) {
+        foreach ($i in 0, 1) {
+            if (-not $readme.Contains($lines[0][$i])) { throw "secure-boot\READ ME FIRST.txt does not name the project's key" }
+            $readme = $readme.Replace($lines[0][$i], $lines[1][$i])
+        }
+    }
     [IO.File]::WriteAllText((Join-Path $stick[0] 'READ ME FIRST.txt'), $readme, (New-Object Text.ASCIIEncoding))
     "$($stick[0]), version $version"
     Get-ChildItem $stick[0] -Recurse -File | ForEach-Object {

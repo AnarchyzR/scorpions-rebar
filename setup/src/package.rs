@@ -1,6 +1,6 @@
 //! The two sticks, packed into this program by `build.rs`.
 
-use crate::update::Version;
+use crate::update::{Version, sha1};
 
 pub struct File {
     /// Its place on the stick.
@@ -16,6 +16,17 @@ pub enum Package {
     Plain,
     /// Secure Boot on: starts through shim.
     Secure,
+}
+
+/// The public key on the Secure Boot stick: the project's, or in a build of somebody's own, theirs.
+pub fn key() -> &'static [u8] {
+    SECURE.iter().find(|f| f.path == "scorpions-rebar.cer").unwrap().data
+}
+
+/// Its fingerprint in two lines, as the blue screens show it.
+pub fn fingerprint() -> [String; 2] {
+    let all: Vec<String> = sha1(key()).unwrap_or_default().iter().map(|b| format!("{b:02x}")).collect();
+    [all[..10].join(" "), all[10..].join(" ")]
 }
 
 impl Package {
