@@ -131,7 +131,7 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 ## Does it work on my card?
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2060 Super, RTX 2070 (also in a
-laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1650, GTX 1660 Super, GTX 1660 Ti (in a
+laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1650 (also in a laptop), GTX 1660 Super, GTX 1660 Ti (in a
 laptop with Linux too) and AMD's RX 6750 GRE and RX 560, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on are
 not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
@@ -147,7 +147,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2060 6 GB in a laptop (TU106, `10de:1f15`) | 8 GB | ✅ Works from 1.9.1 on, in Windows 11 on a Razer Blade 15 Base (Early 2020, Core i7-10750H) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, with the card [kept awake](#laptops), [reported in issue #6](../../issues/6) |
 | RTX 2060 6 GB in a laptop (TU106, `10de:1f11`) | 8 GB | ✅ Works in Windows 11 on an MSI GS65 Stealth 9SE with Secure Boot on: 8192 MB, seen in `nvidia-smi`. Its owner first had to turn on *Above 4GB MMIO BIOS assignment*, which only an unlocked BIOS setup shows on that laptop, [reported in issue #18](../../issues/18). A laptop [needs more care](#laptops) |
-| RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
+| RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2). On an ASUS Z97-K it needs the [test version](#boards-without-above-4g-decoding): 8192 MB, seen in GPU-Z, [reported in issue #24](../../issues/24) |
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
@@ -162,7 +162,8 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | GTX 1660 Super (TU116, `10de:21c4`) | 8 GB | ✅ Works in Windows 11 with Secure Boot off: 8192 MB, seen in `nvidia-smi`. It is a desktop card on an adapter in the M.2 slot of a laptop, an MSI GP65 Leopard 10SFK (Core i7-10750H), [reported in issue #15](../../issues/15) |
 | GTX 1660 Ti (TU116, `10de:2182`) | 8 GB | ✅ Works in Windows 11 on an AMD board (ASRock B450M-HDV R4.0, Ryzen 5 1600 AF) with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on, as its owner says, [reported in issue #17](../../issues/17) |
 | GTX 1660 (TU116) | 8 GB | 🟢 Expected to work: same chip as the three above. Not reported yet, so please [tell us](../../issues/new/choose) |
-| GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
+| GTX 1650 in a laptop (TU117, `10de:1f91`) | 4 GB | ✅ Works in Windows 10 on a laptop with an Intel Core i5-9300H, with Secure Boot off: 4 GB in the report, [reported in issue #26](../../issues/26). A laptop [needs more care](#laptops) |
+| GTX 1630 (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
 | RTX 3060 12 GB (`10de:2504`) | 16 GB | ✅ Works in Windows on an AMD board (Gigabyte B450 AORUS ELITE, Ryzen 5 2600X) with 1.9.1 and 1.9.2: 16384 MB, seen in GPU-Z, [reported in discussion #8](../../discussions/8). Works in Windows 11 too on an Intel board whose BIOS has no Above 4G Decoding at all, as its owner says (Gigabyte Z97M-DS3H, Core i5-4690K), with the [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.11): 16384 MB, seen in GPU-Z, [reported in issue #12](../../issues/12). The first RTX 30 card with this program |
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Works on the RTX 3060 above; the others are not tried yet, so please [tell us](../../issues/new/choose) |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
@@ -246,7 +247,7 @@ Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). So do an 
 ([discussion #8](../../discussions/8)) and an MSI GP65 with a desktop card in its M.2 slot
 ([issue #15](../../issues/15)), both in Windows 11, and an ASUS PRIME B460M-A with a Core i7-10700, also in Windows 11
 ([issue #22](../../issues/22)), and a Gigabyte GA-B250M-D3H with a changed BIOS ([issue #21](../../issues/21)). With the test version, an ASUS Z97-P
-([issue #14](../../issues/14)) and a Gigabyte Z97M-DS3H without Above 4G Decoding ([issue #12](../../issues/12)) work
+([issue #14](../../issues/14)), an ASUS Z97-K ([issue #24](../../issues/24)) and a Gigabyte Z97M-DS3H without Above 4G Decoding ([issue #12](../../issues/12)) work
 too. Other Intel and AMD boards, Linux with Secure Boot on, the other RTX 30 and newer cards, the other AMD cards, and
 PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
 
@@ -606,10 +607,11 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is a first try, in a test version only:** [1.9.3-test.11](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.11). It worked on the first
-> two real PCs, both with Windows 11. A Gigabyte Z97M-DS3H has no such setting at all, and its RTX 3060 got the full
+> **This is a first try, in a test version only:** [1.9.3-test.11](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.11). It has worked on these
+> real PCs, all with Windows 11. A Gigabyte Z97M-DS3H has no such setting at all, and its RTX 3060 got the full
 > 16 GB, seen in GPU-Z ([issue #12](../../issues/12)). On an ASUS Z97-P with an RTX 2070 Super the setting is on, but the
-> BIOS puts nothing above 4 GB all the same ([issue #14](../../issues/14)). If Windows crashes or restarts by itself, hold the power
+> BIOS puts nothing above 4 GB all the same ([issue #14](../../issues/14)). An ASUS Z97-K with an RTX 2070 does the same, and got
+> 8192 MB with the test version, seen in GPU-Z ([issue #24](../../issues/24)). If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
 
@@ -686,7 +688,8 @@ and nothing in the BIOS or on the card.
 > program does below is new in 1.9.1: 1.9.0 does not have it. On a second laptop, a Lenovo Legion 5 with a GTX 1660 Ti,
 > it works with Linux ([issue #11](../../issues/11)). *Keep it awake* is for Windows only. A third one, an HP OMEN 17
 > with an RTX 2070, has its 8 GB in Windows 11 too ([discussion #8](../../discussions/8)), and so has a fourth, an MSI
-> GS65 Stealth with an RTX 2060 ([issue #18](../../issues/18)).
+> GS65 Stealth with an RTX 2060 ([issue #18](../../issues/18)), and a fifth, with a GTX 1650, has its 4 GB in
+> Windows 10 ([issue #26](../../issues/26)).
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
