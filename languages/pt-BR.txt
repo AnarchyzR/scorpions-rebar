@@ -1100,3 +1100,6 @@ pt-BR: O PC pode entrar em suspensão: a placa é configurada de novo quando ele
 
 en: Do not let the PC sleep now: the screen can stay black after it.
 pt-BR: Não deixe o PC entrar em suspensão agora: a tela pode ficar preta depois.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+pt-BR: A suspensão deve funcionar, mas ninguém testou ainda com uma placa-mãe como esta: salve tudo antes.

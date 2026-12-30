@@ -11,7 +11,11 @@
 //!
 //! A name that is not there could stop Windows at its start. So there is a table only where the note fits
 //! this card in this slot, the PC's own tables have every device on the way to the slot and the slot's own
-//! under that name, and nothing in it is for the card already.
+//! under that name.
+//!
+//! What is in the slot for the card differs. Most boards for AMD's processors have nothing there: the table adds
+//! a device. Most for Intel's have one, `PEGP`, that does nothing about power: the table adds to that, unless
+//! the board's own tables do anything about power there.
 
 use crate::card::{Kind, MAX, SIZE_OVERRIDE};
 use crate::launch::Open;
@@ -24,7 +28,15 @@ use core::ptr::null_mut;
 
 /// The setup's note, a line for each card: the slot's path in ACPI, the slot's device and function, the
 /// card's bus, device and function, its vendor and device. `\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89`
+/// Where the board has a name for the card, the path goes on to that, and the line ends with [`THEIRS`]:
+/// `\_SB_.PCI0.PEG0.PEGP 01.0 01:00.0 10de:1e89 card`
 pub const NOTE: &str = "\\scorpions-rebar-sleep.txt";
+pub const THEIRS: &[u8] = b" card";
+/// What the board's device for the card must not have: anything about power, and the table's own names.
+const TAKEN: [&[u8; 4]; 19] = [
+    b"_PS0", b"_PS1", b"_PS2", b"_PS3", b"_PSC", b"_PR0", b"_PR2", b"_PR3", b"_ON_", b"_OFF", b"RCRD", b"RIDS", b"RCMD", b"RCOM",
+    b"RSTR", b"ROVR", b"RBAR", b"RSIZ", b"RCTL",
+];
 /// In the report where the PC had better not sleep: Scorpion's Rebar Games looks for it.
 pub const NO_TABLE: &str = "no table for waking: ";
 /// How many names a path may have.
@@ -91,7 +103,7 @@ pub unsafe fn install(st: &SystemTable, out: &mut Out, pc: &Pc, note: &[u8], car
             status
         });
         let _ = match status {
-            Ok(0) => writeln!(out, "{}: a table of {} bytes sets the card up again when the PC wakes", o.card.name, t.n),
+            Ok(0) => writeln!(out, "{}: a table of {} bytes sets the card up again when the PC wakes{}", o.card.name, t.n, if t.theirs { ", in the board's own entry for it" } else { "" }),
             Ok(s) => writeln!(out, "{}: {NO_TABLE}the BIOS did not take it, status {s:#x}", o.card.name),
             Err(why) => writeln!(out, "{}: {NO_TABLE}{why}", o.card.name),
         };
@@ -108,9 +120,14 @@ unsafe fn table(st: &SystemTable, pc: &Pc, note: &[u8], o: &Open, t: &mut Aml) -
     // With bridges of its own the card is not right below the slot, for which the note is.
     let [slot] = card.ports() else { return Err("the card has bridges of its own") };
     let slot = &slot.dev;
-    let path = noted(note, slot, &card.gpu)?;
+    let (path, theirs) = noted(note, slot, &card.gpu)?;
+    let names = path.below_root();
+    let (names, own) = match names.split_last() {
+        Some((card, names)) if theirs => (names, Some((card, &TAKEN[..]))),
+        _ => (names, None),
+    };
     // SAFETY: as the caller says.
-    if !unsafe { slot_in_acpi(st, path.below_root(), (slot.dev as u32) << 16 | slot.func as u32) } {
+    if !unsafe { slot_in_acpi(st, names, (slot.dev as u32) << 16 | slot.func as u32, own) } {
         return Err("the PC's own tables do not fit the setup's note");
     }
     let at = pc.far(&card.gpu);
@@ -124,6 +141,7 @@ unsafe fn table(st: &SystemTable, pc: &Pc, note: &[u8], o: &Open, t: &mut Aml) -
         return Err("the card's registers are not where they should be");
     }
     let size = (!crate::card::Card::lists(Some(card.sizes), o.give)).then(|| 1 << 11 | (o.give - 6) << 7);
+    t.theirs = theirs;
     write(t, &path, at as u32, u32::from(card.gpu.device) << 16 | u32::from(card.gpu.vendor), card.sizes_at, size, o.give);
     if t.full { Err("the table got too long") } else { Ok(()) }
 }
@@ -157,8 +175,8 @@ impl Path {
     }
 }
 
-/// What the setup noted for this card in this slot.
-fn noted(note: &[u8], slot: &Dev, gpu: &Dev) -> Result<Path, &'static str> {
+/// What the setup noted for this card in this slot, and whether the path ends at the board's device for the card.
+fn noted(note: &[u8], slot: &Dev, gpu: &Dev) -> Result<(Path, bool), &'static str> {
     let mut lines = note.split(|&b| b == b'\n').map(<[u8]>::trim_ascii).filter(|l| l.starts_with(b"\\")).peekable();
     if lines.peek().is_none() {
         return Err("no note of the setup");
@@ -169,8 +187,9 @@ fn noted(note: &[u8], slot: &Dev, gpu: &Dev) -> Result<Path, &'static str> {
     let len = place.len;
     for l in lines {
         let Some(i) = l.iter().position(|&b| b == b' ') else { continue };
-        if l[i + 1..] == buf[..len] {
-            return Path::read(&l[..i]).ok_or("the setup's note is not to be understood");
+        let (rest, theirs) = l[i + 1..].strip_suffix(THEIRS).map_or((&l[i + 1..], false), |r| (r, true));
+        if *rest == buf[..len] {
+            return Path::read(&l[..i]).map(|p| (p, theirs)).ok_or("the setup's note is not to be understood");
         }
     }
     Err("the setup's note is for another card or slot")
@@ -181,6 +200,8 @@ struct Aml {
     b: [u8; 512],
     n: usize,
     full: bool,
+    /// It adds to the board's own device for the card.
+    theirs: bool,
 }
 
 const LOCAL0: &[u8] = &[0x60];
@@ -195,7 +216,7 @@ const IF: u8 = 0xa0;
 const WHILE: u8 = 0xa2;
 
 impl Aml {
-    const NEW: Aml = Aml { b: [0; 512], n: 0, full: false };
+    const NEW: Aml = Aml { b: [0; 512], n: 0, full: false, theirs: false };
 
     fn put(&mut self, bytes: &[u8]) -> &mut Aml {
         match self.b.get_mut(self.n..self.n + bytes.len()) {
@@ -274,6 +295,9 @@ impl Aml {
 /// before it is through with its own start, which can undo the size: so the table looks again. The addresses
 /// of the card and of its slot, and the card's answering, Windows puts back itself after that, as after every
 /// sleep.
+///
+/// Where the board has a device for the card, all but the `Device` and its `_ADR` goes into that instead:
+/// `Scope (\_SB_.PCI0.PEG0.PEGP) { ... }`.
 fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option<u32>, give: u32) {
     // The head: the length and the sum go in at the end.
     t.put(b"SSDT").put(&[0; 4]).put(&[2, 0]).put(b"WALLSY").put(b"SREBAR  ").put(&1u32.to_le_bytes()).put(b"WLSY").put(&1u32.to_le_bytes());
@@ -284,8 +308,7 @@ fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option
             n => t.put(&[0x2f, n as u8]),
         };
         path.names[..path.n].iter().for_each(|n| _ = t.put(n));
-        t.block(&[0x5b, 0x82], |t| {
-            t.put(b"SRBR").put(&[8]).put(b"_ADR").put(&[0]);
+        let inside = |t: &mut Aml| {
             t.registers(b"RCRD", at, 4, 3, &[(b"RIDS", 32)]);
             t.registers(b"RCMD", at + 4, 2, 2, &[(b"RCOM", 16)]);
             if size.is_some() {
@@ -316,6 +339,13 @@ fn write(t: &mut Aml, path: &Path, at: u32, id: u32, sizes_at: u32, size: Option
                 });
             });
             t.block(&[0x14], |t| _ = t.put(b"_PS3").put(&[8]));
+        };
+        if t.theirs {
+            return inside(t);
+        }
+        t.block(&[0x5b, 0x82], |t| {
+            t.put(b"SRBR").put(&[8]).put(b"_ADR").put(&[0]);
+            inside(t);
         });
     });
     let len = t.n;

@@ -1100,3 +1100,6 @@ zh-CN: 电脑可以睡眠：唤醒时会重新设置显卡。
 
 en: Do not let the PC sleep now: the screen can stay black after it.
 zh-CN: 现在请勿让电脑进入睡眠：之后屏幕可能一直黑屏。
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+zh-CN: 睡眠应该可以正常使用，但还没有人在这类主板上试过：请先保存所有内容。

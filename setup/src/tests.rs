@@ -1244,7 +1244,7 @@ fn the_texts_fit_the_window() {
 
 #[test]
 fn the_slot_is_noted_as_the_start_program_reads_it() {
-    use crate::sleep::{Card, NOTE, lines, write};
+    use crate::sleep::{Card, NOTE, Sleeps, lines, seen, write};
     let card = |id: &str, bus, pci: &str, acpi: &str| Card { id: id.into(), bus, address: 0, paths: vec![pci.into(), acpi.into()] };
     let id = r"PCI\VEN_10DE&DEV_1E89&SUBSYS_00000000&REV_A1\4&1&0&0019";
     let mine = card(id, 6, "PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#PCI(0000)");
@@ -1252,13 +1252,26 @@ fn the_slot_is_noted_as_the_start_program_reads_it() {
     assert_eq!(lines(std::slice::from_ref(&mine)), [r"\_SB_.PCI0.GPP8 03.1 06:00.0 10de:1e89"]);
     // Windows has the table of the last start already.
     let again = card(id, 6, "PCIROOT(0)#PCI(0301)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP8)#ACPI(SRBR)");
-    assert!(crate::sleep::ours(&again) && !crate::sleep::ours(&mine));
-    assert_eq!(lines(&[again]), lines(std::slice::from_ref(&mine)));
+    assert_eq!(lines(std::slice::from_ref(&again)), lines(std::slice::from_ref(&mine)));
+    // The board has a name for the card: most for Intel's processors.
+    let theirs = card(id, 1, "PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#ACPI(PEGP)");
+    assert_eq!(lines(std::slice::from_ref(&theirs)), [r"\_SB_.PCI0.PEG0.PEGP 01.0 01:00.0 10de:1e89 card"]);
+    // Windows shows a device of our own; that something was added to the board's it does not, only the table.
+    for (card, table, says) in [
+        (&again, true, Some(Sleeps::Yes)),
+        (&again, false, Some(Sleeps::Yes)),
+        (&theirs, true, Some(Sleeps::Try)),
+        (&theirs, false, None),
+        (&mine, true, None),
+    ] {
+        assert_eq!(seen(std::slice::from_ref(card), table), says, "{card:?} {table}");
+    }
     let deep = card(id, 0x2b, "PCIROOT(0)#PCI(0102)#PCI(0200)#PCI(1000)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GP17)#ACPI(UP00)#ACPI(DP10)#PCI(0000)");
     assert_eq!(lines(&[deep]), [r"\_SB_.PCI0.GP17.UP00.DP10 10.0 2b:00.0 10de:1e89"]);
-    // Something is there for the card, or ACPI does not go as far as its slot, or it is no slot.
+    // ACPI does not go as far as its slot, or it is no slot, or a name is not to be understood.
     for (pci, acpi) in [
-        ("PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#ACPI(PEGP)"),
+        ("PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#ACPI(pegp)"),
+        ("PCIROOT(0)#PCI(0100)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#USB(0)"),
         ("PCIROOT(0)#PCI(0101)#PCI(0000)#PCI(0000)#PCI(0000)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GPP0)#PCI(0000)#PCI(0000)#PCI(0000)"),
         ("PCIROOT(0)#PCI(0200)", "ACPI(_SB_)#ACPI(PCI0)#ACPI(GFX0)"),
         ("PCIROOT(0)#PCI(0200)", "ACPI(_SB_)#ACPI(PCI0)#PCI(0200)"),

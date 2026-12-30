@@ -4210,6 +4210,85 @@ fn without_certainty_there_is_no_table_and_all_else_is_as_before() {
     assert!(after.big_when_started && after.tables.is_empty() && report(&after).contains("no table for waking: this is a laptop"));
 }
 
+/// The same for a board with a device `PEGP` for the card: put together by another program out of the table above,
+/// and run by ACPICA's interpreter with the tables of a real Intel board.
+const TABLE_IN_THEIRS: &str = concat!(
+    "5353445441010000020257414c4c5359535245424152202001000000574c535901000000104c115c2f045f53425f50434930",
+    "50454730504547505b8052435244000c000060f00a045b810b524352440352494453205b8052434d44000c040060f00a025b",
+    "810b52434d440252434f4d105b8052535452000c100660f00a045b810b5253545203524f5652205b8052424152000cbc0b60",
+    "f00a085b811052424152035253495a205243544c20144e085f50533008700a6460a21490609293524944530cde10891e5b22",
+    "0a0a7660700a0a60a2490690609093524944530cde10891e92937b5243544c0c003f0000000c000d00005b220a327b52434f",
+    "4d0cfdff000052434f4d7d524f56520c800b0000524f5652a0217b5253495a0c00000200007d7b5243544c0cffc0ffff000c",
+    "000d00005243544c5b220a32766014065f50533308",
+);
+
+/// A PC whose board has a device for the card in its slot, with that in it.
+fn theirs(inside: &[u8]) -> M {
+    let mut m = sleeper();
+    let id = m.f[m.gpu].cfg[&0] >> 16;
+    let note = format!("\\_SB_.PCI0.PEG0.PEGP 03.1 06:00.0 10de:{id:04x} card\r\n");
+    m.parts[0].files.insert(crate::wake::NOTE.into(), note.into_bytes());
+    let card = acpi_device(b"PEGP", 0, inside);
+    m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG1", 0x1_0001, &acpi_device(b"PEGP", 0, &[])), acpi_device(b"PEG0", 0x3_0001, &card)].concat();
+    m
+}
+
+/// `Scope`, or a method, or anything else with a length and a name.
+fn acpi_block(op: u8, name: &[u8], inside: &[u8]) -> Vec<u8> {
+    let len = name.len() + inside.len() + 2;
+    [&[op, 0x40 | (len & 0xf) as u8, (len >> 4) as u8][..], name, inside].concat()
+}
+
+#[test]
+fn a_boards_own_device_for_the_card_gets_what_it_lacks() {
+    // What such boards have there: a wake event, a slot number, a device on the card.
+    let plain = [&b"\x08_SUN\x01"[..], &acpi_block(0x14, b"_PRW", &[0, 0xa4, 0]), &acpi_device(b"HDAU", 1, &[])].concat();
+    for inside in [&[][..], &plain] {
+        let (_, after, _) = boot(theirs(inside));
+        clean(&after);
+        assert!(after.big_when_started && after.tables_when_started == 1, "{}", report(&after));
+        assert!(report(&after).contains("when the PC wakes, in the board's own entry for it"));
+        assert_eq!(after.tables[0].iter().map(|b| format!("{b:02x}")).collect::<String>(), TABLE_IN_THEIRS);
+    }
+    // The slot in one table, and the card added to it in another.
+    let mut m = theirs(&[]);
+    m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0001, &[])].concat();
+    m.ssdt = acpi_block(0x10, b"\\/\x03_SB_PCI0PEG0", &acpi_device(b"PEGP", 0, &[]));
+    assert_eq!(boot(m).1.tables_when_started, 1);
+}
+
+#[test]
+fn a_boards_own_device_that_does_more_is_left_alone() {
+    type Change = fn(&mut M);
+    let ways: [(&str, Change); 11] = [
+        ("a method for power", |m| *m = theirs(&acpi_block(0x14, b"_PS0", &[0]))),
+        ("a method for sleep alone", |m| *m = theirs(&acpi_block(0x14, b"_PS3", &[0]))),
+        ("switches for power", |m| *m = theirs(b"\x08_PR3\x12\x02\x00")),
+        ("a name that the table has too", |m| *m = theirs(b"\x08RCTL\x00")),
+        ("power, added in another table", |m| m.ssdt = acpi_block(0x10, b"\\/\x04_SB_PCI0PEG0PEGP", &acpi_block(0x14, b"_PS0", &[0]))),
+        ("power, with the whole path in the name", |m| m.ssdt = acpi_block(0x14, b"\\/\x05_SB_PCI0PEG0PEGP_PS3", &[0])),
+        ("no device for the card in this slot", |m| {
+            m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0001, &[]), acpi_device(b"PEG1", 0x1_0001, &acpi_device(b"PEGP", 0, &[]))].concat();
+        }),
+        ("a device for another function", |m| m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0001, &acpi_device(b"PEGP", 1, &[]))].concat()),
+        ("the slot is another", |m| m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0000, &acpi_device(b"PEGP", 0, &[]))].concat()),
+        ("nothing above the slot", |m| m.dsdt = acpi_device(b"PEG0", 0x3_0001, &acpi_device(b"PEGP", 0, &[]))),
+        // The note says there is nothing for the card, but there is.
+        ("an old note", |m| {
+            let id = m.f[m.gpu].cfg[&0] >> 16;
+            m.parts[0].files.insert(crate::wake::NOTE.into(), format!("\\_SB_.PCI0.PEG0 03.1 06:00.0 10de:{id:04x}").into_bytes());
+        }),
+    ];
+    for (what, change) in ways {
+        let mut m = theirs(&[]);
+        change(&mut m);
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started && after.tables.is_empty(), "{what}: {}", report(&after));
+        assert!(report(&after).contains("no table for waking: the PC's own tables do not fit the setup's note"), "{what}: {}", report(&after));
+    }
+}
+
 #[test]
 fn a_newer_card_gets_no_table_as_it_needs_none() {
     let mut m = native_pc(Board::RyzenHigh, rtx_3080());
@@ -4227,19 +4306,19 @@ fn a_newer_card_gets_no_table_as_it_needs_none() {
 #[test]
 fn a_slot_is_found_in_acpis_code_only_as_a_whole() {
     let slot = acpi_device(b"GPP8", 0x3_0001, &[]);
-    let has = |code: &[u8]| crate::pc::device_in(code, b"GPP8", Some(0x3_0001));
+    let has = |code: &[u8]| crate::pc::device_in(code, b"GPP8", crate::pc::Like::Empty(0x3_0001));
     assert!(has(&slot) && has(&[b"\x5b\x82".as_slice(), &slot, b"\x5b"].concat()));
     // Its own address comes first; every other length and number.
     assert!(has(b"\x5b\x82\x0fGPP8\x08_ADR\x0c\x01\x00\x03\x00"));
-    assert!(crate::pc::device_in(b"\x5b\x82\x0bGPP8\x08_ADR\x01", b"GPP8", Some(1)));
+    assert!(crate::pc::device_in(b"\x5b\x82\x0bGPP8\x08_ADR\x01", b"GPP8", crate::pc::Like::Empty(1)));
     // Its name with the way to it, and a name alone.
     let long: [&[u8]; 4] = [b"\\.PCI0GPP8", b"^GPP8", b"\\/\x03_SB_PCI0GPP8", b"\\^^GPP8"];
     for name in long {
         let code = [&[0x5b, 0x82, (name.len() + 11) as u8][..], name, b"\x08_ADR\x0c\x01\x00\x03\x00"].concat();
-        assert!(has(&code) && crate::pc::device_in(&code, b"GPP8", None) && !crate::pc::device_in(&code, b"PCI0", None), "{name:?}");
+        assert!(has(&code) && crate::pc::device_in(&code, b"GPP8", crate::pc::Like::Any) && !crate::pc::device_in(&code, b"PCI0", crate::pc::Like::Any), "{name:?}");
     }
     for name in [&b"/"[..], b"/\x00GPP8", b"/\x09GPP8", b".GPP8", b"\\"] {
-        assert!(!crate::pc::device_in(&[&[0x5b, 0x82, (name.len() + 1) as u8][..], name].concat(), b"GPP8", None), "{name:?}");
+        assert!(!crate::pc::device_in(&[&[0x5b, 0x82, (name.len() + 1) as u8][..], name].concat(), b"GPP8", crate::pc::Like::Any), "{name:?}");
     }
     assert!(!has(b"") && !has(b"\x5b\x82") && !has(b"\x5b\x82\xff\xff\xff\xffGPP8"));
     for n in 0..slot.len() {

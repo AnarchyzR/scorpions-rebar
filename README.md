@@ -68,7 +68,7 @@ the reports stay in English.
   setting. It works on a first real card, an RX 6750 GRE ([issue #4](../../issues/4)). **The others are not
   tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
-- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.8) knows the A310 to A770, B570 and B580.
+- **Intel Arc:** a [first test version](../../releases/tag/v1.9.1-test.9) knows the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
 What you get:
@@ -77,7 +77,7 @@ What you get:
   starts. It stays open for everything until you restart.
 - **You don't need the boot menu every time.** Leave the stick in, or let the setup put the program on a
   small partition of your drive. Every start can then open the big window by itself: the setup of the
-  [test version](../../releases/tag/v1.9.1-test.8) has a button for it. [How that works](#start-with-it-every-time).
+  [test version](../../releases/tag/v1.9.1-test.9) has a button for it. [How that works](#start-with-it-every-time).
 - **Easy to use in Windows.** With an NVIDIA card, NVIDIA's driver uses the window for the games on
   its own list. The stick brings [a window for your games](#choose-your-games) that turns it on for
   all of them with one click, and finds the best setting for a game. With an AMD card, that window says
@@ -129,11 +129,11 @@ been tried yet, and neither have Intel's Arc cards (only in a [test version](#in
 | GTX 1650 (TU117, `10de:1f82`) | 4 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime B660, Core i5-12600KF), [reported in issue #1](../../issues/1) |
 | RTX 2060 12 GB (TU106, `10de:1f03`) | 16 GB | ✅ Works in Windows 11 on the same Intel board, also with Secure Boot on: 16 GB, seen in HWiNFO64, [reported in issue #1](../../issues/1) |
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
-| GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works with the [test version](../../releases/tag/v1.9.1-test.8) on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
+| GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works with the [test version](../../releases/tag/v1.9.1-test.9) on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.8) has the fix. It works on another Ryzen 5 2600 PC, with a GTX 1650, but this card has not been tried with it yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.9) has the fix. It works on another Ryzen 5 2600 PC, with a GTX 1650, but this card has not been tried with it yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -172,7 +172,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 
 | Card | Window | Status |
 |---|---|---|
-| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.8), not tried on a real card yet |
+| Arc A770 | 16 GB (8 GB on the 8 GB card) | 🟡 Only in the [test version](../../releases/tag/v1.9.1-test.9), not tried on a real card yet |
 | Arc A750, A580, A380 | 8 GB | 🟡 The same |
 | Arc A310 | 4 GB | 🟡 The same |
 | Arc B580, B570 | 16 GB | 🟡 The same |
@@ -207,7 +207,7 @@ Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../.
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
 ([issue #5](../../issues/5)). On two AMD boards with a Ryzen 5 2600, 1.9.0 does not work
-([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.8) has a fix, and with it one of
+([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.9) has a fix, and with it one of
 them works, an MSI B450M-A PRO MAX with Secure Boot on. The other has not tried it yet. Other Intel and AMD
 boards, Linux, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
 simulation, so a report from such a PC helps the most.
@@ -238,9 +238,9 @@ Know this first:
   hibernation and wakes it at the next start, with the small window it had before. That happened to an owner
   in [issue #7](../../issues/7).
 - **Sleep:** the card forgets the big window then, and the screen can stay black until you switch the PC off. The
-  [test version](../../releases/tag/v1.9.1-test.8) has a fix for some PCs. Before you know that yours is one of
-  them, set sleep to *Never* in Windows' power settings, as many PCs go to sleep by themselves. The screen can
-  still turn off. [More about sleep](#sleep).
+  [test version](../../releases/tag/v1.9.1-test.9) has a fix for RTX 20 and GTX 16 cards, but so far only our own
+  PC has tried it. Before you know that yours can sleep, set sleep to *Never* in Windows' power settings, as many
+  PCs go to sleep by themselves. The screen can still turn off. [More about sleep](#sleep).
 - **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
   first.
 
@@ -358,7 +358,7 @@ rather than the one it has.
 
 Has it worked a few times from the boot menu? Then you don't have to see it any more. There are two ways:
 
-- **With the setup** (new in the [test version](../../releases/tag/v1.9.1-test.8); so far it has worked on one PC, our
+- **With the setup** (new in the [test version](../../releases/tag/v1.9.1-test.9); so far it has worked on one PC, our
   own): start with the big window, open the setup in Windows and click **Try it**. Restart, and the next start goes
   through the program by itself, once, with its menu and the 10 seconds. Did it work? Then open the setup again
   and click **Every time**. From then on the PC goes straight to Windows with the big window: no menu, no waiting.
@@ -427,14 +427,18 @@ open the window, it waits for your key at the next start. If Windows itself does
 In sleep the card has no power and forgets the size of its window, but Windows still counts on the big one. Our own
 PC woke up with a black screen, and only switching it off helped. What you can do depends on your card:
 
-- **RTX 20 and GTX 16:** with the [test version](../../releases/tag/v1.9.1-test.8), Windows can set the card up again
+- **RTX 20 and GTX 16:** with the [test version](../../releases/tag/v1.9.1-test.9), Windows can set the card up again
   when the PC wakes. **So far that has worked on one PC, our own,** three times out of three. The longest sleep was
-  about two minutes. It does not fit every board: of the ones we could look up, about half of those for AMD
-  processors, and hardly any for Intel's yet.
-- **Is yours one of them?** Put the files on the stick with the setup, on the PC that has the card in it: the setup
-  notes what your board calls the slot. A stick made by hand does not have that note. Start with the big window and
-  open `Scorpions-Rebar-Games.exe`. It says *The PC can sleep* or *Do not let the PC sleep now*. If it says neither,
-  don't. Save everything before the first time, and please [tell us](../../issues/new/choose) how it went.
+  about two minutes.
+- **Does it fit your board?** Of the desktop boards we could look up, it fits all 53 for Intel's processors and 45 of
+  52 for AMD's. Most of Intel's and some of AMD's need another way than our own PC, as the board has an entry of its
+  own for the card. **Nobody has tried that way on a real PC yet,** only in a simulator with a real Intel board's
+  tables. If you have such a board, you would be the first, and we would love to hear from you.
+- **What about yours?** Put the files on the stick with the setup, on the PC that has the card in it: the setup notes
+  what your board calls the slot. A stick made by hand does not have that note. Start with the big window and open
+  `Scorpions-Rebar-Games.exe`. It says *The PC can sleep*, *Sleep should work, but nobody has tried it with a board
+  like this*, or *Do not let the PC sleep now*. If it says nothing about sleep, don't. Save everything before the first
+  time, and please [tell us](../../issues/new/choose) how it went.
 - **RTX 30 and RX 6000:** they mostly wake up fine, as
   [ReBarUEFI's users report](https://github.com/xCuri0/ReBarUEFI/issues/11) who got the big window with a modified
   BIOS. Nobody has tried it with this program, so save everything before the first time. The same goes for all other
@@ -451,10 +455,10 @@ card answers, looks at the size of its window, and sets it again if it is wrong.
 card its addresses back and before NVIDIA's driver uses it.
 
 A table with a wrong name in it could keep Windows from starting. So there is only one where everything fits: the
-setup's note (`scorpions-rebar-sleep.txt`, beside the program) has to be for this card in this slot, the board's own
-tables have to know the slot by that name, and must not have anything for the card already. Many boards for Intel
-processors have something there, and need another way. If anything is in doubt, the start goes on without the table.
-The report says why, under *Sleep*.
+setup's note (`scorpions-rebar-sleep.txt`, beside the program) has to be for this card in this slot, and the board's own
+tables have to know the slot by that name. Where the board has an entry of its own for the card, the table adds to
+that one, but only if the board does nothing about the card's power there itself. If anything is in doubt, the start
+goes on without the table. The report says why, under *Sleep*.
 
 **To leave it out,** delete `scorpions-rebar-sleep.txt` from the stick or partition. The setup writes it again when it
 puts files there.
@@ -520,7 +524,7 @@ and nothing in the BIOS or on the card.
 
 ## Intel Arc cards
 
-> **A first test.** The [test version](../../releases/tag/v1.9.1-test.8) knows the Arc A310, A380, A580, A750, A770, B570
+> **A first test.** The [test version](../../releases/tag/v1.9.1-test.9) knows the Arc A310, A380, A580, A750, A770, B570
 > and B580. We have no Arc card, so it has only been tried on a simulated one. Press **R** first: that report
 > changes nothing. Please [send it to us](../../issues/new/choose), and tell us how it went.
 
@@ -553,7 +557,7 @@ and nothing in the BIOS or on the card.
 > **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
 > Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
 > please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
-> [test version](../../releases/tag/v1.9.1-test.8) for now: 1.9.0 does not have it.
+> [test version](../../releases/tag/v1.9.1-test.9) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -843,7 +847,7 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.8) has the fix. Please send the report if it says the same |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.9) has the fix. Please send the report if it says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
@@ -916,7 +920,9 @@ screen's mode, a start through shim, the firmware's own list of systems, and eve
 think of. That proves its logic, not your hardware.
 
 The table for sleep also ran in the interpreter of [ACPICA](https://github.com/acpica/acpica), with our own PC's
-tables and a made-up card that wakes up late, never answers, or forgets its size again.
+tables and those of a real Intel board (Gigabyte Z390 UD), and a made-up card that wakes up late, never answers, or
+forgets its size again. Which boards it fits comes from the tables that
+[linux-hardware.org's users](https://github.com/linuxhw/ACPI) shared.
 
 The setup's tests ([`setup/src/tests`](setup/src/tests)) do the same for the boot list, on made-up boards: every
 write there fails in four ways, one after the other, and the list has to be as it was before.

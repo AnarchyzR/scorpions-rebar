@@ -2,7 +2,8 @@
 //! shows nothing on the screen tells it only with a beep, and many PCs cannot do that.
 
 use crate::report::NONE;
-use crate::sys::GetDriveTypeW;
+use crate::sleep::Sleeps;
+use crate::sys::{GetDriveTypeW, registry_keys};
 use crate::win::{GetLogicalDrives, SetErrorMode, wide};
 use std::io::Read;
 
@@ -30,10 +31,16 @@ impl Last {
     }
 }
 
-/// Whether the PC can sleep with the big window open, where that is known. `given`: Windows has the start
-/// program's table for it. The report alone does not say so: it can be of another start.
-pub fn sleeps(last: Option<&Last>, given: bool) -> Option<bool> {
-    if last.is_some_and(|l| l.forgets && !l.result.contains(NONE)) { Some(false) } else { given.then_some(true) }
+/// Whether the PC can sleep with the big window open, where that is known. `given`: what Windows shows of it. The
+/// report alone never makes it a yes: it can be of another start.
+pub fn sleeps(last: Option<&Last>, given: Option<Sleeps>) -> Option<Sleeps> {
+    if last.is_some_and(|l| l.forgets && !l.result.contains(NONE)) { Some(Sleeps::No) } else { given }
+}
+
+/// Whether Windows lists the start program's table: below the kind of each table is who made it, then its name.
+pub fn table() -> bool {
+    const TABLES: &str = r"HARDWARE\ACPI";
+    registry_keys(TABLES).iter().any(|t| registry_keys(&format!(r"{TABLES}\{t}\WALLSY")).iter().any(|k| k.starts_with("SREBAR")))
 }
 
 /// The last such line: a start adds one when it goes on, and one more when it comes back.

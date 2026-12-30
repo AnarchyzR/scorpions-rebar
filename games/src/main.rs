@@ -16,7 +16,7 @@ use games::lang::{self, LANGS, Lang, join};
 use games::last::{self, Last};
 use games::radeon::{Radeon, Way};
 use games::report;
-use games::sleep;
+use games::sleep::{self, Sleeps};
 use games::store::{Game, Run, Store};
 use games::switch::{self, LEVELS, Level, State, file};
 use games::sys::{self, *};
@@ -107,7 +107,7 @@ struct Found {
     card: Option<Card>,
     rows: Vec<Row>,
     last: Option<Last>,
-    sleeps: Option<bool>,
+    sleeps: Option<Sleeps>,
 }
 
 struct Measured {
@@ -126,7 +126,7 @@ struct App {
     /// What came of the last start through Scorpion's Rebar.
     last: RefCell<Option<Last>>,
     /// Whether the PC can sleep with the big window open, where that is known.
-    sleeps: Cell<Option<bool>>,
+    sleeps: Cell<Option<Sleeps>>,
     rows: RefCell<Vec<Row>>,
     store: RefCell<Store>,
     looking: Cell<bool>,
@@ -547,7 +547,7 @@ fn look() {
             Row { game, state }
         });
         let last = last::look();
-        let sleeps = last::sleeps(last.as_ref(), sleep::given());
+        let sleeps = last::sleeps(last.as_ref(), sleep::given(last::table()));
         let found = Box::new(Found { rows: rows.collect(), card, last, sleeps });
         unsafe { PostMessageW(h as HWND, FOUND, 0, Box::into_raw(found) as isize) };
     });
@@ -1255,7 +1255,12 @@ fn results() -> String {
             .collect();
         let mut pc = card::pc();
         pc.extend(a.last.borrow().as_ref().map(|l| ("Rebar", format!("{} ({} on {}:)", l.result, last::REPORT, l.drive))));
-        pc.extend(a.sleeps.get().map(|s| ("Sleep", if s { "Windows sets the card up again" } else { "the card forgets the big window" }.into())));
+        let sleep = |s| match s {
+            Sleeps::Yes => "Windows sets the card up again",
+            Sleeps::Try => "Windows has a table for the board's own entry",
+            Sleeps::No => "the card forgets the big window",
+        };
+        pc.extend(a.sleeps.get().map(|s| ("Sleep", sleep(s).into())));
         report::log(VERSION, card.as_ref(), &pc, &store, &switched)
     })
 }

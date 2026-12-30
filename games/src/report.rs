@@ -4,6 +4,7 @@ use crate::amd::State as Setting;
 use crate::card::Card;
 use crate::lang::join;
 use crate::radeon::{Radeon, Sam, Way};
+use crate::sleep::Sleeps;
 use crate::store::{Run, Store};
 use crate::switch::{LEVELS, Level, State, file};
 use crate::t;
@@ -286,15 +287,16 @@ pub const NONE: &str = "no big window: ";
 /// `last`: what came of the last start through Scorpion's Rebar, as its report says it.
 /// `sleeps`: whether the PC can sleep with the big window open, where that is known. AMD's and Intel's cards
 /// have no table for it, and no room left here; for laptops the start program's own screen says it.
-pub fn about(card: Option<&Card>, fast: bool, last: Option<&str>, sleeps: Option<bool>) -> String {
+pub fn about(card: Option<&Card>, fast: bool, last: Option<&str>, sleeps: Option<Sleeps>) -> String {
     let Some(c) = card else {
         return t!("No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.").into();
     };
     if c.window > SMALL {
         let open = t!("{0}: the big window is open, {1} (256 MB without it).", c.name, size(c.window));
         let sleep = match sleeps.filter(|_| c.amd.is_none()) {
-            Some(true) => t!("The PC can sleep: the card is set up again when it wakes."),
-            Some(false) => t!("Do not let the PC sleep now: the screen can stay black after it."),
+            Some(Sleeps::Yes) => t!("The PC can sleep: the card is set up again when it wakes."),
+            Some(Sleeps::Try) => t!("Sleep should work, but nobody has tried it with a board like this: save everything first."),
+            Some(Sleeps::No) => t!("Do not let the PC sleep now: the screen can stay black after it."),
             None => "",
         };
         join(&[open.as_str(), sleep, c.amd.map_or("", |r| about_amd(&r))])

@@ -1100,3 +1100,6 @@ ru: ПК может переходить в сон: после пробужде�
 
 en: Do not let the PC sleep now: the screen can stay black after it.
 ru: Не переводите сейчас ПК в сон: после него экран может остаться чёрным.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+ru: Сон должен работать, но с такой платой его ещё никто не проверял: сначала всё сохраните.

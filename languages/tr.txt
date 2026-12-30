@@ -1100,3 +1100,6 @@ tr: Bilgisayar uyuyabilir: uyandığında kart yeniden ayarlanır.
 
 en: Do not let the PC sleep now: the screen can stay black after it.
 tr: Bilgisayarı şimdi uyku moduna almayın: ekran sonrasında siyah kalabilir.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+tr: Uyku çalışmalı, ama böyle bir anakartla henüz kimse denemedi: önce her şeyi kaydedin.

@@ -1100,3 +1100,6 @@ es: El PC puede suspenderse: la tarjeta se configura de nuevo al despertar.
 
 en: Do not let the PC sleep now: the screen can stay black after it.
 es: No dejes que el PC se suspenda ahora: la pantalla puede quedarse en negro después.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+es: La suspensión debería funcionar, pero nadie la ha probado con una placa como esta: guarda todo antes.

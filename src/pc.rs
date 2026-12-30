@@ -321,16 +321,17 @@ unsafe fn table(at: u64, name: &[u8; 4]) -> Option<u64> {
 }
 
 /// Whether ACPI's tables have the devices of a path: one of each name, and the last of them for the function
-/// `adr` (`_ADR`: the device, then the function) of the bus it is on, with nothing in it for the function 0
-/// behind it. Not in the first of the tables alone: a board may have the slots in the DSDT or in an SSDT.
+/// `adr` (`_ADR`: the device, then the function) of the bus it is on. For the card behind it, function 0, there
+/// must be nothing yet; or, where `card` says so, a device of that name with none of those words in it. Not in
+/// the first of the tables alone: a board may have the slots in the DSDT or in an SSDT.
 ///
 /// # Safety
 /// `st` is the firmware's.
-pub unsafe fn slot_in_acpi(st: &SystemTable, path: &[[u8; 4]], adr: u32) -> bool {
+pub unsafe fn slot_in_acpi(st: &SystemTable, path: &[[u8; 4]], adr: u32, card: Option<(&[u8; 4], &[&[u8; 4]])>) -> bool {
     let Some((slot, above)) = path.split_last() else { return false };
     // SAFETY: as the caller says; each table read as far as it says it goes.
-    let has = |name: &[u8; 4], adr: Option<u32>| unsafe {
-        let here = |at: u64, len: u64| device_in(core::slice::from_raw_parts((at + 36) as *const u8, len as usize - 36), name, adr).then_some(());
+    let any = |f: &dyn Fn(&[u8]) -> bool| unsafe {
+        let here = |at: u64, len: u64| f(core::slice::from_raw_parts((at + 36) as *const u8, len as usize - 36)).then_some(());
         let main = |at: u64, len: u64| {
             // The DSDT's place, in 64 bits where the FADT is long enough for that.
             let far = if len >= 148 { read_unaligned((at + 140) as *const u64) } else { 0 };
@@ -339,7 +340,48 @@ pub unsafe fn slot_in_acpi(st: &SystemTable, path: &[[u8; 4]], adr: u32) -> bool
         };
         acpi(st, b"FACP", main).or_else(|| acpi(st, b"SSDT", here)).is_some()
     };
-    above.iter().all(|name| has(name, None)) && has(slot, Some(adr))
+    above.iter().all(|name| any(&|c| device_in(c, name, Like::Any)))
+        && match card {
+            None => any(&|c| device_in(c, slot, Like::Empty(adr))),
+            Some((card, words)) => {
+                any(&|c| device_in(c, slot, Like::At(adr))) && any(&|c| card_in(c, slot, card)) && !any(&|c| words_in(c, card, words))
+            }
+        }
+}
+
+/// What a device in ACPI's code is to be like: of any place, at this one (`_ADR`), or there with nothing in it
+/// for function 0.
+#[derive(Clone, Copy)]
+pub enum Like {
+    Any,
+    At(u32),
+    Empty(u32),
+}
+
+/// A piece of ACPI's code with a name: a device, or a scope, which adds to one that is there already.
+struct Block<'a> {
+    device: bool,
+    /// The last part of its name.
+    name: &'a [u8],
+    body: &'a [u8],
+}
+
+/// All of them in the code of one table, also those inside of others. It looks for their bytes: what only looks
+/// like one has no name that anybody asks for.
+fn blocks(code: &[u8]) -> impl Iterator<Item = Block<'_>> {
+    (0..code.len()).filter_map(|i| {
+        let (device, b) = match &code[i..] {
+            [0x5b, 0x82, b @ ..] => (true, b),
+            [0x10, b @ ..] => (false, b),
+            _ => return None,
+        };
+        // How long it is, itself included: in the first byte alone, or its low four bits and up to three more.
+        let first = usize::from(*b.first()?);
+        let more = first >> 6;
+        let len = if more == 0 { first } else { b.get(1..=more)?.iter().rev().fold(0, |v, &b| v << 8 | usize::from(b)) << 4 | first & 0xf };
+        let (name, body) = last_name(b.get(1 + more..len)?)?;
+        Some(Block { device, name, body })
+    })
 }
 
 /// The last part of a name in ACPI's code, and what is behind it. Before it can be `\`, some `^`, and how many
@@ -355,9 +397,8 @@ fn last_name(b: &[u8]) -> Option<(&[u8], &[u8])> {
     Some((names.get(names.len().checked_sub(4)?..)?, rest))
 }
 
-/// [`slot_in_acpi`] in the code of one table: a device of that name, for `adr` if it matters. It looks for the
-/// bytes of it, and its first `_ADR` is its own.
-pub fn device_in(code: &[u8], name: &[u8; 4], adr: Option<u32>) -> bool {
+/// Whether the code of one table has a device of that name which is like that. The first `_ADR` in it is its own.
+pub fn device_in(code: &[u8], name: &[u8; 4], like: Like) -> bool {
     let number = |b: &[u8]| -> Option<u32> {
         let n = |k: usize| b.get(1..1 + k).map(|b| b.iter().rev().fold(0, |v, &b| v << 8 | u32::from(b)));
         match b.first()? {
@@ -368,19 +409,27 @@ pub fn device_in(code: &[u8], name: &[u8; 4], adr: Option<u32>) -> bool {
             _ => None,
         }
     };
-    let device = |b: &[u8]| -> Option<bool> {
-        // How long it is, itself included: in the first byte alone, or its low four bits and up to three more.
-        let first = usize::from(*b.first()?);
-        let more = first >> 6;
-        let len = if more == 0 { first } else { b.get(1..=more)?.iter().rev().fold(0, |v, &b| v << 8 | usize::from(b)) << 4 | first & 0xf };
-        let (last, body) = last_name(b.get(1 + more..len)?)?;
-        if last != name || adr.is_none() {
-            return Some(last == name);
+    blocks(code).filter(|b| b.device && b.name == name).any(|b| {
+        let mut all = b.body.windows(5).enumerate().filter(|(_, w)| *w == b"\x08_ADR").map(|(i, _)| number(&b.body[i + 5..]));
+        match like {
+            Like::Any => true,
+            Like::At(adr) => all.next() == Some(Some(adr)),
+            Like::Empty(adr) => all.next() == Some(Some(adr)) && all.all(|a| a != Some(0)),
         }
-        let mut all = body.windows(5).enumerate().filter(|(_, w)| *w == b"\x08_ADR").map(|(i, _)| number(&body[i + 5..]));
-        Some(all.next()? == adr && all.all(|a| a != Some(0)))
-    };
-    code.windows(2).enumerate().filter(|(_, w)| *w == [0x5b, 0x82]).any(|(i, _)| device(&code[i + 2..]) == Some(true))
+    })
+}
+
+/// Whether the code of one table has a device `card` for function 0 in the slot, where it has the slot itself or
+/// adds to it.
+pub fn card_in(code: &[u8], slot: &[u8; 4], card: &[u8; 4]) -> bool {
+    blocks(code).any(|b| b.name == slot && device_in(b.body, card, Like::At(0)))
+}
+
+/// Whether one of the words is in anything of that name in the code of one table, or right behind the name. Other
+/// slots can have a card of the same name: those count as well, to be sure.
+pub fn words_in(code: &[u8], name: &[u8; 4], words: &[&[u8; 4]]) -> bool {
+    let word = |w: &[u8]| words.iter().any(|x| w == *x);
+    blocks(code).any(|b| b.name == name && b.body.windows(4).any(word)) || code.windows(8).any(|w| w[..4] == *name && word(&w[4..]))
 }
 
 /// The first of ACPI's tables with this name for which `f` has an answer; `f` gets its place and length.

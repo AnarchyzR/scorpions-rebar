@@ -8,6 +8,7 @@ use crate::guide::Guide;
 use crate::lang::{self, LANGS, Lang};
 use crate::last::{self, Last};
 use crate::radeon::{Radeon, Sam, Way, is_card};
+use crate::sleep::Sleeps;
 use crate::report::{self, about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
 use crate::store::{Before, Change, Game, Run, Store};
 use crate::switch::*;
@@ -800,6 +801,7 @@ fn the_window_tells_what_came_of_the_last_start() {
 
 #[test]
 fn the_window_tells_whether_the_pc_can_sleep() {
+    use Sleeps::{No, Try, Yes};
     let report = |sleep: &str, result: &str| format!("Scorpion's Rebar 1.9.1\r\n\r\n== Sleep ==\r\nTU104: {sleep}\r\n\r\nRESULT: 2026-12-31 15:05, {result}\r\n");
     let read = |sleep: &str, result: &str| Last::read(&report(sleep, result), 'D').unwrap();
     let open = "the big window is open";
@@ -810,27 +812,30 @@ fn the_window_tells_whether_the_pc_can_sleep() {
     let closed = read("no table for waking: this is a laptop", "no big window: Windows did not start");
     // What Windows has counts for a yes, never the report alone. With two cards, one that forgets is enough.
     for (last, given, says) in [
-        (Some(&none), false, Some(false)),
-        (Some(&none), true, Some(false)),
-        (Some(&set), true, Some(true)),
-        (Some(&set), false, None),
-        (Some(&needless), false, None),
-        (Some(&closed), false, None),
-        (None, true, Some(true)),
-        (None, false, None),
+        (Some(&none), None, Some(No)),
+        (Some(&none), Some(Yes), Some(No)),
+        (Some(&none), Some(Try), Some(No)),
+        (Some(&set), Some(Yes), Some(Yes)),
+        (Some(&set), Some(Try), Some(Try)),
+        (Some(&set), None, None),
+        (Some(&needless), None, None),
+        (Some(&closed), None, None),
+        (None, Some(Yes), Some(Yes)),
+        (None, None, None),
     ] {
-        assert_eq!(last::sleeps(last, given), says, "{last:?} {given}");
+        assert_eq!(last::sleeps(last, given), says, "{last:?} {given:?}");
     }
     let card = Card { name: "A card".into(), id: String::new(), memory: 8192, window: 8192, driver: String::new(), amd: None };
     let text = |c: &Card, sleeps| about(Some(c), false, None, sleeps);
-    assert!(text(&card, Some(true)).ends_with("The PC can sleep: the card is set up again when it wakes."));
-    assert!(text(&card, Some(false)).contains("Do not let the PC sleep") && !text(&card, None).contains("sleep"));
+    assert!(text(&card, Some(Yes)).ends_with("The PC can sleep: the card is set up again when it wakes."));
+    assert!(text(&card, Some(Try)).contains("Sleep should work, but nobody has tried it"));
+    assert!(text(&card, Some(No)).contains("Do not let the PC sleep") && !text(&card, None).contains("sleep"));
     let arc = Card { amd: Some(Radeon::ARC), ..Card { name: "Another".into(), id: String::new(), driver: String::new(), ..card } };
-    assert_eq!(text(&arc, Some(false)), text(&arc, None));
+    assert_eq!(text(&arc, Some(No)), text(&arc, None));
     let card = Card { amd: None, window: 256, ..arc };
-    assert!(!text(&card, Some(false)).contains("sleep") && !text(&card, Some(true)).contains("sleep"));
+    assert!([Yes, Try, No].iter().all(|s| !text(&card, Some(*s)).to_lowercase().contains("sleep")));
     // This PC: whatever it says, it can be asked.
-    println!("SLEEP {:?} {}", last::look(), crate::sleep::given());
+    println!("SLEEP {:?} table {} {:?}", last::look(), last::table(), crate::sleep::given(last::table()));
 }
 
 /// The start program writes what this one looks for.
@@ -879,7 +884,7 @@ fn the_texts_fit_the_window() {
                 ] {
                     fits("about", &about(Some(&c), true, Some(last), None), report::ABOUT_ROOM);
                 }
-                for sleeps in [true, false] {
+                for sleeps in [Sleeps::Yes, Sleeps::Try, Sleeps::No] {
                     fits("about", &about(Some(&c), true, None, Some(sleeps)), report::ABOUT_ROOM);
                 }
             }
