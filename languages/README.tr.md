@@ -1,6 +1,6 @@
 # Scorpion's Rebar: NVIDIA ve AMD ekran kartları için Resizable BAR
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · **Türkçe**
+[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · **Türkçe** · [Français](README.fr.md) · [日本語](README.ja.md)
 
 > Bu kısa bir sürümdür. [İngilizce sayfada](../README.md) her şey vardır ve en güncel olan odur. 1.8.0 sürümünden itibaren kurulum programı ve Games programı Windows'un dilini kullanır; sağ üstteki listeden başka bir dil seçebilirsiniz. USB belleğin kendi ekranı İngilizcedir.
 
@@ -23,7 +23,7 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 | Durum | Ekran kartı |
 |---|---|
 | ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 ve Titan V, yalnızca bir [test sürümüyle](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) |
+| 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 ve Titan V, yalnızca bir [test sürümüyle](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) |
 | ❌ Mümkün değil | GTX 900 ve daha eskiler; AMD R9, R7 ve daha eskiler; işlemcinin içindeki grafik birimi; UEFI'si olmayan anakartlar |
 
 Kartınız henüz denenmedi mi? İlk seferde **R** tuşuna basın: yalnızca bir rapor oluşturur, hiçbir şeyi değiştirmez. Lütfen raporu [bize gönderin](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@ RTX 30 veya daha yeni bir kartınız ya da AMD kartınız varsa ve BIOS'unuzda R
 
 ## Başlamadan önce
 
-- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarlar için bir [test sürümü](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) var.
+- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarlar için bir [test sürümü](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) var.
 - Bilgisayar UEFI ile başlayabilmelidir. Windows eski yöntemle kurulduysa (`msinfo32` içindeki BIOS modu *UEFI* değilse) çoğu anakartta yine çalışır: kurulum programı eksik başlangıç dosyalarını ekler.
 - **BitLocker veya cihaz şifrelemesi:** **kurtarma anahtarınızı** hazır bulundurun, Windows isteyebilir.
 - ⚠️ **Kurulum programında bir USB bellek seçerseniz içindeki her şey silinir.**

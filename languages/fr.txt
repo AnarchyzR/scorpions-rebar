@@ -1,0 +1,1150 @@
+# Scorpion's Rebar in French (Français)
+#
+# The setup and the Games program take their words from this file. No native speaker has checked it yet:
+# if you speak this language, you are welcome to correct it. You need no code, and one word helps too:
+# https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml
+#
+# "en:" is the English text. "fr:" below it is what people see: only that line may change.
+# {0}, {1} and so on are filled in by the program, with a name or a number: keep them all.
+# \n is a new line. A button's name in a text has to be the same as on the button.
+# Names stay as they are: Secure Boot, BIOS, Above 4G Decoding, Smart Access Memory, Performance > Tuning, and
+# the words of the blue screens, such as "Enroll key from disk".
+
+## AMD's setting for the older cards (the setup and the Games program)
+
+en: AMD card (RX 400, RX 500, RX Vega or Radeon VII)
+fr: Carte AMD (RX 400, RX 500, RX Vega ou Radeon VII)
+
+en: {0} and {1}
+fr: {0} et {1}
+
+en: Windows has no driver key for this card.
+fr: Windows n'a pas de clé de pilote pour cette carte.
+
+en: The driver's key could not be opened
+fr: Impossible d'ouvrir la clé du pilote
+
+en: AMD's driver is not installed for this card.
+fr: Le pilote d'AMD n'est pas installé pour cette carte.
+
+en: {0} (Windows' error {1}).
+fr: {0} (erreur {1} de Windows).
+
+en: The driver's values could not be read
+fr: Impossible de lire les valeurs du pilote
+
+en: The driver's values could not be changed
+fr: Impossible de modifier les valeurs du pilote
+
+en: Windows did not keep the driver's values.
+fr: Windows n'a pas gardé les valeurs du pilote.
+
+en: Everything is as it was.
+fr: Tout est comme avant.
+
+en: Putting the old values back failed as well.
+fr: Impossible aussi de remettre les anciennes valeurs.
+
+en: What was there before could not be noted, so nothing was changed
+fr: Impossible de noter ce qu'il y avait avant : rien n'a été changé
+
+en: The note of what was there before could not be read
+fr: Impossible de lire la note de ce qu'il y avait avant
+
+en: Turn on AMD's setting for the big window?\n\n{0}\n\nAMD's Windows driver does not use the big window on this card by itself. This sets three values for this card in Windows' registry, so that it does. What was there is noted, and "Turn it off" here puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart.
+fr: Activer le réglage d'AMD pour la grande fenêtre ?\n\n{0}\n\nLe pilote Windows d'AMD n'utilise pas de lui-même la grande fenêtre sur cette carte. Ceci change trois valeurs pour cette carte dans le registre de Windows, afin qu'il l'utilise. Ce qu'il y avait avant est noté, et « Désactiver » ici le remet en place.\n\nAMD ne prend pas cela en charge sur cette carte, et nous ne l'avons pas encore essayé sur une vraie. Cela compte à partir du prochain redémarrage.
+
+en: Turn off AMD's setting for the big window?\n\n{0}\n\nThe three values in Windows' registry go back to what they were before. It counts from the next restart.
+fr: Désactiver le réglage d'AMD pour la grande fenêtre ?\n\n{0}\n\nLes trois valeurs dans le registre de Windows redeviennent ce qu'elles étaient avant. Cela compte à partir du prochain redémarrage.
+
+en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
+fr: Le réglage d'AMD est activé. Il compte à partir du prochain redémarrage.\n\nSi Windows a des problèmes ensuite : démarrez-le sans la clé USB, rouvrez ce programme et cliquez sur « Désactiver ».
+
+en: AMD's setting is off again. It counts from the next restart.
+fr: Le réglage d'AMD est de nouveau désactivé. Cela compte à partir du prochain redémarrage.
+
+## Keeping a laptop's card awake (the setup)
+
+en: {0} stays awake. A new driver can undo it: then look here again.
+fr: {0} reste éveillée. Un nouveau pilote peut annuler ce réglage : revenez alors voir ici.
+
+en: Let it sleep
+fr: Laisser dormir
+
+en: {0}: on a laptop, the big window can end in a blue screen when Windows switches the card off.
+fr: {0} : sur un portable, la grande fenêtre peut finir en écran bleu quand Windows éteint la carte.
+
+en: Keep it awake
+fr: Garder éveillée
+
+en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
+fr: Garder la carte graphique éveillée ?\n\n{0}\n\nWindows éteint cette carte quand rien ne l'utilise. La grande fenêtre peut alors se perdre, et Windows plante avec un écran bleu. Ceci change deux valeurs du pilote audio de la carte dans le registre de Windows, pour que la carte reste allumée. Ce qu'il y avait avant est noté, et « Laisser dormir » ici le remet en place.\n\nLa batterie durera moins longtemps : un utilisateur a vu la carte prendre jusqu'à 15 watts. {1} Cela compte à partir du prochain redémarrage.
+
+en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
+fr: Laisser de nouveau dormir la carte graphique ?\n\n{0}\n\nLes deux valeurs dans le registre de Windows redeviennent ce qu'elles étaient avant. Cela compte à partir du prochain redémarrage. Avec la grande fenêtre, Windows peut alors de nouveau planter avec un écran bleu.
+
+en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
+fr: {0} restera éveillée après le prochain redémarrage. Rouvrez alors cet installateur : il le vérifie.
+
+en: {0} sleeps in spite of the setting. With the big window, a blue screen is possible: please tell us on GitHub.
+fr: {0} dort malgré le réglage. Avec la grande fenêtre, un écran bleu est possible : dites-le-nous sur GitHub.
+
+en: NVIDIA's sound driver is not installed, so this sets Windows' own. Nobody has tried that on a real laptop yet: open this setup again after the restart, and it says whether the card stays awake.
+fr: Le pilote audio de NVIDIA n'est pas installé, c'est donc celui de Windows qui est réglé. Personne n'a encore essayé cela sur un vrai portable : rouvrez cet installateur après le redémarrage, il dit si la carte reste éveillée.
+
+en: Users of a similar tool say that it helps, and it kept the card of a first laptop awake.
+fr: Des utilisateurs d'un outil semblable disent que cela aide, et la carte d'un premier portable est restée éveillée ainsi.
+
+en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then look here again.
+fr: {0} dort malgré le réglage. Installez le pilote HD Audio de NVIDIA, puis revenez voir ici.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
+fr: La carte graphique de ce portable dort malgré le réglage : avec la grande fenêtre, Windows peut donc planter avec un écran bleu. Le pilote audio de NVIDIA peut aider : lancez l'installateur de NVIDIA, choisissez « Custom » (Personnalisée) et cochez « HD Audio Driver » (pilote audio HD). Rouvrez ensuite cet installateur et cliquez sur « Garder éveillée ». D'ici là, appuyez sur N.
+
+en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
+fr: La carte reste éveillée à partir du prochain redémarrage. Rouvrez alors ce programme : il vérifie si cela marche avec votre pilote.\n\nSi Windows a des problèmes : démarrez-le sans la clé USB, rouvrez ce programme et cliquez sur « Laisser dormir ».
+
+en: On this laptop, press N the first time, and open this setup again in Windows: it checks whether the graphics card really stays awake. If it does, press Enter from the next start on.
+fr: Sur ce portable, appuyez sur N la première fois, puis rouvrez cet installateur dans Windows : il vérifie si la carte graphique reste vraiment éveillée. Si oui, appuyez sur Enter à partir du démarrage suivant.
+
+en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. Press N for now, and tell us on GitHub.
+fr: La carte graphique de ce portable dort malgré le réglage : avec la grande fenêtre, Windows peut donc planter avec un écran bleu. Appuyez sur N pour l'instant, et dites-le-nous sur GitHub.
+
+en: The card can sleep again from the next restart on.
+fr: La carte peut de nouveau dormir à partir du prochain redémarrage.
+
+en: It is ready. One more thing, for your laptop.
+fr: C'est prêt. Encore une chose, pour votre portable.
+
+en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
+fr: Windows peut planter avec un écran bleu quand il éteint la carte graphique de ce portable pour économiser l'énergie. Rouvrez cet installateur et cliquez sur « Garder éveillée ».
+
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+fr: Avec la grande fenêtre, Windows peut planter avec un écran bleu quand il éteint la carte graphique de ce portable pour économiser l'énergie, et cet installateur ne peut pas garder cette carte éveillée. Pour l'instant, mieux vaut appuyer sur N. Si vous essayez la grande fenêtre, enregistrez souvent votre travail.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+fr: Ne laissez pas le portable se mettre en veille tant que la grande fenêtre est ouverte, et laissez le capot ouvert.
+
+en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
+fr: Cela a marché plusieurs fois ? Vous pouvez alors vous passer du menu de démarrage : pendant que Windows tourne avec la grande fenêtre, rouvrez cet installateur et cliquez sur « Essayer ». Après un essai, le PC peut démarrer ainsi tout seul à chaque fois.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+fr: Pour éteindre le PC, maintenez la touche Maj (Shift) pendant que vous cliquez sur Arrêter. Sans elle, Windows garde une partie de lui-même pour le prochain démarrage, et nous n'avons pas encore essayé cela avec la grande fenêtre.
+
+en: The graphics card stays awake until you click "Let it sleep" in this setup.
+fr: La carte graphique reste éveillée jusqu'à ce que vous cliquiez sur « Laisser dormir » dans cet installateur.
+
+## The setup: drives
+
+en: deleted files in the Recycle Bin
+fr: des fichiers supprimés dans la Corbeille
+
+en: disk {0}
+fr: disque {0}
+
+## Under the title in every language but English
+
+en: Not checked by a native speaker yet. Help us: {0}
+fr: Pas encore relu par un francophone. Aidez-nous : {0}
+
+en: Close
+fr: Fermer
+
+## The setup: its window
+
+en: Looking at this PC...
+fr: Examen de ce PC...
+
+en: 1.  Your PC
+fr: 1.  Votre PC
+
+en: Plain version: Secure Boot off
+fr: Version normale : Secure Boot désactivé
+
+en: Secure Boot version: Secure Boot on
+fr: Version Secure Boot : Secure Boot activé
+
+en: Turn it on
+fr: Activer
+
+en: 2.  Where should it go?
+fr: 2.  Où faut-il le mettre ?
+
+en: Look again
+fr: Actualiser
+
+en: 3.  Make it
+fr: 3.  Créer
+
+en: Make it
+fr: Créer
+
+en: Start this setup as administrator: without it, Windows does not let it change this setting.
+fr: Lancez cet installateur en tant qu'administrateur : sinon, Windows ne le laisse pas changer ce réglage.
+
+en: It did not work.
+fr: Cela n'a pas marché.
+
+en: Start this setup as administrator: without it, Windows does not let it set up a drive.
+fr: Lancez cet installateur en tant qu'administrateur : sinon, Windows ne le laisse pas préparer un lecteur.
+
+en: It is ready. One more thing, for your AMD card.
+fr: C'est prêt. Encore une chose, pour votre carte AMD.
+
+en: Done. What to do now:
+fr: Terminé. Que faire maintenant :
+
+en: Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed
+fr: Installateur {0}   -   Resizable BAR pour cartes NVIDIA, AMD et Arc, sans rien flasher
+
+en: It is still working. Please wait until it is done.
+fr: Le travail est encore en cours. Attendez qu'il soit terminé.
+
+## The setup: this PC, the question before the work, and what to do after it
+
+en: Secure Boot is on, so the Secure Boot version fits.
+fr: Secure Boot est activé : la version Secure Boot convient.
+
+en: Secure Boot is off, so the plain version fits.
+fr: Secure Boot est désactivé : la version normale convient.
+
+en: Windows was installed the old way: its new-way start files are added for you.
+fr: Windows a été installé à l'ancienne : ses fichiers de démarrage UEFI sont ajoutés pour vous.
+
+en: Windows' drive is encrypted (BitLocker or device encryption): have your recovery key ready before you restart.
+fr: Le lecteur de Windows est chiffré (BitLocker ou chiffrement de l'appareil) : préparez votre clé de récupération avant de redémarrer.
+
+en: Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives.
+fr: Branchez une clé USB et elle apparaît ici toute seule. Jamais proposés : les partitions contenant des fichiers, celle de Windows et les disques durs USB.
+
+en: Nothing to put it on yet.
+fr: Aucun endroit possible pour l'instant.
+
+en: Pick a place above first.
+fr: Choisissez d'abord un endroit ci-dessus.
+
+en: The whole stick gets erased. You are asked once more before that.
+fr: Toute la clé sera effacée. La question vous sera encore posée avant.
+
+en: Not every BIOS can start from a partition. A USB stick is the surest way.
+fr: Tous les BIOS ne savent pas démarrer depuis une partition. Une clé USB est le plus sûr.
+
+en: Ready. Only the program's own files are replaced.
+fr: Prêt. Seuls les fichiers du programme sont remplacés.
+
+en: Ready. Not every BIOS can start from a partition; a USB stick is the surest way.
+fr: Prêt. Tous les BIOS ne savent pas démarrer depuis une partition ; une clé USB est le plus sûr.
+
+en: ERASE this USB stick?\n\n{0}\n{1}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.
+fr: EFFACER cette clé USB ?\n\n{0}\n{1}\n\nTout ce qu'elle contient disparaîtra et ne pourra pas être récupéré. Ne cliquez sur « Oui » que si c'est la bonne clé et que vous n'avez besoin de rien dessus.
+
+en: The whole stick is ERASED.
+fr: Toute la clé est EFFACÉE.
+
+en: Format this partition?\n\n{0}\n\nIt is empty now. After this, {1}: is for Scorpion's Rebar. No other partition is changed.
+fr: Formater cette partition ?\n\n{0}\n\nElle est vide en ce moment. Ensuite, {1}: servira à Scorpion's Rebar. Aucune autre partition n'est modifiée.
+
+en: Make a new partition?\n\n{0}\n\n{1}: keeps all its files and gets {2} smaller. As before any change to a drive: have a copy of the files you cannot lose, and do not switch the PC off while it works.
+fr: Créer une nouvelle partition ?\n\n{0}\n\n{1}: garde tous ses fichiers et perd {2} de place. Comme avant toute modification d'un disque : ayez une copie des fichiers que vous ne pouvez pas perdre, et n'éteignez pas le PC pendant le travail.
+
+en: Make a new partition?\n\n{0}\n\nIt uses free space that no partition has. Your other partitions stay as they are.
+fr: Créer une nouvelle partition ?\n\n{0}\n\nElle prend de l'espace libre qui n'est à aucune partition. Vos autres partitions restent comme elles sont.
+
+en: Put Scorpion's Rebar here?\n\n{0}\n\nNothing is erased.
+fr: Mettre Scorpion's Rebar ici ?\n\n{0}\n\nRien n'est effacé.
+
+en: Replace Scorpion's Rebar here?\n\n{0}\n\nOnly its own files are replaced. Nothing else is changed.
+fr: Remplacer Scorpion's Rebar ici ?\n\n{0}\n\nSeuls ses propres fichiers sont remplacés. Rien d'autre n'est modifié.
+
+en: {0}: AMD's Windows driver leaves the big window unused until a setting is changed.
+fr: {0} : le pilote Windows d'AMD n'utilise pas la grande fenêtre tant qu'un réglage n'est pas changé.
+
+en: {0}: AMD's setting for the big window is on. A new driver can undo it: then look here again.
+fr: {0} : le réglage d'AMD pour la grande fenêtre est activé. Un nouveau pilote peut l'annuler : revenez alors voir ici.
+
+en: Turn it off
+fr: Désactiver
+
+en: {0}: AMD's driver is not installed. Install it first, then start this setup again.
+fr: {0} : le pilote d'AMD n'est pas installé. Installez-le d'abord, puis relancez cet installateur.
+
+en: Windows' drive is encrypted. Have your BitLocker recovery key ready first (account.microsoft.com/devices/recoverykey): Windows may ask for it.
+fr: Le lecteur de Windows est chiffré. Préparez d'abord votre clé de récupération BitLocker (account.microsoft.com/devices/recoverykey) : Windows peut la demander.
+
+en: In the BIOS setup, turn Above 4G Decoding ON.
+fr: Dans les réglages du BIOS, ACTIVEZ Above 4G Decoding.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+fr: Ce réglage n'existe pas, comme sur beaucoup de portables ? Appuyez alors sur R au premier démarrage : ce rapport dit si la grande fenêtre est possible, et ne change rien.
+
+en: No such setting? Go on without it: the program then tries another way, and tells you first.
+fr: Ce réglage n'existe pas ? Continuez sans lui : le programme essaie alors une autre voie, et vous prévient avant.
+
+en: Turn Secure Boot OFF: this version needs that.
+fr: DÉSACTIVEZ Secure Boot : cette version en a besoin.
+
+en: Secure Boot stays off.
+fr: Secure Boot reste désactivé.
+
+en: Secure Boot stays on.
+fr: Secure Boot reste activé.
+
+en: Turn CSM OFF and Secure Boot ON. With CSM off, Windows starts only through this, until you turn Secure Boot off and CSM on again.
+fr: DÉSACTIVEZ CSM et ACTIVEZ Secure Boot. Sans CSM, Windows ne démarre plus que par ce programme, jusqu'à ce que vous désactiviez Secure Boot et réactiviez CSM.
+
+en: Turn Secure Boot ON.
+fr: ACTIVEZ Secure Boot.
+
+en: Leave CSM as it is.
+fr: Laissez CSM comme il est.
+
+en: Leave the stick in.
+fr: Laissez la clé USB branchée.
+
+en: Restart and press {0} again and again while the PC starts.
+fr: Redémarrez et appuyez sur {0} plusieurs fois de suite pendant que le PC démarre.
+
+en: Restart and press your board's boot menu key while the PC starts (often F12, F11, F8 or F9).
+fr: Redémarrez et appuyez sur la touche du menu de démarrage de votre carte mère pendant que le PC démarre (souvent F12, F11, F8 ou F9).
+
+en: In the menu, pick the stick's "UEFI:" line.
+fr: Dans le menu, choisissez la ligne « UEFI: » de la clé USB.
+
+en: In the menu, pick the "UEFI:" line with this drive's name.
+fr: Dans le menu, choisissez la ligne « UEFI: » avec le nom de ce disque.
+
+en: No such line? Not every BIOS lists a partition there. Then use a USB stick instead: start this setup again.
+fr: Pas de ligne de ce genre ? Tous les BIOS n'y affichent pas les partitions. Prenez alors une clé USB : relancez cet installateur.
+
+en: The first time only, in the blue screens: at "Security Violation" press Enter. At "Press any key" press a key within 10 seconds. Pick "Enroll key from disk", then the drive, then scorpions-rebar.cer. Under "View key 0" the fingerprint must be
+fr: La première fois seulement, dans les écrans bleus : à « Security Violation », appuyez sur Enter. À « Press any key », appuyez sur une touche dans les 10 secondes. Choisissez « Enroll key from disk », puis le lecteur, puis scorpions-rebar.cer. Sous « View key 0 », l'empreinte (Fingerprint) doit être
+
+en: If it is not, pick "Continue", then "No". If it is: Enter, "Continue", "Yes", "Reboot". Then open the boot menu again.
+fr: Si ce n'est pas elle, choisissez « Continue », puis « No ». Si c'est elle : Enter, « Continue », « Yes », « Reboot ». Rouvrez ensuite le menu de démarrage.
+
+en: Press Enter for Windows with the big window, N for Windows as always, or R for a report that changes nothing.
+fr: Appuyez sur Enter pour Windows avec la grande fenêtre, sur N pour Windows comme d'habitude, ou sur R pour un rapport qui ne change rien.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on the stick.
+fr: Ensuite, dans Windows, ouvrez Scorpions-Rebar-Games.exe sur la clé USB.
+
+en: Then, in Windows, open Scorpions-Rebar-Games.exe on {0}:.
+fr: Ensuite, dans Windows, ouvrez Scorpions-Rebar-Games.exe sur {0}:.
+
+en: With an NVIDIA card: NVIDIA's driver uses the big window only for the games on its own list. There you turn it on for all your games with one click, and "Find the best" measures a game and leaves it at the best setting: faster, or as fast and smoother.
+fr: Avec une carte NVIDIA : le pilote de NVIDIA n'utilise la grande fenêtre que pour les jeux de sa propre liste. Vous l'y activez pour tous vos jeux en un clic, et « Trouver le meilleur » mesure un jeu et le laisse sur le meilleur réglage : plus rapide, ou aussi rapide et plus fluide.
+
+en: With an AMD card: it says whether AMD's driver uses the big window, and measures what a game gains.
+fr: Avec une carte AMD : il dit si le pilote d'AMD utilise la grande fenêtre, et mesure ce qu'un jeu y gagne.
+
+en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
+fr: Avec une carte Intel Arc : rien à activer, le pilote d'Intel utilise la grande fenêtre de lui-même. Il mesure ce qu'un jeu y gagne.
+
+en: AMD's setting in Windows is on for your card: there is nothing more to do.
+fr: Le réglage d'AMD dans Windows est activé pour votre carte : il n'y a rien d'autre à faire.
+
+en: Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts.
+fr: La fenêtre est-elle ouverte ? GPU-Z montre sa taille, à la page Advanced sous Resizable BAR : c'est cette taille qui compte.
+
+en: After you install a new AMD driver, start this setup again and see if the setting is still on.
+fr: Après l'installation d'un nouveau pilote AMD, relancez cet installateur et regardez si le réglage est toujours activé.
+
+en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
+fr: Le réglage d'AMD dans Windows est encore désactivé, donc le pilote d'AMD n'utilise pas la grande fenêtre. Relancez cet installateur et cliquez sur « Activer ».
+
+en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
+fr: Installez le pilote d'AMD, relancez cet installateur et cliquez sur « Activer », puis redémarrez comme dans les étapes ci-dessus : sans ce réglage, le pilote d'AMD n'utilise pas la grande fenêtre.
+
+en: Take a photo of this page with your phone: you cannot see it while the PC restarts.
+fr: Prenez cette page en photo avec votre téléphone : vous ne la verrez plus pendant le redémarrage du PC.
+
+en: The window stays until you restart.
+fr: La fenêtre reste ouverte jusqu'au redémarrage.
+
+en: Restart without the stick and the PC is as before.
+fr: Redémarrez sans la clé USB et le PC est comme avant.
+
+en: Restart without the boot menu and the PC is as before.
+fr: Redémarrez sans le menu de démarrage et le PC est comme avant.
+
+en: AMD's setting stays on until you click "Turn it off" in this setup.
+fr: Le réglage d'AMD reste activé jusqu'à ce que vous cliquiez sur « Désactiver » dans cet installateur.
+
+en: These steps are also on {0}: in READ ME FIRST.txt.
+fr: Ces étapes sont aussi sur {0}: dans READ ME FIRST.txt.
+
+## The setup: the list of places
+
+en: {0} and {1} more
+fr: {0} et {1} de plus
+
+en: {0} USB stick, {1}, on {2}
+fr: {0} clé USB de {1}, sur {2}
+
+en: {0} partition, {1}, on {2}
+fr: {0} partition de {1}, sur {2}
+
+en: Scorpion's Rebar is on it already: only its files are replaced, nothing is erased.
+fr: Scorpion's Rebar y est déjà : seuls ses fichiers sont remplacés, rien n'est effacé.
+
+en: Empty. The files are copied onto it; nothing is erased.
+fr: Vide. Les fichiers y sont copiés ; rien n'est effacé.
+
+en: Empty. Formatted as FAT32 first (it is {0} now).
+fr: Vide. D'abord formatée en FAT32 (actuellement {0}).
+
+en: USB stick {0}, {1}
+fr: Clé USB {0}, {1}
+
+en: {0} USB stick {1}, {2}
+fr: {0} clé USB {1}, {2}
+
+en: Make a new {0} partition on {1}
+fr: Créer une nouvelle partition de {0} sur {1}
+
+en: From space on this drive that no partition uses. No file is touched.
+fr: Dans l'espace de ce disque qu'aucune partition n'utilise. Aucun fichier n'est touché.
+
+en: {0} gives {1} of its free space and keeps all its files.
+fr: {0} donne {1} de son espace libre et garde tous ses fichiers.
+
+en: Windows sees nothing on it: it is blank, or holds something Windows cannot read.
+fr: Windows n'y voit rien : elle est vierge, ou contient quelque chose que Windows ne sait pas lire.
+
+en: On it now: {0}
+fr: Dessus en ce moment : {0}
+
+en: On it now: {0}, and a part that Windows cannot read
+fr: Dessus en ce moment : {0}, et une partie que Windows ne sait pas lire
+
+en: It holds something that Windows cannot read.
+fr: Elle contient quelque chose que Windows ne sait pas lire.
+
+en: It is empty now.
+fr: Elle est vide en ce moment.
+
+## The setup: while it works, and what can go wrong
+
+en: Checking the drive once more...
+fr: Dernière vérification du lecteur...
+
+en: The drive is gone. Nothing was done.
+fr: Le lecteur n'est plus là. Rien n'a été fait.
+
+en: Formatting the empty partition...
+fr: Formatage de la partition vide...
+
+en: {0}: is still empty.
+fr: {0}: est toujours vide.
+
+en: {0}: is formatted now, and empty.
+fr: {0}: est maintenant formaté, et vide.
+
+en: The stick is erased by now.
+fr: La clé est déjà effacée.
+
+en: The new partition is there now: {0}:, and empty. Pick that one to try again.
+fr: La nouvelle partition est là : {0}:, et vide. Choisissez-la pour réessayer.
+
+en: Done.
+fr: Terminé.
+
+en: {0}: held no files, but it may need to be formatted again now.
+fr: {0}: ne contenait aucun fichier, mais il faudra peut-être le formater à nouveau.
+
+en: Nothing was changed. Close every window and program that shows {0}:, then try again.
+fr: Rien n'a été changé. Fermez toutes les fenêtres et tous les programmes qui montrent {0}:, puis réessayez.
+
+en: Erasing the stick and making its partition...
+fr: Effacement de la clé et création de sa partition...
+
+en: The stick is gone.
+fr: La clé n'est plus là.
+
+en: The stick is as it was: nothing was erased.
+fr: La clé est comme avant : rien n'a été effacé.
+
+en: The stick is probably erased by now.
+fr: La clé est probablement déjà effacée.
+
+en: Taking {0} MB from {1}:'s free space. This can take a few minutes...
+fr: {0} MB sont pris sur l'espace libre de {1}:. Cela peut durer quelques minutes...
+
+en: No partition was made, and your files are untouched.
+fr: Aucune partition n'a été créée, et vos fichiers sont intacts.
+
+en: Making the new partition...
+fr: Création de la nouvelle partition...
+
+en: Your files are untouched. The drive now has a new {0} MB partition that is not formatted: Windows' Disk Management can format or delete it.
+fr: Vos fichiers sont intacts. Le disque a maintenant une nouvelle partition de {0} MB non formatée : la Gestion des disques de Windows peut la formater ou la supprimer.
+
+en: The drive is as it was before.
+fr: Le disque est comme avant.
+
+en: Your files are untouched, but {0}: is {1} MB smaller now, and that space is unused.
+fr: Vos fichiers sont intacts, mais {0}: a maintenant {1} MB de moins, et cet espace est inutilisé.
+
+en: Your files are untouched.
+fr: Vos fichiers sont intacts.
+
+en: The drive is gone.
+fr: Le lecteur n'est plus là.
+
+en: {0}: is not the FAT32 drive it should be now. Nothing was copied.
+fr: {0}: n'est pas le lecteur FAT32 qu'il devrait être maintenant. Rien n'a été copié.
+
+en: Adding Windows' start files...
+fr: Ajout des fichiers de démarrage de Windows...
+
+en: Windows' tool bcdboot made no start files.
+fr: L'outil bcdboot de Windows n'a créé aucun fichier de démarrage.
+
+en: Copying Scorpion's Rebar...
+fr: Copie de Scorpion's Rebar...
+
+en: This drive has changed since the list was made. Nothing was done: please pick it again.
+fr: Ce lecteur a changé depuis que la liste a été faite. Rien n'a été fait : choisissez-le à nouveau.
+
+en: {0} is there already and belongs to another system, so nothing was copied. Please use another stick.
+fr: {0} existe déjà et appartient à un autre système : rien n'a été copié. Prenez une autre clé USB, s'il vous plaît.
+
+en: {0} needs {1} MB of free space. Nothing on it was changed.
+fr: {0} a besoin de {1} MB d'espace libre. Rien n'y a été changé.
+
+en: {0} reads back wrong: the drive may be broken.
+fr: {0} se relit mal : le lecteur est peut-être défectueux.
+
+en: What was there before is still there.
+fr: Ce qu'il y avait avant est toujours là.
+
+en: {0}: {1}. Is it open? Close it and try again. Nothing was changed.
+fr: {0} : {1}. Est-il ouvert ? Fermez-le et réessayez. Rien n'a été changé.
+
+en: {0}: {1}. It may not start now: please run this setup again before you restart.
+fr: {0} : {1}. Il ne démarrera peut-être pas : relancez cet installateur avant de redémarrer.
+
+en: The new partition is there, but Windows gave it no drive letter.
+fr: La nouvelle partition est là, mais Windows ne lui a pas donné de lettre.
+
+en: Windows' tool bcdboot said: {0}
+fr: L'outil bcdboot de Windows a dit : {0}
+
+en: The script for diskpart was changed by something else.
+fr: Le script pour diskpart a été modifié par autre chose.
+
+en: Windows' tool diskpart said: {0}
+fr: L'outil diskpart de Windows a dit : {0}
+
+## The Games program: NVIDIA's driver
+
+en: NVIDIA's driver does not know this function.
+fr: Le pilote de NVIDIA ne connaît pas cette fonction.
+
+en: NVIDIA's driver was not found.
+fr: Le pilote de NVIDIA est introuvable.
+
+en: Windows only lets an administrator change NVIDIA's settings.
+fr: Windows ne laisse qu'un administrateur changer les réglages de NVIDIA.
+
+en: NVIDIA's driver says: {0} ({1})
+fr: Le pilote de NVIDIA dit : {0} ({1})
+
+en: NVIDIA's profile "{0}" is gone.
+fr: Le profil NVIDIA « {0} » n'existe plus.
+
+## The Games program: measuring
+
+en: Windows did not let it measure (error {0}).
+fr: Windows n'a pas permis la mesure (erreur {0}).
+
+en: Stopped.
+fr: Arrêté.
+
+en: It saw too few frames. Is the game's picture moving?
+fr: Trop peu d'images ont été vues. L'image du jeu bouge-t-elle ?
+
+## The Games program: "Find the best", step by step
+
+en: Smart Access Memory is {0}, as before.
+fr: Smart Access Memory est sur « {0} », comme avant.
+
+en: Smart Access Memory was {0} before: turn it {0} again in AMD Software, under Performance, Tuning.
+fr: Smart Access Memory était avant sur « {0} » : remettez-le sur « {0} » dans AMD Software, sous Performances > Réglage (Performance > Tuning).
+
+en: Step {0} of {1}, {2}.
+fr: Étape {0} sur {1}, {2}.
+
+en: It goes back to {0}, from its next start.
+fr: Il revient à « {0} », à partir de son prochain lancement.
+
+en: It is now set to {0}, from its next start.
+fr: Il est maintenant sur « {0} », à partir de son prochain lancement.
+
+en: Close {0} and start it again, go to the same spot and press Ctrl+Alt+B.
+fr: Fermez {0} et relancez-le, allez au même endroit et appuyez sur Ctrl+Alt+B.
+
+en: {0}: {1} fps.
+fr: {0} : {1} fps.
+
+en: Step {0} of {1}, {2}, as it is now.
+fr: Étape {0} sur {1}, {2}, comme il est maintenant.
+
+en: Close {0}. In AMD Software, under Performance, Tuning, turn Smart Access Memory {1}: the screen can go black for a moment. Then start {0}, go to the same spot and press Ctrl+Alt+B.
+fr: Fermez {0}. Dans AMD Software, sous Performances > Réglage (Performance > Tuning), mettez Smart Access Memory sur « {1} » : l'écran peut devenir noir un instant. Lancez ensuite {0}, allez au même endroit et appuyez sur Ctrl+Alt+B.
+
+en: Smart Access Memory is {0} now. Turn it {1} again for this game; it counts for all games.
+fr: Smart Access Memory est maintenant sur « {0} ». Remettez-le sur « {1} » pour ce jeu ; cela compte pour tous les jeux.
+
+en: Smart Access Memory is {0} now. Leave it {0} for this game; it counts for all games.
+fr: Smart Access Memory est maintenant sur « {0} ». Laissez-le sur « {0} » pour ce jeu ; cela compte pour tous les jeux.
+
+en: Start {0}, or restart it if it is running, with VSync and any frame limit off. Stand still at a busy spot and press Ctrl+Alt+B. It beeps, measures for a minute, and beeps twice.
+fr: Lancez {0}, ou relancez-le s'il tourne déjà, sans VSync ni limite d'images. Restez immobile à un endroit animé et appuyez sur Ctrl+Alt+B. Il y a un bip, une minute de mesure, puis deux bips.
+
+## The Games program: its window
+
+en: Its notes could not be saved, so nothing was changed: {0}
+fr: Impossible d'enregistrer les notes du programme : rien n'a été changé : {0}
+
+en: There is no ProgramData folder.
+fr: Il n'y a pas de dossier ProgramData.
+
+en: The folder's name cannot be used.
+fr: Le nom du dossier ne peut pas être utilisé.
+
+en: 1.  The big window
+fr: 1.  La grande fenêtre
+
+en: 2.  Your games
+fr: 2.  Vos jeux
+
+en: Turn on for all my games
+fr: Activer pour tous mes jeux
+
+en: Add a game...
+fr: Ajouter un jeu...
+
+en: 3.  What is best?
+fr: 3.  Quel est le meilleur ?
+
+en: Find the best
+fr: Trouver le meilleur
+
+en: Undo everything
+fr: Tout annuler
+
+en: Results to send...
+fr: Résultats à envoyer...
+
+en: Copy
+fr: Copier
+
+en: Save on the desktop
+fr: Enregistrer sur le Bureau
+
+en: Back
+fr: Retour
+
+en: Another program uses Ctrl+Alt+B, so games cannot be measured. Close that program and start this one again.
+fr: Un autre programme utilise Ctrl+Alt+B, donc les jeux ne peuvent pas être mesurés. Fermez ce programme et relancez celui-ci.
+
+en: Results to send
+fr: Résultats à envoyer (en anglais, pour que nous puissions les lire)
+
+en: Stop
+fr: Arrêter
+
+en: Copied
+fr: Copié
+
+en: Try again
+fr: Réessayer
+
+en: AMD Software was not found where it usually is. Right-click the desktop and pick AMD Software there, or install AMD's driver with it.\n\nThe switch is under Performance, Tuning: Smart Access Memory.
+fr: AMD Software est introuvable à son endroit habituel. Faites un clic droit sur le Bureau et choisissez-y AMD Software, ou installez le pilote AMD qui le contient.\n\nLe réglage est sous Performances > Réglage (Performance > Tuning) : Smart Access Memory.
+
+en: Set to {0}.
+fr: Mis sur « {0} ».
+
+en: No games were found. Add one: pick its program, the .exe file in the game's folder.
+fr: Aucun jeu trouvé. Ajoutez-en un : choisissez son programme, le fichier .exe dans le dossier du jeu.
+
+en: NVIDIA's driver did not take the change.
+fr: Le pilote de NVIDIA n'a pas accepté le changement.
+
+en: {0} could not be switched.
+fr: {0} n'a pas pu être changé.
+
+en: "Find the best" is switching a game now. Let it finish, or press Stop first.
+fr: « Trouver le meilleur » est en train de régler un jeu. Laissez-le finir, ou cliquez d'abord sur « Arrêter ».
+
+en: These stay off, NVIDIA keeps them off or you switched them off: {0}.
+fr: Restent sur « Non », NVIDIA les garde désactivés ou vous les avez désactivés : {0}.
+
+en: These stay off, they were slower with it when you measured them: {0}.
+fr: Restent sur « Non », ils étaient plus lents avec quand vous les avez mesurés : {0}.
+
+en: There is no game left to turn on.
+fr: Il ne reste aucun jeu à activer.
+
+en: Turn it on for {0}?
+fr: Activer pour {0} ?
+
+en: It counts from each game's next start. If one runs worse, set it to Off, or click Undo everything.
+fr: Cela compte à partir du prochain lancement de chaque jeu. Si l'un d'eux tourne moins bien, mettez-le sur « Non », ou cliquez sur « Tout annuler ».
+
+en: Done: it is on for {0} more. Restart those that are running.
+fr: Terminé : activé pour {0} de plus. Relancez ceux qui tournent déjà.
+
+en: It stopped after {0}.
+fr: Arrêté après {0}.
+
+en: 1 game
+fr: 1 jeu
+
+en: {0} games
+fr: {0} jeux
+
+en: Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.
+fr: Remettre les réglages de NVIDIA comme avant pour {0} ?\n\nCe que vous avez mesuré est conservé.
+
+en: Done. NVIDIA's settings are as they were.
+fr: Terminé. Les réglages de NVIDIA sont comme avant.
+
+en: Pick a game in the list first, then click Find the best.
+fr: Choisissez d'abord un jeu dans la liste, puis cliquez sur « Trouver le meilleur ».
+
+en: The big window is not open, so all settings would be the same. Start the PC through Scorpion's Rebar first.
+fr: La grande fenêtre n'est pas ouverte, donc tous les réglages reviendraient au même. Démarrez d'abord le PC avec Scorpion's Rebar.
+
+en: "Find the best" was interrupted the last time.
+fr: « Trouver le meilleur » a été interrompu la dernière fois.
+
+en: {0} is back at {1}, from its next start.
+fr: {0} est revenu à « {1} », à partir de son prochain lancement.
+
+en: Press Ctrl+Alt+B while the game is in front, not this window.
+fr: Appuyez sur Ctrl+Alt+B quand le jeu est au premier plan, pas cette fenêtre.
+
+en: That was a part of Windows, not a game. Click into the game, then press Ctrl+Alt+B.
+fr: C'était une partie de Windows, pas un jeu. Cliquez dans le jeu, puis appuyez sur Ctrl+Alt+B.
+
+en: That was {0}, but {1} is being measured. If {0} is the game itself, press Stop, pick {0} in the list and click Find the best again.
+fr: C'était {0}, mais c'est {1} qui est mesuré. Si {0} est le jeu lui-même, cliquez sur « Arrêter », choisissez {0} dans la liste et cliquez à nouveau sur « Trouver le meilleur ».
+
+en: Smart Access Memory is still {0}. Turn it {1} in AMD Software first, under Performance, Tuning. Then start the game again.
+fr: Smart Access Memory est encore sur « {0} ». Mettez-le d'abord sur « {1} » dans AMD Software, sous Performances > Réglage (Performance > Tuning). Relancez ensuite le jeu.
+
+en: {0} has been running since before. Close it, start it again, then press Ctrl+Alt+B.
+fr: {0} tournait déjà avant. Fermez-le, relancez-le, puis appuyez sur Ctrl+Alt+B.
+
+en: {0} was switched while it was running, so it still has the old setting. Close it, start it again, then press Ctrl+Alt+B.
+fr: {0} a été réglé pendant qu'il tournait, il a donc encore l'ancien réglage. Fermez-le, relancez-le, puis appuyez sur Ctrl+Alt+B.
+
+en: NVIDIA's driver does not answer.
+fr: Le pilote de NVIDIA ne répond pas.
+
+en: Another program changed NVIDIA's setting for {0}. Press Stop and start again.
+fr: Un autre programme a changé le réglage de NVIDIA pour {0}. Cliquez sur « Arrêter » et recommencez.
+
+en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
+fr: Mesure de {0} pendant {1} secondes, {2}. Laissez le jeu au premier plan...
+
+en: The game was closed before the minute was over.
+fr: Le jeu a été fermé avant la fin de la minute.
+
+en: {0} was not measured.
+fr: {0} n'a pas été mesuré.
+
+en: Press Ctrl+Alt+B to try again.
+fr: Appuyez sur Ctrl+Alt+B pour réessayer.
+
+en: {0}: {1} fps {2}, {3} in the slowest 1%.
+fr: {0} : {1} fps {2}, {3} dans le 1% le plus lent.
+
+en: (It could not be saved.)
+fr: (Impossible de l'enregistrer.)
+
+en: To compare, turn AMD's setting above, restart the PC, and measure again at the same spot.
+fr: Pour comparer, changez le réglage d'AMD ci-dessus, redémarrez le PC et mesurez à nouveau au même endroit.
+
+en: To compare, measure at the same spot once with the big window and once without it.
+fr: Pour comparer, mesurez au même endroit une fois avec la grande fenêtre et une fois sans.
+
+en: To compare the settings, pick it and click Find the best.
+fr: Pour comparer les réglages, choisissez-le et cliquez sur « Trouver le meilleur ».
+
+en: Saved on the desktop as scorpions-rebar-games.txt.\n\nPlease put it into a new issue at\n{0}
+fr: Enregistré sur le Bureau sous scorpions-rebar-games.txt.\n\nMettez-le s'il vous plaît dans un nouveau signalement (issue) à l'adresse\n{0}
+
+en: It could not be saved on the desktop. Use Copy instead.
+fr: Impossible de l'enregistrer sur le Bureau. Utilisez plutôt « Copier ».
+
+en: Games {0}   -   Resizable BAR for your games, and what it does
+fr: Jeux {0}   -   Resizable BAR pour vos jeux, et ce que cela apporte
+
+## The Games program: what it says about the card and the games
+
+en: {0} fps.
+fr: {0} fps.
+
+en: "Find the best" measures the others too.
+fr: « Trouver le meilleur » mesure aussi les autres.
+
+en: About the same.
+fr: À peu près pareil.
+
+en: 1% lows {0}
+fr: 1% low {0}
+
+en: Best: {0}.
+fr: Meilleur : {0}.
+
+en: NVIDIA has it on for this game.
+fr: NVIDIA l'a activé pour ce jeu.
+
+en: Off, although NVIDIA has it on for this game.
+fr: Non, bien que NVIDIA l'ait activé pour ce jeu.
+
+en: NVIDIA keeps it off for this game: it may run worse.
+fr: NVIDIA le garde désactivé pour ce jeu : il peut tourner moins bien.
+
+en: NVIDIA keeps it off for this game.
+fr: NVIDIA le garde désactivé pour ce jeu.
+
+en: On. Not measured yet.
+fr: Oui. Pas encore mesuré.
+
+en: Off. NVIDIA has no setting for this game.
+fr: Non. NVIDIA n'a pas de réglage pour ce jeu.
+
+en: Not measured yet.
+fr: Pas encore mesuré.
+
+en: Turn AMD's setting on, restart the PC and measure it again.
+fr: Activez le réglage d'AMD, redémarrez le PC et mesurez-le à nouveau.
+
+en: Start the PC with the big window and measure it again.
+fr: Démarrez le PC avec la grande fenêtre et mesurez-le à nouveau.
+
+en: Start the PC without the big window and measure it again.
+fr: Démarrez le PC sans la grande fenêtre et mesurez-le à nouveau.
+
+en: Turn AMD's setting off, restart the PC and measure it again.
+fr: Désactivez le réglage d'AMD, redémarrez le PC et mesurez-le à nouveau.
+
+en: set to {0}
+fr: réglé sur « {0} »
+
+en: with Smart Access Memory {0}
+fr: avec Smart Access Memory sur « {0} »
+
+en: with AMD's setting {0}
+fr: avec le réglage d'AMD sur « {0} »
+
+en: with the big window {0}
+fr: avec la grande fenêtre sur « {0} »
+
+en: Open AMD Software
+fr: Ouvrir AMD Software
+
+en: Turn it off for all games
+fr: Désactiver pour tous les jeux
+
+en: Turn it on for all games
+fr: Activer pour tous les jeux
+
+en: On: as NVIDIA does it, with about 1 GB of the big window. 1.5 GB and Full: with more of it. It counts from the game's next start. Some games gain, some get slower. Undo everything puts NVIDIA's settings back.
+fr: « Oui » : comme le fait NVIDIA, avec environ 1 GB de la grande fenêtre. « 1.5 GB » et « Tout » : avec davantage. Cela compte à partir du prochain lancement du jeu. Certains jeux y gagnent, d'autres ralentissent. « Tout annuler » remet les réglages de NVIDIA.
+
+en: Pick a game above and click Find the best. It measures the game with each setting, one after the other, tells you each step, and leaves it at the best: faster, or as fast and smoother. Then send us the results: they show which games gain.
+fr: Choisissez un jeu ci-dessus et cliquez sur « Trouver le meilleur ». Le programme mesure le jeu avec chaque réglage, l'un après l'autre, vous dit chaque étape et le laisse sur le meilleur : plus rapide, ou aussi rapide et plus fluide. Envoyez-nous ensuite les résultats : ils montrent quels jeux y gagnent.
+
+en: AMD's driver has one switch for all games, Smart Access Memory, and only AMD Software can turn it: under Performance, Tuning. The screen can go black for a moment. Some games gain, some get slower.
+fr: Le pilote d'AMD n'a qu'un seul réglage pour tous les jeux, Smart Access Memory, et seul AMD Software peut le changer : sous Performances > Réglage (Performance > Tuning). L'écran peut devenir noir un instant. Certains jeux y gagnent, d'autres ralentissent.
+
+en: AMD's setting counts for all games, from the next restart of the PC. Some games gain, some get slower. A new AMD driver can undo it: then look here again.
+fr: Le réglage d'AMD compte pour tous les jeux, à partir du prochain redémarrage du PC. Certains jeux y gagnent, d'autres ralentissent. Un nouveau pilote AMD peut l'annuler : revenez alors voir ici.
+
+en: There is nothing to switch with an Intel Arc card: once the big window is open, Intel's driver uses it by itself.
+fr: Rien à activer avec une carte Intel Arc : une fois la grande fenêtre ouverte, le pilote d'Intel l'utilise de lui-même.
+
+en: Pick a game above and click Find the best. It measures the game with Smart Access Memory on and off, tells you each step, and says which is better. Then send us the results: they show which games gain.
+fr: Choisissez un jeu ci-dessus et cliquez sur « Trouver le meilleur ». Le programme mesure le jeu avec et sans Smart Access Memory, vous dit chaque étape et ce qui est le mieux. Envoyez-nous ensuite les résultats : ils montrent quels jeux y gagnent.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then turn AMD's setting on or off above, restart the PC, and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+fr: Restez immobile à un endroit animé d'un jeu et appuyez sur Ctrl+Alt+B : un bip, une minute de mesure, puis deux bips. Activez ou désactivez ensuite le réglage d'AMD ci-dessus, redémarrez le PC et mesurez à nouveau au même endroit : la liste dit ce qui est le mieux. Envoyez-nous ensuite les résultats : ils montrent quels jeux y gagnent.
+
+en: Stand still at a busy spot in a game and press Ctrl+Alt+B: it beeps, measures for a minute, and beeps twice. Then start the PC without the big window (N on the stick), and measure again at the same spot: the list says which is better. Then send us the results: they show which games gain.
+fr: Restez immobile à un endroit animé d'un jeu et appuyez sur Ctrl+Alt+B : un bip, une minute de mesure, puis deux bips. Démarrez ensuite le PC sans la grande fenêtre (N sur la clé USB) et mesurez à nouveau au même endroit : la liste dit ce qui est le mieux. Envoyez-nous ensuite les résultats : ils montrent quels jeux y gagnent.
+
+en: AMD's setting was changed. Restart the PC first: until then the driver does as before.
+fr: Le réglage d'AMD a été changé. Redémarrez d'abord le PC : d'ici là, le pilote fait comme avant.
+
+en: AMD's driver says that this PC cannot have Smart Access Memory, so there is nothing to compare. Please send us the results.
+fr: Le pilote d'AMD dit que ce PC ne peut pas avoir Smart Access Memory : il n'y a donc rien à comparer. Envoyez-nous les résultats, s'il vous plaît.
+
+en: AMD's driver does not say whether Smart Access Memory is on. A newer AMD driver may.
+fr: Le pilote d'AMD ne dit pas si Smart Access Memory est activé. Un pilote AMD plus récent le dira peut-être.
+
+en: Smart Access Memory is OFF: no game uses it.
+fr: Smart Access Memory est DÉSACTIVÉ : aucun jeu ne l'utilise.
+
+en: Smart Access Memory is on: AMD's driver uses it for your games.
+fr: Smart Access Memory est activé : le pilote d'AMD l'utilise pour vos jeux.
+
+en: AMD's setting is on: its driver can use it for your games.
+fr: Le réglage d'AMD est activé : son pilote peut l'utiliser pour vos jeux.
+
+en: Intel's driver uses it by itself.
+fr: Le pilote d'Intel l'utilise de lui-même.
+
+en: AMD's setting is OFF: its driver leaves it unused.
+fr: Le réglage d'AMD est DÉSACTIVÉ : son pilote ne l'utilise pas.
+
+en: AMD's driver is not installed.
+fr: Le pilote d'AMD n'est pas installé.
+
+en: No NVIDIA, AMD or Intel Arc card was found, or its driver does not answer. Nothing can be switched here.
+fr: Aucune carte NVIDIA, AMD ou Intel Arc trouvée, ou son pilote ne répond pas. Il n'y a rien à régler ici.
+
+en: {0}: the big window is open, {1} (256 MB without it).
+fr: {0} : la grande fenêtre est ouverte, {1} (256 MB sans elle).
+
+en: {0}: the big window is NOT open, it is {1}.
+fr: {0} : la grande fenêtre N'EST PAS ouverte, elle fait {1}.
+
+en: Start the PC through Scorpion's Rebar first: until then no game can use it.
+fr: Démarrez d'abord le PC avec Scorpion's Rebar : d'ici là, aucun jeu ne peut l'utiliser.
+
+en: Start the PC through Scorpion's Rebar first: until then the switches do nothing.
+fr: Démarrez d'abord le PC avec Scorpion's Rebar : d'ici là, les réglages ne font rien.
+
+## The Games program: the switch beside each game (short words, the room is small)
+
+en: Off
+fr: Non
+
+en: On
+fr: Oui
+
+en: Full
+fr: Tout
+
+## The Games program: "Add a game..."
+
+en: Programs
+fr: Programmes
+
+en: Pick the game's program
+fr: Choisissez le programme du jeu
+
+## Both programs: a newer version
+
+en: Update to {0}
+fr: Passer à la version {0}
+
+en: Downloading: {0}%
+fr: Téléchargement : {0}%
+
+en: Version {0} is out. This is {1}.\n\nUpdate now? The new version comes from the project's page on GitHub, takes this one's place and opens by itself. Your settings stay as they are.
+fr: La version {0} est sortie. Celle-ci est la {1}.\n\nMettre à jour maintenant ? La nouvelle version vient de la page du projet sur GitHub, remplace celle-ci et s'ouvre toute seule. Vos réglages restent comme ils sont.
+
+en: This is version {0} now.\n\nYour stick is as before and goes on working. For the newest files on it too, open the setup: it updates itself, then the stick.
+fr: C'est maintenant la version {0}.\n\nVotre clé USB est comme avant et continue de marcher. Pour y mettre aussi les fichiers les plus récents, ouvrez l'installateur : il se met à jour, puis met à jour la clé.
+
+en: {0}: still has version {1} of Scorpion's Rebar. This setup has {2}.\n\nPut the newer files on it now? That is the start program (the UEFI files) and the Games program. Only Scorpion's Rebar's own files are replaced. Nothing else is changed.
+fr: {0}: a encore la version {1} de Scorpion's Rebar. Cet installateur contient la {2}.\n\nY mettre maintenant les fichiers plus récents ? Il s'agit du programme de démarrage (les fichiers UEFI) et du programme Games. Seuls les fichiers de Scorpion's Rebar sont remplacés. Rien d'autre n'est modifié.
+
+en: The update did not work, and nothing was changed.\n\n{0}\n\nYou can also get the new version yourself: {1}
+fr: La mise à jour n'a pas marché, et rien n'a été changé.\n\n{0}\n\nVous pouvez aussi télécharger la nouvelle version vous-même : {1}
+
+en: GitHub could not be reached ({0}).
+fr: GitHub est injoignable ({0}).
+
+en: What came is not the file the project signed.
+fr: Le fichier reçu n'est pas celui que le projet a signé.
+
+en: This program's file could not be replaced: {0}
+fr: Le fichier de ce programme n'a pas pu être remplacé : {0}
+
+en: Windows did not start the new version: {0}
+fr: Windows n'a pas lancé la nouvelle version : {0}
+
+en: The PC's boot list could not be read
+fr: Impossible de lire la liste de démarrage du PC
+
+en: The PC's boot list looks strange, so it is left alone.
+fr: La liste de démarrage du PC a l'air étrange : elle reste comme elle est.
+
+en: The PC's boot list has no room for another entry.
+fr: La liste de démarrage du PC n'a plus de place pour une entrée.
+
+en: The PC's boot list could not be changed
+fr: Impossible de modifier la liste de démarrage du PC
+
+en: This PC's BIOS did not keep the change.
+fr: Le BIOS de ce PC n'a pas gardé le changement.
+
+en: Putting the old list back failed as well. If the PC does not start Windows by itself now, pick "Windows Boot Manager" in the boot menu, and put it first in the BIOS setup.
+fr: Impossible aussi de remettre l'ancienne liste. Si le PC ne démarre plus Windows tout seul, choisissez « Windows Boot Manager » dans le menu de démarrage, et mettez-le en premier dans les réglages du BIOS.
+
+en: The PC's boot list has nothing else that the PC could start, so nothing was changed.
+fr: La liste de démarrage du PC n'a rien d'autre que le PC puisse démarrer : rien n'a été changé.
+
+en: Another program has chosen what the PC starts next. Restart it once, then try again. Nothing was changed.
+fr: Un autre programme a choisi ce que le PC démarre la prochaine fois. Redémarrez-le une fois, puis réessayez. Rien n'a été changé.
+
+en: The entry of the try is gone from the PC's boot list. Nothing was changed.
+fr: L'entrée de l'essai n'est plus dans la liste de démarrage du PC. Rien n'a été changé.
+
+en: The PC no longer starts with it by itself. Only its entry is still there, and does nothing:
+fr: Le PC ne démarre plus tout seul avec lui. Il ne reste que son entrée, qui ne fait rien :
+
+en: Try it once?\n\n{0}\n\nWindows and Linux have an entry in the PC's boot list, and Scorpion's Rebar gets one too, at the end. No other entry is changed. Only the next start goes to it: after 10 seconds the big window comes by itself. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that.\n\nIf Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.
+fr: L'essayer une fois ?\n\n{0}\n\nWindows et Linux ont une entrée dans la liste de démarrage du PC, et Scorpion's Rebar en reçoit une aussi, à la fin. Aucune autre entrée n'est modifiée. Seul le prochain démarrage passe par elle : au bout de 10 secondes, la grande fenêtre vient toute seule. Un bip long signifie qu'elle est ouverte, deux bips courts qu'elle ne l'est pas. Beaucoup de PC n'ont pas de haut-parleur pour cela.\n\nSi Windows ne démarre pas ensuite, maintenez le bouton d'alimentation jusqu'à ce que le PC soit éteint, puis rallumez-le : il démarre comme d'habitude.
+
+en: Start with the big window every time?\n\n{0}\n\nIts entry goes to the top of the PC's boot list, and Windows' stays behind it. Every start then goes straight to Windows with the big window, without a menu. One long beep means it is open, two short ones that it is not. Many PCs have no speaker for that: Scorpion's Rebar Games says it too. With two systems on the PC, the menu still comes. Without the stick or partition, the PC starts Windows directly.\n\nHold N while the PC starts for Windows as always, or the space bar for the menu.\n\nIf a start goes wrong, switch the PC off and on again: the menu comes, press N there. If you switch it off and on once more, it starts Windows as always by itself.\n\nThis stays until you click "Take it out" here.
+fr: Démarrer avec la grande fenêtre à chaque fois ?\n\n{0}\n\nSon entrée passe en tête de la liste de démarrage du PC, et celle de Windows reste juste derrière. Chaque démarrage va alors droit à Windows avec la grande fenêtre, sans menu. Un bip long signifie qu'elle est ouverte, deux bips courts qu'elle ne l'est pas. Beaucoup de PC n'ont pas de haut-parleur pour cela : Scorpion's Rebar Games le dit aussi. Avec deux systèmes sur le PC, le menu apparaît toujours. Sans la clé USB ou la partition, le PC démarre directement Windows.\n\nMaintenez N pendant le démarrage du PC pour Windows comme d'habitude, ou la barre d'espace pour le menu.\n\nSi un démarrage se passe mal, éteignez puis rallumez le PC : le menu apparaît, appuyez alors sur N. Si vous l'éteignez et le rallumez encore une fois, il démarre tout seul Windows comme d'habitude.\n\nCela reste ainsi jusqu'à ce que vous cliquiez ici sur « Retirer ».
+
+en: Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.
+fr: Le remettre en premier ?\n\n{0}\n\nAutre chose est maintenant en tête de la liste de démarrage du PC : une mise à jour de Windows peut faire cela, ou le BIOS. Aucune autre entrée n'est modifiée.
+
+en: Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.
+fr: Retirer Scorpion's Rebar de la liste de démarrage du PC ?\n\nSeule sa propre entrée disparaît. Le PC démarre ensuite comme avant. Avec le menu de démarrage, vous pouvez toujours démarrer avec la grande fenêtre.
+
+en: Windows' drive is encrypted: have your BitLocker recovery key ready, Windows may ask for it.
+fr: Le lecteur de Windows est chiffré : préparez votre clé de récupération BitLocker, Windows peut la demander.
+
+en: This is a laptop, and nobody has tried this on one yet. Do not let it sleep while the big window is open: in the Start menu, pick Shut down or Restart, never Sleep or Hibernate. A start less than 10 minutes after the last one goes to Windows as always by itself, as there may have been a blue screen. After a new NVIDIA driver, open this setup and look whether the card still stays awake.
+fr: Ceci est un portable, et personne n'a encore essayé cela sur un portable. Ne le laissez pas se mettre en veille tant que la grande fenêtre est ouverte : dans le menu Démarrer, choisissez Arrêter ou Redémarrer, jamais Veille ni Veille prolongée. Un démarrage moins de 10 minutes après le précédent va tout seul à Windows comme d'habitude, car il y a peut-être eu un écran bleu. Après un nouveau pilote NVIDIA, ouvrez cet installateur et regardez si la carte reste toujours éveillée.
+
+en: The try is set. Restart the PC without the boot menu, and leave the stick in. Then open this setup again: it says whether it worked.
+fr: L'essai est prêt. Redémarrez le PC sans le menu de démarrage, et laissez la clé USB branchée. Rouvrez ensuite cet installateur : il dit si cela a marché.
+
+en: From the next start on, the PC starts with the big window by itself.
+fr: À partir du prochain démarrage, le PC démarre tout seul avec la grande fenêtre.
+
+en: It is out of the PC's boot list.
+fr: Il n'est plus dans la liste de démarrage du PC.
+
+en: Windows' Fast Startup puts a part of Windows to sleep when you shut the PC down, and wakes it at the next start. Nobody has tried yet how that goes with the big window, so it has to be off first.\n\nTo turn it off, open the Control Panel: Hardware and Sound, Power Options, "Choose what the power buttons do", "Change settings that are currently unavailable". Take the tick away at "Turn on fast startup" and save. Then click "Look again" here.
+fr: Le démarrage rapide de Windows met une partie de Windows en veille quand vous éteignez le PC, et la réveille au démarrage suivant. Personne n'a encore essayé cela avec la grande fenêtre, il doit donc d'abord être désactivé.\n\nPour le désactiver, ouvrez le Panneau de configuration : Matériel et audio, Options d'alimentation, « Choisir l'action des boutons d'alimentation », « Modifier des paramètres actuellement non disponibles ». Décochez « Activer le démarrage rapide » et enregistrez. Cliquez ensuite ici sur « Actualiser ».
+
+en: This laptop still goes to sleep:\n{0}\n\nIn sleep the card forgets the big window, and the screen can stay black until you hold the power button. There is no fix for that on laptops yet, so sleep has to be off first.\n\nOpen the Control Panel: Hardware and Sound, Power Options. At "Choose what closing the lid does", pick "Do nothing" or "Shut down" for the lid and the buttons. At "Change when the computer sleeps", set "Put the computer to sleep" to "Never". Do both for battery and for plugged in, then click "Look again" here. If it still says so: "Change advanced power settings", Sleep, "Hibernate after", to "Never" too.\n\nWith "Do nothing", the laptop stays on when you close it: do not put it into a bag like that, it gets hot.
+fr: Ce portable se met encore en veille :\n{0}\n\nEn veille, la carte oublie la grande fenêtre, et l'écran peut rester noir jusqu'à ce que vous mainteniez le bouton d'alimentation. Il n'y a pas encore de solution à cela sur les portables, la veille doit donc d'abord être désactivée.\n\nOuvrez le Panneau de configuration : Matériel et audio, Options d'alimentation. Dans « Choisir l'action qui suit la fermeture du capot », choisissez « Ne rien faire » ou « Arrêter » pour le capot et les boutons. Dans « Modifier les conditions de mise en veille de l'ordinateur », réglez « Mettre l'ordinateur en veille » sur « Jamais ». Faites les deux pour la batterie et pour le secteur, puis cliquez ici sur « Actualiser ». Si le message reste : « Modifier les paramètres d'alimentation avancés », Veille, « Mettre en veille prolongée après », aussi sur « Jamais ».\n\nAvec « Ne rien faire », le portable reste allumé quand vous le fermez : ne le mettez pas ainsi dans un sac, il chauffe.
+
+en: by itself, after a while
+fr: tout seul, après un moment
+
+en: when you close the lid
+fr: quand vous fermez le capot
+
+en: with its power or sleep button
+fr: avec son bouton d'alimentation ou de veille
+
+en: Something about this PC has changed since you opened this window. Nothing was done: please look at the line again.
+fr: Quelque chose a changé sur ce PC depuis que vous avez ouvert cette fenêtre. Rien n'a été fait : regardez à nouveau la ligne.
+
+en: The try is set: restart the PC, then open this setup again. It says whether it worked.
+fr: L'essai est prêt : redémarrez le PC, puis rouvrez cet installateur. Il dit si cela a marché.
+
+en: This Windows was not started by the try, or not with the big window. Try it again, without the boot menu?
+fr: Ce Windows n'a pas été démarré par l'essai, ou pas avec la grande fenêtre. Réessayer, sans le menu de démarrage ?
+
+en: Try it once more?\n\n{0}\n\nYes: the next start goes to it by itself, once, without the boot menu. After 10 seconds the big window comes. If Windows does not come up then, hold the power button until the PC is off and switch it on again: it starts as always.\n\nNo: its entry goes out of the PC's boot list. Pick this if Windows did not come up at the last try.
+fr: L'essayer encore une fois ?\n\n{0}\n\nOui : le prochain démarrage passe par lui tout seul, une fois, sans le menu de démarrage. Au bout de 10 secondes, la grande fenêtre vient. Si Windows ne démarre pas ensuite, maintenez le bouton d'alimentation jusqu'à ce que le PC soit éteint, puis rallumez-le : il démarre comme d'habitude.\n\nNon : son entrée disparaît de la liste de démarrage du PC. Choisissez cela si Windows n'a pas démarré au dernier essai.
+
+en: This Windows was not started by the try, or not with the big window. Take it out, then you can try again.
+fr: Ce Windows n'a pas été démarré par l'essai, ou pas avec la grande fenêtre. Retirez-le, vous pourrez ensuite réessayer.
+
+en: The PC's boot list has an entry for a stick or partition that is not there now.
+fr: La liste de démarrage du PC a une entrée pour une clé USB ou une partition qui n'est pas là en ce moment.
+
+en: The PC starts with the big window by itself, but Windows' Fast Startup is on again: turn it off, or take this out.
+fr: Le PC démarre tout seul avec la grande fenêtre, mais le démarrage rapide de Windows est réactivé : désactivez-le, ou retirez ceci.
+
+en: The PC starts with the big window by itself, but the graphics card does not surely stay awake now: see the line above, or take this out.
+fr: Le PC démarre tout seul avec la grande fenêtre, mais il n'est plus sûr que la carte graphique reste éveillée : voyez la ligne ci-dessus, ou retirez ceci.
+
+en: The PC starts with the big window by itself, but this laptop goes to sleep again. Turn that off, or take this out.
+fr: Le PC démarre tout seul avec la grande fenêtre, mais ce portable se met de nouveau en veille. Désactivez cela, ou retirez ceci.
+
+en: The PC starts with the big window by itself. Hold N while it starts for Windows as always.
+fr: Le PC démarre tout seul avec la grande fenêtre. Maintenez N pendant le démarrage pour Windows comme d'habitude.
+
+en: It is first in the PC's boot list, but this Windows was started another way, or without the stick.
+fr: Il est en tête de la liste de démarrage du PC, mais ce Windows a été démarré autrement, ou sans la clé USB.
+
+en: Start with it every time? Windows' Fast Startup has to be off for that.
+fr: Toujours démarrer ainsi ? Pour cela, le démarrage rapide de Windows doit être désactivé.
+
+en: Start with it every time? This laptop must not go to sleep by itself for that, or when you close it.
+fr: Toujours démarrer ainsi ? Pour cela, ce portable ne doit se mettre en veille ni tout seul, ni quand vous le fermez.
+
+en: Start with it every time? First the graphics card has to stay awake: see the line above. Then look here again.
+fr: Toujours démarrer ainsi ? La carte graphique doit d'abord rester éveillée : voyez la ligne ci-dessus, puis revenez ici.
+
+en: Start with it every time? First start once with the big window, from the boot menu. Then look here again.
+fr: Toujours démarrer ainsi ? Démarrez d'abord une fois avec la grande fenêtre, par le menu de démarrage. Puis revenez voir ici.
+
+en: Start with it every time? Then leave only one stick or partition of Scorpion's Rebar in the PC.
+fr: Toujours démarrer ainsi ? Ne laissez alors dans le PC qu'une seule clé USB ou partition de Scorpion's Rebar.
+
+en: Start with it every time? {0}: needs the files of this setup first: pick it below.
+fr: Toujours démarrer ainsi ? {0}: a d'abord besoin des fichiers de cet installateur : choisissez-le ci-dessous.
+
+en: Start with it every time? {0}: needs the Secure Boot version first: pick it below.
+fr: Toujours démarrer ainsi ? {0}: a d'abord besoin de la version Secure Boot : choisissez-le ci-dessous.
+
+en: Start with it every time? {0}: cannot do that. It works with a stick that this setup made.
+fr: Toujours démarrer ainsi ? {0}: ne le permet pas. Cela marche avec une clé USB faite par cet installateur.
+
+en: Start with it every time? This PC's boot list cannot be changed from here, only in the BIOS setup.
+fr: Toujours démarrer ainsi ? La liste de démarrage de ce PC ne peut pas être modifiée d'ici, seulement dans les réglages du BIOS.
+
+en: Start with the big window every time, without the boot menu? It begins with one try.
+fr: Toujours démarrer avec la grande fenêtre, sans le menu de démarrage ? Cela commence par un essai.
+
+en: The try worked. Should the PC start with the big window every time?
+fr: L'essai a marché. Le PC doit-il démarrer à chaque fois avec la grande fenêtre ?
+
+en: Something else was put first in the PC's boot list, so the big window no longer comes by itself.
+fr: Autre chose a été mis en tête de la liste de démarrage du PC, donc la grande fenêtre ne vient plus toute seule.
+
+en: Try it
+fr: Essayer
+
+en: Every time
+fr: À chaque fois
+
+en: Put it first
+fr: Mettre en premier
+
+en: Take it out
+fr: Retirer
+
+en: How?
+fr: Comment ?
+
+en: {0}: has the files of this setup now.
+fr: {0}: a maintenant les fichiers de cet installateur.
+
+en: The last start through Scorpion's Rebar: {0}.
+fr: Le dernier démarrage avec Scorpion's Rebar : {0}.
+
+en: Done that already? Windows' Fast Startup is on: then click Restart, not Shut down.
+fr: Déjà fait ? Le démarrage rapide de Windows est activé : cliquez alors sur Redémarrer, pas sur Arrêter.
+
+en: The PC can sleep: the card is set up again when it wakes.
+fr: Le PC peut se mettre en veille : la carte est réglée à nouveau au réveil.
+
+en: Do not let the PC sleep now: the screen can stay black after it.
+fr: Ne laissez pas le PC se mettre en veille maintenant : l'écran peut rester noir ensuite.
+
+en: Try the fix for sleep too?\n\nIn sleep, your graphics card forgets the big window, and the screen can stay black until you switch the PC off. With this fix, Windows sets the card up again when the PC wakes.\n\nOn a board like yours nobody has tried it on a real PC yet. If Windows stops with a blue screen when it starts with the big window: start with N, put the files on again with this setup, and click No here.\n\nIf you click No, set sleep to "Never" in Windows' power settings.
+fr: Essayer aussi le correctif pour la veille ?\n\nEn veille, votre carte graphique oublie la grande fenêtre, et l'écran peut rester noir jusqu'à ce que vous éteigniez le PC. Avec ce correctif, Windows règle à nouveau la carte quand le PC se réveille.\n\nSur une carte mère comme la vôtre, personne ne l'a encore essayé sur un vrai PC. Si Windows s'arrête sur un écran bleu au démarrage avec la grande fenêtre : démarrez avec N, remettez les fichiers avec cet installateur et cliquez ici sur « Non ».\n\nSi vous cliquez sur « Non », réglez la veille sur « Jamais » dans les paramètres d'alimentation de Windows.
+
+en: Sleep should work, but nobody has tried it with a board like this: save everything first.
+fr: La veille devrait marcher, mais personne ne l'a essayée avec une carte mère comme celle-ci : enregistrez d'abord tout.

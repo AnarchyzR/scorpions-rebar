@@ -15,17 +15,22 @@ pub enum Lang {
     Portuguese,
     Russian,
     Turkish,
+    French,
+    Japanese,
 }
 
-pub const LANGS: [Lang; 6] = [Lang::English, Lang::Chinese, Lang::Spanish, Lang::Portuguese, Lang::Russian, Lang::Turkish];
+pub const LANGS: [Lang; 8] =
+    [Lang::English, Lang::Chinese, Lang::Spanish, Lang::Portuguese, Lang::Russian, Lang::Turkish, Lang::French, Lang::Japanese];
 
-const FILES: [&str; 6] = [
+const FILES: [&str; 8] = [
     "",
     include_str!("../../languages/zh-CN.txt"),
     include_str!("../../languages/es.txt"),
     include_str!("../../languages/pt-BR.txt"),
     include_str!("../../languages/ru.txt"),
     include_str!("../../languages/tr.txt"),
+    include_str!("../../languages/fr.txt"),
+    include_str!("../../languages/ja.txt"),
 ];
 
 type Texts = HashMap<String, String>;
@@ -33,17 +38,21 @@ type Texts = HashMap<String, String>;
 impl Lang {
     /// Its own name for itself, in the list to choose from.
     pub fn name(self) -> &'static str {
-        ["English", "简体中文", "Español", "Português (Brasil)", "Русский", "Türkçe"][self as usize]
+        ["English", "简体中文", "Español", "Português (Brasil)", "Русский", "Türkçe", "Français", "日本語"][self as usize]
     }
 
     /// The name of its file, and what its lines there start with.
     pub fn code(self) -> &'static str {
-        ["en", "zh-CN", "es", "pt-BR", "ru", "tr"][self as usize]
+        ["en", "zh-CN", "es", "pt-BR", "ru", "tr", "fr", "ja"][self as usize]
     }
 
     /// The font that has its letters.
     pub fn font(self) -> &'static str {
-        if self == Lang::Chinese { "Microsoft YaHei UI" } else { "Segoe UI" }
+        match self {
+            Lang::Chinese => "Microsoft YaHei UI",
+            Lang::Japanese => "Yu Gothic UI",
+            _ => "Segoe UI",
+        }
     }
 
     /// The one for Windows' number of a language. Traditional Chinese is another script: English.
@@ -54,6 +63,8 @@ impl Lang {
             (0x16, _) => Lang::Portuguese,
             (0x19, _) => Lang::Russian,
             (0x1f, _) => Lang::Turkish,
+            (0x0c, _) => Lang::French,
+            (0x11, _) => Lang::Japanese,
             _ => Lang::English,
         }
     }
@@ -64,7 +75,7 @@ impl Lang {
 
     /// Its texts, by the English ones.
     pub fn texts(self) -> &'static Texts {
-        static ALL: [OnceLock<Texts>; 6] = [const { OnceLock::new() }; 6];
+        static ALL: [OnceLock<Texts>; 8] = [const { OnceLock::new() }; 8];
         ALL[self as usize].get_or_init(|| parse(FILES[self as usize], self.code()).into_iter().collect())
     }
 
@@ -135,10 +146,10 @@ pub fn unchecked() -> String {
     crate::t!("Not checked by a native speaker yet. Help us: {0}", "github.com/Wallsy19/scorpions-rebar")
 }
 
-/// Sentences, one after the other. Chinese has no space between them.
+/// Sentences, one after the other. Chinese and Japanese have no space between them.
 pub fn join<S: AsRef<str>>(sentences: &[S]) -> String {
     let all: Vec<&str> = sentences.iter().map(AsRef::as_ref).filter(|s| !s.is_empty()).collect();
-    all.join(if now() == Lang::Chinese { "" } else { " " })
+    all.join(if matches!(now(), Lang::Chinese | Lang::Japanese) { "" } else { " " })
 }
 
 /// Puts the arguments where `{0}`, `{1}` and so on are.

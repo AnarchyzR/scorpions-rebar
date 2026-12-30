@@ -1,6 +1,6 @@
 # Scorpion's Rebar: Resizable BAR для видеокарт NVIDIA и AMD
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Русский** · [Türkçe](README.tr.md)
+[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Русский** · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 > Это краткая версия. На [английской странице](../README.md) есть всё, и она всегда самая свежая. Начиная с версии 1.8.0 программа установки и программа Games говорят на языке Windows; другой язык можно выбрать в списке справа вверху. Экран самой флешки на английском.
 
@@ -23,7 +23,7 @@
 | Состояние | Видеокарта |
 |---|---|
 | ✅ Работает (проверили мы или пользователи) | GTX 1650, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
-| 🟡 Ещё не проверено: расскажите нам, что получилось | Остальные RTX 20 и GTX 16; на платах, где в BIOS нет настройки Resizable BAR, — RTX 30, 40, 50 и AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 и Titan V — только в [тестовой версии](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3) |
+| 🟡 Ещё не проверено: расскажите нам, что получилось | Остальные RTX 20 и GTX 16; на платах, где в BIOS нет настройки Resizable BAR, — RTX 30, 40, 50 и AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 и Titan V — только в [тестовой версии](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4) |
 | ❌ Невозможно | GTX 900 и старше; AMD R9, R7 и старше; графика, встроенная в процессор; платы без UEFI |
 
 Вашу карту ещё не проверяли? В первый раз нажмите **R**: программа только создаст отчёт и ничего не изменит. Пожалуйста, [отправьте его нам](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@
 
 ## Перед началом
 
-- В настройках BIOS **включите Above 4G Decoding**. Такой настройки нет? Для настольных ПК есть [тестовая версия](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.3).
+- В настройках BIOS **включите Above 4G Decoding**. Такой настройки нет? Для настольных ПК есть [тестовая версия](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.4).
 - ПК должен уметь загружаться через UEFI. Если Windows установлена старым способом (в `msinfo32` режим BIOS — не *UEFI*), на большинстве плат это тоже работает: программа установки добавит недостающие файлы загрузки.
 - **BitLocker или шифрование устройства:** заранее приготовьте **ключ восстановления**, Windows может его запросить.
 - ⚠️ **Если в программе установки выбрать флешку, всё, что на ней есть, будет удалено.**

@@ -1,5 +1,5 @@
 name: Help with a language
-description: You speak Chinese, Spanish, Portuguese, Russian, Turkish or another language? Help us correct our pages and programs
+description: You speak Chinese, Spanish, Portuguese, Russian, Turkish, French, Japanese or another language? Help us correct our pages and programs
 title: "[language] "
 labels: ["documentation"]
 body:
@@ -18,6 +18,8 @@ body:
         - Português do Brasil (Portuguese, Brazil)
         - Русский (Russian)
         - Türkçe (Turkish)
+        - Français (French)
+        - 日本語 (Japanese)
         - Another language
     validations:
       required: true
