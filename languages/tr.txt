@@ -107,8 +107,17 @@ tr: Hazır. Dizüstü bilgisayarınız için bir şey daha var.
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
 tr: Windows, güç tasarrufu için bu dizüstü bilgisayarın ekran kartını kapattığında mavi ekranla çökebilir. Bu kurulum programını yeniden başlatın ve “Uyanık tut” düğmesine tıklayın.
 
-en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
-tr: Büyük pencere açıkken dizüstü bilgisayarı uyku moduna almayın ve kapağını açık bırakın: bunun yerine bilgisayarı kapatın.
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+tr: Büyük pencereyle Windows, güç tasarrufu için bu dizüstü bilgisayarın ekran kartını kapattığında mavi ekranla çökebilir ve bu kurulum programı bu kartı uyanık tutamaz. Şimdilik N tuşuna basmak daha iyidir. Büyük pencereyi denerseniz çalışmanızı sık sık kaydedin.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+tr: Büyük pencere açıkken dizüstü bilgisayarı uyku moduna almayın ve kapağını açık bırakın.
+
+en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
+tr: Birkaç kez çalıştı mı? O zaman önyükleme menüsüne gerek kalmaz: BIOS ayarlarında aynı “UEFI:” satırını önyükleme sırasında ilk sıraya koyun. Bilgisayar bundan sonra 10 saniye içinde büyük pencereyle başlar, N ise Windows'u her zamanki gibi başlatır.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+tr: Bilgisayarı kapatırken Shift tuşunu basılı tutun. Shift olmadan Windows kendisinin bir bölümünü sonraki başlatma için saklar ve bunu büyük pencereyle henüz denemedik.
 
 en: The graphics card stays awake until you click "Let it sleep" in this setup.
 tr: Ekran kartı, bu kurulum programında “Uyumasına izin ver” düğmesine tıklayana kadar uyanık kalır.
@@ -252,6 +261,9 @@ tr: Windows'un sürücüsü şifreli. Önce BitLocker kurtarma anahtarınızı h
 
 en: In the BIOS setup, turn Above 4G Decoding ON.
 tr: BIOS ayarlarında Above 4G Decoding seçeneğini AÇIN.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+tr: Birçok dizüstü bilgisayarda olduğu gibi böyle bir ayar yok mu? O zaman ilk başlatmada R tuşuna basın: bu rapor büyük pencerenin mümkün olup olmadığını söyler ve hiçbir şeyi değiştirmez.
 
 en: Turn Secure Boot OFF: this version needs that.
 tr: Secure Boot'u KAPATIN: bu sürüm için gereklidir.

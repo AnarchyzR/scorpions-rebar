@@ -49,6 +49,9 @@ impl Pc {
     /// The key for the one-time boot menu, where the maker is one whose key is known.
     pub fn menu_key(&self) -> Option<&'static str> {
         let m = self.maker.to_lowercase();
+        if self.laptop && m.contains("asustek") {
+            return Some("Esc");
+        }
         [
             ("gigabyte", "F12"),
             ("asustek", "F8"),

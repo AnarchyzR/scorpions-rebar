@@ -95,7 +95,7 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That is a mistake in the program, not in the card, and we are fixing it |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That was a mistake in the program, not in the card. The [test version](../../releases/tag/v1.9.1-test.3) has the fix, and nobody has tried it on a real PC yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -135,8 +135,8 @@ way. It works with CSM on and Secure Boot off (the plain stick), and with CSM of
 Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../../issues/5), and
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
-([issue #5](../../issues/5)). On one AMD board, with a Ryzen 5 2600, it does not work yet
-([issue #7](../../issues/7)). Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
+([issue #5](../../issues/5)). On one AMD board, with a Ryzen 5 2600, 1.9.0 does not work
+([issue #7](../../issues/7)); the [test version](../../releases/tag/v1.9.1-test.3) has a fix. Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.
 
@@ -238,7 +238,7 @@ there is one, they ask. **Yes** gets it, puts it in the old one's place and open
 
    | Key | What it does |
    |---|---|
-   | **Enter** (or wait 10 seconds) | Windows or Linux with the big window |
+   | **Enter** (or wait 10 seconds; on a laptop it waits for your key from 1.9.1 on) | Windows or Linux with the big window |
    | **N** | Windows or Linux as always |
    | **R** | Only a report about your PC; changes nothing |
 
@@ -266,7 +266,8 @@ Our own test PC starts like this, from a small partition on its drive.
 
 If the program can't open the window, it waits for your key at the next start. If Windows itself doesn't come
 up, press **N** next time. Not every BIOS can start from a partition: then leave the stick in. If Windows is
-first again after a big update, change the order back. On a laptop, read [Laptops](#laptops) first.
+first again after a big update, change the order back. On a laptop, read [Laptops](#laptops) first;
+from 1.9.1 on, the program waits for your key there.
 
 ## AMD cards
 
@@ -286,6 +287,9 @@ first again after a big update, change the order back. On a laptop, read [Laptop
   with more, Windows does not wake from sleep on them, as
   [ReBarUEFI's users found](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-(and-fixes)#rx-5600-xt-doesnt-resume-from-sleep-on-windows).
   Linux's own driver may still give them 8 GB.
+- **A window smaller than the card's memory** can make games slower instead of faster: an owner of an RX 470
+  [measured that](https://github.com/xCuri0/ReBarUEFI/issues/260) with 1 GB. From 1.9.1 on, the program says so
+  when it happens. Compare, and press **N** if your games run slower.
 - **Linux:** AMD's own driver can open the window by itself on many boards. Look before you use this.
 - **Scorpion's Rebar Games** knows AMD's cards from 1.7.0 on: see [With an AMD card](#with-an-amd-card).
 
@@ -317,7 +321,7 @@ and nothing in the BIOS or on the card.
 > **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
 > Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
 > please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
-> [test version](../../releases/tag/v1.9.1-test.2) for now: 1.9.0 does not have it.
+> [test version](../../releases/tag/v1.9.1-test.3) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -346,8 +350,8 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 - **Do not let the laptop sleep** while the window is open, and leave the lid open. Shut it down instead, with
   **Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
 
-**No Above 4G Decoding in the BIOS setup?** Many laptops do not have it, and then this program cannot help.
-Please do not use tools that change hidden BIOS settings: one owner's laptop
+**No Above 4G Decoding in the BIOS setup?** Many laptops do not have it. Press **R** then: the report says
+whether the big window is possible. If it says *nothing lies above 4 GB*, this program cannot help. Please do not use tools that change hidden BIOS settings: one owner's laptop
 [no longer works](https://github.com/terminatorul/NvStrapsReBar/issues/79) after a wrong one.
 
 **Laptops with an AMD card** have not been tried at all. Windows switches those cards off too, *Keep it awake*
@@ -543,7 +547,7 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which looks for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). We are fixing it. Please send the report |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). The [test version](../../releases/tag/v1.9.1-test.3) has the fix. Please send the report if it says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
@@ -594,7 +598,7 @@ The program writes to no flash chip, no BIOS setting, no firmware variable and n
 It writes only its own report on the stick, and a note there if a start failed. On the Secure Boot stick, shim
 keeps the key you approved in a list of its own ([see above](#with-secure-boot-on)).
 
-[`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 73 kinds of card on 6 kinds
+[`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 73 kinds of card on 7 kinds
 of board, PCs with two cards (also a Turing card beside a newer one), Windows and Linux on one disk or
 two, Linux live sticks, a start program that changes the
 screen's mode, a start through shim, the firmware's own list of systems, and every failure we could
@@ -686,6 +690,9 @@ This stands on what others found out. No code of theirs is used in the program.
 - [guamlauncher-commits](https://github.com/guamlauncher-commits) found why the program refused the
   RTX 2060 in a Razer Blade 15: the BIOS leaves the card's memory access off there. The fix, to switch
   it on, read the card and put it back, was their idea too ([issue #6](../../issues/6)).
+- [gosjpa](https://github.com/gosjpa) found why the program saw no free place on a Ryzen 5 2600 PC: it looked
+  far above the addresses the processor has. They sent the exact numbers and said how to fix it, and the
+  simulated PC has their board now ([issue #7](../../issues/7)).
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
   sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
   switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).

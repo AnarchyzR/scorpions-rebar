@@ -244,11 +244,18 @@ impl Card {
         self.kind == Kind::Strap || Card::lists(Some(self.sizes), give)
     }
 
-    /// Some RX 5600 XT list 1 GB at most, though they have 6 (Linux, `pci_rebar_get_possible_sizes`).
+    /// Some RX 5600 XT, and it seems the RX 5600M, list 1 GB at most, though they have 6 (Linux,
+    /// `pci_rebar_get_possible_sizes`).
     /// Linux gives them 8 GB all the same; Windows then does not wake from sleep, and with 1 GB it does
     /// (ReBarUEFI's users found it). So they get what they list, and the screen says why.
     pub fn sleeps_with_1_gb(&self) -> bool {
         (self.gpu.vendor, self.gpu.device) == (AMD, 0x731f) && self.sizes >> 4 == 0x700
+    }
+
+    /// Whether a window of that size is smaller than the memory of an AMD card: some games run slower
+    /// with one than without (ReBarUEFI's issue #260, an RX 470 with 1 GB).
+    pub fn may_slow_down(&self, give: u32) -> bool {
+        self.gpu.vendor == AMD && self.memory.is_some_and(|m| 1 << give < mb(m))
     }
 
     /// Whether the size is offered, with the override armed for it or without it.

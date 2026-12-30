@@ -107,8 +107,17 @@ ru: Готово. Осталось ещё одно, для вашего ноут
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
 ru: Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии. Снова запустите эту программу установки и нажмите «Не давать спать».
 
-en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
-ru: Не переводите ноутбук в сон, пока большое окно включено, и не закрывайте крышку: лучше выключите его.
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+ru: С большим окном Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии, а эта программа установки не может удержать эту видеокарту от сна. Пока лучше нажимать N. Если попробуете большое окно, чаще сохраняйте работу.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+ru: Не переводите ноутбук в сон, пока большое окно включено, и не закрывайте крышку.
+
+en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
+ru: Несколько раз всё сработало? Тогда можно обойтись без меню загрузки: в настройках BIOS поставьте ту же строку «UEFI:» первой в порядке загрузки. После этого ПК через 10 секунд запускается с большим окном, а N запускает Windows как обычно.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+ru: Чтобы выключить ПК, удерживайте Shift, когда нажимаете «Завершение работы». Без Shift Windows сохраняет часть себя для следующего запуска, а с большим окном мы это ещё не проверяли.
 
 en: The graphics card stays awake until you click "Let it sleep" in this setup.
 ru: Видеокарта не засыпает, пока вы не нажмёте «Разрешить сон» в этой программе установки.
@@ -252,6 +261,9 @@ ru: Диск Windows зашифрован. Сначала приготовьте
 
 en: In the BIOS setup, turn Above 4G Decoding ON.
 ru: В настройках BIOS ВКЛЮЧИТЕ Above 4G Decoding.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+ru: Такой настройки нет, как на многих ноутбуках? Тогда при первом запуске нажмите R: этот отчёт покажет, возможно ли большое окно, и ничего не изменит.
 
 en: Turn Secure Boot OFF: this version needs that.
 ru: ВЫКЛЮЧИТЕ Secure Boot: этой версии это необходимо.

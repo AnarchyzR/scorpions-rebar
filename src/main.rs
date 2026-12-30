@@ -122,8 +122,16 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             let _ = writeln!(screen, "The last start with the big window did not work (the report is in {REPORT}).\n");
             screen.paint(PLAIN);
         }
+        // On a laptop neither: the warning has to be read first.
+        let laptop = pc::mobile(st);
+        if laptop {
+            // Reported with NvStrapsReBar on a Razer Blade of 2019 (its issue #69).
+            screen.paint(YELLOW);
+            let _ = writeln!(screen, "A laptop: Windows can switch the graphics card off to save power. The big window can get lost then, and a blue screen is possible. With the big window, save your work often.\n");
+            screen.paint(PLAIN);
+        }
         menu(&mut screen, list);
-        let choice = if failed {
+        let choice = if failed || laptop {
             let _ = writeln!(screen, "Press one of these keys.");
             ask(st, &mut screen, None)
         } else {
@@ -159,16 +167,14 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
                         o.at
                     );
                     if o.card.sleeps_with_1_gb() {
-                        let _ = writeln!(Both(&mut out, &mut screen), "It says it takes 1 GB at most, and gets no more: with more, such an RX 5600 XT does not wake from sleep in Windows.");
+                        let _ = writeln!(Both(&mut out, &mut screen), "It says it takes 1 GB at most, and gets no more: with more, some of these cards do not wake from sleep in Windows.");
+                    }
+                    if o.card.may_slow_down(o.give) {
+                        let _ = writeln!(Both(&mut out, &mut screen), "The window is smaller than the card's memory. On an AMD card some games run slower with that: compare, and press N next time if yours do.");
                     }
                 }
                 if p.cards().iter().any(|o| o.card.kind.needs_setting()) {
                     let _ = writeln!(Both(&mut out, &mut screen), "AMD's Windows driver uses it on this card only after a setting in Windows: Scorpion's Rebar Setup turns it on.");
-                }
-                if pc.mobile {
-                    // Reported with NvStrapsReBar on a Razer Blade of 2019 (its issue #69).
-                    screen.paint(YELLOW);
-                    let _ = writeln!(Both(&mut out, &mut screen), "A laptop: Windows can switch the card off to save power. The window can get lost then, and a blue screen is possible. Save your work often.");
                 }
                 screen.paint(YELLOW);
                 for (name, why) in p.alone() {

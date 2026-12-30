@@ -1288,6 +1288,9 @@ enum Board {
     RyzenLow,
     /// The same with CSM off: the card above 4 GB.
     RyzenHigh,
+    /// A Ryzen 5 2600 on a B450 board (issue #7): the card right below 1 TB, but the routing goes on
+    /// to 256 TB.
+    RyzenFar,
     /// A later Ryzen, whose routing registers are elsewhere.
     Ryzen7000,
     /// Intel's 9th generation, 39 address bits, with its own graphics.
@@ -1297,7 +1300,7 @@ enum Board {
     /// An old Intel with 36 address bits.
     IntelOld,
 }
-const BOARDS: [Board; 6] = [Board::RyzenLow, Board::RyzenHigh, Board::Ryzen7000, Board::Intel, Board::IntelLaptop, Board::IntelOld];
+const BOARDS: [Board; 7] = [Board::RyzenLow, Board::RyzenHigh, Board::RyzenFar, Board::Ryzen7000, Board::Intel, Board::IntelLaptop, Board::IntelOld];
 
 /// Device id, name, memory in MB, whether it has a USB controller.
 const CARDS: [(u32, &str, u64, bool); 26] = [
@@ -1371,13 +1374,14 @@ fn pc(board: Board, card: (u32, &str, u64, bool)) -> M {
     let b1: u64 = match board {
         Board::RyzenLow => 0xd000_0000,
         Board::RyzenHigh => 0x7f_e000_0000,
+        Board::RyzenFar => 0xff_e000_0000,
         Board::Ryzen7000 => 0xf8_0000_0000,
         Board::Intel | Board::IntelLaptop => 0x60_0000_0000,
         Board::IntelOld => 0xc_0000_0000,
     };
     let end: u64 = if board == Board::IntelOld { 0x4_5e00_0000 } else { 0x8_4000_0000 };
     let (bus, slot_at) = match board {
-        Board::RyzenLow | Board::RyzenHigh => (6, (0, 3, 1)),
+        Board::RyzenLow | Board::RyzenHigh | Board::RyzenFar => (6, (0, 3, 1)),
         Board::Ryzen7000 => (1, (0, 1, 1)),
         _ => (1, (0, 1, 0)),
     };
@@ -1420,12 +1424,14 @@ fn pc(board: Board, card: (u32, &str, u64, bool)) -> M {
     let mut roots = vec![];
     // Other devices above 4 GB, close to the card.
     match board {
-        Board::RyzenLow | Board::RyzenHigh => {
-            f.push(bridge((0, 8, 1), 0x1484_1022, 8, Some((0x7f_fff0_0000, 0x7f_ffff_ffff))));
+        Board::RyzenLow | Board::RyzenHigh | Board::RyzenFar => {
+            let end = if board == Board::RyzenFar { 0xff_ffff_ffff } else { 0x7f_ffff_ffff };
+            let at = end - 0xf_ffff;
+            f.push(bridge((0, 8, 1), 0x1484_1022, 8, Some((at, end))));
             let mut d = fun((8, 0, 3), 0x149c_1022, 0x0c0330);
-            bits64(&mut d, 0x10, 0x7f_fff0_0000, 1 << 20);
+            bits64(&mut d, 0x10, at, 1 << 20);
             f.push(d);
-            roots.push((if b1 > 1 << 32 { b1 } else { 0x7f_fff0_0000 }, 0x7f_ffff_ffff));
+            roots.push((if b1 > 1 << 32 { b1 } else { at }, end));
         }
         Board::Ryzen7000 => {
             f.push(bridge((0, 8, 1), 0x14dd_1022, 9, Some((0xf8_2000_0000, 0xf8_301f_ffff))));
@@ -1442,8 +1448,9 @@ fn pc(board: Board, card: (u32, &str, u64, bool)) -> M {
         }
     }
     let mut fabric = HashMap::from([(0, 0x1440_1022)]);
-    if matches!(board, Board::RyzenLow | Board::RyzenHigh) {
-        fabric.extend([(0x200, 0xc000), (0x204, 0xfeff), (0x208, 0x43), (0x210, 0x8_4000), (0x214, 0x7f_ffff), (0x218, 0x43)]);
+    if matches!(board, Board::RyzenLow | Board::RyzenHigh | Board::RyzenFar) {
+        let last = if board == Board::RyzenFar { 0xffff_ffff } else { 0x7f_ffff };
+        fabric.extend([(0x200, 0xc000), (0x204, 0xfeff), (0x208, 0x43), (0x210, 0x8_4000), (0x214, last), (0x218, 0x43)]);
     }
     M {
         cpu: if intel { Cpu::Intel } else { Cpu::Amd },
@@ -1678,6 +1685,7 @@ fn two_pc(board: Board, first: (u32, &str, u64, bool), second: (u32, &str, u64, 
     let b2: u64 = match board {
         Board::RyzenLow => 0xb000_0000,
         Board::RyzenHigh => 0x7f_c000_0000,
+        Board::RyzenFar => 0xff_c000_0000,
         Board::Ryzen7000 => 0xf8_4000_0000,
         Board::Intel | Board::IntelLaptop => 0x60_4000_0000,
         Board::IntelOld => 0xc_4000_0000,
@@ -1992,6 +2000,7 @@ fn the_laptop_of_issue_6_gets_its_window() {
     // Its size register reads 0, where every other card's says 0x1001: only the size bits change.
     let mut m = pc(Board::IntelLaptop, CARDS[14]);
     m.profile = 2;
+    m.keys.push_back((3, '\r'));
     let (g, s) = (m.gpu, m.slot);
     m.f[g].switch_off();
     m.f[g].cfg.insert(0x610, 0);
@@ -2014,12 +2023,56 @@ fn a_laptop_gets_a_warning_and_a_desktop_does_not() {
         for config in [None, Some(0xf000_0000)] {
             let mut m = pc(Board::Intel, mine());
             (m.profile, m.config) = (profile, config);
+            let (_, after, _) = boot(m.clone());
+            // The warning is there before anything can happen, and there it waits for a key.
+            let text = shown(&after);
+            assert_eq!(text.contains("save your work often."), warned, "{profile}: {}", after.text);
+            assert_eq!(text.contains("Without a key"), !warned, "{profile}: {}", after.text);
+            assert_eq!(after.started.is_none(), warned, "{profile}: {}", after.text);
+            if warned {
+                assert!(text.find("save your work often.") < text.find("ENTER"), "{}", after.text);
+                assert_eq!(after.writes, 0, "{}", after.text);
+                let (_, normal, _) = boot(M { keys: VecDeque::from([(3, 'n')]), ..m.clone() });
+                assert!(normal.started.is_some() && !normal.big_when_started, "{}", normal.text);
+            }
+            m.keys.push_back((3, '\r'));
             let (_, after, _) = boot(m);
             clean(&after);
             assert!(after.big_when_started, "{profile}: {}", after.text);
-            assert_eq!(shown(&after).contains("Save your work often."), warned, "{profile}: {}", after.text);
             assert_eq!(report(&after).contains("the PC says it is a laptop"), warned, "{profile}");
         }
+    }
+}
+
+#[test]
+fn a_laptop_without_above_4g_decoding_is_told_that_many_lack_it() {
+    for (profile, told) in [(1, false), (2, true)] {
+        let mut m = pc(Board::RyzenLow, mine());
+        (m.profile, m.cpu, m.bits) = (profile, Cpu::Intel, 39);
+        m.keys.push_back((3, '\r'));
+        m.roots.clear();
+        m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
+        let (_, after, _) = boot(m);
+        let text = shown(&after);
+        assert!(text.contains("nothing lies above 4 GB") && after.writes == 0, "{}", after.text);
+        assert_eq!(text.contains("Many laptops do not have that setting"), told, "{}", after.text);
+    }
+}
+
+#[test]
+fn the_ryzen_of_issue_7_gets_its_window() {
+    let card = CARDS.into_iter().find(|c| c.0 == 0x1f06).unwrap();
+    // Where the board's own Resizable BAR would put it: right below what is in use.
+    let (_, after, _) = boot(pc(Board::RyzenFar, card));
+    clean(&after);
+    assert_eq!((after.bar1_size() >> 20, after.f[after.gpu].bar(0x14)), (8192, 0xfc_0000_0000), "{}", report(&after));
+    // The firmware's pages end at 1 TB, or have nothing else below it: then the last addresses there are.
+    for (end, hole, want) in [(1 << 40, None, 0xfc_0000_0000u64), (1 << 47, Some((0x8_4000_0000, 0xff_dfff_ffff)), 0x7ffc_0000_0000)] {
+        let mut m = pc(Board::RyzenFar, card);
+        (m.pages_end, m.hole) = (end, hole.map(|(base, limit)| crate::pc::Range { base, limit }));
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert_eq!(after.f[after.gpu].bar(0x14), want, "{}", report(&after));
     }
 }
 
@@ -2954,7 +3007,8 @@ fn every_amd_card_on_every_board_gets_its_window() {
 fn an_amd_card_gets_only_a_size_it_lists() {
     // Some RX 5600 XT list 1 GB at most, though they have 6: 1 GB on every board, as with more they do
     // not wake from sleep; also when it does not say its memory. The screen and the report say why.
-    let why = "does not wake from sleep";
+    let why = "do not wake from sleep";
+    let slow = "smaller than the card's memory";
     for board in BOARDS {
         for lies in [false, true] {
             let mut m = amd_pc(board, (0x731f, "RX 5600 XT", 6144, 10, 0));
@@ -2963,13 +3017,15 @@ fn an_amd_card_gets_only_a_size_it_lists() {
             clean(&after);
             assert_eq!(after.bar1_size(), 1 << 30, "{board:?}: {}", after.text);
             assert!(shown(&after).contains(why) && report(&after).contains(why), "{board:?}: {}", after.text);
+            // It is smaller than the memory; that is only said when the card tells how much it has.
+            assert!(shown(&after).contains(slow) || lies, "{board:?}: {}", after.text);
         }
     }
     // One that lists all of its sizes gets them, and so does its sister, the RX 5700 XT.
     for card in [AMD[9], AMD[10]] {
         let (_, after, _) = boot(amd_pc(Board::RyzenHigh, card));
         clean(&after);
-        assert!(after.bar1_size() == 8 << 30 && !shown(&after).contains(why), "{}: {}", card.1, after.text);
+        assert!(after.bar1_size() == 8 << 30 && !shown(&after).contains(why) && !shown(&after).contains(slow), "{}: {}", card.1, after.text);
     }
     // It does not say its memory: the biggest it lists, but not 4 GB on an RX 500.
     for (card, gb) in [(AMD[0], 8), (AMD[1], 2), (AMD[11], 4), (AMD[16], 32)] {

@@ -107,8 +107,17 @@ zh-CN: 已准备好。还有一件事，与您的笔记本电脑有关。
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
 zh-CN: Windows 为省电而关闭这台笔记本电脑的显卡时，可能会蓝屏崩溃。请再次启动本安装程序，然后点击“保持唤醒”。
 
-en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
-zh-CN: 大窗口开启期间，请勿让笔记本电脑进入睡眠，也不要合上盖子：请改为关机。
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+zh-CN: 使用大窗口时，Windows 为省电而关闭这台笔记本电脑的显卡，可能会蓝屏崩溃，而本安装程序无法让这块显卡保持唤醒。目前最好按 N。如果您要试用大窗口，请经常保存您的工作。
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+zh-CN: 大窗口开启期间，请勿让笔记本电脑进入睡眠，也不要合上盖子。
+
+en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
+zh-CN: 已经成功用过几次了？那就可以不用启动菜单：在 BIOS 设置中，把同一个“UEFI:”项放到启动顺序的第一位。之后电脑会在 10 秒后以大窗口启动，按 N 则像平时一样启动 Windows。
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+zh-CN: 要关闭电脑，请按住 Shift 键再点击“关机”。不按 Shift 时，Windows 会把自身的一部分保留到下次启动，而我们还没有在大窗口下试过这种情况。
 
 en: The graphics card stays awake until you click "Let it sleep" in this setup.
 zh-CN: 显卡会一直保持唤醒，直到您在本安装程序中点击“允许休眠”。
@@ -252,6 +261,9 @@ zh-CN: Windows 所在的驱动器已加密。请先准备好 BitLocker 恢复密
 
 en: In the BIOS setup, turn Above 4G Decoding ON.
 zh-CN: 在 BIOS 设置中【开启】Above 4G Decoding。
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+zh-CN: 没有这个设置（很多笔记本电脑都没有）？那么第一次启动时请按 R：这份报告会说明能否使用大窗口，而且不会改变任何东西。
 
 en: Turn Secure Boot OFF: this version needs that.
 zh-CN: 【关闭】Secure Boot：这个版本需要这样。

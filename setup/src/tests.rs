@@ -414,6 +414,8 @@ fn the_next_steps_fit_the_pc() {
     assert!(t.contains("Turn CSM OFF") && !t.contains("the PC is as before"), "with CSM off it is not");
     assert_eq!(pc(true, false, false, false, "HP").menu_key(), Some("F9"));
     assert_eq!(pc(true, false, false, false, "Someone").menu_key(), None);
+    let asus = Pc { laptop: true, ..new };
+    assert_eq!(asus.menu_key(), Some("Esc"), "F8 is for ASUS' boards");
 }
 
 // AMD's setting. A registry in a file of its own: Windows' own is never touched.
@@ -789,11 +791,20 @@ fn only_nvidias_sound_driver_is_changed() {
 
 #[test]
 fn the_next_steps_fit_a_laptop() {
+    use awake::Now;
     let pc = |laptop| Pc { uefi: Some(true), secure_boot: true, old_disk: false, encrypted: false, maker: "Razer".into(), laptop };
     let next = |laptop, awake| steps::next(&pc(laptop), Package::Secure, true, 'E', None, awake);
     assert!(!next(false, None).contains("laptop") && !next(false, None).contains("awake"));
-    assert!(next(true, None).contains("leave the lid open") && !next(true, None).contains("awake"));
-    use awake::Now;
+    // No setting to offer: an AMD card, or a laptop that hides the sound part of NVIDIA's.
+    assert!(next(true, None).contains("leave the lid open") && next(true, None).contains("cannot keep this card awake. It is better to press N for now"));
+    for now in [Now::Off, Now::Waits, Now::Awake, Now::Asleep] {
+        assert!(!next(true, Some(now)).contains("cannot keep this card awake"), "{now:?}");
+    }
+    // On a laptop the program waits for a key, so the boot order is no help; and it may lack the setting.
+    for (laptop, awake) in [(false, None), (true, None), (true, Some(Now::Awake))] {
+        let t = next(laptop, awake);
+        assert!(t.contains("first in the boot order") != laptop && t.contains("No such setting") == laptop && t.contains("hold Shift"), "{t}");
+    }
     assert!(next(true, Some(Now::Off)).contains("click \"Keep it awake\"") && !next(true, Some(Now::Off)).contains("stays awake"));
     assert!(next(true, Some(Now::Waits)).contains("press N the first time"));
     assert!(!next(true, Some(Now::Awake)).contains("press N the first time"));
@@ -1081,7 +1092,7 @@ fn the_translations_keep_the_facts() {
         "Scorpions-Rebar-Games.exe", "scorpions-rebar.cer", "scorpions-rebar-games.txt", "READ ME FIRST.txt", "account.microsoft.com/devices/recoverykey",
         "RX 400", "RX 500", "RX Vega", "Radeon VII", ".exe",
         // The blue screens speak English.
-        "Security Violation", "Press any key", "Enroll key from disk", "View key 0", "\"Continue\"", "\"No\"", "\"Yes\"", "\"Reboot\"", "Enter", "F12", "F11", "F8", "F9",
+        "Security Violation", "Press any key", "Enroll key from disk", "View key 0", "\"Continue\"", "\"No\"", "\"Yes\"", "\"Reboot\"", "Enter", "Shift", "F12", "F11", "F8", "F9",
     ];
     // What a button is called in a text, and what stands on it.
     let buttons = [

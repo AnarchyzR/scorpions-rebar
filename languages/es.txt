@@ -107,8 +107,17 @@ es: Está listo. Falta una cosa más, para tu portátil.
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
 es: Windows puede fallar con una pantalla azul cuando apaga la tarjeta gráfica de este portátil para ahorrar energía. Abre otra vez este instalador y haz clic en «Mantener despierta».
 
-en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
-es: No dejes que el portátil se suspenda mientras la ventana grande está activa, y deja la tapa abierta: mejor apágalo.
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+es: Con la ventana grande, Windows puede fallar con una pantalla azul cuando apaga la tarjeta gráfica de este portátil para ahorrar energía, y este instalador no puede mantener despierta esta tarjeta. Por ahora es mejor pulsar N. Si pruebas la ventana grande, guarda tu trabajo a menudo.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+es: No dejes que el portátil se suspenda mientras la ventana grande está activa, y deja la tapa abierta.
+
+en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
+es: ¿Ha funcionado varias veces? Entonces puedes prescindir del menú de arranque: en la configuración de la BIOS, pon la misma línea «UEFI:» en primer lugar en el orden de arranque. El PC arranca entonces con la ventana grande a los 10 segundos, y N inicia Windows como siempre.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+es: Para apagar el PC, mantén pulsada la tecla Mayús (Shift) mientras haces clic en Apagar. Sin Shift, Windows guarda una parte de sí mismo para el próximo arranque, y eso aún no lo hemos probado con la ventana grande.
 
 en: The graphics card stays awake until you click "Let it sleep" in this setup.
 es: La tarjeta gráfica se mantiene despierta hasta que hagas clic en «Dejar dormir» en este instalador.
@@ -252,6 +261,9 @@ es: La unidad de Windows está cifrada. Ten a mano primero tu clave de recuperac
 
 en: In the BIOS setup, turn Above 4G Decoding ON.
 es: En la configuración de la BIOS, ACTIVA Above 4G Decoding.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+es: ¿No existe ese ajuste, como en muchos portátiles? Entonces pulsa R en el primer arranque: ese informe dice si la ventana grande es posible, y no cambia nada.
 
 en: Turn Secure Boot OFF: this version needs that.
 es: DESACTIVA Secure Boot: esta versión lo necesita así.

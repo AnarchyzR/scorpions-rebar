@@ -354,7 +354,7 @@ unsafe fn config_space(st: &SystemTable) -> Option<(u64, u8, u8)> {
 ///
 /// # Safety
 /// `st` is the firmware's.
-unsafe fn mobile(st: &SystemTable) -> bool {
+pub unsafe fn mobile(st: &SystemTable) -> bool {
     // SAFETY: as the caller says; read only if the table goes that far.
     unsafe { acpi(st, b"FACP", |at, len| (len > 45).then(|| read_unaligned((at + 45) as *const u8))) }.is_some_and(|p| matches!(p, 2 | 8))
 }

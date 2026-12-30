@@ -107,8 +107,17 @@ pt-BR: Está pronto. Falta mais uma coisa, para o seu notebook.
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
 pt-BR: O Windows pode travar com uma tela azul quando desliga a placa de vídeo deste notebook para economizar energia. Abra este instalador de novo e clique em “Manter acordada”.
 
-en: Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.
-pt-BR: Não deixe o notebook entrar em suspensão enquanto a janela grande estiver ativa, e deixe a tampa aberta: desligue-o em vez disso.
+en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
+pt-BR: Com a janela grande, o Windows pode travar com uma tela azul quando desliga a placa de vídeo deste notebook para economizar energia, e este instalador não consegue manter esta placa acordada. Por enquanto, é melhor apertar N. Se você testar a janela grande, salve seu trabalho com frequência.
+
+en: Do not let the laptop sleep while the big window is on, and leave the lid open.
+pt-BR: Não deixe o notebook entrar em suspensão enquanto a janela grande estiver ativa, e deixe a tampa aberta.
+
+en: Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same "UEFI:" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.
+pt-BR: Já funcionou algumas vezes? Então você pode dispensar o menu de boot: na configuração da BIOS, coloque a mesma linha “UEFI:” em primeiro lugar na ordem de boot. O PC então inicia com a janela grande após 10 segundos, e N inicia o Windows como sempre.
+
+en: To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.
+pt-BR: Para desligar o PC, segure Shift enquanto clica em Desligar. Sem Shift, o Windows guarda uma parte de si mesmo para a próxima inicialização, e ainda não testamos isso com a janela grande.
 
 en: The graphics card stays awake until you click "Let it sleep" in this setup.
 pt-BR: A placa de vídeo fica acordada até você clicar em “Deixar dormir” neste instalador.
@@ -252,6 +261,9 @@ pt-BR: A unidade do Windows está criptografada. Primeiro tenha em mãos sua cha
 
 en: In the BIOS setup, turn Above 4G Decoding ON.
 pt-BR: Na configuração da BIOS, ATIVE Above 4G Decoding.
+
+en: No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing.
+pt-BR: Esse ajuste não existe, como em muitos notebooks? Então aperte R na primeira inicialização: esse relatório diz se a janela grande é possível, e não muda nada.
 
 en: Turn Secure Boot OFF: this version needs that.
 pt-BR: DESATIVE o Secure Boot: esta versão precisa disso.

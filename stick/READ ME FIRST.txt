@@ -24,6 +24,9 @@ press R first and send us the report. RX 400, RX 500, Vega and
 Radeon VII also need a setting in Windows: Scorpion's Rebar Setup turns it
 on and off for you. See "AMD cards" on the page.
 
+A LAPTOP? Windows can end in a blue screen there. Read "Laptops" on the
+page first. The program waits for your key there.
+
 THEN, IN WINDOWS, WITH AN NVIDIA CARD: open Scorpions-Rebar-Games.exe on
 this stick. NVIDIA's driver uses the big window only for the games on its
 own list. There you turn it on for all your games with one click, and
@@ -32,6 +35,10 @@ or as fast and smoother.
 
 WITH AN AMD CARD: open it as well. It says whether AMD's driver uses the
 big window, and measures what a game gains from it.
+
+TO SWITCH THE PC OFF, hold Shift while you click Shut down. Without Shift,
+Windows keeps a part of itself for the next start, and that has not been
+tried with the big window yet.
 
 The window stays open until you restart. Restart without the stick and the
 PC is as before. NVIDIA's settings stay as you set them: "Undo everything"

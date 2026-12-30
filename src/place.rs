@@ -108,7 +108,11 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
         return Err("the PC has more devices above 4 GB than this program can keep in mind");
     }
     if m.amd.is_none() && m.known.list().is_empty() {
-        return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup");
+        return Err(if pc.mobile {
+            "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. Many laptops do not have that setting, and this program cannot help there"
+        } else {
+            "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup"
+        });
     }
     Ok(m)
 }
@@ -172,15 +176,22 @@ pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range) -> Op
     };
     let mut found = None;
     if let Some(r) = m.amd {
-        // From the top down, away from what the firmware hands out next.
-        let mut at = (r.limit + 1).checked_sub(size + BEHIND).map_or(0, |a| a & !(size - 1));
-        for _ in 0..256 {
-            if good(at, r) {
-                found = Some(at);
-                break;
+        // From the top down, away from what the firmware hands out next. The routing can go on far
+        // past that, to addresses the processor or the firmware's page tables do not have (gosjpa's
+        // Ryzen 5 2600 passes on 256 TB, with the card right below 1 TB: issue #7). So first from the
+        // end of what is in use, and only then from the last address there is.
+        let used = m.known.list().iter().filter(|k| r.holds(k)).map(|k| k.limit | (size - 1)).max();
+        'tops: for top in used.into_iter().chain([u64::MAX]) {
+            let top = top.min(r.limit).min(m.ceiling);
+            let mut at = (top + 1).checked_sub(size + BEHIND).map_or(0, |a| a & !(size - 1));
+            for _ in 0..256 {
+                if good(at, r) {
+                    found = Some(at);
+                    break 'tops;
+                }
+                let Some(next) = at.checked_sub(size).filter(|&n| n >= r.base) else { break };
+                at = next;
             }
-            let Some(next) = at.checked_sub(size).filter(|&n| n >= r.base) else { break };
-            at = next;
         }
     } else {
         // Beside what is in use already, the card's own place first: the addresses there are passed

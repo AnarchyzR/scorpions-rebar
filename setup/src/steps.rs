@@ -130,6 +130,9 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
         );
     }
     let mut bios = vec![t!("In the BIOS setup, turn Above 4G Decoding ON.")];
+    if pc.laptop {
+        bios.push(t!("No such setting, as on many laptops? Then press R on the first start: that report says whether the big window is possible, and changes nothing."));
+    }
     bios.push(match package {
         Package::Plain if pc.secure_boot => t!("Turn Secure Boot OFF: this version needs that."),
         Package::Plain => t!("Secure Boot stays off."),
@@ -201,7 +204,10 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
     });
 
     match awake {
-        None | Some(Now::Awake) => {}
+        Some(Now::Awake) => {}
+        // An AMD card, or one whose sound part the laptop hides.
+        None if pc.laptop => steps.push(t!("With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.").into()),
+        None => {}
         Some(Now::Off) => {
             steps.push(t!("Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click \"Keep it awake\".").into())
         }
@@ -211,8 +217,12 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
         }
     }
     if pc.laptop {
-        steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open: shut it down instead.").into());
+        steps.push(t!("Do not let the laptop sleep while the big window is on, and leave the lid open.").into());
+    } else {
+        // Not for a laptop: there the program waits for a key.
+        steps.push(t!("Has it worked a few times? Then you can do without the boot menu: in the BIOS setup, put the same \"UEFI:\" line first in the boot order. The PC then starts with the big window after 10 seconds, and N starts Windows as always.").into());
     }
+    steps.push(t!("To switch the PC off, hold Shift while you click Shut down. Without Shift, Windows keeps a part of itself for the next start, and we have not tried that with the big window yet.").into());
 
     let mut text = format!("{}\r\n\r\n", t!("Take a photo of this page with your phone: you cannot see it while the PC restarts."));
     for (i, s) in steps.iter().enumerate() {
