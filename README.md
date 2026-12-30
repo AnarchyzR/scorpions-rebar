@@ -59,12 +59,13 @@ What you get:
   need [a setting](#amd-cards) that the setup turns on.
 - **Little to undo.** Restart without the stick and the PC is as before. Only the settings of the
   graphics driver that you changed stay: NVIDIA's until you click *Undo everything* in that window,
-  AMD's until you click *Turn it off* in the setup or in that window.
+  AMD's until you click *Turn it off* in the setup or in that window. With the Secure Boot stick, the key
+  you approved stays on the PC as well, until you [take it out](#with-secure-boot-on).
 - **Careful.** It only touches a card whose registers it knows, checks that the card really answers
   before it starts Windows or Linux, and puts everything back if anything is off.
 - **Secure Boot off or on.** The plain stick needs Secure Boot off; a second stick starts through
   Linux's Microsoft-signed *shim* and keeps it on ([see below](#with-secure-boot-on)): it works on
-  our own test PC and on two others.
+  our own test PC and on three others.
 
 Download it from [Releases](../../releases).
 
@@ -93,7 +94,8 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2) |
 | GTX 1650 (TU106, `10de:1f0a`), Quadro RTX 4000 (TU104) | 4 GB, 8 GB | 🟡 The same register works on Linux, reported to geforce-bar1-resize ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)); not tried with this program |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3) |
-| RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2060 Super (TU106), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
+| RTX 2060 6 GB with the TU106 chip (`10de:1f08`), RTX 2070 Super and 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chips work on the cards above, and people got 8 GB on these cards [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | 🟠 Not yet: on the first one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place for the window ([issue #7](../../issues/7)). That is a mistake in the program, not in the card, and we are fixing it |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -122,7 +124,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | Windows 11 | ✅ Works: on our RTX 2060 6 GB the window is 8192 MB (256 without it), 8160 MB of it open to programs |
 | Windows 10 | ✅ Works, with the same numbers |
 | Linux that starts through UEFI (shim, GRUB or systemd-boot), installed or from a live stick | 🟡 Started the same way, with the window already open; not tried yet. On RTX 20 and GTX 16 cards, the register this program uses works under Linux ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
-| Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB) |
+| Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB), an RTX 2080 Super ([issue #3](../../issues/3), 8 GB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB) |
 | Linux with Secure Boot on, through the Secure Boot stick | 🟡 Started the same way; not tried yet |
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
 | A board without UEFI (roughly before 2011), or Linux installed the old way | ❌ Not possible: the program needs UEFI, and so does the system it starts |
@@ -133,7 +135,8 @@ way. It works with CSM on and Secure Boot off (the plain stick), and with CSM of
 Boot on ([issue #2](../../issues/2), [issue #3](../../issues/3), [issue #5](../../issues/5), and
 [issue #1](../../issues/1) with a key of its owner's, [see below](#with-secure-boot-on)), one with it off and an AMD card
 ([issue #4](../../issues/4)), and an ASUS TUF Gaming Z790 whose owner did not say which stick it was
-([issue #5](../../issues/5)). Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
+([issue #5](../../issues/5)). On one AMD board, with a Ryzen 5 2600, it does not work yet
+([issue #7](../../issues/7)). Other Intel and AMD boards, Linux, RTX 30 or newer cards, the other AMD
 cards, and PCs with two or more cards have only been tried in simulation, so a report from such a PC
 helps the most.
 
@@ -169,7 +172,9 @@ Know this first:
   the plain stick it has to be off. A Linux live stick works as well: plug it in beside this
   program's stick, and pick Linux from the list. The screen may stay dark until Linux's own graphics
   driver has started.
-- **Not tried yet:** sleep and hibernation with the window open. Shut down or restart instead.
+- **Not tried yet:** sleep and hibernation with the window open. Restart instead, or hold **Shift** while you
+  click *Shut down*. Without Shift, Windows' *Fast Startup*, which is on by default, puts a part of Windows
+  into hibernation when you shut down, and we have not tried that with the window either.
 - **Laptops:** not tried yet either, and Windows can end in a blue screen there. See [Laptops](#laptops)
   first.
 
@@ -185,8 +190,8 @@ Windows 10 and 11. Nothing to format, unpack or type:
    installed [the old way](#windows-installed-the-old-way), it adds Windows' start files as well.
 3. Pick where it should go and press **Make it**. It then says what to do next on your PC.
 4. With an RX 400, RX 500, RX Vega or Radeon VII it asks one thing more: whether to turn on
-   [the setting AMD's driver needs](#amd-cards). Click **Yes**. On a laptop with an NVIDIA card it asks
-   whether to [keep the card awake](#laptops).
+   [the setting AMD's driver needs](#amd-cards). Click **Yes**. On a laptop with an NVIDIA card it asks,
+   from 1.9.1 on, whether to [keep the card awake](#laptops).
 
 | You can pick | What happens to it |
 |---|---|
@@ -228,7 +233,7 @@ there is one, they ask. **Yes** gets it, puts it in the old one's place and open
    an empty USB stick, so that the stick holds `EFI\BOOT\BOOTX64.EFI`. (Secure Boot on? Take the
    `-Secure-Boot` zip instead: see [With Secure Boot on](#with-secure-boot-on).)
 2. Restart, and open the one-time boot menu (F12 on Gigabyte, F8 on ASUS, F11 on MSI and ASRock;
-   laptops differ). Pick the stick's `UEFI:` entry.
+   laptops differ: ASUS laptops use Esc). Pick the stick's `UEFI:` entry.
 3. Press a key:
 
    | Key | What it does |
@@ -309,8 +314,10 @@ and nothing in the BIOS or on the card.
 
 ## Laptops
 
-> **Not tried on a real laptop with this program yet.** Press **R** first, that report changes nothing, and
-> please [send it to us](../../issues/new/choose).
+> **Nobody has opened the big window on a laptop with this program yet.** We have reports from one, a Razer
+> Blade 15 with an RTX 2060 ([issue #6](../../issues/6)). Press **R** first, that report changes nothing, and
+> please [send it to us](../../issues/new/choose). What 1.9.1 does below is only in a
+> [test version](../../releases/tag/v1.9.1-test.2) for now: 1.9.0 does not have it.
 
 The big window itself works on several laptops with RTX 20 and GTX 16 cards, among them one with an RTX 2060:
 people [opened it there](https://github.com/terminatorul/NvStrapsReBar/issues/1) with a modified BIOS. But some
@@ -334,9 +341,18 @@ awake, and the card with it. [Three](https://github.com/terminatorul/NvStrapsReB
 - **Off again:** click **Let it sleep**. The setup noted what was there before, and puts that back.
 - **It costs battery:** one user saw the card take up to 15 watts.
 - **After a new NVIDIA driver,** look in the setup whether it is still on.
-- **It needs the card's sound part.** Some laptops hide it: then the setup does not offer this.
-- **Do not let the laptop sleep** while the window is open, and leave the lid open: shut it down instead. The
-  switch does not help there, as sleep turns every part off.
+- **It needs the card's sound part.** Some laptops hide it: then the setup does not offer this, a blue screen
+  stays possible, and it is better to press **N**.
+- **Do not let the laptop sleep** while the window is open, and leave the lid open. Shut it down instead, with
+  **Shift** held while you click *Shut down*. The switch does not help there, as sleep turns every part off.
+
+**No Above 4G Decoding in the BIOS setup?** Many laptops do not have it, and then this program cannot help.
+Please do not use tools that change hidden BIOS settings: one owner's laptop
+[no longer works](https://github.com/terminatorul/NvStrapsReBar/issues/79) after a wrong one.
+
+**Laptops with an AMD card** have not been tried at all. Windows switches those cards off too, *Keep it awake*
+is only for NVIDIA's, and we do not know yet whether an AMD card keeps the big window then. Some have it from
+the maker already: then the program says *Resizable BAR is on already*, and you do not need it.
 
 A blue screen loses what you have not saved, so save your work often. A restart without the stick ends it: the
 window is gone then, and the PC is as before.
@@ -385,7 +401,8 @@ the first time you approve this project's key, once.
 
 > **Works on our own test PC** (Gigabyte B450M DS3H, RTX 2060 6 GB, Windows installed the old way):
 > with Secure Boot on, the window was 8192 MB in Windows. The same was
-> [reported](../../issues/2) from an Intel PC (ASUS Prime H510M-K R2.0, RTX 2070). Linux with Secure
+> reported from three Intel PCs, with an RTX 2070 ([issue #2](../../issues/2)), an RTX 2080 Super
+> ([issue #3](../../issues/3)) and an RTX 2080 Ti ([issue #5](../../issues/5)). Linux with Secure
 > Boot on has not been tried yet: please tell us how it went in an [issue](../../issues), with
 > `scorpions-rebar.txt` from the stick.
 
@@ -431,7 +448,8 @@ The window is there for every program, until you restart. What a game makes of i
   NVIDIA: driver 610.47 has it on for 58 games. [Scorpion's Rebar Games](#choose-your-games) turns it
   on for any other.
 
-Do not expect wonders: some games gain, some do nothing, some lose a little. In our own first test,
+Do not expect wonders: some games gain, some do nothing, and some lose: with *Full*, one game ran 11% slower
+on an RTX 2080 Super ([issue #3](../../issues/3)). In our own first test,
 with an emulator on an RTX 2060 6 GB, data reached the card faster, but the frame rate did not rise.
 On an RTX 2060 12 GB, with the same setting made in NVIDIA Profile Inspector, about 8% more frames in
 some games were [reported](../../issues/1). On an RTX 2070, the Dead Space remake was
@@ -487,16 +505,16 @@ settings from before the first change, in `C:\ProgramData\Scorpions Rebar`.
 > 1.6.0 every change failed there. Since 1.6.1 it works: on an RTX 2080 Super with driver 621.47, all four
 > choices were set and measured in two games ([issue #3](../../issues/3)).
 >
-> What we measured on that card, a minute at one spot each: Data Center Tycoon 52.9 fps on and 51.8 off,
+> What we measured on our RTX 2060 6 GB, a minute at one spot each: Data Center Tycoon 52.9 fps on and 51.8 off,
 > too close to call. The Dead Space remake (1440p, High, DLSS Balanced): Off 65 fps, On 67 to 68, 1.5 GB 69
 > and Full 71, so Full about 5% faster than On, as smooth, and no crash. A game's first starts after
 > installing can stutter while it builds its shader cache: play it a while before you measure.
 
 ### With an AMD card
 
-> **New in 1.7.0, and not tried on a real AMD card yet:** we have none. It was tried with made-up cards, and with
-> a stand-in for AMD's driver made from AMD's own published description. Please
-> [send us your results](../../issues/new/choose).
+> **New in 1.7.0.** On a first real card, an RX 6750 GRE, it showed the window's size and that *Smart Access
+> Memory* was on ([issue #4](../../issues/4)). Measuring games and the setting for older cards have not been
+> tried on a real AMD card yet: we have none. Please [send us your results](../../issues/new/choose).
 
 AMD's driver has no switch for each game, as NVIDIA's has, but one for all of them. So the window looks
 a little different:
@@ -525,6 +543,7 @@ Windows' Explorer, and neither does the report on it.
 | What you see | What to do |
 |---|---|
 | *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which looks for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). We are fixing it. Please send the report |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
@@ -539,7 +558,8 @@ Windows' Explorer, and neither does the report on it.
 | The Games program: *NVAPI_SETTING_NOT_FOUND (-160)* | A mistake in 1.6.0 and older with NVIDIA drivers from 616.56 on. Get 1.6.1 or newer |
 | The card shows *Code 12* or *Code 43* in Device Manager, or `nvidia-smi` finds no card on Linux | Restart without the stick, and please send the report |
 
-After a try that ended badly it waits for a key the next time, so a forgotten stick does no harm.
+If the program could not open the window, it waits for a key the next time, so a forgotten stick does no harm.
+It cannot know that Windows itself did not come up: press **N** then, or take the stick out.
 
 The report holds your PC's device numbers and addresses, its BIOS name, whether Secure Boot was on,
 and the systems it found: their names in the boot menu, their start files, and the size and name of
@@ -550,10 +570,11 @@ their partitions. No serial numbers and none of your files. The report stays on 
 1. Reads the PC's PCI devices, the card's memory size and its registers, and the systems the PC can
    start: the firmware's own list (*BootOrder*) first, then Windows' and Linux's start programs on
    the PC's EFI partitions, and Linux live sticks.
-   On some laptops the BIOS leaves the card's memory access off. From 1.9.1 on, the program switches it
+   On some laptops the BIOS leaves the card's memory access off. From 1.9.1 on (a test version for now), the
+   program switches it
    on to read the memory size, and off again. If the card does not answer then, it is left alone.
-2. Looks for free addresses above 4 GB: on AMD processors from their routing registers, elsewhere
-   beside what the firmware uses there already.
+2. Looks for free addresses above 4 GB: on AMD processors from their routing registers, where it can read
+   them, and otherwise beside what the firmware uses there already.
 3. On RTX 20 and GTX 16: sets the size bits in the card's register `0x610`, so that its own
    Resizable BAR capability offers the bigger sizes. RTX 30 and newer and AMD's cards offer them
    already. Either way it takes the first size that holds all of the card's memory (2 GB for older
@@ -569,8 +590,9 @@ their partitions. No serial numbers and none of your files. The report stays on 
    screen on the card.
 
 These are working registers and the firmware's working memory. They forget everything at a restart.
-No flash chip, no BIOS setting, no firmware variable and no file of Windows or Linux is written; the
-only file it writes is its report on the stick.
+The program writes to no flash chip, no BIOS setting, no firmware variable and no file of Windows or Linux.
+It writes only its own report on the stick, and a note there if a start failed. On the Secure Boot stick, shim
+keeps the key you approved in a list of its own ([see above](#with-secure-boot-on)).
 
 [`src/tests.rs`](src/tests.rs) runs the whole program on a simulated PC: 73 kinds of card on 6 kinds
 of board, PCs with two cards (also a Turing card beside a newer one), Windows and Linux on one disk or
