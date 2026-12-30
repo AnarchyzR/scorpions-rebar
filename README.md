@@ -76,7 +76,7 @@ the reports stay in English.
   ([issue #10](../../issues/10)). **The others are not tried yet**: press **R** first for a report that changes nothing, and
   [send it to us](../../issues/new/choose).
 - **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8) only.
-  **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
+  **It does not work yet on the first two cards,** a GTX 1080 Ti and a GTX 1060: [see here](#gtx-10-and-titan-v).
 - **No Above 4G Decoding in your BIOS?** On a desktop PC the same test version can do without it.
   It worked on the first two real PCs, one of them without such a setting ([issue #12](../../issues/12),
   [issue #14](../../issues/14)): please read [Boards without Above 4G Decoding](#boards-without-above-4g-decoding)
@@ -166,7 +166,8 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Works on the RTX 3060 above; the others are not tried yet, so please [tell us](../../issues/new/choose) |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
-| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
+| GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). On the first one here (Gigabyte A520M K V2) the program stopped before Windows and put everything back, [reported in issue #20](../../issues/20): [read this first](#gtx-10-and-titan-v) |
+| GTX 1060 6 GB (GP106, `10de:1c03`) | 8 GB | 🟠 The same test version, and the same result on the first one (Gigabyte B650 EAGLE AX), [reported in issue #19](../../issues/19) |
 | The other GTX 10, GT 1030, Titan X (Pascal) and Xp, Titan V | As big as the card's memory | 🟠 The same test version. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -399,7 +400,7 @@ rather than the one it has.
 
 Has it worked a few times from the boot menu? Then you don't have to see it any more. There are two ways:
 
-- **With the setup** (new in 1.9.1; so far it has worked on one PC, our own): start with the big window, open the
+- **With the setup** (new in 1.9.1; so far it has worked on two PCs, our own and [one without Above 4G Decoding](../../issues/12)): start with the big window, open the
   setup in Windows and click **Try it**. Restart, and the next start goes through the program by itself, once, with
   its menu and the 10 seconds. Did it work? Then open the setup again and click **Every time**. From then on the PC
   goes straight to Windows with the big window: no menu, no waiting. **Take it out** ends it again. Is the program on
@@ -568,10 +569,11 @@ and nothing in the BIOS or on the card.
 
 ## GTX 10 and Titan V
 
-> **This is a first try, in a test version only:** [1.9.3-test.8](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8). Nobody has tried it in Windows yet, as far
-> as we know. We have no such card, so it has only been tried on simulated ones. If Windows crashes, hold the power
-> button, take the stick out and start again: then all is as before. Please
-> [tell us](../../issues/new/choose) how it went, also if it didn't work.
+> **This is a first try, in a test version only:** [1.9.3-test.8](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.8). **It does not work yet
+> on the first two real cards,** a GTX 1080 Ti ([issue #20](../../issues/20)) and a GTX 1060 ([issue #19](../../issues/19)):
+> both took the new size, but did not answer as they should far out in the window. The program noticed, put everything
+> back, and Windows started as always. We do not know yet whether that is the card or our check. If Windows ever crashes, hold the
+> power button, take the stick out and start again: then all is as before.
 
 <details>
 <summary><b>What to know before you try it</b></summary>
@@ -583,8 +585,8 @@ and nothing in the BIOS or on the card.
 - **What this program does.** It sets that register too, and then checks that the card's memory really answers far
   behind the first 256 MB. If it doesn't, everything is put back, and the screen says so. It also looks first if the
   register says what it should on your card. If not, it changes nothing.
-- **Which cards.** Only the GTX 1080 Ti is known to do it. That the other GTX 10 cards and the Titan V have the same
-  register is our guess.
+- **Which cards.** Only one GTX 1080 Ti is known to do it, on Linux and with no monitor on it. The GTX 1060 has the same
+  register too. That the other GTX 10 cards and the Titan V have it is our guess.
 - **It waits for a key.** On these cards the big window never comes by itself from the stick: you read a warning and
   press Enter.
 - **No sleep.** The card forgets the window in sleep, and there is no fix for these cards yet. Set sleep to *Never* in
@@ -621,7 +623,7 @@ and nothing in the BIOS or on the card.
   not fit, the program says *there is no way on this board* and changes nothing.
 - **It waits for a key.** From the stick the big window never comes by itself on such a PC: you read a warning and
   press Enter. Has it worked a few times? [Start with it every time](#start-with-it-every-time) is there on such a PC
-  too, but nobody has told us yet how that went.
+  too, and it works on the first one, the Z97M-DS3H above: straight to Windows with 16 GB, without a key.
 - **Online games.** We looked for reports about changed tables in December 2026. We found nobody who was banned for
   one, but also nobody who says that it works, and no maker of an anti-cheat program who says anything about it. If you
   play such games and don't want to be the first to find out, leave this alone. Some check what was started before
