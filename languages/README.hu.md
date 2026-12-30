@@ -22,7 +22,7 @@ Egy pendrive Resizable BAR-t ad az **NVIDIA** és **AMD** kártyáknak ott, ahol
 
 | Állapot | Kártya |
 |---|---|
-| ✅ Működik (mi vagy a felhasználók kipróbálták) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (laptopban, Linuxszal), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Működik (mi vagy a felhasználók kipróbálták) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (laptopban, Linuxszal), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Még nem próbálták: írja meg, hogy ment | A többi RTX 20 és GTX 16; olyan alaplapon, amelynek BIOS-ában nincs Resizable BAR beállítás, az RTX 30, 40 és 50, valamint az AMD RX 400-tól RX 9000-ig, az RX Vega és a Radeon VII; a GTX 10 és a Titan V, csak [tesztverzióval](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) |
 | ❌ Nem lehetséges | GTX 900 és régebbiek; AMD R9, R7 és régebbiek; a processzorba épített videochipek; UEFI nélküli alaplapok |
 

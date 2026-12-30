@@ -22,7 +22,7 @@ BIOSで対応できない場合でも、USBメモリ1本で**NVIDIA**と**AMD**�
 
 | 状態 | カード |
 |---|---|
-| ✅ 動作します（私たちまたは利用者が確認済み） | GTX 1650、GTX 1660 Super、GTX 1660 Ti（ノートPC、Linux）、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
+| ✅ 動作します（私たちまたは利用者が確認済み） | GTX 1650、GTX 1660 Super、GTX 1660 Ti（ノートPC、Linux）、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、RTX 3060 12 GB、AMD RX 6750 GRE 12 GB、AMD RX 560 4 GB |
 | 🟡 まだ試されていません。結果をお知らせください | その他のRTX 20とGTX 16。BIOSにResizable BARの項目がないマザーボードでのRTX 30・40・50、AMD RX 400～RX 9000、RX Vega、Radeon VII。GTX 10とTitan Vは[テスト版](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7)のみ |
 | ❌ 使えません | GTX 900以前、AMD R9・R7以前、CPU内蔵グラフィックス、UEFIのないマザーボード |
 

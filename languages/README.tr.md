@@ -22,7 +22,7 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 
 | Durum | Ekran kartı |
 |---|---|
-| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (Linux'lu bir dizüstünde), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (Linux'lu bir dizüstünde), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; GTX 10 ve Titan V, yalnızca bir [test sürümüyle](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) |
 | ❌ Mümkün değil | GTX 900 ve daha eskiler; AMD R9, R7 ve daha eskiler; işlemcinin içindeki grafik birimi; UEFI'si olmayan anakartlar |
 

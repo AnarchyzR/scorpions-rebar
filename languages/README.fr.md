@@ -22,7 +22,7 @@ Une clé USB donne Resizable BAR aux cartes **NVIDIA** et **AMD** quand le BIOS 
 
 | État | Carte |
 |---|---|
-| ✅ Ça marche (essayé par nous ou par des utilisateurs) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (dans un portable sous Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
+| ✅ Ça marche (essayé par nous ou par des utilisateurs) | GTX 1650, GTX 1660 Super, GTX 1660 Ti (dans un portable sous Linux), RTX 2060 6 GB, RTX 2060 12 GB, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, AMD RX 6750 GRE 12 GB, AMD RX 560 4 GB |
 | 🟡 Pas encore essayé : dites-nous ce que ça donne | Les autres RTX 20 et GTX 16 ; sur les cartes mères dont le BIOS n'a pas l'option Resizable BAR, les RTX 30, 40 et 50 et les AMD RX 400 à RX 9000, RX Vega et Radeon VII ; GTX 10 et Titan V, seulement avec une [version de test](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) |
 | ❌ Impossible | GTX 900 et plus anciennes ; AMD R9, R7 et plus anciennes ; puces graphiques intégrées au processeur ; cartes mères sans UEFI |
 

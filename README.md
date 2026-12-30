@@ -72,8 +72,9 @@ the reports stay in English.
 - **GTX 10 and Titan V:** a first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only.
   **Nobody has tried it in Windows yet:** please read [GTX 10 and Titan V](#gtx-10-and-titan-v) first.
 - **No Above 4G Decoding in your BIOS?** Also a first try, for desktop PCs, in the same test version only.
-  It worked on a first real PC ([issue #14](../../issues/14)): please read
-  [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
+  It worked on the first two real PCs, one of them without such a setting ([issue #12](../../issues/12),
+  [issue #14](../../issues/14)): please read [Boards without Above 4G Decoding](#boards-without-above-4g-decoding)
+  first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
 
@@ -123,9 +124,9 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 ## Does it work on my card?
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2070 (also in a
-laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, GTX 1650, GTX 1660 Super and AMD's RX 6750 GRE and RX 560, in
-Windows 10 and 11, and a GTX 1660 Ti in a laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are not
-confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
+laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1650, GTX 1660 Super and AMD's RX 6750 GRE and
+RX 560, in Windows 10 and 11, and a GTX 1660 Ti in a laptop with Linux. The others from RTX 20, GTX 16 and RX 400 on are
+not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 **A first try:** [GTX 10 and the Titan V](#gtx-10-and-titan-v), in a test version only.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
 
@@ -153,7 +154,8 @@ confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | GTX 1660 Super (TU116, `10de:21c4`) | 8 GB | ✅ Works in Windows 11 with Secure Boot off: 8192 MB, seen in `nvidia-smi`. It is a desktop card on an adapter in the M.2 slot of a laptop, an MSI GP65 Leopard 10SFK (Core i7-10750H), [reported in issue #15](../../issues/15) |
 | GTX 1660, 1660 Ti (TU116) | 8 GB | 🟢 Expected to work: same chip as the two above. Not reported from a desktop PC yet, so please [tell us](../../issues/new/choose) |
 | GTX 1630, and GTX 1650 in laptops (TU117) | 4 GB | 🟡 Same chip as the GTX 1650 above, not tried yet |
-| RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Not tried yet |
+| RTX 3060 12 GB (`10de:2504`) | 16 GB | ✅ Works in Windows 11 on an Intel board whose BIOS has no Above 4G Decoding at all, as its owner says (Gigabyte Z97M-DS3H, Core i5-4690K), with the [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7): 16384 MB, seen in GPU-Z, [reported in issue #12](../../issues/12). The first RTX 30 card with this program |
+| RTX 30, 40 and 50, on a board **without** a Resizable BAR setting | As big as the card's memory (RTX 3080 10 GB: 16 GB) | 🟡 The card offers these sizes itself; the program asks for them as such a BIOS would. Works on the RTX 3060 above; the others are not tried yet, so please [tell us](../../issues/new/choose) |
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | 🟠 A first try, in a [test version](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7) only. The window works on Linux, [found by Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR). Nobody has tried it in Windows yet: [read this first](#gtx-10-and-titan-v) |
@@ -231,10 +233,10 @@ Ryzen 9 3900X, started from the BIOS setup ([issue #13](../../issues/13)). A fir
 works too, a Razer Blade 15 with Secure Boot on ([issue #6](../../issues/6)), and a second one with Linux, a Lenovo
 Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). So do an HP OMEN 17
 ([discussion #8](../../discussions/8)) and an MSI GP65 with a desktop card in its M.2 slot
-([issue #15](../../issues/15)), both in Windows 11. An ASUS Z97-P works with the test version
-([issue #14](../../issues/14)). Other Intel and AMD
-boards, Linux with Secure Boot on, RTX 30 or newer cards, the other AMD cards, and PCs with two or more cards have only been tried in
-simulation, so a report from such a PC helps the most.
+([issue #15](../../issues/15)), both in Windows 11. With the test version, an ASUS Z97-P
+([issue #14](../../issues/14)) and a Gigabyte Z97M-DS3H without Above 4G Decoding ([issue #12](../../issues/12)) work
+too. Other Intel and AMD boards, Linux with Secure Boot on, the other RTX 30 and newer cards, the other AMD cards, and
+PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
 
 </details>
 
@@ -583,10 +585,10 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is a first try, in a test version only:** [1.9.3-test.7](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7). It worked on a first real PC, an
-> ASUS Z97-P with an RTX 2070 Super and Windows 11, as its owner says ([issue #14](../../issues/14)). There the setting is
-> on, but the BIOS puts nothing above 4 GB all the same. On a board that really has no such setting nobody has tried it
-> yet, as far as we know. If Windows crashes or restarts by itself, hold the power
+> **This is a first try, in a test version only:** [1.9.3-test.7](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.7). It worked on the first
+> two real PCs, both with Windows 11. A Gigabyte Z97M-DS3H has no such setting at all, and its RTX 3060 got the full
+> 16 GB, seen in GPU-Z ([issue #12](../../issues/12)). On an ASUS Z97-P with an RTX 2070 Super the setting is on, but the
+> BIOS puts nothing above 4 GB all the same ([issue #14](../../issues/14)). If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
 
@@ -607,7 +609,8 @@ and nothing in the BIOS or on the card.
   to pass these addresses on to the card without the setting, and we do not know yet if any does. Where something does
   not fit, the program says *there is no way on this board* and changes nothing.
 - **It waits for a key.** From the stick the big window never comes by itself on such a PC: you read a warning and
-  press Enter.
+  press Enter. Has it worked a few times? [Start with it every time](#start-with-it-every-time) is there on such a PC
+  too, but nobody has told us yet how that went.
 - **Online games.** We looked for reports about changed tables in December 2026. We found nobody who was banned for
   one, but also nobody who says that it works, and no maker of an anti-cheat program who says anything about it. If you
   play such games and don't want to be the first to find out, leave this alone. Some check what was started before
