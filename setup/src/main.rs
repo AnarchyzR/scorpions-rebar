@@ -830,10 +830,10 @@ fn change_boot() {
     if act == Act::Not {
         return;
     }
-    // After a try, "No" takes it out, and "Cancel" is what does nothing.
-    let act = match (act, ask(&boot::question(&b), if act == Act::Again { 3 | 0x200 | 0x20 } else { 4 | 0x100 | 0x20 })) {
+    // After a try, or behind another one, "No" takes it out, and "Cancel" is what does nothing.
+    let act = match (act, ask(&boot::question(&b), if act.or_out() { 3 | 0x200 | 0x20 } else { 4 | 0x100 | 0x20 })) {
         (_, 6) => act,
-        (Act::Again, 7) => Act::TakeOut,
+        (a, 7) if a.or_out() => Act::TakeOut,
         _ => return,
     };
     let disks = disks::disks();

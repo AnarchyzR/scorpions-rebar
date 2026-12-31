@@ -486,13 +486,21 @@ pub enum Act {
     /// was open once, so it does not have to be open now, and nobody needs the boot menu for it.
     Again,
     EveryTime,
-    /// The same, after something else was put first.
+    /// The same, after something else was put first, or out of the list, as the person picks: some BIOSes put
+    /// Windows first at every start, and then it does not help to do it again.
     FirstAgain,
     TakeOut,
     /// Says how to turn Fast Startup off.
     HowFast,
     /// Says how to turn sleep off.
     HowSleep(Rest),
+}
+
+impl Act {
+    /// Whether its question has a second answer: out of the list.
+    pub fn or_out(self) -> bool {
+        matches!(self, Act::Again | Act::FirstAgain)
+    }
 }
 
 impl Boot {
@@ -660,7 +668,7 @@ pub fn look(store: &dyn Store, root: isize, disks: &[Disk], targets: &[Target], 
 
 /// Does what the button says, or what the person picked instead. `boot`: how it is right now.
 pub fn work(store: &dyn Store, root: isize, boot: &Boot, act: Act, well: &dyn Fn(char) -> Result<(), String>) -> Result<(), String> {
-    if act != boot.act() && (boot.act(), act) != (Act::Again, Act::TakeOut) {
+    if act != boot.act() && !(boot.act().or_out() && act == Act::TakeOut) {
         return Ok(());
     }
     let entry = boot.place.as_ref().map(|p| &p.entry[..]);
@@ -692,7 +700,7 @@ pub fn question(boot: &Boot) -> String {
             place
         ),
         Act::FirstAgain => t!(
-            "Put it first again?\n\n{0}\n\nSomething else is first in the PC's boot list now: an update of Windows can do that, or the BIOS. No other entry is changed.",
+            "Put it first again?\n\n{0}\n\nYes: it goes to the top of the PC's boot list again. An update of Windows can put something else there, and so can the BIOS. No other entry is changed.\n\nNo: its entry goes out of the list. Pick this if you have put it first before and it did not stay there: some BIOSes put Windows first at every start. Then put the stick's or partition's \"UEFI:\" line first in the BIOS setup instead.",
             place
         ),
         _ => t!("Take Scorpion's Rebar out of the PC's boot list?\n\nOnly its own entry goes. The PC then starts as it did before. With the boot menu, you can still start with the big window.").into(),

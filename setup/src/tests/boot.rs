@@ -624,6 +624,36 @@ fn the_button_does_what_it_says_all_the_way() {
     assert_eq!(vars(&b), before);
 }
 
+/// A board that puts Windows first at every start: to put it first again does not last there, so it can go out
+/// of the list from there too, and the question says what to do instead.
+#[test]
+fn where_the_bios_puts_windows_first_it_can_go_out() {
+    let (b, r) = (board(), root("sorts"));
+    let before = vars(&b);
+    let mut s = scene();
+    let does = |s: &Scene, act: Act| work(&b, r, &s.look(&b, r).unwrap(), act, &|_| Ok(())).unwrap();
+    does(&s, Act::Try);
+    assert_eq!(b.restart(|_| true), 1);
+    does(&s, Act::EveryTime);
+    s.open = false;
+    for _ in 0..2 {
+        assert_eq!(order(&b)[0], 1);
+        // As the board of issue 38 does: ours is behind Windows' again.
+        b.vars.borrow_mut().insert("BootOrder".into(), vec![0, 0, 3, 0, 1, 0, 1, 0x20]);
+        assert_eq!(b.restart(|_| true), 0);
+        let boot = s.look(&b, r).unwrap();
+        assert_eq!((boot.now, boot.act()), (Now::Behind, Act::FirstAgain));
+        assert!(question(&boot).contains("some BIOSes put Windows first at every start"));
+        does(&s, Act::FirstAgain);
+    }
+    b.vars.borrow_mut().insert("BootOrder".into(), vec![0, 0, 3, 0, 1, 0, 1, 0x20]);
+    assert_eq!(b.restart(|_| true), 0);
+    does(&s, Act::TakeOut);
+    assert!(unnoted(r) && s.look(&b, r).unwrap().now == Now::Out);
+    b.vars.borrow_mut().remove("BootCurrent");
+    assert_eq!(vars(&b), before);
+}
+
 /// The PC was restarted after the try, before the next click: no boot menu is needed to go on.
 #[test]
 fn another_try_needs_no_boot_menu() {
