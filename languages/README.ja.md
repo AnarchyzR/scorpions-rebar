@@ -1,4 +1,4 @@
-# Scorpion's Rebar：NVIDIAとAMDのカードでResizable BARを使う
+# Scorpion's Rebar：NVIDIA、AMD、Intel ArcのカードでResizable BARを使う
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · **日本語** · [Magyar](README.hu.md)
 

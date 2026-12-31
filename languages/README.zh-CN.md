@@ -1,4 +1,4 @@
-# Scorpion's Rebar：让 NVIDIA 和 AMD 显卡用上 Resizable BAR
+# Scorpion's Rebar：让 NVIDIA、AMD 和 Intel Arc 显卡用上 Resizable BAR
 
 [English](../README.md) · **简体中文** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Magyar](README.hu.md)
 

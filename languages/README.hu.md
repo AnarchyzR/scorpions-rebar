@@ -1,4 +1,4 @@
-# Scorpion's Rebar: Resizable BAR NVIDIA és AMD kártyákhoz
+# Scorpion's Rebar: Resizable BAR NVIDIA, AMD és Intel Arc kártyákhoz
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md) · **Magyar**
 

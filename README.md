@@ -30,11 +30,11 @@
 > **Rebar itself is unaffected.** It does not touch the card's protected
 > firmware, and nothing it changes survives a restart.
 
-# Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
+# Scorpion's Rebar: Resizable BAR for NVIDIA, AMD and Intel Arc cards
 
 One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS cannot, **with nothing
-flashed**: no modified BIOS, no change to the card. A small program on the stick opens the window,
-then starts Windows or Linux.
+flashed**: no modified BIOS, no change to the card. **Intel Arc** is in there too, but nobody has tried it on a
+real card yet. A small program on the stick opens the window, then starts Windows or Linux.
 
 > [!NOTE]
 > **I'm a solo developer.** I work on this and other things up to 18 hours a day, but I'm still only one person. So

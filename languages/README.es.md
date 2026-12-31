@@ -1,4 +1,4 @@
-# Scorpion's Rebar: Resizable BAR para tarjetas NVIDIA y AMD
+# Scorpion's Rebar: Resizable BAR para tarjetas NVIDIA, AMD e Intel Arc
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Magyar](README.hu.md)
 
