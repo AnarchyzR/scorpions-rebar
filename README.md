@@ -551,8 +551,8 @@ PC woke up with a black screen, and only switching it off helped. What you can d
 - **Does it fit your board?** Of the desktop boards we could look up, it fits nearly all for Intel's processors and
   most for AMD's. Most of Intel's and some of AMD's need another way than our own PC, as the board has an entry of its
   own for the card. **Two PCs have slept and woken up that way so far.** An ASUS PRIME
-  B460M-A with an RTX 2080 Super did it with 1.9.4 just as it is, and still had its 8 GB after that
-  ([issue #22](../../issues/22)). The other one, twice, the longer time for four minutes, is a Gigabyte
+  B460M-A with an RTX 2080 Super did it with 1.9.4 just as it is, and still had its 8 GB after that. Later it woke up
+  after about an hour too, the longest sleep so far ([issue #22](../../issues/22)). The other one, twice, the longer time for four minutes, is a Gigabyte
   B460M DS3H V2 with a GTX 1660 Super ([issue #32](../../issues/32)). Its owner had to change our program for it, as it was too
   careful with that board. From 1.9.3 on, there is a fix of our own for that. With it, the same PC slept for 13
   minutes and still had its 8 GB. The setup still asks you first on such a board, and with **No** all stays as it was. If you
@@ -972,8 +972,8 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 
 ### What people measured
 
-**From about +17% to nothing:** the Dead Space remake gained the most, on an RTX 2070 and in a laptop. In one game the wrong setting cost
-11%, on an RTX 2080 Super.
+**From about +17% to nothing:** the Dead Space remake gained the most, on an RTX 2070 and in a laptop. In two games the wrong setting cost
+about 10%, on two RTX 2080 Super.
 
 <details>
 <summary><b>All the numbers so far</b></summary>
@@ -996,6 +996,8 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2080 Super, the second one | a fourth game | 76.0 fps | 75.8 fps (On), 78.0 (Full), 78.1 (1.5 GB) | about the same on average, but the slowest 1% went from 46 to between 55 and 58 fps, measured once ([issue #22](../../issues/22)) |
 | RTX 2080 Super, the second one | a fifth game | 93.2 fps | 93.3 fps (On), 96.3 (Full), 98.0 (1.5 GB) | perhaps +5% with 1.5 GB, measured once ([issue #22](../../issues/22)) |
 | RTX 2080 Super, the second one | a sixth game | 129.3 fps | 130.3 fps (On), 128.3 (Full), 121.1 (1.5 GB) | nothing with On and Full, perhaps 6% slower with 1.5 GB, measured once ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | a seventh game, 2 rounds | 72 fps (three runs) | 74 fps (1.5 GB), 71.7 (Full), 64.7 and 69.5 (On) | perhaps +3% with 1.5 GB, nothing with Full, slower with On; NVIDIA has it off for this game ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | an eighth game | 138 fps (two runs) | 132 fps (Full), 125 (On), 124 (1.5 GB) | **5 to 10% slower**, and the slowest 1% went from 122 to about 86 fps with all three ([issue #22](../../issues/22)) |
 | RTX 2070 Super | one game | 62.0 fps | 69.7 fps (On), 67.8 (Full), 67.6 (1.5 GB) | **+12%** with On, +9% with the other two ([issue #30](../../issues/30)) |
 | RTX 2060 Super | one game | 62.4 fps | 70.5 fps (On), 68.8 (Full), 68.7 (1.5 GB) | **+13%** with On, +10% with the other two; the slowest 1% went from 48.9 to 56.7 fps with On ([issue #21](../../issues/21)) |
 | RTX 2060 6 GB, on Linux | one game, two places | 65 to 75 and about 90 fps | 75 to 85 and about 105 fps | about **+15%**, as its owner says ([issue #31](../../issues/31)) |
