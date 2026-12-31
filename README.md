@@ -227,7 +227,7 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | RX 560 4 GB (Polaris 11, `1002:67ff`) | 2 GB | ✅ The window opens on an Intel board (Gigabyte GA-H110M-DS2V, Pentium G4400) with Secure Boot off: 2 GB instead of 256 MB in GPU-Z, [reported in issue #10](../../issues/10). It gets 2 GB on purpose, [see below](#amd-cards). From 1.9.3 on also on a Gigabyte GA-B75M-D3H (Core i3-3220) without Above 4G Decoding, but there AMD's setting did not stay on after a restart, and we don't know yet why. No game has been tried with it yet |
 | RX 6600 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works in Windows 10 on an Intel board without Above 4G Decoding (HP 805F, Core i7-6700) with Secure Boot off, from 1.9.3 on: *Smart Access Memory* is on, [reported in issue #28](../../issues/28) |
 | RX 6600M 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works on an Intel board without Above 4G Decoding (Gigabyte GA-B75M-D3H, Core i3-3220), from 1.9.3 on: 8192 MB, [reported in issue #10](../../issues/10) |
-| RX 470 4 GB (Polaris 10, `1002:67df`) | 2 GB | ✅ Works in Windows 11 on an Intel board without Above 4G Decoding (MSI Z97 Gaming 5) with Secure Boot off, with 1.9.4, [reported in issue #38](../../issues/38). It gets 2 GB on purpose, [see below](#amd-cards). Its owner has the modified driver R.ID, measured more fps in one game and prefers it on, but there are short freezes now and then |
+| RX 470 4 GB (Polaris 10, `1002:67df`) | 2 GB | ✅ Works in Windows 11 on an Intel board without Above 4G Decoding (MSI Z97 Gaming 5) with Secure Boot off, with 1.9.4, [reported in issue #38](../../issues/38). It gets 2 GB on purpose, [see below](#amd-cards). Its owner has the modified driver R.ID, measured more fps in one game and prefers it on, but there are short freezes now and then that don't come without the big window |
 | RX 480, 570, 580, 590, 460, 550, the RX 470 with 8 GB and the RX 560 with 2 GB | As big as the card's memory; 2 GB on a 4 GB card | 🟡 Not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE, RX 6600 and RX 6600M above have been tried yet |
@@ -479,6 +479,9 @@ Has it worked a few times from the boot menu? Then you don't have to see it any 
   1.9.3 on, it uses the one you pick in the list.
 - **In the BIOS setup:** put the stick's or the partition's `UEFI:` line first in the boot order. The menu then comes
   at every start and goes on after 10 seconds. **Enter** skips the wait.
+
+On an MSI Z97 Gaming 5, the BIOS moves Windows back to the top at every start, so *Every time* doesn't last there
+([issue #38](../../issues/38)). If that happens on your PC, put the stick's `UEFI:` line first in the BIOS setup instead.
 
 With *Every time*, you can still choose. Hold a key while the PC starts:
 
