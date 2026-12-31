@@ -1289,6 +1289,8 @@ fn measure(front: Option<Running>) {
         *a.overlay.borrow_mut() = Overlay::new(over, a.icon.get() as HANDLE);
         *a.starting.borrow_mut() = Some(Starting { left: overlay::COUNT, program, game, level });
     });
+    // At once: a game that has the screen for itself hides the countdown.
+    sound(&[(900, 200)]);
     show_countdown();
     unsafe { SetTimer(window(), SECOND, 1000, null()) };
 }
@@ -1331,7 +1333,6 @@ fn second() {
 fn run(Starting { program, game, level, .. }: Starting) {
     let h = window() as isize;
     std::thread::spawn(move || {
-        unsafe { Beep(900, 200) };
         let result = fps::measure(program.pid, Duration::from_secs(SECONDS), &CANCEL);
         #[cfg(debug_assertions)]
         let result = if made_up().is_some() { made_up_frames(level) } else { result };
