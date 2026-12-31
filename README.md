@@ -402,7 +402,8 @@ For a newer version, copy the new files over the old ones.
 
 - **Where it works so far:** a laptop with Nobara and a GTX 1660 Ti ([issue #11](../../issues/11)), and a desktop PC with
   Void Linux and an RTX 2060 ([issue #31](../../issues/31)). Nobody has told us about Linux with Secure Boot on yet.
-- **Without Above 4G Decoding,** Linux starts with the small window for now: [see here](#boards-without-above-4g-decoding).
+- **Without Above 4G Decoding,** Linux starts with the small window for now. A test version opens the big one for AMD
+  cards: [see here](#boards-without-above-4g-decoding).
 - **No sleep** with the big window: our fix for that is for Windows only.
 
 ### Newer versions
@@ -669,9 +670,9 @@ and nothing in the BIOS or on the card.
 
 > **This is new in 1.9.3, and for Windows only so far.** It works on
 > six real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
-> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux we are not sure yet:** on
-> one PC the screen froze, on another it worked with a test version ([issue #28](../../issues/28)). So from 1.9.3 on, Linux starts
-> with the small window there, as always. If Windows crashes or restarts by itself, hold the power
+> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on one PC so far,** with
+> an AMD card ([issue #28](../../issues/28)); on another one, with an NVIDIA card, the screen froze. So 1.9.3 and 1.9.4 start Linux
+> with the small window there, as always, and [the test version](../../releases/tag/v1.9.5-test.1) opens the big one for AMD cards. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
 
@@ -699,10 +700,12 @@ and nothing in the BIOS or on the card.
   | HP 805F | Core i7-6700 | RX 6600 | 8 GB ([issue #28](../../issues/28)) |
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
-- **Linux:** on the GA-B250M-D3H the window opened, but then the screen froze. On the HP 805F, CachyOS
-  came up with the 8 GB on the second try: GRUB's menu could not be seen on the dark screen and had started Windows the first
-  time, so its owner picked CachyOS blind. We don't know yet why the other one froze. Until we do, the program opens no window
-  there when you pick Linux, and says so.
+- **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
+  menu was there, but could not be seen, so they picked CachyOS blind. On the GA-B250M-D3H with its RTX 2060 Super the window
+  opened, but then the screen froze, also with the board's hidden setting on, and we don't know yet why.
+  [1.9.5-test.1](../../releases/tag/v1.9.5-test.1) opens the window for Linux with AMD cards, and draws the start menu
+  where the card's memory is now, so that it should be seen. Nobody has tried that on a real PC yet. With all other cards,
+  and in 1.9.3 and 1.9.4 with every card, the program opens no window there when you pick Linux, and says so.
   On boards that have room above 4 GB, Linux gets the window as before.
 - **Some boards count everything up there as cached.** Then the processor could answer from its own cache instead of the
   card, and the program could not tell if the card is really there. The first one we saw is the

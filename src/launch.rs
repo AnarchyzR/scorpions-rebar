@@ -197,10 +197,11 @@ impl Screens {
     /// While the system's start program runs, every mode change of the screens ends with the
     /// frame buffer at its new place. The firmware's screen driver still knows the card's old
     /// addresses, and may give them out again when the mode changes, as GRUB and systemd-boot do.
+    /// On anything but Windows, drawing is pointed at that new place too. How many screens that is.
     ///
     /// # Safety
     /// As for [`Screens::point`]; [`Screens::unwatch`] follows before anything else changes them.
-    unsafe fn watch(&self, spans: &[(u64, u64, u64)]) {
+    unsafe fn watch(&self, spans: &[(u64, u64, u64)], os: Os) -> u32 {
         // SAFETY: as the caller says; nothing else runs while this program does.
         unsafe {
             let w = &mut *watch();
@@ -208,18 +209,29 @@ impl Screens {
             w.m = spans.len().min(w.spans.len());
             w.spans[..w.m].copy_from_slice(&spans[..w.m]);
             w.n = 0;
+            let mut drawn = 0;
             for &g in &self.gops[..self.n] {
                 let own = (&raw const (*g).set_mode).read_volatile();
                 if own.is_some() {
-                    w.gops[w.n] = (g, own);
+                    // Windows draws with its own driver, at the address the mode already has.
+                    // Anything else still draws through the firmware, which aims at the old one.
+                    let was = (&raw const (*g).blt).read_volatile();
+                    let hook = os != Os::Windows && drawable(g);
+                    w.gops[w.n] = (g, own, was, hook);
                     w.n += 1;
                     (&raw mut (*g).set_mode).write_volatile(Some(set_mode));
+                    if hook {
+                        (&raw mut (*g).blt).write_volatile(Some(blt));
+                        drawn += 1;
+                    }
                 }
             }
+            drawn
         }
     }
 
-    /// The screens' own mode changes back; how often the system's start program changed a mode.
+    /// The screens' own mode changes and drawing back; how often the system's start program
+    /// changed a mode.
     ///
     /// # Safety
     /// After [`Screens::watch`].
@@ -227,8 +239,11 @@ impl Screens {
         // SAFETY: as the caller says.
         unsafe {
             let w = &mut *watch();
-            for &(g, own) in &w.gops[..w.n] {
+            for &(g, own, was, hooked) in &w.gops[..w.n] {
                 (&raw mut (*g).set_mode).write_volatile(own);
+                if hooked {
+                    (&raw mut (*g).blt).write_volatile(was);
+                }
             }
             w.n = 0;
             w.changes
@@ -236,10 +251,10 @@ impl Screens {
     }
 }
 
-/// The screens whose mode changes are watched, each with the firmware's own mode change, and the
-/// BARs that moved.
+/// The screens whose mode changes are watched, each with the firmware's own mode change and
+/// drawing, whether that drawing was replaced, and the BARs that moved.
 struct Watch {
-    gops: [(*mut Gop, Option<SetMode>); 8],
+    gops: [(*mut Gop, Option<SetMode>, Option<Blt>, bool); 8],
     n: usize,
     spans: [(u64, u64, u64); 9 * MAX],
     m: usize,
@@ -247,7 +262,7 @@ struct Watch {
 }
 
 impl Watch {
-    const NONE: Watch = Watch { gops: [(null_mut(), None); 8], n: 0, spans: [(0, 0, 0); 9 * MAX], m: 0, changes: 0 };
+    const NONE: Watch = Watch { gops: [(null_mut(), None, None, false); 8], n: 0, spans: [(0, 0, 0); 9 * MAX], m: 0, changes: 0 };
 }
 
 /// The one [`Watch`]: the firmware calls [`set_mode`] with nothing but its screen. (The tests run
@@ -274,7 +289,7 @@ unsafe extern "efiapi" fn set_mode(gop: *mut Gop, number: u32) -> Status {
     unsafe {
         let own = {
             let w = &*watch();
-            w.gops[..w.n].iter().find(|&&(g, _)| g == gop).and_then(|&(_, own)| own)
+            w.gops[..w.n].iter().find(|&&(g, _, _, _)| g == gop).and_then(|&(_, own, _, _)| own)
         };
         let Some(own) = own else { return UNSUPPORTED };
         let status = own(gop, number);
@@ -286,6 +301,326 @@ unsafe extern "efiapi" fn set_mode(gop: *mut Gop, number: u32) -> Status {
             (&raw mut (*m).frame_buffer_base).write_volatile(moved(&w.spans[..w.m], base, false));
         }
         status
+    }
+}
+
+/// A screen that drawing can use: 32 bits a pixel, a whole line, room for every pixel, and all of it mapped.
+fn drawable(gop: *mut Gop) -> bool {
+    // SAFETY: `gop` is one of the firmware's screens, or it is null.
+    unsafe { view(gop).is_some() }
+}
+
+/// Where a screen's pixels are, when [`drawable`] says it can be drawn on.
+struct View {
+    base: u64,
+    width: usize,
+    height: usize,
+    /// Bytes from one line to the next.
+    pitch: u64,
+    /// Format 0 stores red and blue the other way round from the caller's pixels.
+    swap: bool,
+}
+
+/// # Safety
+/// `gop` is a firmware screen, or null.
+unsafe fn view(gop: *mut Gop) -> Option<View> {
+    if gop.is_null() {
+        return None;
+    }
+    // SAFETY: as the caller says. The mode can change under a timer, so every field is read once.
+    unsafe {
+        let mode = (&raw const (*gop).mode).read_volatile();
+        if mode.is_null() {
+            return None;
+        }
+        let info = (&raw const (*mode).info).read_volatile();
+        if info.is_null() {
+            return None;
+        }
+        let width = (&raw const (*info).width).read_volatile();
+        let height = (&raw const (*info).height).read_volatile();
+        let format = (&raw const (*info).format).read_volatile();
+        let per_line = (&raw const (*info).per_line).read_volatile();
+        let base = (&raw const (*mode).frame_buffer_base).read_volatile();
+        let size = (&raw const (*mode).frame_buffer_size).read_volatile();
+        if format > 1 || per_line < width || width == 0 || height == 0 || base % 4 != 0 {
+            return None;
+        }
+        let need = u64::from(per_line).checked_mul(u64::from(height))?.checked_mul(4)?;
+        if need > size as u64 {
+            return None;
+        }
+        // The firmware maps memory in pages of 2 MB or more, or in smaller ones; drawing where nothing is mapped
+        // would hang the PC.
+        let last = base.checked_add(need - 1)?;
+        if !(base..=last).step_by(2 << 20).all(mapped) || !mapped(last) {
+            return None;
+        }
+        Some(View { base, width: width as usize, height: height as usize, pitch: u64::from(per_line) * 4, swap: format == 0 })
+    }
+}
+
+/// `base + x * 4 + y * pitch`, or nothing when that sum overflows.
+fn pixel(base: u64, pitch: u64, x: usize, y: usize) -> Option<u64> {
+    let (x, y) = (u64::try_from(x).ok()?, u64::try_from(y).ok()?);
+    base.checked_add(x.checked_mul(4)?)?.checked_add(y.checked_mul(pitch)?)
+}
+
+/// The rectangle stays on a screen of `sw` by `sh`. A sum that overflows counts as outside.
+fn inside(x: usize, y: usize, w: usize, h: usize, sw: usize, sh: usize) -> bool {
+    x.checked_add(w).is_some_and(|x2| x2 <= sw) && y.checked_add(h).is_some_and(|y2| y2 <= sh)
+}
+
+/// Every pixel of the rectangle has an address, and the last one has its 4 bytes.
+fn covers(origin: u64, pitch: u64, w: usize, h: usize) -> bool {
+    if pitch % 4 != 0 {
+        return false;
+    }
+    let Some(cols) = u64::try_from(w).ok().and_then(|n| n.checked_sub(1)).and_then(|n| n.checked_mul(4)) else {
+        return false;
+    };
+    let Some(rows) = u64::try_from(h).ok().and_then(|n| n.checked_sub(1)).and_then(|n| n.checked_mul(pitch)) else {
+        return false;
+    };
+    origin.checked_add(cols).and_then(|at| at.checked_add(rows)).and_then(|at| at.checked_add(3)).is_some()
+}
+
+fn swap_red_blue(p: u32) -> u32 {
+    (p & 0xff00_ff00) | ((p & 0x00ff_0000) >> 16) | ((p & 0x0000_00ff) << 16)
+}
+
+fn swap_two(p: u64) -> u64 {
+    u64::from(swap_red_blue(p as u32)) | (u64::from(swap_red_blue((p >> 32) as u32)) << 32)
+}
+
+/// # Safety
+/// `at` is 4-aligned and points at a pixel the caller may read.
+unsafe fn load32(at: u64) -> u32 {
+    // SAFETY: as the caller says.
+    unsafe { (at as *const u32).read_volatile() }
+}
+
+/// # Safety
+/// `at` is 8-aligned and points at two pixels the caller may read.
+unsafe fn load64(at: u64) -> u64 {
+    // SAFETY: as the caller says.
+    unsafe { (at as *const u64).read_volatile() }
+}
+
+/// # Safety
+/// `at` is 4-aligned and points at a pixel the caller may write.
+unsafe fn store32(at: u64, v: u32) {
+    // SAFETY: as the caller says.
+    unsafe { (at as *mut u32).write_volatile(v) }
+}
+
+/// # Safety
+/// `at` is 8-aligned and points at two pixels the caller may write.
+unsafe fn store64(at: u64, v: u64) {
+    // SAFETY: as the caller says.
+    unsafe { (at as *mut u64).write_volatile(v) }
+}
+
+/// Writes one pixel, or two when `wide`, swapping red and blue when asked.
+///
+/// # Safety
+/// The addresses are aligned for the width used, and point at pixels the caller may use.
+unsafe fn move_px(src: u64, dst: u64, swap: bool, wide: bool) {
+    // SAFETY: as the caller says.
+    unsafe {
+        if wide {
+            let v = load64(src);
+            store64(dst, if swap { swap_two(v) } else { v });
+        } else {
+            let v = load32(src);
+            store32(dst, if swap { swap_red_blue(v) } else { v });
+        }
+    }
+}
+
+/// One line. `backward` writes the last pixel first, so a copy onto itself stays whole.
+///
+/// # Safety
+/// `src` and `dst` start `n` pixels the caller may read and write, 4-aligned, and `backward` is
+/// set when the two runs overlap with the destination after the source.
+unsafe fn copy_run(src: u64, dst: u64, n: usize, swap: bool, backward: bool) {
+    // SAFETY: as the caller says. Eight bytes only when both addresses are aligned for them.
+    unsafe {
+        if backward {
+            let mut i = n;
+            while i >= 2 {
+                let (s, d) = (src.wrapping_add(((i - 2) as u64).wrapping_mul(4)), dst.wrapping_add(((i - 2) as u64).wrapping_mul(4)));
+                if s % 8 == 0 && d % 8 == 0 {
+                    move_px(s, d, swap, true);
+                    i -= 2;
+                } else {
+                    i -= 1;
+                    let (s, d) = (src.wrapping_add((i as u64).wrapping_mul(4)), dst.wrapping_add((i as u64).wrapping_mul(4)));
+                    move_px(s, d, swap, false);
+                }
+            }
+            if i == 1 {
+                move_px(src, dst, swap, false);
+            }
+        } else {
+            let mut i = 0;
+            while i + 1 < n {
+                let (s, d) = (src.wrapping_add((i as u64).wrapping_mul(4)), dst.wrapping_add((i as u64).wrapping_mul(4)));
+                if s % 8 == 0 && d % 8 == 0 {
+                    move_px(s, d, swap, true);
+                    i += 2;
+                } else {
+                    move_px(s, d, swap, false);
+                    i += 1;
+                }
+            }
+            if i < n {
+                let (s, d) = (src.wrapping_add((i as u64).wrapping_mul(4)), dst.wrapping_add((i as u64).wrapping_mul(4)));
+                move_px(s, d, swap, false);
+            }
+        }
+    }
+}
+
+/// `w` by `h` pixels. `backward` copies the last line first.
+///
+/// # Safety
+/// Both rectangles were checked: every address stays inside them and is 4-aligned.
+unsafe fn blit(src: u64, src_pitch: u64, dst: u64, dst_pitch: u64, w: usize, h: usize, swap: bool, backward: bool) {
+    // SAFETY: as the caller says.
+    unsafe {
+        if backward {
+            for row in (0..h).rev() {
+                let s = src.wrapping_add((row as u64).wrapping_mul(src_pitch));
+                let d = dst.wrapping_add((row as u64).wrapping_mul(dst_pitch));
+                copy_run(s, d, w, swap, backward);
+            }
+        } else {
+            for row in 0..h {
+                let s = src.wrapping_add((row as u64).wrapping_mul(src_pitch));
+                let d = dst.wrapping_add((row as u64).wrapping_mul(dst_pitch));
+                copy_run(s, d, w, swap, backward);
+            }
+        }
+    }
+}
+
+/// The rectangle filled with the caller's first pixel.
+///
+/// # Safety
+/// `v` is the screen this call is drawing on, and `buffer` is the caller's or null.
+unsafe fn fill(v: &View, buffer: *mut u32, x: usize, y: usize, w: usize, h: usize) -> Status {
+    let at = buffer as u64;
+    if at % 4 != 0 || at.checked_add(3).is_none() {
+        return INVALID_PARAMETER;
+    }
+    let Some(dst) = pixel(v.base, v.pitch, x, y) else { return INVALID_PARAMETER };
+    if !covers(dst, v.pitch, w, h) {
+        return INVALID_PARAMETER;
+    }
+    // SAFETY: `at` is 4-aligned and has the one pixel a fill reads. `dst` starts the rectangle.
+    unsafe {
+        let px = load32(at);
+        let px = if v.swap { swap_red_blue(px) } else { px };
+        let wide = u64::from(px) | (u64::from(px) << 32);
+        for row in 0..h {
+            let line = dst.wrapping_add((row as u64).wrapping_mul(v.pitch));
+            let mut i = 0;
+            while i + 1 < w {
+                let d = line.wrapping_add((i as u64).wrapping_mul(4));
+                if d % 8 == 0 {
+                    store64(d, wide);
+                    i += 2;
+                } else {
+                    store32(d, px);
+                    i += 1;
+                }
+            }
+            if i < w {
+                store32(line.wrapping_add((i as u64).wrapping_mul(4)), px);
+            }
+        }
+    }
+    0
+}
+
+/// Between the screen and the caller's pixels. Format 0 swaps red and blue on the way.
+///
+/// # Safety
+/// As for [`fill`].
+unsafe fn copy_buffer(v: &View, buffer: *mut u32, op: u32, src_x: usize, src_y: usize, dst_x: usize, dst_y: usize, w: usize, h: usize, delta: usize) -> Status {
+    let buf = buffer as u64;
+    let stride = if delta == 0 {
+        match u64::try_from(w).ok().and_then(|n| n.checked_mul(4)) {
+            Some(s) => s,
+            None => return INVALID_PARAMETER,
+        }
+    } else {
+        let Some(s) = u64::try_from(delta).ok() else { return INVALID_PARAMETER };
+        if s % 4 != 0 {
+            return INVALID_PARAMETER;
+        }
+        s
+    };
+    let to_screen = op == BUFFER_TO_VIDEO;
+    let (bx, by, sx, sy) = if to_screen { (src_x, src_y, dst_x, dst_y) } else { (dst_x, dst_y, src_x, src_y) };
+    let Some(b0) = pixel(buf, stride, bx, by) else { return INVALID_PARAMETER };
+    let Some(s0) = pixel(v.base, v.pitch, sx, sy) else { return INVALID_PARAMETER };
+    if buf % 4 != 0 || !covers(b0, stride, w, h) || !covers(s0, v.pitch, w, h) {
+        return INVALID_PARAMETER;
+    }
+    let (from, from_pitch, to, to_pitch) = if to_screen { (b0, stride, s0, v.pitch) } else { (s0, v.pitch, b0, stride) };
+    // SAFETY: both rectangles fit, and every pixel on them is 4-aligned.
+    unsafe { blit(from, from_pitch, to, to_pitch, w, h, v.swap, false) };
+    0
+}
+
+/// One place on the screen to another. Overlap is copied from the end, so neither direction loses
+/// pixels. Red and blue stay as they are: both places are the screen.
+///
+/// # Safety
+/// As for [`fill`], apart from the buffer.
+unsafe fn copy_screen(v: &View, src_x: usize, src_y: usize, dst_x: usize, dst_y: usize, w: usize, h: usize) -> Status {
+    let Some(src) = pixel(v.base, v.pitch, src_x, src_y) else { return INVALID_PARAMETER };
+    let Some(dst) = pixel(v.base, v.pitch, dst_x, dst_y) else { return INVALID_PARAMETER };
+    if !covers(src, v.pitch, w, h) || !covers(dst, v.pitch, w, h) {
+        return INVALID_PARAMETER;
+    }
+    // SAFETY: both rectangles are on the frame buffer.
+    unsafe { blit(src, v.pitch, dst, v.pitch, w, h, false, dst > src) };
+    0
+}
+
+/// Draws straight into the frame buffer where the mode says it is. The firmware's own drawing
+/// still aims at the card's old address. A timer may draw the cursor while this runs, so nothing
+/// of the watch is borrowed.
+///
+/// # Safety
+/// `gop` is a screen [`Screens::watch`] hooked.
+unsafe extern "efiapi" fn blt(gop: *mut Gop, buffer: *mut u32, op: u32, src_x: usize, src_y: usize, dst_x: usize, dst_y: usize, width: usize, height: usize, delta: usize) -> Status {
+    // SAFETY: as the caller says. Nothing is allocated, and a bad argument draws nothing.
+    unsafe {
+        let Some(v) = view(gop) else { return UNSUPPORTED };
+        if op > VIDEO_TO_VIDEO || width == 0 || height == 0 {
+            return INVALID_PARAMETER;
+        }
+        if op != VIDEO_TO_VIDEO && buffer.is_null() {
+            return INVALID_PARAMETER;
+        }
+        let src_on = op == VIDEO_TO_BUFFER || op == VIDEO_TO_VIDEO;
+        let dst_on = op != VIDEO_TO_BUFFER;
+        if dst_on && !inside(dst_x, dst_y, width, height, v.width, v.height) {
+            return INVALID_PARAMETER;
+        }
+        if src_on && !inside(src_x, src_y, width, height, v.width, v.height) {
+            return INVALID_PARAMETER;
+        }
+        match op {
+            VIDEO_FILL => fill(&v, buffer, dst_x, dst_y, width, height),
+            VIDEO_TO_BUFFER | BUFFER_TO_VIDEO => copy_buffer(&v, buffer, op, src_x, src_y, dst_x, dst_y, width, height, delta),
+            VIDEO_TO_VIDEO => copy_screen(&v, src_x, src_y, dst_x, dst_y, width, height),
+            _ => INVALID_PARAMETER,
+        }
     }
 }
 
@@ -595,11 +930,13 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
     let there = state.iter().all(Moving::there);
     if there {
         // SAFETY: the firmware's own screens, checked in `screens`; the level raised above.
-        unsafe {
+        let drawn = unsafe {
             shown.point(spans, false);
-            shown.watch(spans);
+            let n = shown.watch(spans, os);
             (bs.restore_tpl)(level);
-        }
+            n
+        };
+        let _ = writeln!(out, "the drawing goes to the new place: {drawn} {}", if drawn == 1 { "screen" } else { "screens" });
     }
     for (k, s) in state.iter().enumerate().filter(|(_, s)| s.tried) {
         let fixed = cards[k].card.kind == Kind::Fixed;

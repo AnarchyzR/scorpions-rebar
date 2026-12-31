@@ -278,6 +278,12 @@ pub mod model {
         pub register_lies: bool,
         /// The system's start program changes the screen's mode, as GRUB may.
         pub changes_mode: bool,
+        /// Pixel format, bytes of a line, and the frame buffer's size, when not the ordinary screen.
+        pub format: Option<u32>,
+        pub per_line: Option<u32>,
+        pub frame_bytes: Option<usize>,
+        /// 1: the firmware's drawing must still be installed. 2: drawing is tried at the new place.
+        pub blt_check: u8,
         // What happened.
         pub tpl: usize,
         pub memory: HashMap<u64, u32>,
@@ -300,6 +306,8 @@ pub mod model {
         pub loaded: Option<(usize, String)>,
         /// Whether the screen's mode change was the firmware's own again when it all ended.
         pub own_mode_change: bool,
+        /// Whether drawing was the firmware's own again when it all ended.
+        pub own_blt: bool,
         /// Whether the screen can be drawn on (it takes long in tests).
         pub logo: bool,
         /// Lines of pixels drawn on the screen: the logo's.
@@ -334,7 +342,11 @@ pub mod model {
     pub fn end() -> ! {
         let screen = SCREEN.get();
         let own = !screen.is_null() && unsafe { (*screen).set_mode }.map(|f| f as usize) == Some(screen_set_mode as SetMode as usize);
-        with(|m| m.own_mode_change = own);
+        let own_blt = screen.is_null() || unsafe { (*screen).blt }.is_none_or(|f| f as usize == screen_draw as *const () as usize);
+        with(|m| {
+            m.own_mode_change = own;
+            m.own_blt = own_blt;
+        });
         let m = S.with(|s| s.borrow_mut().take().expect("a simulated PC"));
         DONE.with(|d| d.borrow().as_ref().expect("a listener").send(m).expect("a listener"));
         loop {
@@ -1400,6 +1412,18 @@ pub mod model {
             let screen = SCREEN.get();
             assert_eq!(unsafe { ((*screen).set_mode.expect("a mode change"))(screen, 0) }, 0);
         }
+        let check = with(|m| m.blt_check);
+        if check != 0 {
+            let screen = SCREEN.get();
+            let ours = unsafe { (*screen).blt }.is_some_and(|f| f as usize != screen_draw as *const () as usize);
+            if check == 1 && ours {
+                with(|m| m.bad.push("the firmware's drawing was replaced".into()));
+            } else if check == 2 && !ours {
+                with(|m| m.bad.push("drawing was not pointed at the new place".into()));
+            } else if check == 2 {
+                exercise_blt(screen);
+            }
+        }
         let frame = MODE.get();
         let image = unsafe { &*PROGRAM_IMAGE.get() };
         let options = if image.load_options.is_null() {
@@ -1586,6 +1610,256 @@ pub mod model {
         with(|m| m.text.push_str(&String::from_utf16_lossy(&t).replace('\r', "")));
         0
     }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(at: *const core::ffi::c_void, size: usize, kind: u32, protect: u32) -> *mut u8;
+        fn VirtualFree(at: *mut core::ffi::c_void, size: usize, kind: u32) -> i32;
+    }
+
+    /// Memory where a frame buffer is, given back at the end: the next simulated PC has its own there.
+    struct Frame(u64);
+
+    impl Drop for Frame {
+        fn drop(&mut self) {
+            assert_ne!(unsafe { VirtualFree(self.0 as *mut _, 0, 0x8000) }, 0);
+        }
+    }
+
+    /// Reserves `size` bytes at `base` so a drawing test can read and write the frame buffer there.
+    fn map_frame(base: u64, size: usize) -> Option<Frame> {
+        let page = 0x1_0000u64;
+        let start = base & !(page - 1);
+        let end = base.checked_add(size as u64)?;
+        let end = end.saturating_add(page - 1) & !(page - 1);
+        if end <= start {
+            return None;
+        }
+        let got = unsafe { VirtualAlloc(start as *const _, (end - start) as usize, 0x3000, 4) };
+        (!got.is_null() && got as u64 == start).then_some(Frame(start))
+    }
+
+    fn raw_px(base: u64, per_line: u32, x: usize, y: usize) -> u32 {
+        let at = base + y as u64 * u64::from(per_line) * 4 + x as u64 * 4;
+        unsafe { (at as *const u32).read_volatile() }
+    }
+
+    fn red_blue(p: u32) -> u32 {
+        (p & 0xff00_ff00) | ((p & 0x00ff_0000) >> 16) | ((p & 0x0000_00ff) << 16)
+    }
+
+    /// One pixel as the caller's buffer would see it, and as the frame buffer stores it.
+    fn see(screen: *mut Gop, blt: Blt, base: u64, per_line: u32, x: usize, y: usize, bad: &mut Vec<String>, what: &str) -> (u32, u32) {
+        let mut buf = [0u32];
+        let status = unsafe { blt(screen, buf.as_mut_ptr(), VIDEO_TO_BUFFER, x, y, 0, 0, 1, 1, 0) };
+        if status != 0 {
+            bad.push(format!("{what}: reading a pixel returned {status:#x}"));
+        }
+        (buf[0], raw_px(base, per_line, x, y))
+    }
+
+    /// All four operations, both ways of overlapping, and bad arguments, for the format in place.
+    fn prove_drawing(screen: *mut Gop, blt: Blt, base: u64, per_line: u32, format: u32, bad: &mut Vec<String>) {
+        let stored = |c: u32| if format == 0 { red_blue(c) } else { c };
+        macro_rules! note {
+            ($what:expr, $got:expr, $want:expr) => {{
+                let got = $got;
+                let want = $want;
+                if got != want {
+                    bad.push(format!("{}: {got:#x}, wanted {want:#x}", $what));
+                }
+            }};
+        }
+        let paint = |colour: u32, x, y, w, h| {
+            let px = [colour];
+            unsafe { blt(screen, px.as_ptr() as *mut u32, VIDEO_FILL, 0, 0, x, y, w, h, 0) }
+        };
+        let status = paint(0xa0b0_c0d0, 100, 100, 1, 1);
+        if status != 0 {
+            bad.push(format!("filling a pixel returned {status:#x}"));
+        }
+        let (logical, raw) = see(screen, blt, base, per_line, 100, 100, bad, "the filled pixel");
+        note!("a fill comes back as the same pixel", logical, 0xa0b0_c0d0);
+        note!("format 0 swaps red and blue on the screen", raw, stored(0xa0b0_c0d0));
+        let mark = raw;
+        // A wide run uses 8 bytes at a time, then the pixel that is left over. The next one stays.
+        let _ = paint(0x55, 3, 20, 1, 1);
+        let mut row = [0x11u32, 0x22, 0x33];
+        let status = unsafe { blt(screen, row.as_mut_ptr(), BUFFER_TO_VIDEO, 0, 0, 0, 20, 3, 1, 0) };
+        if status != 0 {
+            bad.push(format!("pixels onto the screen returned {status:#x}"));
+        }
+        for (i, &c) in row.iter().enumerate() {
+            let (logical, raw) = see(screen, blt, base, per_line, i, 20, bad, "a pixel of the row");
+            note!("a row of pixels", logical, c);
+            note!("a row of pixels on the screen", raw, stored(c));
+        }
+        note!("the pixel after a short row", see(screen, blt, base, per_line, 3, 20, bad, "the next pixel").0, 0x55);
+        // One pixel, not on an 8-byte boundary.
+        let _ = paint(0x0102_0304, 1, 21, 1, 1);
+        note!("one pixel off a boundary", see(screen, blt, base, per_line, 1, 21, bad, "off a boundary").0, 0x0102_0304);
+        // A line of the buffer is longer than the rectangle, and it does not start at the corner.
+        let mut wide = [0xau32, 0xb, 0xc, 0xd, 0xe, 0, 0, 0];
+        let status = unsafe { blt(screen, wide.as_mut_ptr(), BUFFER_TO_VIDEO, 1, 0, 4, 5, 2, 1, 16) };
+        if status != 0 {
+            bad.push(format!("pixels with a stride returned {status:#x}"));
+        }
+        note!("a stride skips to the asked pixel", see(screen, blt, base, per_line, 4, 5, bad, "stride").0, 0xb);
+        note!("a stride keeps the next pixel", see(screen, blt, base, per_line, 5, 5, bad, "stride").0, 0xc);
+        let mut out = [0x1111u32, 0, 0, 0];
+        let status = unsafe { blt(screen, out.as_mut_ptr(), VIDEO_TO_BUFFER, 4, 5, 1, 0, 2, 1, 16) };
+        if status != 0 {
+            bad.push(format!("the screen into pixels returned {status:#x}"));
+        }
+        if out != [0x1111, 0xb, 0xc, 0] {
+            bad.push(format!("reading into a stride landed on {out:?}"));
+        }
+        // Screen to screen, overlapping. Copying the wrong way repeats the first pixels.
+        let mut across = [1u32, 2, 3, 4, 5, 6, 7, 8];
+        let _ = unsafe { blt(screen, across.as_mut_ptr(), BUFFER_TO_VIDEO, 0, 0, 0, 10, 8, 1, 0) };
+        let status = unsafe { blt(screen, core::ptr::null_mut(), VIDEO_TO_VIDEO, 0, 10, 2, 10, 4, 1, 0) };
+        if status != 0 {
+            bad.push(format!("a copy to the right returned {status:#x}"));
+        }
+        let mut got = [0u32; 8];
+        let status = unsafe { blt(screen, got.as_mut_ptr(), VIDEO_TO_BUFFER, 0, 10, 0, 0, 8, 1, 0) };
+        if status != 0 || got != [1, 2, 1, 2, 3, 4, 7, 8] {
+            bad.push(format!("a copy to the right became {got:?}, status {status:#x}"));
+        }
+        note!("a copy keeps the screen's bytes", raw_px(base, per_line, 2, 10), raw_px(base, per_line, 0, 10));
+        across = [1, 2, 3, 4, 5, 6, 7, 8];
+        let _ = unsafe { blt(screen, across.as_mut_ptr(), BUFFER_TO_VIDEO, 0, 0, 0, 11, 8, 1, 0) };
+        let status = unsafe { blt(screen, core::ptr::null_mut(), VIDEO_TO_VIDEO, 2, 11, 0, 11, 4, 1, 0) };
+        let status2 = unsafe { blt(screen, got.as_mut_ptr(), VIDEO_TO_BUFFER, 0, 11, 0, 0, 8, 1, 0) };
+        if status != 0 || status2 != 0 || got != [3, 4, 5, 6, 5, 6, 7, 8] {
+            bad.push(format!("a copy to the left became {got:?}"));
+        }
+        let down = |y, px: [u32; 2]| {
+            let mut px = px;
+            unsafe { blt(screen, px.as_mut_ptr(), BUFFER_TO_VIDEO, 0, 0, 0, y, 2, 1, 0) }
+        };
+        let _ = down(12, [1, 2]);
+        let _ = down(13, [3, 4]);
+        let _ = down(14, [5, 6]);
+        let status = unsafe { blt(screen, core::ptr::null_mut(), VIDEO_TO_VIDEO, 0, 12, 0, 13, 2, 2, 0) };
+        let mut lines = [0u32; 6];
+        let status2 = unsafe { blt(screen, lines.as_mut_ptr(), VIDEO_TO_BUFFER, 0, 12, 0, 0, 2, 3, 0) };
+        if status != 0 || status2 != 0 || lines != [1, 2, 1, 2, 3, 4] {
+            bad.push(format!("a copy downwards became {lines:?}"));
+        }
+        let _ = down(12, [1, 2]);
+        let _ = down(13, [3, 4]);
+        let _ = down(14, [5, 6]);
+        let status = unsafe { blt(screen, core::ptr::null_mut(), VIDEO_TO_VIDEO, 0, 13, 0, 12, 2, 2, 0) };
+        let status2 = unsafe { blt(screen, lines.as_mut_ptr(), VIDEO_TO_BUFFER, 0, 12, 0, 0, 2, 3, 0) };
+        if status != 0 || status2 != 0 || lines != [3, 4, 5, 6, 5, 6] {
+            bad.push(format!("a copy upwards became {lines:?}"));
+        }
+        // A null buffer is allowed when the copy stays on the screen, and nowhere else.
+        let status = unsafe { blt(screen, core::ptr::null_mut(), VIDEO_TO_VIDEO, 0, 0, 0, 0, 1, 1, 0) };
+        if status != 0 {
+            bad.push(format!("a copy with no pixel buffer returned {status:#x}"));
+        }
+        {
+            let mut refuse = |op, buf: *mut u32, sx, sy, dx, dy, w, h, delta, what: &str| {
+                let status = unsafe { blt(screen, buf, op, sx, sy, dx, dy, w, h, delta) };
+                if status != INVALID_PARAMETER {
+                    bad.push(format!("{what}: status {status:#x}"));
+                }
+            };
+            let px = [0u32];
+            let buf = px.as_ptr() as *mut u32;
+            refuse(VIDEO_FILL, buf, 0, 0, 0, 0, 0, 1, 0, "no width");
+            refuse(VIDEO_FILL, buf, 0, 0, 0, 0, 1, 0, 0, "no height");
+            refuse(4, buf, 0, 0, 0, 0, 1, 1, 0, "an unknown operation");
+            refuse(u32::MAX, buf, 0, 0, 0, 0, 1, 1, 0, "an unknown operation");
+            refuse(VIDEO_FILL, core::ptr::null_mut(), 0, 0, 0, 0, 1, 1, 0, "a fill without a pixel");
+            refuse(VIDEO_TO_BUFFER, core::ptr::null_mut(), 0, 0, 0, 0, 1, 1, 0, "a read without a buffer");
+            refuse(BUFFER_TO_VIDEO, core::ptr::null_mut(), 0, 0, 0, 0, 1, 1, 0, "a write without a buffer");
+            refuse(VIDEO_FILL, buf, 0, 0, 1920, 0, 1, 1, 0, "past the right of the screen");
+            refuse(VIDEO_TO_BUFFER, buf, 1920, 0, 0, 0, 1, 1, 0, "from past the right of the screen");
+            refuse(VIDEO_TO_VIDEO, buf, 1920, 0, 0, 0, 1, 1, 0, "a copy from past the screen");
+            refuse(VIDEO_FILL, buf, 0, 0, usize::MAX, 0, 1, 1, 0, "a destination that overflows");
+            refuse(VIDEO_FILL, buf, 0, 0, 0, usize::MAX, 1, 1, 0, "a destination that overflows");
+            refuse(BUFFER_TO_VIDEO, buf, 0, 0, 0, 0, 1, 1, 2, "a stride that is not a whole pixel");
+        }
+        if raw_px(base, per_line, 100, 100) != mark {
+            bad.push("a refused drawing changed a pixel".into());
+        }
+    }
+
+    /// Draws with the hooked call: the new address, every operation, a mode change, and a screen
+    /// that no longer fits.
+    fn exercise_blt(screen: *mut Gop) {
+        let mut bad = Vec::new();
+        let Some(blt) = (unsafe { (*screen).blt }) else {
+            bad.push("no drawing".into());
+            with(|m| m.bad.extend(bad));
+            return;
+        };
+        let (mode, info, base, size, per_line) = unsafe {
+            let mode = (*screen).mode;
+            let info = (*mode).info as *mut GopInfo;
+            (mode, info, (*mode).frame_buffer_base, (*mode).frame_buffer_size, (*info).per_line)
+        };
+        let home = DRIVER_FRAME.get();
+        if base == 0 || base == home {
+            bad.push(format!("drawing still aims at {base:#x}"));
+            with(|m| m.bad.extend(bad));
+            return;
+        }
+        let (Some(_new), Some(_old)) = (map_frame(base, size), map_frame(home, size)) else {
+            bad.push(format!("the frame buffer at {base:#x} or {home:#x} could not be mapped"));
+            with(|m| m.bad.extend(bad));
+            return;
+        };
+        unsafe { (home as *mut u32).write_volatile(0x1111_1111) };
+        prove_drawing(screen, blt, base, per_line, 1, &mut bad);
+        let set = unsafe { (*screen).set_mode };
+        let Some(set) = set else {
+            bad.push("the screen has no mode change".into());
+            with(|m| m.bad.extend(bad));
+            return;
+        };
+        let status = unsafe { set(screen, 0) };
+        let now = unsafe { (*mode).frame_buffer_base };
+        if status != 0 || now != base {
+            bad.push(format!("after a mode change the frame buffer is {now:#x}, was {base:#x}"));
+        }
+        let px = [0x4567_89abu32];
+        let status = unsafe { blt(screen, px.as_ptr() as *mut u32, VIDEO_FILL, 0, 0, 50, 50, 1, 1, 0) };
+        let (back, _) = see(screen, blt, base, per_line, 50, 50, &mut bad, "after a mode change");
+        if status != 0 || back != px[0] {
+            bad.push(format!("after a mode change a pixel read back as {back:#x}"));
+        }
+        unsafe { (*info).format = 0 };
+        prove_drawing(screen, blt, base, per_line, 0, &mut bad);
+        unsafe { (*info).format = 2 };
+        let status = unsafe { blt(screen, px.as_ptr() as *mut u32, VIDEO_FILL, 0, 0, 0, 0, 1, 1, 0) };
+        if status != UNSUPPORTED {
+            bad.push(format!("a screen with no frame buffer returned {status:#x}"));
+        }
+        unsafe {
+            (*info).format = 1;
+            (*info).per_line = 10;
+        }
+        let status = unsafe { blt(screen, px.as_ptr() as *mut u32, VIDEO_FILL, 0, 0, 0, 0, 1, 1, 0) };
+        if status != UNSUPPORTED {
+            bad.push(format!("a short line returned {status:#x}"));
+        }
+        unsafe {
+            (*info).per_line = per_line;
+            (*mode).frame_buffer_size = 4;
+        }
+        let status = unsafe { blt(screen, px.as_ptr() as *mut u32, VIDEO_FILL, 0, 0, 0, 0, 1, 1, 0) };
+        if status != UNSUPPORTED {
+            bad.push(format!("a frame buffer that is too small returned {status:#x}"));
+        }
+        if unsafe { (home as *const u32).read_volatile() } != 0x1111_1111 {
+            bad.push("a pixel was drawn at the old address".into());
+        }
+        with(|m| m.bad.extend(bad));
+    }
 }
 
 /// ACPI's tables, saying that configuration space is at `config` in memory: the firmware's list has
@@ -1649,8 +1923,11 @@ fn boot(m: M) -> (M, M, u64) {
     std::thread::Builder::new()
         .stack_size(4 << 20)
         .spawn(move || {
-            let info = Box::leak(Box::new(GopInfo { version: 0, width: 1920, height: 1080, format: 1, masks: [0; 4], per_line: 1920 }));
-            let mode = Box::leak(Box::new(GopMode { max_mode: 1, mode: 0, info, size_of_info: 36, frame_buffer_base: m.screen_at.unwrap_or(0), frame_buffer_size: 1920 * 1080 * 4 })) as *mut GopMode;
+            let format = m.format.unwrap_or(1);
+            let per_line = m.per_line.unwrap_or(1920);
+            let bytes = m.frame_bytes.unwrap_or(1920 * 1080 * 4);
+            let info = Box::leak(Box::new(GopInfo { version: 0, width: 1920, height: 1080, format, masks: [0; 4], per_line }));
+            let mode = Box::leak(Box::new(GopMode { max_mode: 1, mode: 0, info, size_of_info: 36, frame_buffer_base: m.screen_at.unwrap_or(0), frame_buffer_size: bytes })) as *mut GopMode;
             frame_send.send(mode as usize).unwrap();
             MODE.set(mode);
             DRIVER_FRAME.set(m.screen_at.unwrap_or(0));
@@ -5281,9 +5558,9 @@ fn without_above_4g_decoding_linux_starts_as_always() {
             clean(&after);
             let text = shown(&after);
             assert!(after.started.is_some() && !after.big_when_started && after.writes == 0 && after.tables.is_empty(), "{kind} {alone}: {text}");
-            assert!(text.contains("it works with Windows only so far") && text.contains("as always."), "{text}");
+            assert!(text.contains("there it works with Windows only so far on this card") && text.contains("the screen froze") && text.contains("as always."), "{text}");
             assert_ne!(after.started_file.as_deref(), Some(WINDOWS_FILE), "{text}");
-            assert!(report(&after).contains("no big window: nothing lies above 4 GB on this PC, and there"), "{}", report(&after));
+            assert!(report(&after).contains("no big window: nothing lies above 4 GB on this PC, and there it works with Windows only so far on this card"), "{}", report(&after));
             untouched(&before, &after, frame);
         }
     }
@@ -5295,6 +5572,124 @@ fn without_above_4g_decoding_linux_starts_as_always() {
     m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
     let (_, after, _) = boot(m);
     assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+}
+
+/// An AMD card on a board with nothing above 4 GB, laid out as [`no_4g`].
+fn amd_no_4g(card: Amd) -> M {
+    let mut m = amd_pc(Board::RyzenLow, card);
+    let other = no_4g(true);
+    let stays = |f: &Fun| f.at.0 != 8 && f.at != (0, 8, 1);
+    // The card's own bridges are known by their place in the list.
+    let moved = |i: usize| m.f[..i].iter().filter(|f| stays(f)).count();
+    let radeon = m.radeon.clone().map(|r| Radeon { up: r.up.map(moved), down: r.down.map(moved), ..r });
+    (m.gpu, m.slot) = (moved(m.gpu), moved(m.slot));
+    m.radeon = radeon;
+    m.f.retain(stays);
+    m.roots.clear();
+    m.f[0] = other.f[0].clone();
+    (m.cpu, m.bits, m.profile, m.dsdt, m.keys, m.cores) = (Cpu::Intel, 39, 1, other.dsdt, yes(), 3);
+    m
+}
+
+/// An RX 580 beside an RTX 2060, on that same board.
+fn amd_beside_nvidia() -> M {
+    let card = AMD[0];
+    let mut m = two_pc(Board::RyzenLow, mine(), (card.0, card.1, card.2, false));
+    let (g, s) = (m.more[0].gpu, m.more[0].slot);
+    let r = amd(&mut m, g, s, card, 0x20);
+    (m.more[0].radeon, m.more[0].native, m.more[0].rebar_at) = (Some(r), Some(card.3), 0x200);
+    let other = no_4g(true);
+    let gone = [m.f.iter().position(|f| f.at == (0, 8, 1)).unwrap(), m.f.iter().position(|f| f.at == (8, 0, 3)).unwrap()];
+    m.f[gone[0]] = bridge((0, 8, 1), 0x1484_1022, 8, None);
+    m.f[gone[1]] = fun((8, 0, 3), 0x149c_1022, 0x0c0330);
+    m.f[0] = other.f[0].clone();
+    m.roots.clear();
+    (m.cpu, m.bits, m.profile, m.dsdt, m.keys, m.cores) = (Cpu::Intel, 39, 1, other.dsdt, yes(), 3);
+    m
+}
+
+#[test]
+fn without_above_4g_decoding_an_amd_card_starts_linux_with_the_window() {
+    let start = |m: M, file: &str| {
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started, "{file}: {}", after.text);
+        assert_eq!(after.started_file.as_deref(), Some(file), "{}", after.text);
+        let text = shown(&after);
+        assert!(text.contains("It works with Windows, and with Linux so far only on AMD cards, where one PC runs it."), "{text}");
+        assert!(text.contains("with the window") && !text.contains("the screen froze"), "{text}");
+    };
+    for card in AMD {
+        let mut m = amd_no_4g(card);
+        m.parts[1].files.remove(WINDOWS_FILE);
+        linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]);
+        start(m, "\\EFI\\ubuntu\\shimx64.efi");
+    }
+    let mut m = amd_no_4g(AMD[0]);
+    m.parts[1].files.remove(WINDOWS_FILE);
+    m.parts[1].files.insert("\\EFI\\LIMINE\\LIMINE_X64.EFI".into(), vec![1]);
+    let path = [hd_node(1), file_node("\\EFI\\LIMINE\\LIMINE_X64.EFI"), end_node()];
+    entries(&mut m, &[(1, load_option(true, "Limine", &path, &[]))]);
+    start(m, "\\EFI\\LIMINE\\LIMINE_X64.EFI");
+    // Windows still opens both. Linux, with the NVIDIA card beside the AMD one, does not.
+    let (_, after, _) = boot(amd_beside_nvidia());
+    clean(&after);
+    assert!(after.big_when_started && after.gpus().iter().all(|g| after.bar1_size_of(g) > 256 << 20), "{}", report(&after));
+    let mut m = amd_beside_nvidia();
+    linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]);
+    let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
+    let place = if list.contains("This PC can start: Windows") { '2' } else { '1' };
+    m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(!after.big_when_started, "{}", after.text);
+    let text = shown(&after);
+    assert!(text.contains("there it works with Windows only so far on this card") && text.contains("the screen froze") && text.contains("as always."), "{text}");
+}
+
+#[test]
+fn while_a_system_runs_drawing_goes_to_the_new_place() {
+    let machine = || {
+        let mut m = pc(Board::Intel, mine());
+        m.parts[1].files.clear();
+        linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]);
+        m
+    };
+    let mut m = machine();
+    m.blt_check = 2;
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && !after.own_blt, "{}", after.text);
+    assert!(report(&after).contains("the drawing goes to the new place: 1 screen"), "{}", report(&after));
+    let mut m = machine();
+    (m.blt_check, m.comes_back) = (2, true);
+    let (before, after, frame) = boot(m);
+    clean(&after);
+    assert!(after.own_blt, "{}", after.text);
+    let text = shown(&after);
+    assert!(text.contains("Linux did not start") && text.contains("Everything was put back"), "{text}");
+    untouched(&before, &after, frame);
+    let mut m = pc(Board::Intel, mine());
+    m.blt_check = 1;
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.own_blt && after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+    assert!(report(&after).contains("the drawing goes to the new place: 0 screens"), "{}", report(&after));
+    for name in ["format", "line", "size", "hole"] {
+        let mut m = machine();
+        match name {
+            "format" => m.format = Some(2),
+            "line" => m.per_line = Some(10),
+            // In the middle of the screen's new place, behind everything else that is looked at there.
+            "hole" => m.hole = Some(crate::pc::Range { base: 0x62_0040_0000, limit: 0x62_005f_ffff }),
+            _ => m.frame_bytes = Some(4),
+        }
+        m.blt_check = 1;
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.own_blt, "{name}: {}", after.text);
+        assert!(report(&after).contains("the drawing goes to the new place: 0 screens"), "{name}: {}", report(&after));
+    }
 }
 
 /// The table for that, byte for byte as ACPICA's own interpreter ran it (acpiexec 20261217) with the tables of 65
@@ -5403,7 +5798,7 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
         ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
-        assert!(shown(&after).contains("This is new, and only for Windows so far."), "{name}: {}", after.text);
+        assert!(shown(&after).contains("It works with Windows, and with Linux so far only on AMD cards, where one PC runs it."), "{name}: {}", after.text);
         steps_stay_inside(&before, &after);
     }
 }

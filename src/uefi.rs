@@ -339,8 +339,12 @@ pub type SetMode = unsafe extern "efiapi" fn(*mut Gop, u32) -> Status;
 /// Pixels (blue, green, red, unused: one `u32` each), what to do with them, from where in them,
 /// to where on the screen, width, height, and the bytes of a line of them.
 pub type Blt = unsafe extern "efiapi" fn(*mut Gop, *mut u32, u32, usize, usize, usize, usize, usize, usize, usize) -> Status;
-/// [`Blt`]: from the pixels to the screen.
+/// [`Blt`]: fill the screen, copy it into the pixels, copy the pixels onto it, or copy one place
+/// on it to another.
+pub const VIDEO_FILL: u32 = 0;
+pub const VIDEO_TO_BUFFER: u32 = 1;
 pub const BUFFER_TO_VIDEO: u32 = 2;
+pub const VIDEO_TO_VIDEO: u32 = 3;
 
 #[repr(C)]
 pub struct GopMode {
@@ -365,6 +369,7 @@ pub struct GopInfo {
 
 pub const WIDTH_U16: u32 = 1;
 pub const NOT_FOUND: Status = (1 << 63) | 14;
+pub const INVALID_PARAMETER: Status = (1 << 63) | 2;
 pub const UNSUPPORTED: Status = (1 << 63) | 3;
 pub const DEVICE_ERROR: Status = (1 << 63) | 7;
 pub const WRITE_PROTECTED: Status = (1 << 63) | 8;
