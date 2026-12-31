@@ -3206,7 +3206,7 @@ fn a_gtx_10_waits_for_a_key_below_a_warning() {
     }
     // Every other card goes on without a key.
     let (_, after, _) = boot(pc(Board::RyzenHigh, mine()));
-    assert!(after.big_when_started && !shown(&after).contains("This is a test"), "{}", after.text);
+    assert!(after.big_when_started && !shown(&after).contains("This is new"), "{}", after.text);
     // Started by the PC itself, where it worked before: nothing to see, and no key.
     let mut m = every(Board::RyzenHigh);
     let g = m.gpu;
@@ -5094,9 +5094,55 @@ fn a_boards_own_device_for_the_card_gets_what_it_lacks() {
 }
 
 #[test]
+fn power_for_the_card_in_another_slot_is_not_ours() {
+    // As on the board of issue 32: every slot's card is a PEGP, and only one the card is not in does something
+    // about power. In the four ways to write that.
+    let power = acpi_block(0x14, b"_PS0", &[0]);
+    let ways: [(&str, Vec<u8>); 5] = [
+        ("a scope in the slot's", acpi_block(0x10, b"\\/\x03_SB_PCI0PEG1", &acpi_block(0x10, b"PEGP", &power))),
+        ("a scope in the slot's, in the bus's", acpi_block(0x10, b"\\._SB_PCI0", &acpi_block(0x10, b"PEG1", &acpi_block(0x10, b"PEGP", &power)))),
+        ("the way in the name", acpi_block(0x10, b"\\/\x04_SB_PCI0PEG1PEGP", &power)),
+        ("a short way in the name", acpi_block(0x10, b"\\._SB_PCI0", &acpi_block(0x10, b".PEG1PEGP", &power))),
+        ("all in the method's name", acpi_block(0x14, b"\\/\x05_SB_PCI0PEG1PEGP_PS0", &[0])),
+    ];
+    for (what, ssdt) in ways {
+        let mut m = theirs(&[]);
+        m.ssdt = ssdt;
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started && after.tables_when_started == 1, "{what}: {}", report(&after));
+    }
+    // In the slot's own device, too.
+    let mut m = theirs(&[]);
+    m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG1", 0x1_0001, &acpi_device(b"PEGP", 0, &power)), acpi_device(b"PEG0", 0x3_0001, &acpi_device(b"PEGP", 0, &[]))].concat();
+    assert_eq!(boot(m).1.tables_when_started, 1);
+}
+
+#[test]
 fn a_boards_own_device_that_does_more_is_left_alone() {
     type Change = fn(&mut M);
-    let ways: [(&str, Change); 11] = [
+    fn add(m: &mut M, way: &[u8], inside: &[u8]) {
+        m.ssdt = acpi_block(0x10, way, inside);
+    }
+    let ways: [(&str, Change); 18] = [
+        ("power, in a scope of the slot's", |m| add(m, b"\\/\x03_SB_PCI0PEG0", &acpi_block(0x10, b"PEGP", &acpi_block(0x14, b"_PS0", &[0])))),
+        ("power, in ours inside of another slot's", |m| {
+            add(m, b"\\/\x03_SB_PCI0PEG1", &acpi_block(0x10, b"\\/\x04_SB_PCI0PEG0PEGP", &acpi_block(0x14, b"_PS0", &[0])));
+        }),
+        ("power, in our slot's inside of another's", |m| {
+            add(m, b"\\/\x03_SB_PCI0PEG1", &acpi_block(0x10, b"\\/\x03_SB_PCI0PEG0", &acpi_block(0x10, b"PEGP", &acpi_block(0x14, b"_PS0", &[0]))));
+        }),
+        ("power, one up from another slot", |m| add(m, b"\\/\x03_SB_PCI0PEG1", &acpi_block(0x10, b"^PEGP", &acpi_block(0x14, b"_PS0", &[0])))),
+        ("power, in nothing", |m| add(m, b"PEGP", &acpi_block(0x14, b"_PS0", &[0]))),
+        // No PEGP of its own in there: the name means the one outside, which is ours.
+        ("power, from a device beside the card", |m| {
+            let hdau = acpi_device(b"HDAU", 1, &acpi_block(0x10, b"PEGP", &acpi_block(0x14, b"_PS0", &[0])));
+            m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG0", 0x3_0001, &[acpi_device(b"PEGP", 0, &[]), hdau].concat())].concat();
+        }),
+        ("power, for a slot without a card", |m| {
+            m.dsdt = [acpi_device(b"PCI0", 0, &[]), acpi_device(b"PEG2", 0x1_0002, &[]), acpi_device(b"PEG0", 0x3_0001, &acpi_device(b"PEGP", 0, &[]))].concat();
+            add(m, b"\\/\x04_SB_PCI0PEG2PEGP", &acpi_block(0x14, b"_PS0", &[0]));
+        }),
         ("a method for power", |m| *m = theirs(&acpi_block(0x14, b"_PS0", &[0]))),
         ("a method for sleep alone", |m| *m = theirs(&acpi_block(0x14, b"_PS3", &[0]))),
         ("switches for power", |m| *m = theirs(b"\x08_PR3\x12\x02\x00")),
@@ -5210,6 +5256,47 @@ fn no_4g(intel: bool) -> M {
     m
 }
 
+#[test]
+fn without_above_4g_decoding_linux_starts_as_always() {
+    let add = |m: &mut M, kind: u32| match kind {
+        0 => linux(m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]),
+        _ => {
+            m.parts[1].files.insert("\\EFI\\LIMINE\\LIMINE_X64.EFI".into(), vec![1]);
+            let path = [hd_node(1), file_node("\\EFI\\LIMINE\\LIMINE_X64.EFI"), end_node()];
+            entries(m, &[(1, load_option(true, "Limine", &path, &[]))]);
+        }
+    };
+    for kind in [0, 1] {
+        for alone in [true, false] {
+            let mut m = no_4g(true);
+            add(&mut m, kind);
+            if alone {
+                m.parts[1].files.remove(WINDOWS_FILE);
+            }
+            let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
+            // Its number in the list, where there is one.
+            let place = if list.contains("This PC can start: Windows") { '2' } else { '1' };
+            m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            let text = shown(&after);
+            assert!(after.started.is_some() && !after.big_when_started && after.writes == 0 && after.tables.is_empty(), "{kind} {alone}: {text}");
+            assert!(text.contains("it works with Windows only so far") && text.contains("as always."), "{text}");
+            assert_ne!(after.started_file.as_deref(), Some(WINDOWS_FILE), "{text}");
+            assert!(report(&after).contains("no big window: nothing lies above 4 GB on this PC, and there"), "{}", report(&after));
+            untouched(&before, &after, frame);
+        }
+    }
+    // Windows beside it still gets the window, and Linux does where the BIOS has room up there.
+    let mut m = no_4g(true);
+    add(&mut m, 0);
+    let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
+    let place = if list.contains("This PC can start: Windows") { '1' } else { '2' };
+    m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
+    let (_, after, _) = boot(m);
+    assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+}
+
 /// The table for that, byte for byte as ACPICA's own interpreter ran it (acpiexec 20261217) with the tables of 65
 /// real boards, from Intel's H61 to its Z790 and AMD's 970 to its X670E: the answer of the board's own `_CRS`, and
 /// in it this place, in the entry that was empty, or as one more.
@@ -5316,7 +5403,7 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
         ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
-        assert!(shown(&after).contains("This is a test."), "{name}: {}", after.text);
+        assert!(shown(&after).contains("This is new, and only for Windows so far."), "{name}: {}", after.text);
         steps_stay_inside(&before, &after);
     }
 }

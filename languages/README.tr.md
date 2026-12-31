@@ -23,7 +23,7 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 | Durum | Ekran kartı |
 |---|---|
 | ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti (test sürümü), AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
-| 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; diğer GTX 10 kartları ve Titan V, yalnızca bir [test sürümüyle](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.12) |
+| 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; diğer GTX 10 kartları ve Titan V, yalnızca 1.9.3 sürümünden itibaren |
 | ❌ Mümkün değil | GTX 900 ve daha eskiler; AMD R9, R7 ve daha eskiler; işlemcinin içindeki grafik birimi; UEFI'si olmayan anakartlar |
 
 Kartınız henüz denenmedi mi? İlk seferde **R** tuşuna basın: yalnızca bir rapor oluşturur, hiçbir şeyi değiştirmez. Lütfen raporu [bize gönderin](https://github.com/Wallsy19/scorpions-rebar/issues/new/choose).
@@ -32,7 +32,7 @@ RTX 30 veya daha yeni bir kartınız ya da AMD kartınız varsa ve BIOS'unuzda R
 
 ## Başlamadan önce
 
-- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarda artık her zaman gerekmiyor: [test sürümü](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3-test.12) onsuz da çalışabilir.
+- BIOS ayarlarında **Above 4G Decoding seçeneğini açın**. Böyle bir ayar yok mu? Masaüstü bilgisayarda artık her zaman gerekmiyor: Windows'ta 1.9.3 sürümü onsuz da çalışabilir.
 - Bilgisayar UEFI ile başlayabilmelidir. Windows eski yöntemle kurulduysa (`msinfo32` içindeki BIOS modu *UEFI* değilse) çoğu anakartta yine çalışır: kurulum programı eksik başlangıç dosyalarını ekler.
 - **BitLocker veya cihaz şifrelemesi:** **kurtarma anahtarınızı** hazır bulundurun, Windows isteyebilir.
 - ⚠️ **Kurulum programında bir USB bellek seçerseniz içindeki her şey silinir.**

@@ -362,7 +362,7 @@ pub unsafe fn slot_in_acpi(st: &SystemTable, path: &[[u8; 4]], adr: u32, card: O
         && match card {
             None => any(&|c| device_in(c, slot, Like::Empty(adr))),
             Some((card, words)) => {
-                any(&|c| device_in(c, slot, Like::At(adr))) && any(&|c| card_in(c, slot, card)) && !any(&|c| words_in(c, card, words))
+                any(&|c| device_in(c, slot, Like::At(adr))) && any(&|c| card_in(c, slot, card)) && !any(&|c| words_in(c, slot, card, words, &|other| any(&|c| card_in(c, other, card))))
             }
         }
 }
@@ -381,21 +381,32 @@ pub struct Block<'a> {
     pub device: bool,
     /// The last part of its name.
     pub name: &'a [u8],
+    /// The part before that, where the name has one.
+    pub parent: Option<&'a [u8]>,
+    /// The name is one part and nothing else, no `\` and no `^`: then the block is in what is around it.
+    pub plain: bool,
     pub body: &'a [u8],
+    /// Where it starts in the code, and where it ends.
+    pub start: usize,
+    pub end: usize,
 }
 
 /// All of them in the code of one table, also those inside of others. It looks for their bytes: what only looks
 /// like one has no name that anybody asks for.
 pub fn blocks(code: &[u8]) -> impl Iterator<Item = Block<'_>> {
-    (0..code.len()).filter_map(|i| {
-        let (device, b) = match &code[i..] {
+    (0..code.len()).filter_map(|start| {
+        let (device, b) = match &code[start..] {
             [0x5b, 0x82, b @ ..] => (true, b),
             [0x10, b @ ..] => (false, b),
             _ => return None,
         };
         let (len, head) = length(b)?;
-        let (name, body) = last_name(b.get(head..len)?)?;
-        Some(Block { device, name, body })
+        let b = b.get(head..len)?;
+        let (names, body) = names(b)?;
+        let (before, name) = names.split_at_checked(names.len().checked_sub(4)?)?;
+        let parent = before.len().checked_sub(4).map(|i| &before[i..]);
+        let end = start + if device { 2 } else { 1 } + len;
+        Some(Block { device, name, parent, plain: b.starts_with(name), body, start, end })
     })
 }
 
@@ -408,17 +419,16 @@ pub fn length(b: &[u8]) -> Option<(usize, usize)> {
     Some((len, 1 + more))
 }
 
-/// The last part of a name in ACPI's code, and what is behind it. Before it can be `\`, some `^`, and how many
-/// parts there are.
-pub fn last_name(b: &[u8]) -> Option<(&[u8], &[u8])> {
+/// The parts of a name in ACPI's code, four letters each, and what is behind it. Before them can be `\`, some `^`,
+/// and how many there are.
+fn names(b: &[u8]) -> Option<(&[u8], &[u8])> {
     let b = &b[b.iter().take_while(|b| matches!(b, b'\\' | b'^')).count()..];
     let (n, b) = match *b.first()? {
         0x2e => (2, &b[1..]),
         0x2f => (usize::from(*b.get(1)?), &b[2..]),
         _ => (1, b),
     };
-    let (names, rest) = b.split_at_checked(4 * n)?;
-    Some((names.get(names.len().checked_sub(4)?..)?, rest))
+    b.split_at_checked(4 * n)
 }
 
 /// Whether the code of one table has a device of that name which is like that. The first `_ADR` in it is its own.
@@ -449,11 +459,23 @@ pub fn card_in(code: &[u8], slot: &[u8; 4], card: &[u8; 4]) -> bool {
     blocks(code).any(|b| b.name == slot && device_in(b.body, card, Like::At(0)))
 }
 
-/// Whether one of the words is in anything of that name in the code of one table, or right behind the name. Other
-/// slots can have a card of the same name: those count as well, to be sure.
-pub fn words_in(code: &[u8], name: &[u8; 4], words: &[&[u8; 4]]) -> bool {
+/// Whether one of the words is in anything named `card` in the code of one table, or right behind that name.
+///
+/// Boards use the same name for the card in every slot, and one can have such words for another slot's alone. So what
+/// is surely another slot's does not count: `has_card` has to say that there is a card of that name in the other
+/// slot, and the other slot has to be right before the name, or to be the innermost block around a name without any
+/// way before it. Without a card of its own there, such a name would mean the next one further out, which can be
+/// ours. All that is left counts, to be sure.
+pub fn words_in(code: &[u8], slot: &[u8; 4], card: &[u8; 4], words: &[&[u8; 4]], has_card: &dyn Fn(&[u8; 4]) -> bool) -> bool {
     let word = |w: &[u8]| words.iter().any(|x| w == *x);
-    blocks(code).any(|b| b.name == name && b.body.windows(4).any(word)) || code.windows(8).any(|w| w[..4] == *name && word(&w[4..]))
+    let other = |name: &[u8]| name.try_into().is_ok_and(|n: &[u8; 4]| n != slot && has_card(n));
+    let around = |b: &Block| blocks(code).filter(|o| o.start < b.start && b.end <= o.end).min_by_key(|o| o.end - o.start).map(|o| o.name);
+    let elsewhere = |b: &Block| b.parent.or_else(|| if b.plain { around(b) } else { None }).is_some_and(other);
+    blocks(code).any(|b| b.name == card && b.body.windows(4).any(word) && !elsewhere(&b))
+        || (0..code.len()).any(|i| {
+            let here = code[i..].strip_prefix(card).and_then(|c| c.get(..4)).is_some_and(word);
+            here && !i.checked_sub(4).is_some_and(|k| other(&code[k..i]))
+        })
 }
 
 /// The first of ACPI's tables with this name for which `f` has an answer; `f` gets its place and length.
