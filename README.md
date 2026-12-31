@@ -106,14 +106,14 @@ the reports stay in English.
   whose BIOS has no Resizable BAR setting. Windows installed the old way
   (*Legacy*) [works too](#windows-installed-the-old-way).
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
-  setting. It works on four real cards so far: an RX 6750 GRE ([issue #4](../../issues/4)), an RX 560 and an RX 6600M
-  ([issue #10](../../issues/10)), and an RX 6600 ([issue #28](../../issues/28)). **The others are not tried yet**: press
+  setting. It works on five real cards so far: an RX 6750 GRE ([issue #4](../../issues/4)), an RX 560 and an RX 6600M
+  ([issue #10](../../issues/10)), an RX 6600 ([issue #28](../../issues/28)) and an RX 470 ([issue #38](../../issues/38)). **The others are not tried yet**: press
   **R** first for a report that changes nothing, and [send it to us](../../issues/new/choose).
 - **GTX 10 and Titan V:** new in 1.9.3.
   **It works on the first GTX 1080 Ti,** in Windows 11 with 16 GB ([issue #27](../../issues/27)). The others are not
   confirmed yet: [read this first](#gtx-10-and-titan-v).
 - **No Above 4G Decoding in your BIOS?** On a desktop PC with Windows, it works without from 1.9.3 on.
-  It works on six real PCs so far, with Intel processors from the 3rd to the 9th generation: please read
+  It works on seven real PCs so far, with Intel processors from the 3rd to the 9th generation: please read
   [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
@@ -165,7 +165,7 @@ tell NVIDIA's driver to use a big window, and the card doesn't have one until th
 
 **It works on real PCs with these so far:** RTX 2060 (6 and 12 GB, and 6 GB in a laptop), RTX 2060 Super, RTX 2070 (also in a
 laptop), RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1650 (also in a laptop), GTX 1660 Super, GTX 1660 Ti (in a
-laptop with Linux too) and AMD's RX 6750 GRE, RX 6600, RX 6600M and RX 560, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on are
+laptop with Linux too) and AMD's RX 6750 GRE, RX 6600, RX 6600M, RX 560 and RX 470, in Windows 10 and 11. The others from RTX 20, GTX 16 and RX 400 on are
 not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 **New in 1.9.3:** [GTX 10 and the Titan V](#gtx-10-and-titan-v). A GTX 1080 Ti works, the others are not confirmed yet.
 **Not supported:** GTX 900 and older, and AMD's R9, R7 and older.
@@ -227,7 +227,8 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | RX 560 4 GB (Polaris 11, `1002:67ff`) | 2 GB | ✅ The window opens on an Intel board (Gigabyte GA-H110M-DS2V, Pentium G4400) with Secure Boot off: 2 GB instead of 256 MB in GPU-Z, [reported in issue #10](../../issues/10). It gets 2 GB on purpose, [see below](#amd-cards). From 1.9.3 on also on a Gigabyte GA-B75M-D3H (Core i3-3220) without Above 4G Decoding, but there AMD's setting did not stay on after a restart, and we don't know yet why. No game has been tried with it yet |
 | RX 6600 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works in Windows 10 on an Intel board without Above 4G Decoding (HP 805F, Core i7-6700) with Secure Boot off, from 1.9.3 on: *Smart Access Memory* is on, [reported in issue #28](../../issues/28) |
 | RX 6600M 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works on an Intel board without Above 4G Decoding (Gigabyte GA-B75M-D3H, Core i3-3220), from 1.9.3 on: 8192 MB, [reported in issue #10](../../issues/10) |
-| RX 470, 480, 570, 580, 590, 460, 550, and the RX 560 with 2 GB | As big as the card's memory; 2 GB on a 4 GB card | 🟡 Not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
+| RX 470 4 GB (Polaris 10, `1002:67df`) | 2 GB | ✅ Works in Windows 11 on an Intel board without Above 4G Decoding (MSI Z97 Gaming 5) with Secure Boot off, with 1.9.4, [reported in issue #38](../../issues/38). It gets 2 GB on purpose, [see below](#amd-cards). Its owner has the modified driver R.ID, measured more fps in one game and prefers it on, but there are short freezes now and then |
+| RX 480, 570, 580, 590, 460, 550, the RX 470 with 8 GB and the RX 560 with 2 GB | As big as the card's memory; 2 GB on a 4 GB card | 🟡 Not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
 | The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE, RX 6600 and RX 6600M above have been tried yet |
 | R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
@@ -585,8 +586,8 @@ puts files there.
 
 ## AMD cards
 
-> **Works on four real cards so far: an RX 6750 GRE 12 GB** ([issue #4](../../issues/4)), **an RX 560 4 GB and an RX 6600M**
-> ([issue #10](../../issues/10)) **and an RX 6600** ([issue #28](../../issues/28)). The others are not tried yet: press **R**
+> **Works on five real cards so far: an RX 6750 GRE 12 GB** ([issue #4](../../issues/4)), **an RX 560 4 GB and an RX 6600M**
+> ([issue #10](../../issues/10)), **an RX 6600** ([issue #28](../../issues/28)) **and an RX 470 4 GB** ([issue #38](../../issues/38)). The others are not tried yet: press **R**
 > first, that report changes nothing.
 > Please [send it to us](../../issues/new/choose), and tell us how it went.
 
@@ -676,7 +677,7 @@ and nothing in the BIOS or on the card.
 ## Boards without Above 4G Decoding
 
 > **This is new in 1.9.3, and for Windows only so far.** It works on
-> six real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
+> seven real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
 > such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on one PC so far,** with
 > an AMD card ([issue #28](../../issues/28)); on another one, with an NVIDIA card, the screen froze, and nobody has tried it there again since. So 1.9.3 and 1.9.4 start Linux
 > with the small window there, as always, and [the test version](../../releases/tag/v1.9.5-test.3) opens the big one for AMD and NVIDIA cards. If Windows crashes or restarts by itself, hold the power
@@ -705,6 +706,7 @@ and nothing in the BIOS or on the card.
   | Gigabyte GA-B250M-D3H | Core i5-9500 | RTX 2060 Super | 8 GB ([issue #21](../../issues/21)) |
   | Gigabyte GA-B75M-D3H | Core i3-3220 | RX 560, RX 6600M | 2 GB, 8 GB ([issue #10](../../issues/10)) |
   | HP 805F | Core i7-6700 | RX 6600 | 8 GB ([issue #28](../../issues/28)) |
+  | MSI Z97 Gaming 5 | not told | RX 470 4 GB | 2 GB ([issue #38](../../issues/38)) |
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
 - **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
@@ -994,6 +996,8 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2070 Super | one game | 62.0 fps | 69.7 fps (On), 67.8 (Full), 67.6 (1.5 GB) | **+12%** with On, +9% with the other two ([issue #30](../../issues/30)) |
 | RTX 2060 Super | one game | 62.4 fps | 70.5 fps (On), 68.8 (Full), 68.7 (1.5 GB) | **+13%** with On, +10% with the other two; the slowest 1% went from 48.9 to 56.7 fps with On ([issue #21](../../issues/21)) |
 | RTX 2060 6 GB, on Linux | one game, two places | 65 to 75 and about 90 fps | 75 to 85 and about 105 fps | about **+15%**, as its owner says ([issue #31](../../issues/31)) |
+| RX 470 4 GB | one game, in its heavy moments | about 90 fps | about 103 fps (2 GB) | about **+14%**, as its owner says, but with short freezes, 2 or 3 in 20 minutes ([issue #38](../../issues/38)) |
+| RX 470 4 GB | another game | not told | mostly 54 to 63 fps (2 GB) | about the same, sometimes a little better or worse ([issue #38](../../issues/38)) |
 | RX 6600, on Linux | one game | below 5 fps | about 20 fps | from unplayable to playable, as its owner says ([issue #28](../../issues/28)) |
 | RTX 2070 in a laptop | one game with path tracing | 26.9 fps | 26.7 fps (On), 27.0 (1.5 GB), 27.2 (Full) | nothing ([issue #33](../../issues/33)) |
 | RTX 2070 in a laptop | the same game without path tracing | 71.4 fps | 73.3 fps (On), 75.0 (1.5 GB), 73.7 (Full) | perhaps +3 to 5%, measured once ([issue #33](../../issues/33)) |
