@@ -751,6 +751,12 @@ pt-BR: Outro programa mudou o ajuste da NVIDIA para {0}. Aperte “Parar” e co
 en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
 pt-BR: Medindo {0} por {1} segundos, {2}. Deixe o jogo na frente...
 
+en: Starting in {0}
+pt-BR: Começa em {0}
+
+en: Done, you can close the game
+pt-BR: Pronto, você pode fechar o jogo
+
 en: The game was closed before the minute was over.
 pt-BR: O jogo foi fechado antes de o minuto acabar.
 

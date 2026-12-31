@@ -751,6 +751,12 @@ es: Otro programa cambió el ajuste de NVIDIA para {0}. Pulsa «Parar» y empiez
 en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
 es: Midiendo {0} durante {1} segundos, {2}. Deja el juego delante...
 
+en: Starting in {0}
+es: Empieza en {0}
+
+en: Done, you can close the game
+es: Listo, puedes cerrar el juego
+
 en: The game was closed before the minute was over.
 es: El juego se cerró antes de que pasara el minuto.
 

@@ -751,6 +751,12 @@ ru: Другая программа изменила настройку NVIDIA �
 en: Measuring {0} for {1} seconds, {2}. Leave the game in front...
 ru: Измеряем {0}, секунд: {1}, {2}. Оставьте игру на переднем плане...
 
+en: Starting in {0}
+ru: Начало через {0}
+
+en: Done, you can close the game
+ru: Готово, игру можно закрыть
+
 en: The game was closed before the minute was over.
 ru: Игру закрыли до того, как прошла минута.
 
