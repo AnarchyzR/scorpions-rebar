@@ -50,7 +50,7 @@ use uefi::*;
 const UNTOLD: &str = "This is a test. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If Windows crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
 
 /// What the owner of a GTX 10 or a Titan V reads before the first big window.
-const UNTRIED: &str = "This is a test: nobody has tried the big window on such a card in Windows yet, as far as we know. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
+const UNTRIED: &str = "This is a test: as far as we know, only one card like this has run Windows with the big window so far, a GTX 1080 Ti. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 

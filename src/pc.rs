@@ -241,6 +241,13 @@ pub fn bridge_window(io: *mut PciIo) -> Option<Range> {
     (r.base <= r.limit).then_some(r)
 }
 
+/// A bridge's other window, the one for memory that is not prefetchable: always below 4 GB.
+pub fn low_window(io: *mut PciIo) -> Option<Range> {
+    let v = cfg(io, 0x20)?;
+    let r = Range { base: u64::from(v & 0xfff0) << 16, limit: u64::from(v & 0xfff0_0000) | 0xf_ffff };
+    (r.base != 0 && r.base <= r.limit).then_some(r)
+}
+
 /// The memory BARs of a function as the firmware placed them: the address, the size.
 ///
 /// # Safety

@@ -3,7 +3,7 @@
 //! firmware left off is switched on for one read, and off again ([`read_off`]).
 
 use crate::cpu::mapped;
-use crate::pc::{Dev, FOUR_GB, Pc, Range, bars, bridge_window, cfg, command_write, power};
+use crate::pc::{Dev, FOUR_GB, Pc, Range, bars, bridge_window, low_window, cfg, command_write, power};
 use crate::report::{Hex, Out, Size, mb};
 use crate::uefi::*;
 use core::fmt::Write;
@@ -225,6 +225,9 @@ pub struct Card {
     pub own_size: u64,
     /// The slot's prefetchable window.
     pub window: Range,
+    /// The slot's other window, where the BIOS put the card's big window into that one. It stays as it is, with
+    /// all else in it.
+    pub low: Option<Range>,
     /// The card's other BARs in that window, the largest first.
     pub movers: [Mover; 8],
     pub nmovers: usize,
@@ -248,6 +251,7 @@ impl Card {
         hi: 0,
         own_size: 0,
         window: Range { base: 0, limit: 0 },
+        low: None,
         movers: [Mover::NONE; 8],
         nmovers: 0,
     };
@@ -852,6 +856,7 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
         hi,
         own_size: if pascal { size_of(stock) } else { (1 << 20) << (control >> 8 & 0x3f) },
         window,
+        low: None,
         movers: [Mover::NONE; 8],
         nmovers: 0,
     };
@@ -859,7 +864,13 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
     if home.base == 0 {
         return Err(NO_ADDRESS);
     }
-    if lo & 7 != 4 || !c.ports().iter().all(|p| p.window.holds(&home)) {
+    // Some laptops' BIOS opens the slot's 64-bit window above 4 GB for the card's USB controller alone, and leaves the
+    // big window in the slot's other one (issue 29). It can go from there to above 4 GB too: that other window
+    // stays, as the card's registers are in it.
+    if window.base >= FOUR_GB && nports == 1 && matches!(fam.kind, Kind::Strap | Kind::Native) {
+        c.low = low_window(ports[0].dev.io).filter(|w| w.holds(&home));
+    }
+    if lo & 7 != 4 || c.low.is_none() && !c.ports().iter().all(|p| p.window.holds(&home)) {
         return Err(ELSEWHERE);
     }
     if off && memory.is_none() {
@@ -921,13 +932,18 @@ unsafe fn one(bs: &BootServices, out: &mut Out, pc: &Pc, gpu: &Dev, fam: Family)
     c.movers[..n].sort_unstable_by(|a, b| a.bridge.cmp(&b.bridge).then(b.size.cmp(&a.size)));
     let _ = writeln!(
         out,
-        "BAR{number} {} at {:#x} in the slot's window {:#x}-{:#x}; {} other BARs there",
+        "BAR{number} {} at {:#x} in the slot's {} {:#x}-{:#x}; {} other BARs {}",
         Size(c.own_size.trailing_zeros() - 20),
         c.home(),
-        window.base,
-        window.limit,
-        c.nmovers
+        if c.low.is_some() { "other window" } else { "window" },
+        c.low.unwrap_or(window).base,
+        c.low.unwrap_or(window).limit,
+        c.nmovers,
+        if c.low.is_some() { "in its 64-bit window" } else { "there" }
     );
+    if c.low.is_some() {
+        let _ = writeln!(out, "the slot's 64-bit window: {:#x}-{:#x}", window.base, window.limit);
+    }
     for m in c.movers() {
         let _ = writeln!(out, "  {} KB at {:#x}{}", m.size >> 10, m.home(), if m.usb { " (USB)" } else if m.bridge { " (the card's bridge)" } else { "" });
     }

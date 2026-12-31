@@ -33,6 +33,10 @@ pub mod model {
             let (p, b, l) = (self.cfg[&0x24], self.cfg[&0x28], self.cfg[&0x2c]);
             Range { base: u64::from(b) << 32 | u64::from(p & 0xfff0) << 16, limit: u64::from(l) << 32 | u64::from(p >> 16 & 0xfff0) << 16 | 0xf_ffff }
         }
+        /// A bridge's other window, below 4 GB, where the PC has one.
+        pub fn low(&self) -> Option<Range> {
+            self.cfg.get(&0x20).map(|v| Range { base: u64::from(v & 0xfff0) << 16, limit: u64::from(v & 0xfff0_0000) | 0xf_ffff })
+        }
         pub fn on(&self) -> bool {
             self.cfg[&4] & 2 != 0
         }
@@ -400,7 +404,8 @@ pub mod model {
         fn reach(&self, at: u64) -> Option<(usize, u32, u64)> {
             for g in self.gpus() {
                 // Through every bridge above it.
-                let passed = g.ports().iter().all(|&p| self.f[p].on() && self.f[p].window().holds(&Range { base: at, limit: at }));
+                let here = Range { base: at, limit: at };
+                let passed = g.ports().iter().all(|&p| self.f[p].on() && (self.f[p].window().holds(&here) || self.f[p].low().is_some_and(|w| w.holds(&here))));
                 if !passed || (g.dead && at >= FOUR_GB) {
                     continue;
                 }
@@ -1441,7 +1446,9 @@ pub mod model {
                     }
                 }
                 for (i, r) in spans.iter().enumerate() {
-                    if !slot.holds(r) || r.base % (r.limit - r.base + 1) != 0 {
+                    // All but the big window can stay in the slot's other window, where the BIOS put them.
+                    let stays = (i > 0 || !big) && m.f[g.slot].low().is_some_and(|w| w.holds(r));
+                    if !(slot.holds(r) || stays) || r.base % (r.limit - r.base + 1) != 0 {
                         bad.push(format!("the system gets {r:x?}, outside the slot's {slot:x?} or crooked"));
                     }
                     if spans[..i].iter().any(|o| o.meets(r)) {
@@ -3183,7 +3190,7 @@ fn a_gtx_10_waits_for_a_key_below_a_warning() {
             let (before, after, frame) = boot(m);
             clean(&after);
             assert!(after.waiting && after.writes == 0 && after.started.is_none(), "{}", after.text);
-            assert!(shown(&after).contains("nobody has tried the big window on such a card in Windows yet"), "{}", after.text);
+            assert!(shown(&after).contains("only one card like this has run Windows with the big window so far"), "{}", after.text);
             untouched(&before, &after, frame);
         }
         // N there: Windows as always, and the report says why.
@@ -3323,6 +3330,63 @@ fn the_laptop_of_issue_6_gets_its_window() {
     let r = report(&after);
     assert!(r.contains("memory access of 00:01.0: on, command 0x0006, power state D0"), "{r}");
     assert!(r.contains("memory access of 01:00.0: off, command 0x0000, power state D0"), "{r}");
+}
+
+/// The laptop of issue 29: the BIOS opened the slot's 64-bit window for the card's USB controller alone, and
+/// left the big window below 4 GB, in the slot's other window.
+fn issue_29(card: M) -> M {
+    let mut m = card;
+    let (g, s) = (m.gpu, m.slot);
+    m.f[s].cfg.extend([(0x20, 0x53f0_4000), (0x24, 0x0101_0101), (0x28, 0x60), (0x2c, 0x60)]);
+    m.f[g].cfg.extend([(0x10, 0x5300_0000), (0x14, 0x4000_000c), (0x18, 0), (0x1c, 0x5000_000c), (0x20, 0)]);
+    if let Some(usb) = m.usb {
+        m.f[usb].cfg.extend([(0x10, 0x0100_000c), (0x14, 0x60), (0x1c, 0x0104_000c), (0x20, 0x60)]);
+    }
+    m.screen_at = m.screen_at.map(|_| 0x4000_0000);
+    m.roots = [(0x4000_0000, 0x543f_ffff), (0x60_0000_0000, 0x60_012f_ffff)].map(|(base, limit)| crate::pc::Range { base, limit }).to_vec();
+    m
+}
+
+#[test]
+fn a_card_in_the_slots_other_window_gets_its_window() {
+    for (board, screen) in [(Board::IntelLaptop, false), (Board::Intel, true)] {
+        for (name, card) in [("RTX 2070 laptop", pc(board, CARDS[13])), ("RTX 4060 laptop", native_pc(board, NATIVE[17]))] {
+            let (before, after, frame) = boot(issue_29(card));
+            clean(&after);
+            assert!(after.big_when_started, "{board:?}, {name}:\n{}\n{}", after.text, report(&after));
+            assert_eq!(after.bar1_size(), 8 << 30);
+            let r = report(&after);
+            let movers = if after.usb.is_some() { 2 } else { 0 };
+            assert!(r.contains(&format!("in the slot's other window 0x40000000-0x53ffffff; {movers} other BARs in its 64-bit window")), "{r}");
+            assert!(r.contains("the slot's 64-bit window: 0x6001000000-0x60010fffff"), "{r}");
+            // The big window and the USB controller's go up; the registers, the other BAR and the slot's other window stay.
+            let (b, a) = (&before.f[before.gpu], &after.f[after.gpu]);
+            assert!(a.bar(0x14) >= 1 << 32 && after.usb.is_none_or(|u| after.f[u].bar(0x10) > a.bar(0x14)));
+            assert_eq!((a.bar(0x10), a.bar(0x1c)), (b.bar(0x10), b.bar(0x1c)));
+            assert_eq!(before.f[before.slot].cfg[&0x20], after.f[after.slot].cfg[&0x20]);
+            if screen {
+                assert_eq!(frame, a.bar(0x14), "{name}");
+            }
+        }
+        // Put back where it was if the card does not answer, or Windows comes back.
+        for what in [0, 1] {
+            let mut m = issue_29(pc(board, CARDS[13]));
+            m.dead = what == 0;
+            m.comes_back = what == 1;
+            let (before, after, frame) = boot(m);
+            clean(&after);
+            assert_eq!(after.big_when_started, what == 1, "{}", report(&after));
+            untouched(&before, &after, frame);
+        }
+        // Not there either: left alone, as before.
+        let mut m = issue_29(pc(board, CARDS[13]));
+        let s = m.slot;
+        m.f[s].cfg.insert(0x20, 0x4ff0_4400);
+        let (before, after, frame) = boot(m);
+        assert!(shown(&after).contains("not where the slot's window is"), "{}", after.text);
+        assert_eq!((after.writes, after.started), (0, Some(1)));
+        untouched(&before, &after, frame);
+    }
 }
 
 #[test]
@@ -5400,7 +5464,7 @@ fn a_board_with_nothing_above_4_gb_waits_for_a_key_below_a_warning() {
     m.pascal = Some(pascal(&mut m, g, 0, card.2));
     let (_, after, _) = boot(m);
     let text = shown(&after);
-    assert!(after.big_when_started && text.contains("on such a card in Windows yet") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{text}");
+    assert!(after.big_when_started && text.contains("only one card like this has run Windows") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{text}");
 }
 
 #[test]
