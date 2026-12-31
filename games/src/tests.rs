@@ -886,7 +886,7 @@ fn the_results_are_in_english_in_every_language() {
         assert_eq!(text(), english, "{}", l.code());
         // The notes too: another language must find them again.
         assert_eq!(Store::parse(&store.text()).text(), store.text());
-        assert_eq!(verdict(&measured(&store.runs, "y.exe", 8192), Level::Off).contains("Off 50"), l == Lang::English, "{}", l.code());
+        assert_eq!(verdict(&measured(&store.runs, "y.exe", 8192), Level::Off).contains("Best: "), l == Lang::English, "{}", l.code());
     }
 }
 
