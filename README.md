@@ -189,7 +189,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs [1.9.3](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13). On an ASUS TUF Gaming B550-PLUS (Ryzen 5 3600XT) it works in Windows 11 with Secure Boot on, [reported in issue #30](../../issues/30) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`) | 8 GB | ✅ Works on Linux (Void, NVIDIA driver 595.112.07) on an AMD board (MSI PRO B550-P GEN3, Ryzen 7 5700X): 8 GB, seen in `lspci`, [reported in issue #31](../../issues/31). Not reported from Windows yet |
 | RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chip works on the cards above, and people got 8 GB on this card [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. With it on, CachyOS has the 8 GB there too, with [1.9.5-test.2](../../releases/tag/v1.9.5-test.2). Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -671,7 +671,7 @@ and nothing in the BIOS or on the card.
 > **This is new in 1.9.3, and for Windows only so far.** It works on
 > six real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
 > such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on one PC so far,** with
-> an AMD card ([issue #28](../../issues/28)); on another one, with an NVIDIA card, the screen froze. So 1.9.3 and 1.9.4 start Linux
+> an AMD card ([issue #28](../../issues/28)); on another one, with an NVIDIA card, the screen froze, and nobody has tried it there again since. So 1.9.3 and 1.9.4 start Linux
 > with the small window there, as always, and [the test version](../../releases/tag/v1.9.5-test.2) opens the big one for AMD cards. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -702,11 +702,12 @@ and nothing in the BIOS or on the card.
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
 - **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
   menu was there, but could not be seen, so they picked CachyOS blind. On the GA-B250M-D3H with its RTX 2060 Super the window
-  opened, but then the screen froze, also with the board's hidden setting on. Very likely it was the start menu, Limine: from
-  12.4 on it asks the BIOS to start every USB controller that nobody uses, and the one on the card had just moved. The same
-  freeze came in an emulator, and it is gone there with [1.9.5-test.2](../../releases/tag/v1.9.5-test.2). That version also
-  opens the window for Linux with AMD cards, and draws the start menu
-  where the card's memory is now, so that it should be seen. Nobody has tried that on a real PC yet. With all other cards,
+  opened, but then the screen froze, also with the board's hidden setting on. It was the start menu, Limine: from
+  12.4 on it asks the BIOS to start every USB controller that nobody uses, and the one on the card had just moved.
+  [1.9.5-test.2](../../releases/tag/v1.9.5-test.2) keeps that from happening: with the hidden setting on, Limine's menu comes
+  up there now, and CachyOS runs with the 8 GB ([issue #21](../../issues/21)). That version also
+  opens the window for Linux with AMD cards, and draws GRUB's menu
+  where the card's memory is now, so that it should be seen. Nobody has told us yet if it is. With all other cards,
   and in 1.9.3 and 1.9.4 with every card, the program opens no window there when you pick Linux, and says so.
   On boards that have room above 4 GB, Linux gets the window as before.
 - **Some boards count everything up there as cached.** Then the processor could answer from its own cache instead of the
@@ -1407,7 +1408,8 @@ This stands on what others found out. No code of theirs is used in the program.
 - Xelafic showed on an X99 board that Windows takes a big window without Above 4G Decoding, if the board's table is
   changed in memory first ([ReBarUEFI's discussion #118](https://github.com/xCuri0/ReBarUEFI/discussions/118)).
 - [AnonDevGus](https://github.com/AnonDevGus) sent the report of a board that counts every place up there as cached, and
-  had the idea to keep the cache out of the window's place alone ([issue #21](../../issues/21)).
+  had the idea to keep the cache out of the window's place alone. Their photo and reports also led to the freeze with
+  Limine, and they were the first to start Linux with the fix ([issue #21](../../issues/21)).
 - [bludik28](https://github.com/bludik28) sent the two reports of a GTX 1080 Ti that show what such a card answers at each
   place in the big window ([issue #20](../../issues/20), [issue #23](../../issues/23)), and then was the first to run Windows with
   it on such a card ([issue #27](../../issues/27)).
