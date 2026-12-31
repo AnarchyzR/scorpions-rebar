@@ -4,6 +4,24 @@
 
 [![English](https://img.shields.io/badge/English-E0211E?style=for-the-badge)](README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge)](languages/README.zh-CN.md) [![Español](https://img.shields.io/badge/Espa%C3%B1ol-555555?style=for-the-badge)](languages/README.es.md) [![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs_%28Brasil%29-555555?style=for-the-badge)](languages/README.pt-BR.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](languages/README.ru.md) [![Türkçe](https://img.shields.io/badge/T%C3%BCrk%C3%A7e-555555?style=for-the-badge)](languages/README.tr.md) [![Français](https://img.shields.io/badge/Fran%C3%A7ais-555555?style=for-the-badge)](languages/README.fr.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](languages/README.ja.md) [![Magyar](https://img.shields.io/badge/Magyar-555555?style=for-the-badge)](languages/README.hu.md)
 
+[!NOTE]
+> ### About CUDA core unlocking
+>
+> Scorpion's Rebar **does not unlock CUDA cores**. It only opens the BAR
+> window. A separate program — [Scorpions CUDA](https://github.com/Wallsy19/scorpions-cuda) —
+> is being written to chainload from Rebar and go after the shader
+> multiprocessors the factory disabled.
+>
+> **It is not finished and has not been tested on real hardware. Do not
+> build or run it yet.** I'll post the go-ahead on its own README when it
+> is ready. If you want to try CUDA core unlocking today, look at the
+> upstream Rust version
+> [physicsdolphin/nv-uefi-unlocker](https://github.com/physicsdolphin/nv-uefi-unlocker)
+> that Scorpions CUDA is a Zig rewrite of.
+>
+> **Rebar itself is unaffected.** It does not touch the card's protected
+> firmware, and nothing it changes survives a restart.
+
 # Scorpion's Rebar: Resizable BAR for NVIDIA and AMD cards
 
 One USB stick gives **NVIDIA** and **AMD** cards Resizable BAR where the BIOS cannot, **with nothing
