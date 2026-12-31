@@ -5573,40 +5573,44 @@ fn no_4g(intel: bool) -> M {
     m
 }
 
+/// Limine, with an entry of the firmware's.
+fn limine(m: &mut M) {
+    m.parts[1].files.insert("\\EFI\\LIMINE\\LIMINE_X64.EFI".into(), vec![1]);
+    let path = [hd_node(1), file_node("\\EFI\\LIMINE\\LIMINE_X64.EFI"), end_node()];
+    entries(m, &[(1, load_option(true, "Limine", &path, &[]))]);
+}
+
+/// Starts what is not Windows on `m`, which has both or that alone.
+fn start_the_other(mut m: M, big: char) -> (M, M, u64) {
+    let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
+    // Its number in the list, where there is one.
+    let place = if list.contains("This PC can start: Windows") { '2' } else { '1' };
+    m.keys = [(3, big), (3, big), (3, place)].into();
+    let (before, after, frame) = boot(m);
+    clean(&after);
+    assert_ne!(after.started_file.as_deref(), Some(WINDOWS_FILE), "{}", after.text);
+    (before, after, frame)
+}
+
 #[test]
-fn without_above_4g_decoding_linux_starts_as_always() {
-    let add = |m: &mut M, kind: u32| match kind {
-        0 => linux(m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]),
-        _ => {
-            m.parts[1].files.insert("\\EFI\\LIMINE\\LIMINE_X64.EFI".into(), vec![1]);
-            let path = [hd_node(1), file_node("\\EFI\\LIMINE\\LIMINE_X64.EFI"), end_node()];
-            entries(m, &[(1, load_option(true, "Limine", &path, &[]))]);
-        }
-    };
-    for kind in [0, 1] {
+fn without_above_4g_decoding_an_nvidia_card_starts_linux_with_the_window() {
+    let other: [fn(&mut M); 2] = [|m| linux(m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]), limine];
+    for add in other {
         for alone in [true, false] {
             let mut m = no_4g(true);
-            add(&mut m, kind);
+            add(&mut m);
             if alone {
                 m.parts[1].files.remove(WINDOWS_FILE);
             }
-            let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
-            // Its number in the list, where there is one.
-            let place = if list.contains("This PC can start: Windows") { '2' } else { '1' };
-            m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
-            let (before, after, frame) = boot(m);
-            clean(&after);
+            let (_, after, _) = start_the_other(m, '\r');
             let text = shown(&after);
-            assert!(after.started.is_some() && !after.big_when_started && after.writes == 0 && after.tables.is_empty(), "{kind} {alone}: {text}");
-            assert!(text.contains("there it works with Windows only so far on this card") && text.contains("the screen froze") && text.contains("as always."), "{text}");
-            assert_ne!(after.started_file.as_deref(), Some(WINDOWS_FILE), "{text}");
-            assert!(report(&after).contains("no big window: nothing lies above 4 GB on this PC, and there it works with Windows only so far on this card"), "{}", report(&after));
-            untouched(&before, &after, frame);
+            assert!(after.started.is_some() && after.big_when_started, "{alone}: {text}");
+            assert!(text.contains("the screen froze; this version may have fixed that, but nobody has tried it yet"), "{text}");
         }
     }
-    // Windows beside it still gets the window, and Linux does where the BIOS has room up there.
+    // Windows beside it still gets the window.
     let mut m = no_4g(true);
-    add(&mut m, 0);
+    other[0](&mut m);
     let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
     let place = if list.contains("This PC can start: Windows") { '1' } else { '2' };
     m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
@@ -5614,9 +5618,94 @@ fn without_above_4g_decoding_linux_starts_as_always() {
     assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
 }
 
+#[test]
+fn without_above_4g_decoding_an_arc_card_starts_linux_as_always() {
+    let mut m = without_room(arc_pc(Board::RyzenLow, ARC[0]));
+    // Windows gets the window there, so that it is Linux that makes the difference.
+    let (_, after, _) = boot(m.clone());
+    assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+    limine(&mut m);
+    let (before, after, frame) = start_the_other(m, '\r');
+    let text = shown(&after);
+    assert!(after.started.is_some() && !after.big_when_started && after.writes == 0 && after.tables.is_empty(), "{text}");
+    assert!(text.contains("there it works with Windows only so far on this card") && text.contains("as always."), "{text}");
+    assert!(report(&after).contains("no big window: nothing lies above 4 GB on this PC, and there it works with Windows only so far on this card"), "{}", report(&after));
+    untouched(&before, &after, frame);
+}
+
+#[test]
+fn macos_through_opencore_starts_with_the_small_window() {
+    let oc = "\\EFI\\OC\\OpenCore.efi";
+    // Named by an entry; as the disk's fallback program, also with GRUB beside it; its own starter.
+    for (file, more) in [(oc, None), ("\\EFI\\BOOT\\BOOTX64.EFI", None), ("\\EFI\\BOOT\\BOOTX64.EFI", Some("\\EFI\\BOOT\\grub.cfg")), ("\\EFI\\OC\\Bootstrap\\Bootstrap.efi", None)] {
+        for has_room in [true, false] {
+            let mut m = if has_room { amd_pc(Board::RyzenLow, AMD[0]) } else { amd_no_4g(AMD[0]) };
+            m.parts[1].files.remove(WINDOWS_FILE);
+            for f in [Some(oc), Some(file), more].into_iter().flatten() {
+                m.parts[1].files.insert(f.into(), vec![1]);
+            }
+            entries(&mut m, &[(1, load_option(true, "OpenCore", &[hd_node(1), file_node(file), end_node()], &[]))]);
+            let (before, after, frame) = start_the_other(m, '\r');
+            let text = shown(&after);
+            assert!(after.started.is_some() && !after.big_when_started && after.writes == 0 && after.tables.is_empty(), "{file} {has_room}: {text}");
+            assert!(text.contains("this starts macOS, which works for sure with the small window only"), "{text}");
+            assert!(report(&after).contains("OpenCore (Mac)") && report(&after).contains("no big window: OpenCore starts macOS"), "{}", report(&after));
+            untouched(&before, &after, frame);
+        }
+    }
+    // Windows on the same disk gets its window.
+    let mut m = pc(Board::Intel, mine());
+    m.parts[1].files.insert(oc.into(), vec![1]);
+    m.parts[1].files.insert("\\EFI\\BOOT\\BOOTX64.EFI".into(), vec![1]);
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && after.started_file.as_deref() == Some(WINDOWS_FILE), "{}", after.text);
+}
+
+#[test]
+fn systems_that_no_entry_names_are_found_by_their_files() {
+    let own = "\\EFI\\BOOT\\BOOTX64.EFI";
+    let there: &[(&[&str], &str)] = &[
+        (&["\\EFI\\limine\\limine_x64.efi", own, "\\limine.conf"], "limine (Linux): \\EFI\\limine\\limine_x64.efi"),
+        (&["\\EFI\\steamos\\steamcl.efi", own], "steamos (Linux): \\EFI\\steamos\\steamcl.efi"),
+        (&["\\EFI\\refind\\refind_x64.efi"], "refind (Linux): \\EFI\\refind\\refind_x64.efi"),
+        (&["\\EFI\\zbm\\VMLINUZ.EFI"], "zbm (Linux): \\EFI\\zbm\\vmlinuz.efi"),
+        (&[own, "\\grub\\grub.cfg"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\EFI\\BOOT\\limine.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\boot\\limine\\limine.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\boot\\limine.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\limine\\limine.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\limine.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+        (&[own, "\\EFI\\BOOT\\refind.conf"], "Linux (Linux): \\EFI\\BOOT\\BOOTX64.EFI"),
+    ];
+    for (files, line) in there {
+        let mut m = pc(Board::Intel, mine());
+        m.parts[1].files.clear();
+        for f in *files {
+            m.parts[1].files.insert((*f).into(), vec![1]);
+        }
+        entries(&mut m, &[]);
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(report(&after).contains("systems to start: 1") && report(&after).contains(line), "{line}\n{}", report(&after));
+        assert!(after.big_when_started && after.started == Some(1), "{line}\n{}", after.text);
+    }
+    // Windows stays the first beside them.
+    let mut m = pc(Board::Intel, mine());
+    m.parts[1].files.insert("\\EFI\\limine\\limine_x64.efi".into(), vec![1]);
+    entries(&mut m, &[]);
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert_eq!((after.started_file.as_deref(), after.big_when_started), (Some(WINDOWS_FILE), true), "{}", after.text);
+}
+
 /// An AMD card on a board with nothing above 4 GB, laid out as [`no_4g`].
 fn amd_no_4g(card: Amd) -> M {
-    let mut m = amd_pc(Board::RyzenLow, card);
+    without_room(amd_pc(Board::RyzenLow, card))
+}
+
+/// The PC `m`, a [`Board::RyzenLow`] with a card that has bridges of its own or none, with nothing above 4 GB.
+fn without_room(mut m: M) -> M {
     let other = no_4g(true);
     let stays = |f: &Fun| f.at.0 != 8 && f.at != (0, 8, 1);
     // The card's own bridges are known by their place in the list.
@@ -5656,8 +5745,8 @@ fn without_above_4g_decoding_an_amd_card_starts_linux_with_the_window() {
         assert!(after.big_when_started, "{file}: {}", after.text);
         assert_eq!(after.started_file.as_deref(), Some(file), "{}", after.text);
         let text = shown(&after);
-        assert!(text.contains("It works with Windows, and with Linux so far only on AMD cards, where one PC runs it."), "{text}");
-        assert!(text.contains("with the window") && !text.contains("the screen froze"), "{text}");
+        assert!(text.contains("It works with Windows. With Linux one PC runs it, with an AMD card."), "{text}");
+        assert!(text.contains("with the window"), "{text}");
     };
     for card in AMD {
         let mut m = amd_no_4g(card);
@@ -5667,24 +5756,16 @@ fn without_above_4g_decoding_an_amd_card_starts_linux_with_the_window() {
     }
     let mut m = amd_no_4g(AMD[0]);
     m.parts[1].files.remove(WINDOWS_FILE);
-    m.parts[1].files.insert("\\EFI\\LIMINE\\LIMINE_X64.EFI".into(), vec![1]);
-    let path = [hd_node(1), file_node("\\EFI\\LIMINE\\LIMINE_X64.EFI"), end_node()];
-    entries(&mut m, &[(1, load_option(true, "Limine", &path, &[]))]);
+    limine(&mut m);
     start(m, "\\EFI\\LIMINE\\LIMINE_X64.EFI");
-    // Windows still opens both. Linux, with the NVIDIA card beside the AMD one, does not.
+    // Windows opens both, and Linux does.
     let (_, after, _) = boot(amd_beside_nvidia());
     clean(&after);
     assert!(after.big_when_started && after.gpus().iter().all(|g| after.bar1_size_of(g) > 256 << 20), "{}", report(&after));
     let mut m = amd_beside_nvidia();
     linux(&mut m, 1, "ubuntu", &["shimx64.efi", "grubx64.efi"]);
-    let list = shown(&boot(M { keys: [(3, 'n')].into(), ..m.clone() }).1);
-    let place = if list.contains("This PC can start: Windows") { '2' } else { '1' };
-    m.keys = [(3, '\r'), (3, '\r'), (3, place)].into();
-    let (_, after, _) = boot(m);
-    clean(&after);
-    assert!(!after.big_when_started, "{}", after.text);
-    let text = shown(&after);
-    assert!(text.contains("there it works with Windows only so far on this card") && text.contains("the screen froze") && text.contains("as always."), "{text}");
+    let (_, after, _) = start_the_other(m, '\r');
+    assert!(after.big_when_started && after.gpus().iter().all(|g| after.bar1_size_of(g) > 256 << 20), "{}", report(&after));
 }
 
 #[test]
@@ -5838,7 +5919,7 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
         ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
-        assert!(shown(&after).contains("It works with Windows, and with Linux so far only on AMD cards, where one PC runs it."), "{name}: {}", after.text);
+        assert!(shown(&after).contains("It works with Windows. With Linux one PC runs it, with an AMD card."), "{name}: {}", after.text);
         steps_stay_inside(&before, &after);
     }
 }

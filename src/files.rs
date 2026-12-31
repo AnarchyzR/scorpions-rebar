@@ -18,16 +18,25 @@ pub const OWN_ENTRY: &str = "Scorpion's Rebar";
 /// What a firmware starts from a disk that no entry names; on this program's stick, this program.
 const FALLBACK: &str = "\\EFI\\BOOT\\BOOTX64.EFI";
 /// Linux's start programs, in the folder a distribution keeps under `\EFI`: shim, which starts the
-/// GRUB beside it; GRUB alone; systemd-boot.
-const LINUX: [&str; 3] = ["shimx64.efi", "grubx64.efi", "systemd-bootx64.efi"];
+/// GRUB beside it; GRUB alone; systemd-boot; Limine; SteamOS' own; rEFInd; ZFSBootMenu.
+const LINUX: [&str; 7] = ["shimx64.efi", "grubx64.efi", "systemd-bootx64.efi", "limine_x64.efi", "steamcl.efi", "refind_x64.efi", "vmlinuz.efi"];
+/// OpenCore, which starts macOS on a PC. It is the disk's fallback program itself, or an entry names it.
+const OPENCORE: &str = "\\EFI\\OC\\OpenCore.efi";
 /// What lies beside a fallback program that is Linux's, as on Linux's live sticks: GRUB and shim's
-/// key manager, GRUB's settings, or systemd-boot's.
-const LINUX_BESIDE: [&str; 5] = [
+/// key manager, or the settings of GRUB, systemd-boot, Limine (every place it looks in) or rEFInd.
+const LINUX_BESIDE: [&str; 12] = [
     "\\EFI\\BOOT\\grubx64.efi",
     "\\EFI\\BOOT\\mmx64.efi",
     "\\EFI\\BOOT\\grub.cfg",
     "\\boot\\grub\\grub.cfg",
     "\\loader\\loader.conf",
+    "\\grub\\grub.cfg",
+    "\\EFI\\BOOT\\limine.conf",
+    "\\boot\\limine\\limine.conf",
+    "\\boot\\limine.conf",
+    "\\limine\\limine.conf",
+    "\\limine.conf",
+    "\\EFI\\BOOT\\refind.conf",
 ];
 /// EFI_FILE_INFO's attribute of a folder.
 const DIRECTORY: u64 = 0x10;
@@ -268,6 +277,8 @@ impl fmt::Display for Text<'_> {
 pub enum Os {
     Windows,
     Linux,
+    /// macOS, through OpenCore.
+    Mac,
     Other,
 }
 
@@ -276,7 +287,7 @@ impl Os {
         match self {
             Os::Windows => "Windows did not start",
             Os::Linux => "Linux did not start",
-            Os::Other => "the system did not start",
+            Os::Mac | Os::Other => "the system did not start",
         }
     }
 
@@ -286,6 +297,8 @@ impl Os {
         let linux = name.windows(5).any(|w| w.eq_ignore_ascii_case(b"linux"));
         if same_str(file, "bootmgfw.efi") {
             Os::Windows
+        } else if same_str(file, "OpenCore.efi") || same_str(folder(path), "\\EFI\\OC\\Bootstrap") {
+            Os::Mac
         } else if LINUX.iter().any(|l| same_str(file, l)) || same_str(folder(path), "\\EFI\\Linux") || file.len() >= 7 && same_str(&file[..7], "vmlinuz") || linux {
             Os::Linux
         } else {
@@ -600,8 +613,12 @@ unsafe fn entry(bs: &BootServices, rt: &RuntimeServices, out: &mut Out, number: 
         let Some(root) = root(bs, part.handle) else { return Err("on a partition the firmware cannot read") };
         let found = exists(root, &s.path);
         s.os = Os::of(&s.path, &s.name);
-        if found && s.os == Os::Other && same_str(&s.path, FALLBACK) && linux_beside(root) {
-            s.os = Os::Linux;
+        if found && s.os == Os::Other && same_str(&s.path, FALLBACK) {
+            if exists(root, &wide::<32>(OPENCORE)) {
+                s.os = Os::Mac;
+            } else if linux_beside(root) {
+                s.os = Os::Linux;
+            }
         }
         ((*root).close)(root);
         if !found {

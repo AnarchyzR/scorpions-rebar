@@ -47,13 +47,16 @@ use report::{Both, GREEN, LIGHT_RED, NONE, Out, PLAIN, RED, RESULT, Screen, Size
 use uefi::*;
 
 /// What the owner of a PC with nothing above 4 GB reads before the first big window.
-const UNTOLD: &str = "This is new. It works with Windows, and with Linux so far only on AMD cards, where one PC runs it. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If the PC crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
+const UNTOLD: &str = "This is new. It works with Windows. With Linux one PC runs it, with an AMD card. On the only PC that tried Linux with an NVIDIA card the screen froze; this version may have fixed that, but nobody has tried it yet. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If the PC crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
 
 /// What the owner of a GTX 10 or a Titan V reads before the first big window.
 const UNTRIED: &str = "This is new: as far as we know, only one card like this has run Windows with the big window so far, a GTX 1080 Ti. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
 
-/// Why another system than Windows gets no big window there on this card: the PC that tried Linux with such a card had its screen freeze.
+/// Why another system than Windows gets no big window there on this card: nobody has started one with an Arc there.
 const WINDOWS_ONLY: &str = "nothing lies above 4 GB on this PC, and there it works with Windows only so far on this card";
+
+/// Why OpenCore gets none.
+const MAC: &str = "OpenCore starts macOS, which works for sure with the small window only";
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -340,13 +343,20 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let Some(target) = pick(st, &mut screen, list) else {
             return plain(image, st, &mut screen, &[], "Nothing was changed. ");
         };
-        // Every card an AMD one: that is the kind that has run here. Any other card stays as it was.
-        let amd = plan.cards().iter().all(|o| matches!(o.card.kind, card::Kind::Polaris | card::Kind::Vega | card::Kind::Navi));
-        if plan.room.is_some() && target.os != files::Os::Windows && !amd {
+        // Intel's Arc waits for its first report from such a PC. OpenCore's own manual says of macOS that only the
+        // smallest window works for sure.
+        let arc = plan.cards().iter().any(|o| o.card.kind == card::Kind::Arc);
+        let small = match target.os {
+            files::Os::Mac => Some((MAC, "No big window this time: this starts macOS, which works for sure with the small window only. Nothing was changed. ")),
+            files::Os::Linux | files::Os::Other if plan.room.is_some() && arc => {
+                Some((WINDOWS_ONLY, "No big window this time: this BIOS puts nothing above 4 GB, and there it works with Windows only so far on this card. Nothing was changed. "))
+            }
+            _ => None,
+        };
+        if let Some((why, before)) = small {
             fail();
-            let _ = writeln!(out, "\n{RESULT}{when}{NONE}{WINDOWS_ONLY}");
+            let _ = writeln!(out, "\n{RESULT}{when}{NONE}{why}");
             let _ = files::save(bs, own, REPORT, Some(&out));
-            let before = "No big window this time: this BIOS puts nothing above 4 GB, and there it works with Windows only so far on this card. On the PC that tried Linux with such a card, the screen froze. Nothing was changed. ";
             return plain_after(image, st, &mut screen, core::slice::from_ref(&target), before, quiet);
         }
         let program = match files::load(bs, image, &target) {

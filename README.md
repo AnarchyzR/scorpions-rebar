@@ -189,7 +189,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs [1.9.3](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13). On an ASUS TUF Gaming B550-PLUS (Ryzen 5 3600XT) it works in Windows 11 with Secure Boot on, [reported in issue #30](../../issues/30) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`) | 8 GB | ✅ Works on Linux (Void, NVIDIA driver 595.112.07) on an AMD board (MSI PRO B550-P GEN3, Ryzen 7 5700X): 8 GB, seen in `lspci`, [reported in issue #31](../../issues/31). Not reported from Windows yet |
 | RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chip works on the cards above, and people got 8 GB on this card [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. With it on, CachyOS has the 8 GB there too, with [1.9.5-test.2](../../releases/tag/v1.9.5-test.2). Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. With it on, CachyOS has the 8 GB there too, with [the test version](../../releases/tag/v1.9.5-test.3). Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -256,9 +256,10 @@ What to know first is in [Intel Arc cards](#intel-arc-cards).
 |---|---|
 | Windows 11 | ✅ Works: on our RTX 2060 6 GB the window is 8192 MB (256 without it), 8160 MB of it open to programs |
 | Windows 10 | ✅ Works, with the same numbers |
-| Linux that starts through UEFI (shim, GRUB or systemd-boot), installed or from a live stick | ✅ Works on a laptop with Nobara 44 and a GTX 1660 Ti ([issue #11](../../issues/11)), and on a desktop PC with Void Linux and an RTX 2060, also from a Ventoy stick ([issue #31](../../issues/31)). On two boards without Above 4G Decoding it does [not work yet](#boards-without-above-4g-decoding). It starts the same way as Windows, with the window already open. On other RTX 20 and GTX 16 cards, the register this program uses works under Linux too ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
+| Linux that starts through UEFI (shim, GRUB, systemd-boot, Limine and others), installed or from a live stick | ✅ Works on a laptop with Nobara 44 and a GTX 1660 Ti ([issue #11](../../issues/11)), and on a desktop PC with Void Linux and an RTX 2060, also from a Ventoy stick ([issue #31](../../issues/31)). CachyOS runs with an RTX 2060 Super ([issue #21](../../issues/21)) and an RX 6600 ([issue #28](../../issues/28)). With Limine as the start menu you need the [test version](../../releases/tag/v1.9.5-test.3). For boards without Above 4G Decoding, [read this first](#boards-without-above-4g-decoding). It starts the same way as Windows, with the window already open. On other RTX 20 and GTX 16 cards, the register this program uses works under Linux too ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
 | Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB), an RTX 2080 Super ([issue #3](../../issues/3), 8 GB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB). Also on an AMD PC (AM5) with an RTX 2070 Super ([issue #9](../../issues/9), 8192 MB) |
-| Linux with Secure Boot on, through the Secure Boot stick | 🟡 Started the same way; not tried yet |
+| Linux with Secure Boot on, through the Secure Boot stick | ✅ Works on one PC so far: CachyOS with Limine and an RTX 2060 Super, 8 GB ([issue #21](../../issues/21)) |
+| macOS on a PC, through OpenCore | ❌ Small window only: [OpenCore's manual](https://github.com/acidanthera/OpenCorePkg) says that macOS works for sure with the smallest one only. From 1.9.5-test.3 on the program leaves it small there |
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
 | A board without UEFI (roughly before 2011), or Linux installed the old way | ❌ Not possible: the program needs UEFI, and so does the system it starts |
 
@@ -401,10 +402,16 @@ The setup is a Windows program, so on Linux you make the stick by hand. It takes
 For a newer version, copy the new files over the old ones.
 
 - **Where it works so far:** a laptop with Nobara and a GTX 1660 Ti ([issue #11](../../issues/11)), and a desktop PC with
-  Void Linux and an RTX 2060 ([issue #31](../../issues/31)). Nobody has told us about Linux with Secure Boot on yet.
-- **Without Above 4G Decoding,** Linux starts with the small window for now. A test version opens the big one for AMD
-  cards: [see here](#boards-without-above-4g-decoding).
-- **No sleep** with the big window: our fix for that is for Windows only.
+  Void Linux and an RTX 2060 ([issue #31](../../issues/31)). CachyOS runs with an RTX 2060 Super, with Secure Boot on
+  ([issue #21](../../issues/21)), and with an RX 6600 ([issue #28](../../issues/28)).
+- **Is your Linux not in the list?** The program shows every system that the BIOS has an entry for. Some boards forget
+  their entries. Then it looks for the start files itself: those of shim, GRUB and systemd-boot, and from
+  [1.9.5-test.3](../../releases/tag/v1.9.5-test.3) on also those of Limine (CachyOS, Omarchy), SteamOS, rEFInd and ZFSBootMenu.
+- **Without Above 4G Decoding,** Linux starts with the small window for now. The test version opens the big one for AMD
+  and NVIDIA cards: [see here](#boards-without-above-4g-decoding).
+- **Windows beside Linux:** pick Windows in this program's menu, not in the one of GRUB or Limine. Otherwise Windows
+  starts without our fix for sleep.
+- **No sleep** in Linux with the big window: our fix for that is for Windows only.
 
 ### Newer versions
 
@@ -672,7 +679,7 @@ and nothing in the BIOS or on the card.
 > six real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
 > such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on one PC so far,** with
 > an AMD card ([issue #28](../../issues/28)); on another one, with an NVIDIA card, the screen froze, and nobody has tried it there again since. So 1.9.3 and 1.9.4 start Linux
-> with the small window there, as always, and [the test version](../../releases/tag/v1.9.5-test.2) opens the big one for AMD cards. If Windows crashes or restarts by itself, hold the power
+> with the small window there, as always, and [the test version](../../releases/tag/v1.9.5-test.3) opens the big one for AMD and NVIDIA cards. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
 
@@ -701,13 +708,14 @@ and nothing in the BIOS or on the card.
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
 - **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
-  menu was there, but could not be seen, so they picked CachyOS blind. On the GA-B250M-D3H with its RTX 2060 Super the window
+  menu was there, but could not be seen, so they picked CachyOS blind. With the test version it shows up. On the GA-B250M-D3H with its RTX 2060 Super the window
   opened, but then the screen froze, also with the board's hidden setting on. It was the start menu, Limine: from
   12.4 on it asks the BIOS to start every USB controller that nobody uses, and the one on the card had just moved.
-  [1.9.5-test.2](../../releases/tag/v1.9.5-test.2) keeps that from happening: with the hidden setting on, Limine's menu comes
-  up there now, and CachyOS runs with the 8 GB ([issue #21](../../issues/21)). That version also
-  opens the window for Linux with AMD cards, and draws GRUB's menu
-  where the card's memory is now, so that it should be seen. Nobody has told us yet if it is. With all other cards,
+  [The test version](../../releases/tag/v1.9.5-test.3) keeps that from happening: with the hidden setting on, Limine's menu comes
+  up there now, and CachyOS runs with the 8 GB ([issue #21](../../issues/21)). It also
+  opens the window for Linux with AMD and NVIDIA cards, and draws GRUB's menu
+  where the card's memory is now, so that it can be seen. Nobody has tried an NVIDIA
+  card with Linux there again since the freeze. With Intel Arc,
   and in 1.9.3 and 1.9.4 with every card, the program opens no window there when you pick Linux, and says so.
   On boards that have room above 4 GB, Linux gets the window as before.
 - **Some boards count everything up there as cached.** Then the processor could answer from its own cache instead of the
@@ -927,8 +935,8 @@ the first time you approve this project's key, once.
 - **Linux with Secure Boot on** goes the same way: the program starts Linux's own shim, which
   Microsoft signed too, and that starts GRUB and Linux as always. So it works only with Linux that
   starts through shim: Ubuntu, Fedora, Debian, openSUSE, Linux Mint and most others. Not with
-  systemd-boot or GRUB alone (Arch, Pop!_OS), unless you signed them with your own key. Not tried
-  yet.
+  systemd-boot, Limine or GRUB alone (Arch, Pop!_OS), unless you signed them with your own key. CachyOS with
+  Limine started like this on one PC, with Secure Boot on ([issue #21](../../issues/21)).
 - The key stays in shim's own list on that PC (*MokList*). shim starts programs signed with it, and
   on some Linux systems (Ubuntu, for one) the Linux kernel also accepts drivers signed with keys in
   that list. The BIOS's own Secure Boot keys are not touched. To take it out again: in Linux,
@@ -1164,7 +1172,7 @@ their partitions. No serial numbers and none of your files. The report stays on 
    put back. If the BIOS's list of the PC's memory is too long for Windows, the program first takes (from 1.9.3 on) the tiny
    free gaps in it, so that the BIOS lists them and what is beside them as one. Windows gets that memory back.
    Only if every mark is right does it start the
-   system's own start program (Windows Boot Manager, or Linux's shim, GRUB or systemd-boot), just as
+   system's own start program (Windows Boot Manager, or Linux's shim, GRUB, systemd-boot or Limine), just as
    the firmware would. It tells the firmware's screen where the card's memory is now, also when the
    start program changes the screen's mode (GRUB may), so that Windows and Linux draw their start
    screen on the card.
