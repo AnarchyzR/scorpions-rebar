@@ -43,7 +43,7 @@ real card yet. A small program on the stick opens the window, then starts Window
 > [!TIP]
 > **New: no Above 4G Decoding in your BIOS? You don't need it anymore.** Since [version 1.9.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3), the program
 > makes the room for the big window itself, still with nothing flashed. An RTX 3060 got its full 16 GB like that, on an old
-> Gigabyte Z97M-DS3H that doesn't have the setting at all ([issue #12](../../issues/12)). It is for desktop PCs with Windows, and fits
+> Gigabyte Z97M-DS3H that doesn't have the setting at all ([issue #12](../../issues/12)). It is for desktop PCs, with Windows and from [1.9.5](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.5) on with Linux too. It fits
 > most boards we checked, but not all: [read this first](#boards-without-above-4g-decoding).
 >
 > **Also new: the first GTX 10 works.** A GTX 1080 Ti runs Windows 11 with the full 16 GB, and that's in there since 1.9.3 as well
@@ -112,7 +112,7 @@ the reports stay in English.
 - **GTX 10 and Titan V:** new in 1.9.3.
   **It works on the first GTX 1080 Ti,** in Windows 11 with 16 GB ([issue #27](../../issues/27)). The others are not
   confirmed yet: [read this first](#gtx-10-and-titan-v).
-- **No Above 4G Decoding in your BIOS?** On a desktop PC with Windows, it works without from 1.9.3 on.
+- **No Above 4G Decoding in your BIOS?** On a desktop PC it works without: with Windows from 1.9.3 on, with Linux from 1.9.5 on.
   It works on seven real PCs so far, with Intel processors from the 3rd to the 9th generation: please read
   [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
@@ -183,13 +183,13 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2070 (TU106) | 8 GB | ✅ Works in Windows 11 on an Intel board (ASUS Prime H510M-K R2.0, Core i5-10400F) with the Secure Boot version, from an SSD: 8192 MB, seen in `nvidia-smi` and GPU-Z, [reported in issue #2](../../issues/2). On an ASUS Z97-K it needs [1.9.3](#boards-without-above-4g-decoding): 8192 MB, seen in GPU-Z, [reported in issue #24](../../issues/24). A second one works in Windows 11 on an AMD board (MSI MAG B850 TOMAHAWK WIFI) with Secure Boot on, from a small partition, and starts by itself with the 8 GB window, as its owner says, [reported in #36](../../pull/36) |
 | GTX 1650 (TU106, `10de:1f0a`) | 4 GB | ✅ Works from 1.9.1 on, on an AMD board (MSI B450M-A PRO MAX, Ryzen 5 2600) with Secure Boot on: seen in GPU-Z after a *Restart*, not after *Shut down*, [reported in issue #7](../../issues/7). The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5) |
 | Quadro RTX 4000 (TU104) | 8 GB | 🟡 The same register works on Linux, [reported to geforce-bar1-resize](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7); not tried with this program |
-| RTX 2070 in a laptop (TU106, `10de:1f10`) | 8 GB | 🟡 On the first one, version 1.9.2 said *the card's window is not where the slot's window is* and changed nothing ([issue #29](../../issues/29)). 1.9.3 can handle that, but it has not been tried there yet |
+| RTX 2070 in a laptop (TU106, `10de:1f10`) | 8 GB | ✅ Works in Windows 11 on a Clevo-based laptop (Core i5-8500) with Secure Boot on, with 1.9.4: 8 GB, [reported in issue #29](../../issues/29). Version 1.9.2 still said *the card's window is not where the slot's window is* there. A laptop [needs more care](#laptops) |
 | RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3). A second one works in Windows 11 on an ASUS PRIME B460M-A (Core i7-10700): 8 GB, as Windows shows it, [reported in issue #22](../../issues/22) |
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs [1.9.3](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13). On an ASUS TUF Gaming B550-PLUS (Ryzen 5 3600XT) it works in Windows 11 with Secure Boot on, [reported in issue #30](../../issues/30) |
 | RTX 2060 6 GB with the TU106 chip (`10de:1f08`) | 8 GB | ✅ Works on Linux (Void, NVIDIA driver 595.112.07) on an AMD board (MSI PRO B550-P GEN3, Ryzen 7 5700X): 8 GB, seen in `lspci`, [reported in issue #31](../../issues/31). Not reported from Windows yet |
 | RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chip works on the cards above, and people got 8 GB on this card [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
-| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. CachyOS has the 8 GB there too, with it on or off, with [the test version](../../releases/tag/v1.9.5-test.3). Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
+| RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. CachyOS has the 8 GB there too, with it on or off, from [1.9.5](../../releases/tag/v1.9.5) on. Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
@@ -257,10 +257,10 @@ What to know first is in [Intel Arc cards](#intel-arc-cards).
 |---|---|
 | Windows 11 | ✅ Works: on our RTX 2060 6 GB the window is 8192 MB (256 without it), 8160 MB of it open to programs |
 | Windows 10 | ✅ Works, with the same numbers |
-| Linux that starts through UEFI (shim, GRUB, systemd-boot, Limine and others), installed or from a live stick | ✅ Works on a laptop with Nobara 44 and a GTX 1660 Ti ([issue #11](../../issues/11)), and on a desktop PC with Void Linux and an RTX 2060, also from a Ventoy stick ([issue #31](../../issues/31)). CachyOS runs with an RTX 2060 Super ([issue #21](../../issues/21)) and an RX 6600 ([issue #28](../../issues/28)). With Limine as the start menu you need the [test version](../../releases/tag/v1.9.5-test.3). For boards without Above 4G Decoding, [read this first](#boards-without-above-4g-decoding). It starts the same way as Windows, with the window already open. On other RTX 20 and GTX 16 cards, the register this program uses works under Linux too ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
+| Linux that starts through UEFI (shim, GRUB, systemd-boot, Limine and others), installed or from a live stick | ✅ Works on a laptop with Nobara 44 and a GTX 1660 Ti ([issue #11](../../issues/11)), and on a desktop PC with Void Linux and an RTX 2060, also from a Ventoy stick ([issue #31](../../issues/31)). CachyOS runs with an RTX 2060 Super ([issue #21](../../issues/21)) and an RX 6600 ([issue #28](../../issues/28)). With Limine as the start menu you need [1.9.5](../../releases/tag/v1.9.5) or newer. For boards without Above 4G Decoding, [read this first](#boards-without-above-4g-decoding). It starts the same way as Windows, with the window already open. On other RTX 20 and GTX 16 cards, the register this program uses works under Linux too ([GTX 1650](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/5), [Quadro RTX 4000](https://github.com/noon-at-cgn/geforce-bar1-resize/issues/7)) |
 | Windows with Secure Boot on, through the [Secure Boot stick](#with-secure-boot-on) | ✅ Works on our own test PC, and on Intel PCs with an RTX 2070 ([issue #2](../../issues/2), the window 8192 MB), an RTX 2080 Super ([issue #3](../../issues/3), 8 GB) and an RTX 2080 Ti ([issue #5](../../issues/5), 16384 MB). Also on an AMD PC (AM5) with an RTX 2070 Super ([issue #9](../../issues/9), 8192 MB) |
 | Linux with Secure Boot on, through the Secure Boot stick | ✅ Works on one PC so far: CachyOS with Limine and an RTX 2060 Super, 8 GB ([issue #21](../../issues/21)) |
-| macOS on a PC, through OpenCore | ❌ Small window only, to be safe: [OpenCore's manual](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.tex) says that macOS works reliably with the smallest one only. From 1.9.5-test.3 on the program leaves it small there. For the big window in Windows, pick Windows in this program's menu, not in OpenCore's |
+| macOS on a PC, through OpenCore | ❌ Small window only, to be safe: [OpenCore's manual](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.tex) says that macOS works reliably with the smallest one only. From 1.9.5 on the program leaves it small there. For the big window in Windows, pick Windows in this program's menu, not in OpenCore's |
 | Windows installed the old way ("Legacy", MBR disk), on a board that also has UEFI | ✅ Started the new way, after one Windows command, without installing Windows again: see [Windows installed the old way](#windows-installed-the-old-way). Our own test PC starts like this, also with Secure Boot on |
 | A board without UEFI (roughly before 2011), or Linux installed the old way | ❌ Not possible: the program needs UEFI, and so does the system it starts |
 
@@ -287,11 +287,12 @@ Legion 5 15ARH05H with Secure Boot off ([issue #11](../../issues/11)). So do an 
 ([issue #15](../../issues/15)), both in Windows 11, and an ASUS PRIME B460M-A with a Core i7-10700, also in Windows 11
 ([issue #22](../../issues/22)), an ASUS TUF Gaming B550-PLUS with a Ryzen 5 3600XT ([issue #30](../../issues/30)), a Gigabyte B460M DS3H V2
 with a Core i5-10400F ([issue #32](../../issues/32)) and, with Linux, an MSI PRO B550-P GEN3 with a Ryzen 7 5700X
-([issue #31](../../issues/31)). From 1.9.3 on, a Gigabyte A520M K V2 with a GTX 1080 Ti works ([issue #27](../../issues/27)), and
+([issue #31](../../issues/31)). From 1.9.3 on, a Gigabyte A520M K V2 with a GTX 1080 Ti works ([issue #27](../../issues/27)), a Clevo-based laptop
+with a Core i5-8500 ([issue #29](../../issues/29)), and
 without the help of Above 4G Decoding an ASUS Z97-P ([issue #14](../../issues/14)), an ASUS Z97-K ([issue #24](../../issues/24)), a
 Gigabyte Z97M-DS3H ([issue #12](../../issues/12)), a Gigabyte GA-B250M-D3H ([issue #21](../../issues/21)), a Gigabyte GA-B75M-D3H
-([issue #10](../../issues/10)) and an HP 805F ([issue #28](../../issues/28)).
-Other Intel and AMD boards, Linux with Secure Boot on, the other RTX 30 and newer cards, the other AMD cards, and
+([issue #10](../../issues/10)), an MSI Z97 Gaming 5 ([issue #38](../../issues/38)) and an HP 805F ([issue #28](../../issues/28)).
+Other Intel and AMD boards, the other RTX 30 and newer cards, the other AMD cards, and
 PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
 
 </details>
@@ -307,8 +308,8 @@ You need:
 - Windows or Linux that starts through UEFI (Windows: `msinfo32` says *BIOS Mode: UEFI*; Linux: the
   folder `/sys/firmware/efi` exists). *BIOS Mode: Legacy* works too on most boards: see
   [Windows installed the old way](#windows-installed-the-old-way);
-- in the BIOS setup: **Above 4G Decoding on**, if you have it. No such setting? On a desktop PC with
-  Windows, it [works without](#boards-without-above-4g-decoding) from 1.9.3 on.
+- in the BIOS setup: **Above 4G Decoding on**, if you have it. No such setting? On a desktop PC
+  it [works without](#boards-without-above-4g-decoding): with Windows from 1.9.3 on, with Linux from 1.9.5 on.
   Secure Boot **off** with the plain stick, or **on** with the [Secure Boot stick](#with-secure-boot-on);
 - a USB stick. The [setup](#the-easy-way-the-setup) prepares it for you; by hand, format it as FAT32.
 
@@ -407,9 +408,9 @@ For a newer version, copy the new files over the old ones.
   ([issue #21](../../issues/21)), and with an RX 6600 ([issue #28](../../issues/28)).
 - **Is your Linux not in the list?** The program shows every system that the BIOS has an entry for. Some boards forget
   their entries. Then it looks for the start files itself: those of shim, GRUB and systemd-boot, and from
-  [1.9.5-test.3](../../releases/tag/v1.9.5-test.3) on also those of Limine (CachyOS, Omarchy), SteamOS, rEFInd and ZFSBootMenu.
-- **Without Above 4G Decoding,** Linux starts with the small window for now. The test version opens the big one for AMD
-  and NVIDIA cards: [see here](#boards-without-above-4g-decoding).
+  [1.9.5](../../releases/tag/v1.9.5) on also those of Limine (CachyOS, Omarchy), SteamOS, rEFInd and ZFSBootMenu.
+- **Without Above 4G Decoding,** Linux gets the big window from 1.9.5 on, with AMD and NVIDIA
+  cards on desktop PCs: [see here](#boards-without-above-4g-decoding).
 - **Windows beside Linux:** pick Windows in this program's menu, not in the one of GRUB or Limine. Otherwise Windows
   starts without our fix for sleep.
 - **No sleep** in Linux with the big window: our fix for that is for Windows only.
@@ -550,9 +551,9 @@ PC woke up with a black screen, and only switching it off helped. What you can d
   B460M-A with an RTX 2080 Super did it with 1.9.4 just as it is, and still had its 8 GB after that
   ([issue #22](../../issues/22)). The other one, twice, the longer time for four minutes, is a Gigabyte
   B460M DS3H V2 with a GTX 1660 Super ([issue #32](../../issues/32)). Its owner had to change our program for it, as it was too
-  careful with that board. From 1.9.3 on, there is a fix of our own for that, which nobody has tried on a real PC yet. So the setup
-  asks you first on such a board, and with **No** all stays as it was. If you click **Yes**, you
-  would be one of the first, and we would love to hear from you.
+  careful with that board. From 1.9.3 on, there is a fix of our own for that. With it, the same PC slept for 13
+  minutes and still had its 8 GB. The setup still asks you first on such a board, and with **No** all stays as it was. If you
+  click **Yes**, you would be one of the first, and we would love to hear from you.
 - **What about yours?** Put the files on the stick with the setup, on the PC that has the card in it: the setup notes
   what your board calls the slot. A stick made by hand does not have that note. Start with the big window and open
   `Scorpions-Rebar-Games.exe`. It says *The PC can sleep*, *Sleep should work, but nobody has tried it with a board
@@ -676,7 +677,7 @@ and nothing in the BIOS or on the card.
 
 ## Boards without Above 4G Decoding
 
-> **This is new in 1.9.3 for Windows, and in [the test version](../../releases/tag/v1.9.5-test.3) for Linux too.** It works on
+> **This is new in 1.9.3 for Windows, and in [1.9.5](../../releases/tag/v1.9.5) for Linux too.** It works on
 > seven real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
 > such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on two of them so far,** with
 > an RX 6600 ([issue #28](../../issues/28)) and an RTX 2060 Super ([issue #21](../../issues/21)). 1.9.3 and 1.9.4 start Linux
@@ -710,10 +711,10 @@ and nothing in the BIOS or on the card.
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
 - **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
-  menu was there, but could not be seen, so they picked CachyOS blind. With the test version it shows up. On the GA-B250M-D3H with its RTX 2060 Super the window
+  menu was there, but could not be seen, so they picked CachyOS blind. From 1.9.5 on it shows up. On the GA-B250M-D3H with its RTX 2060 Super the window
   opened, but then the screen froze, also with the board's hidden setting on. It was the start menu, Limine: from
   12.4 on it asks the BIOS to start every USB controller that nobody uses, and the one on the card had just moved.
-  [The test version](../../releases/tag/v1.9.5-test.3) keeps that from happening: Limine's menu comes
+  [1.9.5](../../releases/tag/v1.9.5) keeps that from happening: Limine's menu comes
   up there now, and CachyOS runs with the 8 GB, with the hidden setting on or off ([issue #21](../../issues/21)). It also
   opens the window for Linux with AMD and NVIDIA cards, and draws GRUB's menu
   where the card's memory is now, so that it can be seen. With Intel Arc,
@@ -1117,10 +1118,10 @@ Windows' Explorer, and neither does the report on it.
 
 | What you see | What to do |
 |---|---|
-| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, the program [does it another way](#boards-without-above-4g-decoding) on desktop PCs, in Windows, from 1.9.3 on. If it says *there is no way on this board*, it can't help there |
+| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, the program [does it another way](#boards-without-above-4g-decoding) on desktop PCs, for Windows from 1.9.3 on and for Linux from 1.9.5 on. If it says *there is no way on this board*, it can't help there |
 | *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. Please send the report if it still says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
-| *the card's window is not where the slot's window is* | Seen on a laptop whose BIOS opens room above 4 GB, but leaves the card below ([issue #29](../../issues/29)). From 1.9.3 on, the program can handle that, but nobody has tried it on a real one yet: please tell us how it went |
+| *the card's window is not where the slot's window is* | Seen on a laptop whose BIOS opens room above 4 GB, but leaves the card below ([issue #29](../../issues/29)). From 1.9.3 on, the program can handle that, and it works on that laptop now |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
 | *the card does not have the size register* | This card cannot do it this way. Please send the report |
@@ -1427,7 +1428,7 @@ This stands on what others found out. No code of theirs is used in the program.
   it on such a card ([issue #27](../../issues/27)).
 - [SILKROAD666](https://github.com/SILKROAD666) found why the program left out the fix for sleep on a board that uses the same name
   for the cards in two slots, changed it, and was the first to wake a PC up with the board's own entry for the card.
-  The fix in 1.9.3 is our own, but the idea is theirs ([issue #32](../../issues/32)).
+  The fix in 1.9.3 is our own, but the idea is theirs, and they were the first to try it on a real PC ([issue #32](../../issues/32)).
 - [AnarchyzR](https://github.com/AnarchyzR) went through all 370 French texts of the Setup and the Games program and the
   French page, as a native speaker, and rewrote most of them ([#36](https://github.com/Wallsy19/scorpions-rebar/pull/36)).
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's

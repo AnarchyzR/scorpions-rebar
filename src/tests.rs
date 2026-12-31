@@ -5605,7 +5605,7 @@ fn without_above_4g_decoding_an_nvidia_card_starts_linux_with_the_window() {
             let (_, after, _) = start_the_other(m, '\r');
             let text = shown(&after);
             assert!(after.started.is_some() && after.big_when_started, "{alone}: {text}");
-            assert!(text.contains("the screen froze; this version may have fixed that, but nobody has tried it yet"), "{text}");
+            assert!(text.contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{text}");
         }
     }
     // Windows beside it still gets the window.
@@ -5745,7 +5745,7 @@ fn without_above_4g_decoding_an_amd_card_starts_linux_with_the_window() {
         assert!(after.big_when_started, "{file}: {}", after.text);
         assert_eq!(after.started_file.as_deref(), Some(file), "{}", after.text);
         let text = shown(&after);
-        assert!(text.contains("It works with Windows. With Linux one PC runs it, with an AMD card."), "{text}");
+        assert!(text.contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{text}");
         assert!(text.contains("with the window"), "{text}");
     };
     for card in AMD {
@@ -5919,7 +5919,7 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
         ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
-        assert!(shown(&after).contains("It works with Windows. With Linux one PC runs it, with an AMD card."), "{name}: {}", after.text);
+        assert!(shown(&after).contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{name}: {}", after.text);
         steps_stay_inside(&before, &after);
     }
 }
