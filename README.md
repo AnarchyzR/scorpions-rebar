@@ -967,6 +967,7 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2070 Super | one game | 62.0 fps | 69.7 fps (On), 67.8 (Full), 67.6 (1.5 GB) | **+12%** with On, +9% with the other two ([issue #30](../../issues/30)) |
 | RTX 2060 Super | one game | 62.4 fps | 70.5 fps (On), 68.8 (Full), 68.7 (1.5 GB) | **+13%** with On, +10% with the other two; the slowest 1% went from 48.9 to 56.7 fps with On ([issue #21](../../issues/21)) |
 | RTX 2060 6 GB, on Linux | one game, two places | 65 to 75 and about 90 fps | 75 to 85 and about 105 fps | about **+15%**, as its owner says ([issue #31](../../issues/31)) |
+| RX 6600, on Linux | one game | below 5 fps | about 20 fps | from unplayable to playable, as its owner says ([issue #28](../../issues/28)) |
 | RTX 2070 in a laptop | one game with path tracing | 26.9 fps | 26.7 fps (On), 27.0 (1.5 GB), 27.2 (Full) | nothing ([issue #33](../../issues/33)) |
 | GTX 1080 Ti | one game | 70 fps | 80 fps | **+14%** ([issue #27](../../issues/27)) |
 | GTX 1080 Ti | two other games | 183 and 53 fps | 190 and 52.4 fps | +4% and -1%, too close to call ([issue #27](../../issues/27)) |
