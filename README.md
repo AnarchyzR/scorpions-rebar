@@ -90,10 +90,10 @@ and 24 more.
 <details>
 <summary><b>About the languages</b></summary>
 
-The pages in other languages are short versions. A user has read and corrected the Chinese one, and
-AnarchyzR, a native speaker, the French one and all French texts of the programs. **No native speaker has checked the
-others yet**, so we cannot be sure that everything in them is right. Do you
-speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
+The pages in other languages are short versions. A user has read and corrected the Chinese one, drd4-q the Russian one,
+and AnarchyzR, a native speaker, the French one and all French texts of the programs. **Nobody who speaks them well has
+checked the others yet**, so we cannot be sure that everything in them is right. The Russian texts in the programs are
+still unchecked too. Do you speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
 French, Japanese and Hungarian came with 1.9.3, and the corrected French with 1.9.4.
@@ -979,6 +979,9 @@ Do not expect wonders: some games gain, some do nothing, and some get slower.
 | RTX 2080 Super, the second one | one game | 81 fps (three runs) | 89.5 fps (On), 88.3 (Full), 87.2 (1.5 GB) | **+10%** with On, +9% with Full, +7% with 1.5 GB ([issue #22](../../issues/22)) |
 | RTX 2080 Super, the second one | another game | 59 fps (two runs) | 62 fps with all three | about +5%, and the slowest 1% went from about 33 to about 40 fps ([issue #22](../../issues/22)) |
 | RTX 2080 Super, the second one | a third game, 2 rounds | 59.5 and 69.0 fps | 59.3 and 69.1 fps (On), 69.6 (Full), 67.8 (1.5 GB) | nothing ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | a fourth game | 76.0 fps | 75.8 fps (On), 78.0 (Full), 78.1 (1.5 GB) | about the same on average, but the slowest 1% went from 46 to between 55 and 58 fps, measured once ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | a fifth game | 93.2 fps | 93.3 fps (On), 96.3 (Full), 98.0 (1.5 GB) | perhaps +5% with 1.5 GB, measured once ([issue #22](../../issues/22)) |
+| RTX 2080 Super, the second one | a sixth game | 129.3 fps | 130.3 fps (On), 128.3 (Full), 121.1 (1.5 GB) | nothing with On and Full, perhaps 6% slower with 1.5 GB, measured once ([issue #22](../../issues/22)) |
 | RTX 2070 Super | one game | 62.0 fps | 69.7 fps (On), 67.8 (Full), 67.6 (1.5 GB) | **+12%** with On, +9% with the other two ([issue #30](../../issues/30)) |
 | RTX 2060 Super | one game | 62.4 fps | 70.5 fps (On), 68.8 (Full), 68.7 (1.5 GB) | **+13%** with On, +10% with the other two; the slowest 1% went from 48.9 to 56.7 fps with On ([issue #21](../../issues/21)) |
 | RTX 2060 6 GB, on Linux | one game, two places | 65 to 75 and about 90 fps | 75 to 85 and about 105 fps | about **+15%**, as its owner says ([issue #31](../../issues/31)) |
@@ -1419,6 +1422,7 @@ This stands on what others found out. No code of theirs is used in the program.
   ([their tool for Asus laptops](https://github.com/Pieloth/Asus-G713PV-fix-media-powersettings)).
 - [gajiujiu](https://github.com/gajiujiu) sent the first report from an AMD card, and read and corrected
   the Chinese texts ([issue #4](../../issues/4)).
+- [drd4-q](https://github.com/drd4-q) read and corrected the Russian page ([issue #37](../../issues/37)).
 - The [PCI ID Repository](https://pci-ids.ucw.cz/) lists which device numbers belong to which chip.
 - [shim](https://github.com/rhboot/shim), in [Fedora](https://fedoraproject.org/)'s build that
   Microsoft signed, starts the Secure Boot stick. It is on that stick unchanged, under its own
