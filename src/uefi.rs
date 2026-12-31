@@ -9,6 +9,8 @@ pub type Status = usize;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Guid(pub u32, u16, u16, [u8; 8]);
 
+/// `open_protocol`: as a driver does, so that no other driver gets it meanwhile.
+pub const BY_DRIVER: u32 = 0x10;
 pub const PCI_IO: Guid = Guid(0x4cf5_b200, 0x68b8, 0x4ca5, [0x9e, 0xec, 0xb2, 0x3e, 0x3f, 0x50, 0x02, 0x9a]);
 pub const ROOT_BRIDGE_IO: Guid = Guid(0x2f70_7ebb, 0x4a1a, 0x11d4, [0x9a, 0x38, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d]);
 pub const LOADED_IMAGE: Guid = Guid(0x5b1b_31a1, 0x9562, 0x11d2, [0x8e, 0x3f, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b]);
@@ -138,8 +140,9 @@ pub struct BootServices {
     pub set_watchdog_timer: unsafe extern "efiapi" fn(usize, u64, usize, *const u16) -> Status,
     pub connect_controller: usize,
     pub disconnect_controller: unsafe extern "efiapi" fn(Handle, Handle, Handle) -> Status,
-    pub open_protocol: usize,
-    pub close_protocol: usize,
+    /// Whose protocol, which one, where it goes, for which program, for which controller, how.
+    pub open_protocol: unsafe extern "efiapi" fn(Handle, *const Guid, *mut *mut c_void, Handle, Handle, u32) -> Status,
+    pub close_protocol: unsafe extern "efiapi" fn(Handle, *const Guid, Handle, Handle) -> Status,
     pub open_protocol_information: usize,
     pub protocols_per_handle: usize,
     pub locate_handle_buffer: unsafe extern "efiapi" fn(u32, *const Guid, *mut c_void, *mut usize, *mut *mut Handle) -> Status,

@@ -390,7 +390,7 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         let mut ended = match (&told, &kept) {
             (Some(Err(why)), _) => Ended::Untouched(why),
             (_, Some(Err(e))) => *e,
-            _ => launch::launch(bs, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
+            _ => launch::launch(bs, image, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
         };
         // Not where the PC restarts anyway: that lets the cache in too.
         if let Some(Ok(k)) = &kept

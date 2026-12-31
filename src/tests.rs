@@ -290,6 +290,8 @@ pub mod model {
         pub usb_let_go: usize,
         /// The USB controllers whose driver let go.
         pub gone: Vec<usize>,
+        /// The USB controllers that this program holds.
+        pub held: Vec<usize>,
         pub text: String,
         pub bad: Vec<String>,
         /// Each window a slot opened: the slot, the window.
@@ -1042,6 +1044,30 @@ pub mod model {
         })
     }
 
+    pub unsafe extern "efiapi" fn hold(h: Handle, g: *const Guid, io: *mut *mut c_void, by: Handle, of: Handle, how: u32) -> Status {
+        calm("a controller reserved");
+        with(|m| {
+            let i = (h as usize).wrapping_sub(FUN);
+            if unsafe { *g } != PCI_IO || by as usize != IMAGE || of != h || how != BY_DRIVER || !m.gone.contains(&i) || m.held.contains(&i) {
+                m.bad.push(format!("a wrong controller reserved: {h:?}, {how:#x}"));
+            }
+            m.held.push(i);
+        });
+        unsafe { io.write(core::ptr::null_mut()) };
+        0
+    }
+    pub unsafe extern "efiapi" fn release(h: Handle, g: *const Guid, by: Handle, of: Handle) -> Status {
+        calm("a controller given back");
+        with(|m| {
+            let at = m.held.iter().position(|&i| i + FUN == h as usize);
+            match at {
+                Some(at) if unsafe { *g } == PCI_IO && by as usize == IMAGE && of == h => drop(m.held.remove(at)),
+                _ => m.bad.push(format!("a controller given back that was not reserved: {h:?}")),
+            }
+        });
+        0
+    }
+
     pub const FUN: usize = 0x1000;
     pub const ROOT: usize = 0x2000;
     pub const PART: usize = 0x3000;
@@ -1443,6 +1469,13 @@ pub mod model {
             if m.bios == Bios::Forgets && !m.pairs.is_empty() {
                 bad.push("the system gets cores that do not agree".into());
             }
+            // Limine asks for every USB controller without a driver; Windows' start stays as it was.
+            let windows = m.loaded.as_ref().is_some_and(|l| l.1 == super::WINDOWS_FILE);
+            let (mut gone, mut held) = (m.gone.clone(), m.held.clone());
+            (gone.sort_unstable(), held.sort_unstable());
+            if held != if windows { vec![] } else { gone } {
+                bad.push(format!("reserved at the start: {:?}, let go: {:?}", m.held, m.gone));
+            }
             let mut any_big = false;
             for (k, g) in m.gpus().iter().enumerate() {
                 let f = &m.f[g.gpu];
@@ -1528,7 +1561,12 @@ pub mod model {
         end()
     }
     pub unsafe extern "efiapi" fn reset(_k: u32, _s: Status, _n: usize, _d: *const c_void) -> ! {
-        with(|m| m.reset = true);
+        with(|m| {
+            m.reset = true;
+            if !m.held.is_empty() {
+                m.bad.push("a controller stays reserved".into());
+            }
+        });
         end()
     }
 
@@ -1969,6 +2007,8 @@ fn boot(m: M) -> (M, M, u64) {
                 (&raw mut (*boot).stall).write(stall);
                 (&raw mut (*boot).set_watchdog_timer).write(watchdog);
                 (&raw mut (*boot).disconnect_controller).write(let_go);
+                (&raw mut (*boot).open_protocol).write(hold);
+                (&raw mut (*boot).close_protocol).write(release);
                 (&raw mut (*boot).locate_handle_buffer).write(locate);
                 (&raw mut (*boot).locate_protocol).write(the_one);
                 (&raw mut (*run).get_time).write(get_time);
@@ -3815,7 +3855,7 @@ fn a_pc_whose_board_gave_the_window_already_is_left_alone() {
         let g = m.gpu;
         m.f[g].cfg.insert(0x610, 0x1001);
         m.screen_at = m.screen_at.map(|_| frame);
-        let m = M { tpl: 4, started: None, loaded: None, usb_let_go: 0, gone: vec![], writes: 0, text: String::new(), opened: vec![], keys: VecDeque::new(), ..m };
+        let m = M { tpl: 4, started: None, loaded: None, usb_let_go: 0, gone: vec![], held: vec![], writes: 0, text: String::new(), opened: vec![], keys: VecDeque::new(), ..m };
         let (before, after, frame) = boot(m);
         clean(&after);
         assert!(shown(&after).contains("Resizable BAR is on already"), "{board:?}: {}", after.text);

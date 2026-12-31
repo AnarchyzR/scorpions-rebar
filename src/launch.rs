@@ -624,6 +624,23 @@ unsafe extern "efiapi" fn blt(gop: *mut Gop, buffer: *mut u32, op: u32, src_x: u
     }
 }
 
+/// The USB controllers among them, each once: one has two BARs here.
+fn usb(movers: &[Mover]) -> impl Iterator<Item = Handle> + '_ {
+    movers.iter().enumerate().filter(|&(i, m)| m.usb && movers[..i].iter().all(|o| o.handle != m.handle)).map(|(_, m)| m.handle)
+}
+
+/// Keeps every driver of the firmware from a controller that moved. The firmware still knows its old address
+/// alone, where nothing answers now, and a driver that starts it there may wait for ever. Limine from
+/// 12.4 on asks for every USB controller without a driver, before its first word on the screen.
+///
+/// # Safety
+/// `h` is the firmware's handle of a PCI function, `image` this program.
+unsafe fn reserve(bs: &BootServices, image: Handle, h: Handle) -> Status {
+    let mut io: *mut c_void = null_mut();
+    // SAFETY: as the caller says.
+    unsafe { (bs.open_protocol)(h, &PCI_IO, &mut io, image, h, BY_DRIVER) }
+}
+
 /// `spans`: old address, size, new address of every BAR that moves.
 ///
 /// # Safety
@@ -821,9 +838,9 @@ fn decode(card: &Card, movers: &[Mover], on: bool) {
 /// `keep` saves the report, before every step that could stop the PC.
 ///
 /// # Safety
-/// `bs` is the firmware's, each card what it showed, each place one [`crate::place::choose`]
+/// `bs` is the firmware's, `image` this program, each card what it showed, each place one [`crate::place::choose`]
 /// found, none over another; at most [`MAX`] cards.
-pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
+pub unsafe fn launch(bs: &BootServices, image: Handle, out: &mut Out, cards: &[Open], os: Os, opened: &dyn core::fmt::Display, keep: &mut dyn FnMut(&Out), start: &mut dyn FnMut() -> Status) -> Ended {
     let many = cards.len() > 1;
     let tag = |k: usize| Tag(many.then_some(k));
     let mut all = [Moving::NONE; MAX];
@@ -881,10 +898,9 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
     keep(out);
     for (k, s) in state.iter().enumerate() {
         let movers = &s.movers[..s.n];
-        // Once for each function: the USB controller has two BARs here.
-        for i in (0..s.n).filter(|&i| movers[i].usb && movers[..i].iter().all(|o| o.handle != movers[i].handle)) {
+        for h in usb(movers) {
             // SAFETY: the firmware's handle of that function.
-            let status = unsafe { (bs.disconnect_controller)(movers[i].handle, null_mut(), null_mut()) };
+            let status = unsafe { (bs.disconnect_controller)(h, null_mut(), null_mut()) };
             let _ = writeln!(out, "{}the firmware's USB driver let go of the card: status {status:#x}", tag(k));
             if status != 0 && status != NOT_FOUND {
                 for (o, s) in cards.iter().zip(state.iter()) {
@@ -961,10 +977,25 @@ pub unsafe fn launch(bs: &BootServices, out: &mut Out, cards: &[Open], os: Os, o
     }
     let mut why = cards.iter().zip(state.iter()).find(|(_, s)| !s.there()).map_or("the card did not answer at the new address", |(_, s)| s.why());
     if there {
+        if os != Os::Windows {
+            for (k, s) in state.iter().enumerate() {
+                for h in usb(&s.movers[..s.n]) {
+                    // SAFETY: the firmware's handle of that function, whose driver let go above.
+                    let status = unsafe { reserve(bs, image, h) };
+                    let _ = writeln!(out, "{}the card's USB controller is reserved, so that nobody starts it at its old address: status {status:#x}", tag(k));
+                }
+            }
+        }
         let _ = writeln!(out, "step: the system is started with the window in place");
         let _ = writeln!(out, "\n{opened}");
         keep(out);
         let status = start();
+        if os != Os::Windows {
+            for h in state.iter().flat_map(|s| usb(&s.movers[..s.n])) {
+                // SAFETY: as above. One that was not reserved is not found, which changes nothing.
+                unsafe { (bs.close_protocol)(h, &PCI_IO, image, h) };
+            }
+        }
         // SAFETY: watched just before.
         let changes = unsafe { shown.unwatch() };
         let _ = writeln!(out, "{}: status {status:#x}; screen mode changes meanwhile: {changes}", os.not_started());
