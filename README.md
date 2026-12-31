@@ -82,8 +82,9 @@ and 24 more.
 <details>
 <summary><b>About the languages</b></summary>
 
-The pages in other languages are short versions. A user has read and corrected the Chinese one, but **no
-native speaker has checked the others yet**, so we cannot be sure that everything in them is right. Do you
+The pages in other languages are short versions. A user has read and corrected the Chinese one, and
+AnarchyzR, a native speaker, the French one and all French texts of the programs. **No native speaker has checked the
+others yet**, so we cannot be sure that everything in them is right. Do you
 speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
@@ -1391,6 +1392,8 @@ This stands on what others found out. No code of theirs is used in the program.
 - [SILKROAD666](https://github.com/SILKROAD666) found why the program left out the fix for sleep on a board that uses the same name
   for the cards in two slots, changed it, and was the first to wake a PC up with the board's own entry for the card.
   The fix in 1.9.3 is our own, but the idea is theirs ([issue #32](../../issues/32)).
+- [AnarchyzR](https://github.com/AnarchyzR) went through all 370 French texts of the Setup and the Games program and the
+  French page, as a native speaker, and rewrote most of them ([#36](https://github.com/Wallsy19/scorpions-rebar/pull/36)).
 - [mvildosolae](https://github.com/mvildosolae) found that a laptop's blue screens stop when the card's
   sound part never sleeps, and [RoastedHobnai1](https://github.com/RoastedHobnai1) saw why: the card is not
   switched off then ([NvStrapsReBar's issue #69](https://github.com/terminatorul/NvStrapsReBar/issues/69)).

@@ -6,7 +6,7 @@
 
 **Une phrase vous paraît bizarre ?** Cette page a été relue par un francophone, mais une erreur a pu nous échapper. [Dites-le-nous](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml) : envoyez simplement la phrase et votre correction. Pas besoin de savoir programmer.
 
-Scorpion's Rebar active le Resizable BAR (ReBAR) sur les cartes **NVIDIA** et **AMD** quand le BIOS ne propose pas cette option, **sans rien flasher** : ni le BIOS, ni la carte graphique ne sont modifiés. Un petit programme sur une clé USB active le ReBAR, puis démarre Windows ou Linux (Linux n'a pas encore été testé).
+Scorpion's Rebar active le Resizable BAR (ReBAR) sur les cartes **NVIDIA** et **AMD** quand le BIOS ne propose pas cette option, **sans rien flasher** : ni le BIOS, ni la carte graphique ne sont modifiés. Un petit programme sur une clé USB active le ReBAR, puis démarre Windows ou Linux.
 
 - **Pour tous les jeux et programmes**, jusqu'au redémarrage. Démarrez le PC depuis la clé USB à chaque fois que vous l'allumez.
 - **Facile à annuler.** Redémarrez sans la clé USB et le ReBAR est désactivé. Seuls les réglages du pilote graphique que vous avez modifiés sont conservés, jusqu'à ce que vous les annuliez.
@@ -22,7 +22,7 @@ Scorpion's Rebar active le Resizable BAR (ReBAR) sur les cartes **NVIDIA** et **
 
 | État | Carte |
 |---|---|
-| ✅ Compatible (testé par nous ou par des utilisateurs) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti (version de test), AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
+| ✅ Compatible (testé par nous ou par des utilisateurs) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
 | 🟡 Pas encore testé : dites-nous ce que ça donne | Les autres RTX 20 et GTX 16 ; les RTX 30, 40 et 50 et les AMD RX 400 à RX 9000, RX Vega et Radeon VII, si le BIOS de la carte mère n'a pas l'option Resizable BAR ; les autres GTX 10 et la Titan V, seulement à partir de la version 1.9.3 |
 | ❌ Incompatible | GTX 900 et plus anciennes ; AMD R9, R7 et plus anciennes ; puces graphiques intégrées au processeur ; cartes mères sans UEFI |
 

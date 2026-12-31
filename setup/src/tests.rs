@@ -1293,7 +1293,7 @@ fn the_texts_fit_the_window() {
         row("place", room(bold, t("2.  Where should it go?"), None).0 + 10 + of("Look again"), 580);
         let line = lang::fill(t("Setup {0}   -   Resizable BAR for NVIDIA, AMD and Arc cards, with nothing flashed"), &[&"1.10.0"]);
         row("title", room(plain, &line, None).0, 620 - 98 - 4);
-        if l != Lang::English {
+        if !lang::checked(l) {
             row("unchecked", room(plain, &lang::unchecked(), None).0, 620 - 98 - 4);
         }
     }

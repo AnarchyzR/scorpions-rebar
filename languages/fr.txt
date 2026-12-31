@@ -1,7 +1,7 @@
 # Scorpion's Rebar in French (Français)
 #
-# The setup and the Games program take their words from this file. No native speaker has checked it yet:
-# if you speak this language, you are welcome to correct it. You need no code, and one word helps too:
+# The setup and the Games program take their words from this file. AnarchyzR, a native speaker, has checked it.
+# If you speak this language too, you are welcome to correct it. You need no code, and one word helps too:
 # https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml
 #
 # "en:" is the English text. "fr:" below it is what people see: only that line may change.

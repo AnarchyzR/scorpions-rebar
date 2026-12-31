@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you! No native speaker has checked our pages and programs in other languages yet, so every correction helps, also a single word. You can write in your own language.
+        Thank you! Of our pages and programs in other languages, only the French ones have been checked by a native speaker so far, so every correction helps, also a single word. You can write in your own language.
         What you send may be used on the project's pages and in its programs, under the project's licence.
   - type: dropdown
     id: language

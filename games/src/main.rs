@@ -1359,8 +1359,8 @@ unsafe fn paint(h: HWND) {
             DrawTextW(dc, wide(text).as_ptr(), -1, &mut r, 0x20 | 0x800);
             SelectObject(dc, before);
         };
-        // In another language there is a third line.
-        let up = if lang::now() == Lang::English { 0 } else { 8 };
+        // In a language that no native speaker has checked there is a third line.
+        let up = if lang::checked(lang::now()) { 0 } else { 8 };
         line("Scorpion's Rebar", 14 - up, fonts[2], 0xff_ff_ff);
         line(&t!("Games {0}   -   Resizable BAR for your games, and what it does", VERSION), 48 - up, fonts[0], 0xc0_c0_c0);
         if up != 0 {

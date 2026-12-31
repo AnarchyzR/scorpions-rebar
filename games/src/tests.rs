@@ -1045,7 +1045,7 @@ fn the_texts_fit_the_window() {
         row("results", button(t("Try again"), 100) + 10 + button(t("Save on the desktop"), 160) + 10 + button(t("Back"), 100), 740);
         row("head", room(bold, t("Results to send"), None).0, 740);
         row("title", room(plain, &lang::fill(t("Games {0}   -   Resizable BAR for your games, and what it does"), &[&"1.10.0"]), None).0, 780 - 98 - 4);
-        if l != Lang::English {
+        if !lang::checked(l) {
             row("unchecked", room(plain, &lang::unchecked(), None).0, 780 - 98 - 4);
         }
         // The line of a game with everything in it, beside its switch.
