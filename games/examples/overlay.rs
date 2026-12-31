@@ -2,11 +2,11 @@
 //! measuring, and says that it is done. Nothing is measured, so it needs no administrator.
 //!
 //! `cargo run --release --example overlay`, click into a game or any other window, press Ctrl+Alt+B, and
-//! again once the box is gone. `left` behind it (after `--`) takes the other corner, `fr` another language,
-//! and the number of a window shows it once on that window's screen, without the key.
+//! again once the box is gone. `fr` behind it (after `--`) takes another language, and the number of a window
+//! shows it once on that window's screen, without the key.
 
 use games::lang::{self, Lang};
-use games::overlay::{self, COUNT, Corner, LARGE, Overlay};
+use games::overlay::{self, COUNT, LARGE, Overlay};
 use games::sys::{Beep, GetForegroundWindow, RegisterHotKey};
 use games::win::*;
 use std::ptr::{null, null_mut};
@@ -30,14 +30,12 @@ fn sound(notes: &'static [(u32, u32)]) {
 }
 
 fn main() {
-    let (mut corner, mut once) = (Corner::Right, None);
+    let mut once = None;
     for a in std::env::args().skip(1) {
-        match (a.as_str(), Lang::of_code(&a), a.parse::<isize>()) {
-            ("left", ..) => corner = Corner::Left,
-            ("right", ..) => corner = Corner::Right,
-            (_, Some(l), _) => lang::set(l),
-            (_, _, Ok(window)) => once = Some(window),
-            _ => return println!("Not known: {a}. It takes left or right, a language as fr, and a window's number."),
+        match (Lang::of_code(&a), a.parse::<isize>()) {
+            (Some(l), _) => lang::set(l),
+            (_, Ok(window)) => once = Some(window),
+            _ => return println!("Not known: {a}. It takes a language as fr, and a window's number."),
         }
     }
     unsafe {
@@ -54,7 +52,7 @@ fn main() {
             println!("A game that has the screen for itself hides it (DirectX 11 in exclusive full screen): then you only hear the beeps.");
         }
         let start = |game: HWND| {
-            let o = Overlay::new(game, logo, corner).expect("no window");
+            let o = Overlay::new(game, logo).expect("no window");
             sound(&[(900, 200)]);
             o.say(&overlay::starting(COUNT));
             (o, Instant::now(), 0)
