@@ -185,7 +185,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | Titan RTX (TU102) | 32 GB | 🟡 Same chip as the RTX 2080 Ti above, not tried yet |
 | GTX 1650 Super (TU116) | 4 GB | 🟡 The same register works on Linux, [reported in NvStrapsReBar #34](https://github.com/terminatorul/NvStrapsReBar/issues/34#issuecomment-7652711760); not tried with this program |
 | GTX 1660 Ti in a laptop (TU116, `10de:2191`) | 8 GB | ✅ Works on Linux (Nobara 44), on a Lenovo Legion 5 15ARH05H with Secure Boot off: Resizable BAR shows as on, as its owner says, [reported in issue #11](../../issues/11). Not tried in Windows yet, where a laptop [needs more care](#laptops) |
-| GTX 1660 Super (TU116, `10de:21c4`) | 8 GB | ✅ Works in Windows 11 with Secure Boot off: 8192 MB, seen in `nvidia-smi`. It is a desktop card on an adapter in the M.2 slot of a laptop, an MSI GP65 Leopard 10SFK (Core i7-10750H), [reported in issue #15](../../issues/15). Another one works in a desktop PC with Windows 11 and Secure Boot off (Gigabyte B460M DS3H V2, Core i5-10400F): 8 GB, [reported in issue #32](../../issues/32). A third one works in a PC with a Ryzen 5 3600, as its owner says, with 1.9.2, [reported in discussion #35](../../discussions/35) |
+| GTX 1660 Super (TU116, `10de:21c4`) | 8 GB | ✅ Works in Windows 11 with Secure Boot off: 8192 MB, seen in `nvidia-smi`. It is a desktop card on an adapter in the M.2 slot of a laptop, an MSI GP65 Leopard 10SFK (Core i7-10750H), [reported in issue #15](../../issues/15). Another one works in a desktop PC with Windows 11 and Secure Boot off (Gigabyte B460M DS3H V2, Core i5-10400F): 8 GB, [reported in issue #32](../../issues/32). A third one works on an AMD board (ASRock B450M Pro4 R2.0, Ryzen 5 3600) with 1.9.2: 8192 MB, as its owner says, [reported in discussion #35](../../discussions/35) |
 | GTX 1660 Ti (TU116, `10de:2182`) | 8 GB | ✅ Works in Windows 11 on an AMD board (ASRock B450M-HDV R4.0, Ryzen 5 1600 AF) with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on, as its owner says, [reported in issue #17](../../issues/17) |
 | GTX 1660 (TU116) | 8 GB | 🟢 Expected to work: same chip as the three above. Not reported yet, so please [tell us](../../issues/new/choose) |
 | GTX 1650 in a laptop (TU117, `10de:1f91`) | 4 GB | ✅ Works in Windows 10 on a laptop with an Intel Core i5-9300H, with Secure Boot off: 4 GB in the report, [reported in issue #26](../../issues/26). A laptop [needs more care](#laptops) |
@@ -379,6 +379,22 @@ have a copy of the files you cannot lose, as before any change to a drive.
 > it worked.
 
 Then go on with step 2 of [Use it](#use-it). The window for your games is on the stick as well.
+
+### On Linux
+
+The setup is a Windows program, so on Linux you make the stick by hand. It takes a few minutes:
+
+1. Format a USB stick as FAT32, for example with GNOME Disks or KDE Partition Manager. **That erases everything on it.**
+2. Download `Scorpions-Rebar-<version>.zip` from [Releases](../../releases), or the `-Secure-Boot` zip if Secure Boot
+   is on, and unpack it onto the stick. The folder `EFI` has to be at the top of the stick, not inside another folder.
+3. Go on with step 2 of [Use it](#use-it).
+
+For a newer version, copy the new files over the old ones.
+
+- **Where it works so far:** a laptop with Nobara and a GTX 1660 Ti ([issue #11](../../issues/11)), and a desktop PC with
+  Void Linux and an RTX 2060 ([issue #31](../../issues/31)). Nobody has told us about Linux with Secure Boot on yet.
+- **Without Above 4G Decoding,** Linux starts with the small window for now: [see here](#boards-without-above-4g-decoding).
+- **No sleep** with the big window: our fix for that is for Windows only.
 
 ### Newer versions
 
