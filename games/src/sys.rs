@@ -34,6 +34,27 @@ pub struct OPENFILENAMEW {
     pub flags_ex: u32,
 }
 
+#[repr(C)]
+#[derive(Default)]
+pub struct MONITORINFO {
+    pub size: u32,
+    pub whole: RECT,
+    /// Without the taskbar.
+    pub work: RECT,
+    pub flags: u32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+pub struct BITMAPINFOHEADER {
+    pub size: u32,
+    pub w: i32,
+    pub h: i32,
+    pub planes: u16,
+    pub bits: u16,
+    pub rest: [u32; 6],
+}
+
 pub type Subclass = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM, usize, usize) -> LRESULT;
 
 #[link(name = "kernel32")]
@@ -58,6 +79,9 @@ unsafe extern "system" {
     pub fn RegisterHotKey(h: HWND, id: i32, modifiers: u32, key: u32) -> BOOL;
     pub fn GetForegroundWindow() -> HWND;
     pub fn GetWindowThreadProcessId(h: HWND, pid: *mut u32) -> u32;
+    pub fn UpdateLayeredWindow(h: HWND, screen: HANDLE, at: *const [i32; 2], size: *const [i32; 2], from: HANDLE, from_at: *const [i32; 2], key: u32, blend: *const u32, how: u32) -> BOOL;
+    pub fn MonitorFromWindow(h: HWND, or: u32) -> HANDLE;
+    pub fn GetMonitorInfoW(screen: HANDLE, info: *mut MONITORINFO) -> BOOL;
     pub fn OpenClipboard(h: HWND) -> BOOL;
     pub fn EmptyClipboard() -> BOOL;
     pub fn SetClipboardData(format: u32, data: HANDLE) -> HANDLE;
@@ -68,6 +92,8 @@ unsafe extern "system" {
 unsafe extern "system" {
     pub fn CreateCompatibleDC(dc: HANDLE) -> HANDLE;
     pub fn CreateCompatibleBitmap(dc: HANDLE, w: i32, h: i32) -> HANDLE;
+    pub fn CreateDIBSection(dc: HANDLE, head: *const BITMAPINFOHEADER, colours: u32, bits: *mut *mut c_void, file: HANDLE, at: u32) -> HANDLE;
+    pub fn GdiFlush() -> BOOL;
     pub fn DeleteDC(dc: HANDLE) -> BOOL;
     pub fn GetStockObject(i: i32) -> HANDLE;
     pub fn RoundRect(dc: HANDLE, l: i32, t: i32, r: i32, b: i32, w: i32, h: i32) -> BOOL;
@@ -80,6 +106,11 @@ unsafe extern "system" {
 unsafe extern "system" {
     pub fn SetWindowSubclass(h: HWND, f: Subclass, id: usize, data: usize) -> BOOL;
     pub fn DefSubclassProc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT;
+}
+
+#[link(name = "shcore")]
+unsafe extern "system" {
+    pub fn GetDpiForMonitor(screen: HANDLE, kind: i32, x: *mut u32, y: *mut u32) -> i32;
 }
 
 #[link(name = "comdlg32")]

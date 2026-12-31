@@ -12,6 +12,7 @@ pub mod find;
 pub mod fps;
 pub mod guide;
 pub mod last;
+pub mod overlay;
 pub mod radeon;
 pub mod report;
 pub mod store;
