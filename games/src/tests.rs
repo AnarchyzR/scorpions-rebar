@@ -8,12 +8,13 @@ use crate::fps::rate;
 use crate::guide::Guide;
 use crate::lang::{self, LANGS, Lang};
 use crate::last::{self, Last};
+use crate::overlay::{self, Corner, Pixel};
 use crate::radeon::{Radeon, Sam, Way, is_card};
 use crate::sleep::Sleeps;
 use crate::report::{self, about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
 use crate::store::{Before, Change, Game, Run, Store};
 use crate::switch::*;
-use crate::win::{font, room};
+use crate::win::{RECT, font, room};
 use std::collections::BTreeMap;
 
 /// The settings as they are on the disk, and the session's own copy until `save`.
@@ -1053,4 +1054,74 @@ fn the_texts_fit_the_window() {
         row("game", room(plain, &verdict(&each, Level::Off), None).0, 740 - 21 - 8 - 200 - 24);
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+// The box over the game.
+
+/// At the top of the game's screen, also where that lies left of the main one.
+#[test]
+fn the_box_stands_in_its_corner() {
+    let (main, left) = (RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, RECT { left: -2560, top: -200, right: 0, bottom: 1240 });
+    assert_eq!(overlay::place(main, 224, 18, Corner::default()), [1678, 18]);
+    assert_eq!(overlay::place(main, 224, 18, Corner::Left), [18, 18]);
+    assert_eq!(overlay::place(left, 448, 36, Corner::Right), [-484, -164]);
+    assert_eq!(overlay::place(left, 448, 36, Corner::Left), [-2524, -164]);
+}
+
+/// Only the black around the shield goes, not the black in it.
+#[test]
+fn the_logo_loses_its_ground() {
+    // The ground is not quite black everywhere.
+    let (black, red) = (0xff10_1010, 0xffff_0000);
+    let picture = [
+        black, black, black, black, black, //
+        black, black, red, black, black, //
+        black, red, black, red, black, //
+        black, black, red, black, black, //
+        black, black, black, black, black,
+    ];
+    let cut = overlay::cut_out(&picture, 5);
+    let there: Vec<usize> = (0..25).filter(|&i| cut[i][3] == 1.0).collect();
+    assert_eq!(there, [7, 11, 12, 13, 17]);
+    assert_eq!((cut[7], cut[12], cut[0]), ([1.0, 0.0, 0.0, 1.0], [16.0 / 255.0, 16.0 / 255.0, 16.0 / 255.0, 1.0], [0.0; 4]));
+}
+
+#[test]
+fn the_logo_gets_smaller() {
+    let (full, none): (Pixel, Pixel) = ([1.0; 4], [0.0; 4]);
+    let half = [full, none, none, none, none, full, none, none, full, full, none, none, full, full, none, none];
+    assert_eq!(overlay::smaller(&half, 4, 2), [[0.5; 4], none, full, none]);
+    // Sizes that do not fit into each other, as at 125%.
+    assert!(overlay::smaller(&[full; 256], 16, 7).iter().all(|p| p.iter().all(|c| (c - 1.0).abs() < 1e-5)));
+    // Nothing is cut off at the end.
+    let mut corner = [none; 256];
+    corner[255] = full;
+    assert!(overlay::smaller(&corner, 16, 7)[48][3] > 0.0);
+}
+
+/// Windows wants blue in the lowest byte, and how much it covers in the highest.
+#[test]
+fn the_colours_reach_windows_in_order() {
+    let c = overlay::Canvas::new(2, 1).unwrap();
+    assert_eq!(c.pixels(), [0, 0]);
+    c.put(&[[1.0, 0.5, 0.0, 1.0], [0.0, 0.0, 0.25, 0.5]]);
+    assert_eq!(c.pixels(), [0xffff_8000, 0x8000_0040]);
+    assert_eq!(overlay::starting(5), "Starting in 5");
+}
+
+/// The letters are white, below them is a shadow, and away from them the game is left as it is.
+#[test]
+fn only_letters_logo_and_their_shadow_cover_the_game() {
+    let (w, h) = (60, 20);
+    let mut letters = vec![0.0; w * h];
+    letters[10 * w + 40] = 1.0;
+    let box_ = overlay::together(letters, &[[1.0, 0.0, 0.0, 1.0]; 16], w, 4, 8);
+    assert_eq!(box_.len(), w * h);
+    assert_eq!(box_[10 * w + 40], [1.0; 4]);
+    assert_eq!(box_[8 * w + 8], [1.0, 0.0, 0.0, 1.0]);
+    let beside = box_[10 * w + 42];
+    assert!(beside[3] > 0.0 && beside[3] < 1.0 && beside[..3] == [0.0; 3], "{beside:?}");
+    for (x, y) in [(0, 0), (59, 0), (0, 19), (59, 19), (25, 10), (55, 10)] {
+        assert_eq!(box_[y * w + x], [0.0; 4], "{x}, {y}");
+    }
 }
