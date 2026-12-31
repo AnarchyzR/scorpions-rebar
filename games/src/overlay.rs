@@ -1,6 +1,6 @@
-//! A little text with the logo in a top corner of the screen, over the game: how long until it is measured, and
-//! when that is done. It is a window of its own, so nothing goes into the game. It never takes the
-//! keyboard, and clicks go through it to what is below.
+//! The logo, the program's name and a little text in the top right corner of the screen, over the game: how
+//! long until it is measured, and when that is done. It is a window of its own, so nothing goes into the game.
+//! It never takes the keyboard, and clicks go through it to what is below.
 //!
 //! It shows over games in a window and in borderless full screen, which many games simply call full screen.
 //! One that has the screen for itself, as DirectX 11 in exclusive full screen, hides it: only the beeps are
@@ -17,9 +17,14 @@ pub const COUNT: u32 = 5;
 // Its measures, on a screen at 100%: from the screen's edge, around everything, between logo and text.
 const GAP: i32 = 18;
 const EDGE: i32 = 8;
-const BETWEEN: i32 = 12;
-const LOGO: i32 = 56;
+const BETWEEN: i32 = 13;
+const LOGO: i32 = 64;
+// The name above the text: how high its letters are, and where its line ends and the text's begins.
+const NAME: i32 = 15;
+const LINE: i32 = 28;
 const LETTERS: i32 = 22;
+/// How bright the name is; the text is white.
+const GREY: f32 = 0.8;
 /// The program's logo is loaded in this size, and made smaller here.
 pub const LARGE: i32 = 256;
 
@@ -31,14 +36,6 @@ pub fn done() -> &'static str {
     t!("Done, you can close the game")
 }
 
-/// Where it stands: at the top, on this side.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Corner {
-    #[default]
-    Right,
-    Left,
-}
-
 /// Red, green, blue, and how much it covers what is below; the colours are multiplied with that already.
 pub(crate) type Pixel = [f32; 4];
 
@@ -46,13 +43,12 @@ pub(crate) type Pixel = [f32; 4];
 pub struct Overlay {
     window: HWND,
     game: HWND,
-    corner: Corner,
     logo: Vec<Pixel>,
 }
 
 impl Overlay {
     /// Hidden at first. It goes to the screen where the game's window is. `logo` is an icon of the size `LARGE`.
-    pub fn new(game: HWND, logo: HANDLE, corner: Corner) -> Option<Overlay> {
+    pub fn new(game: HWND, logo: HANDLE) -> Option<Overlay> {
         unsafe {
             let c = Canvas::new(LARGE, LARGE)?;
             DrawIconEx(c.dc, 0, 0, logo, LARGE, LARGE, 0, null_mut(), 3);
@@ -77,7 +73,7 @@ impl Overlay {
             // Always on top, not in the taskbar, never active; layered and transparent: clicks go through.
             let ex = 0x8 | 0x80 | 0x0800_0000 | 0x8_0000 | 0x20;
             let window = CreateWindowExW(ex, class.as_ptr(), null(), 0x8000_0000, 0, 0, 0, 0, null_mut(), null_mut(), instance, null());
-            (!window.is_null()).then_some(Overlay { window, game, corner, logo })
+            (!window.is_null()).then_some(Overlay { window, game, logo })
         }
     }
 
@@ -95,26 +91,32 @@ impl Overlay {
             GetDpiForMonitor(screen, 0, &mut dpi, &mut same);
             let n = |n: i32| n * dpi as i32 / 96;
             // Grey edges, not coloured ones: what is below is not known.
-            let f = CreateFontW(-n(LETTERS), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 4, 0, wide(lang::now().font()).as_ptr());
-            let left = n(EDGE + LOGO + BETWEEN);
-            let (w, h) = (left + room(f as isize, text, None).0 + n(EDGE + BETWEEN), n(LOGO + 2 * EDGE));
+            let font = |size: i32, weight: i32| {
+                CreateFontW(-n(size), 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 4, 0, wide(lang::now().font()).as_ptr())
+            };
+            let (left, middle, h) = (n(EDGE + LOGO + BETWEEN), n(EDGE + LINE), n(LOGO + 2 * EDGE));
+            // Each in the middle of its line's height: the name, and the text below it.
+            let lines = [(font(NAME, 400), "Scorpion's Rebar", n(2 * EDGE), middle), (font(LETTERS, 600), text, middle, h - n(EDGE))];
+            let w = left + lines.iter().map(|l| room(l.0 as isize, l.1, None).0).max().unwrap_or(0) + n(EDGE);
             let Some(c) = Canvas::new(w, h) else {
-                DeleteObject(f);
+                lines.iter().for_each(|l| _ = DeleteObject(l.0));
                 return;
             };
-            let before = SelectObject(c.dc, f);
             SetBkMode(c.dc, 1);
             SetTextColor(c.dc, 0xff_ff_ff);
-            // In the middle of the height, on one line, "&" as it is.
-            DrawTextW(c.dc, wide(text).as_ptr(), -1, &mut RECT { left, top: 0, right: w, bottom: h }, 0x4 | 0x20 | 0x800);
-            SelectObject(c.dc, before);
-            DeleteObject(f);
-            let letters = c.pixels().iter().map(|p| (p & 0xff) as f32 / 255.0).collect();
+            for (f, text, top, bottom) in lines {
+                let before = SelectObject(c.dc, f);
+                // In the middle of the height, on one line, "&" as it is.
+                DrawTextW(c.dc, wide(text).as_ptr(), -1, &mut RECT { left, top, right: w, bottom }, 0x4 | 0x20 | 0x800);
+                SelectObject(c.dc, before);
+                DeleteObject(f);
+            }
+            let letters = coloured(c.pixels(), (w * middle) as usize);
             let logo = smaller(&self.logo, LARGE as usize, n(LOGO) as usize);
             c.put(&together(letters, &logo, w as usize, n(LOGO) as usize, n(EDGE) as usize));
             // Nobody sees this title, but programs that read the screen aloud find it.
             SetWindowTextW(self.window, wide(text).as_ptr());
-            let (at, size) = (place(info.whole, w, n(GAP), self.corner), [w, h]);
+            let (at, size) = (place(info.whole, w, n(GAP)), [w, h]);
             // As opaque as each pixel says. Without the new picture the old text would come back.
             if UpdateLayeredWindow(self.window, null_mut(), &at, &size, c.dc, &[0, 0], 0, &0x01ff_0000, 2) == 0 {
                 return self.hide();
@@ -136,12 +138,8 @@ impl Drop for Overlay {
 }
 
 /// The box's top left point on this screen.
-pub(crate) fn place(screen: RECT, w: i32, gap: i32, corner: Corner) -> [i32; 2] {
-    let x = match corner {
-        Corner::Right => screen.right - gap - w,
-        Corner::Left => screen.left + gap,
-    };
-    [x, screen.top + gap]
+pub(crate) fn place(screen: RECT, w: i32, gap: i32) -> [i32; 2] {
+    [screen.right - gap - w, screen.top + gap]
 }
 
 /// A picture in memory that Windows can draw into, black at first.
@@ -217,11 +215,19 @@ pub(crate) fn smaller(from: &[Pixel], size: usize, to: usize) -> Vec<Pixel> {
     (0..to * to).map(|i| mean(i % to, i / to)).collect()
 }
 
+/// The letters, drawn white on black, in their colours: grey for the name, in the first `name` pixels.
+pub(crate) fn coloured(pixels: &[u32], name: usize) -> Vec<Pixel> {
+    let letter = |(i, p): (usize, &u32)| {
+        let (a, bright) = ((p & 0xff) as f32 / 255.0, if i < name { GREY } else { 1.0 });
+        [a * bright, a * bright, a * bright, a]
+    };
+    pixels.iter().enumerate().map(letter).collect()
+}
+
 /// Logo and letters, with a soft shadow below both, so that they can be read on a bright picture too.
-pub(crate) fn together(letters: Vec<f32>, logo: &[Pixel], w: usize, size: usize, edge: usize) -> Vec<Pixel> {
-    let h = letters.len() / w;
+pub(crate) fn together(mut out: Vec<Pixel>, logo: &[Pixel], w: usize, size: usize, edge: usize) -> Vec<Pixel> {
+    let h = out.len() / w;
     let over = |top: Pixel, below: Pixel| -> Pixel { std::array::from_fn(|i| top[i] + below[i] * (1.0 - top[3])) };
-    let mut out: Vec<Pixel> = letters.into_iter().map(|a| [a; 4]).collect();
     for (i, p) in logo.iter().enumerate() {
         out[(i / size + edge) * w + i % size + edge] = *p;
     }

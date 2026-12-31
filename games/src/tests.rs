@@ -8,7 +8,7 @@ use crate::fps::rate;
 use crate::guide::Guide;
 use crate::lang::{self, LANGS, Lang};
 use crate::last::{self, Last};
-use crate::overlay::{self, Corner, Pixel};
+use crate::overlay::{self, Pixel};
 use crate::radeon::{Radeon, Sam, Way, is_card};
 use crate::sleep::Sleeps;
 use crate::report::{self, about, best, button_amd, detail, detail_amd, gain, hint_amd, log, measured, measuring_amd, set_to, slower, verdict};
@@ -1062,10 +1062,8 @@ fn the_texts_fit_the_window() {
 #[test]
 fn the_box_stands_in_its_corner() {
     let (main, left) = (RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, RECT { left: -2560, top: -200, right: 0, bottom: 1240 });
-    assert_eq!(overlay::place(main, 224, 18, Corner::default()), [1678, 18]);
-    assert_eq!(overlay::place(main, 224, 18, Corner::Left), [18, 18]);
-    assert_eq!(overlay::place(left, 448, 36, Corner::Right), [-484, -164]);
-    assert_eq!(overlay::place(left, 448, 36, Corner::Left), [-2524, -164]);
+    assert_eq!(overlay::place(main, 224, 18), [1678, 18]);
+    assert_eq!(overlay::place(left, 448, 36), [-484, -164]);
 }
 
 /// Only the black around the shield goes, not the black in it.
@@ -1109,12 +1107,19 @@ fn the_colours_reach_windows_in_order() {
     assert_eq!(overlay::starting(5), "Starting in 5");
 }
 
+/// The name is grey, the text below it white; both cover the game as much as their letters do.
+#[test]
+fn the_name_is_grey_above_a_white_text() {
+    let drawn = [0, 0xff_ff_ff, 0xff_ff_ff, 0x33_33_33];
+    assert_eq!(overlay::coloured(&drawn, 2), [[0.0; 4], [0.8, 0.8, 0.8, 1.0], [1.0; 4], [0.2; 4]]);
+}
+
 /// The letters are white, below them is a shadow, and away from them the game is left as it is.
 #[test]
 fn only_letters_logo_and_their_shadow_cover_the_game() {
     let (w, h) = (60, 20);
-    let mut letters = vec![0.0; w * h];
-    letters[10 * w + 40] = 1.0;
+    let mut letters = vec![[0.0; 4]; w * h];
+    letters[10 * w + 40] = [1.0; 4];
     let box_ = overlay::together(letters, &[[1.0, 0.0, 0.0, 1.0]; 16], w, 4, 8);
     assert_eq!(box_.len(), w * h);
     assert_eq!(box_[10 * w + 40], [1.0; 4]);
