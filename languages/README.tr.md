@@ -6,7 +6,7 @@
 
 **Türkçe biliyor musunuz? Bize yardım edin!** Bu sayfayı henüz ana dili Türkçe olan biri kontrol etmedi, bu yüzden her şeyin doğru olduğundan emin olamıyoruz. İsterseniz [düzeltmemize yardım edin](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): yanlış cümleyi ve sizin önerinizi göndermeniz yeterli. Programlama bilmeniz gerekmez.
 
-Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran kartlarında Resizable BAR'ı açar. **Hiçbir şey flaşlanmaz**: değiştirilmiş BIOS yok, ekran kartında değişiklik yok. USB bellekteki küçük program büyük pencereyi açar, sonra Windows'u veya Linux'u başlatır (Linux henüz denenmedi).
+Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran kartlarında Resizable BAR'ı açar. **Hiçbir şey flaşlanmaz**: değiştirilmiş BIOS yok, ekran kartında değişiklik yok. USB bellekteki küçük program büyük pencereyi açar, sonra Windows'u veya Linux'u başlatır.
 
 - **Bütün oyunlar ve programlar için geçerlidir**, bilgisayarı yeniden başlatana kadar. Bilgisayarı her açtığınızda USB bellekten başlatın.
 - **Geri alması kolaydır.** USB bellek olmadan yeniden başlatın, büyük pencere kapanır. Yalnızca değiştirdiğiniz ekran kartı sürücüsü ayarları, siz geri alana kadar kalır.
@@ -22,7 +22,7 @@ Tek bir USB bellek, BIOS'un yapamadığı durumlarda **NVIDIA** ve **AMD** ekran
 
 | Durum | Ekran kartı |
 |---|---|
-| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti (test sürümü), AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
+| ✅ Çalışıyor (biz veya kullanıcılar denedi) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
 | 🟡 Henüz denenmedi: sonucu lütfen bize yazın | Diğer RTX 20 ve GTX 16 kartları; BIOS'unda Resizable BAR ayarı olmayan anakartlarda RTX 30, 40, 50 ve AMD RX 400 – RX 9000, RX Vega, Radeon VII; diğer GTX 10 kartları ve Titan V, yalnızca 1.9.3 sürümünden itibaren |
 | ❌ Mümkün değil | GTX 900 ve daha eskiler; AMD R9, R7 ve daha eskiler; işlemcinin içindeki grafik birimi; UEFI'si olmayan anakartlar |
 

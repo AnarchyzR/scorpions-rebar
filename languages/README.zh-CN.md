@@ -6,7 +6,7 @@
 
 **您会说中文吗？欢迎帮忙！** 一位用户已经检查并改正过本页（[issue #4](https://github.com/Wallsy19/scorpions-rebar/issues/4)），但仍可能有错误。如果您愿意，请[帮我们改正](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml)：把有问题的句子和更好的说法发给我们就行，不需要会编程。
 
-只需一个 U 盘，就能在 BIOS 做不到的情况下，为 **NVIDIA** 和 **AMD** 显卡打开 Resizable BAR，**不需要刷写任何东西**：不修改 BIOS，也不改动显卡。U 盘上的小程序会先打开显存大窗口，然后启动 Windows 或 Linux（Linux 尚未实测）。
+只需一个 U 盘，就能在 BIOS 做不到的情况下，为 **NVIDIA** 和 **AMD** 显卡打开 Resizable BAR，**不需要刷写任何东西**：不修改 BIOS，也不改动显卡。U 盘上的小程序会先打开显存大窗口，然后启动 Windows 或 Linux。
 
 - **对所有游戏和程序有效**，直到您重启电脑。每次开机都要从 U 盘启动。
 - **容易还原。** 不插 U 盘重启，大窗口就没有了。只有您改过的显卡驱动设置会保留，直到您把它们改回去。
@@ -22,7 +22,7 @@
 
 | 状态 | 显卡 |
 |---|---|
-| ✅ 可用（我们测试过或用户报告过） | GTX 1650、GTX 1660 Super、GTX 1660 Ti、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2060 Super、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、RTX 3060 12 GB、GTX 1080 Ti（测试版）、AMD RX 6750 GRE 12 GB、AMD RX 6600、AMD RX 6600M、AMD RX 560 4 GB |
+| ✅ 可用（我们测试过或用户报告过） | GTX 1650、GTX 1660 Super、GTX 1660 Ti、RTX 2060 6 GB、RTX 2060 12 GB、RTX 2060 Super、RTX 2070、RTX 2070 Super、RTX 2080 Super、RTX 2080 Ti、RTX 3060 12 GB、GTX 1080 Ti、AMD RX 6750 GRE 12 GB、AMD RX 6600、AMD RX 6600M、AMD RX 560 4 GB |
 | 🟡 尚未测试，请告诉我们结果 | 其他 RTX 20 和 GTX 16；主板 BIOS 没有 Resizable BAR 选项时的 RTX 30、40、50 以及 AMD RX 400 至 RX 9000、RX Vega、Radeon VII；其他 GTX 10 和 Titan V（仅限 1.9.3 及更高版本） |
 | ❌ 不可用 | GTX 900 及更早；AMD R9、R7 及更早；处理器自带的核显；没有 UEFI 的主板 |
 

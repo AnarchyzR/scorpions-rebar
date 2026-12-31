@@ -6,7 +6,7 @@
 
 **Você fala português? Ajude a gente!** Nenhum falante nativo revisou esta página ainda, então não podemos garantir que tudo esteja certo. Se quiser, [ajude a corrigir](https://github.com/Wallsy19/scorpions-rebar/issues/new?template=translation.yml): basta mandar a frase errada e como você diria. Não precisa saber programar.
 
-Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não consegue, **sem flashear nada**: sem BIOS modificada e sem mudanças na placa de vídeo. Um pequeno programa no pendrive abre a janela grande e depois inicia o Windows ou o Linux (o Linux ainda não foi testado).
+Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não consegue, **sem flashear nada**: sem BIOS modificada e sem mudanças na placa de vídeo. Um pequeno programa no pendrive abre a janela grande e depois inicia o Windows ou o Linux.
 
 - **Para todos os jogos e programas**, até você reiniciar. Toda vez que ligar o PC, inicie pelo pendrive.
 - **Fácil de desfazer.** Reinicie sem o pendrive e a janela grande some. Só ficam os ajustes do driver de vídeo que você mudou, até você desfazê-los.
@@ -22,7 +22,7 @@ Um pendrive dá Resizable BAR a placas **NVIDIA** e **AMD** quando a BIOS não c
 
 | Situação | Placa |
 |---|---|
-| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti (versão de teste), AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
+| ✅ Funciona (testado por nós ou por usuários) | GTX 1650, GTX 1660 Super, GTX 1660 Ti, RTX 2060 6 GB, RTX 2060 12 GB, RTX 2060 Super, RTX 2070, RTX 2070 Super, RTX 2080 Super, RTX 2080 Ti, RTX 3060 12 GB, GTX 1080 Ti, AMD RX 6750 GRE 12 GB, AMD RX 6600, AMD RX 6600M, AMD RX 560 4 GB |
 | 🟡 Ainda não testado: conte para a gente como foi | As outras RTX 20 e GTX 16; em placas-mãe cuja BIOS não tem a opção Resizable BAR, as RTX 30, 40 e 50 e as AMD RX 400 a RX 9000, RX Vega e Radeon VII; as outras GTX 10 e a Titan V, só a partir da versão 1.9.3 |
 | ❌ Não é possível | GTX 900 e anteriores; AMD R9, R7 e anteriores; vídeo integrado ao processador; placas-mãe sem UEFI |
 

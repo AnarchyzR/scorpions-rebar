@@ -33,12 +33,12 @@ then starts Windows or Linux.
 > sometimes it can take up to 14 hours until I answer. Thanks for your patience!
 
 > [!TIP]
-> **New: no Above 4G Decoding in your BIOS? You don't need it anymore.** [Version 1.9.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3)
+> **New: no Above 4G Decoding in your BIOS? You don't need it anymore.** Since [version 1.9.3](https://github.com/Wallsy19/scorpions-rebar/releases/tag/v1.9.3), the program
 > makes the room for the big window itself, still with nothing flashed. An RTX 3060 got its full 16 GB like that, on an old
 > Gigabyte Z97M-DS3H that doesn't have the setting at all ([issue #12](../../issues/12)). It is for desktop PCs with Windows, and fits
 > most boards we checked, but not all: [read this first](#boards-without-above-4g-decoding).
 >
-> **Also new: the first GTX 10 works.** A GTX 1080 Ti runs Windows 11 with the full 16 GB, and that's in 1.9.3 as well
+> **Also new: the first GTX 10 works.** A GTX 1080 Ti runs Windows 11 with the full 16 GB, and that's in there since 1.9.3 as well
 > ([issue #27](../../issues/27)). [More about GTX 10](#gtx-10-and-titan-v).
 
 **Want to reach me privately?** Write to [Wallsy24@proton.me](mailto:Wallsy24@proton.me). If something does
@@ -88,7 +88,7 @@ others yet**, so we cannot be sure that everything in them is right. Do you
 speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
-French, Japanese and Hungarian came with 1.9.3.
+French, Japanese and Hungarian came with 1.9.3, and the corrected French with 1.9.4.
 They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
 the reports stay in English.
 
@@ -104,7 +104,7 @@ the reports stay in English.
 - **GTX 10 and Titan V:** new in 1.9.3.
   **It works on the first GTX 1080 Ti,** in Windows 11 with 16 GB ([issue #27](../../issues/27)). The others are not
   confirmed yet: [read this first](#gtx-10-and-titan-v).
-- **No Above 4G Decoding in your BIOS?** On a desktop PC, 1.9.3 can do without it in Windows.
+- **No Above 4G Decoding in your BIOS?** On a desktop PC with Windows, it works without from 1.9.3 on.
   It works on six real PCs so far, with Intel processors from the 3rd to the 9th generation: please read
   [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
@@ -179,7 +179,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 2070 in a laptop (TU106, `10de:1f14`) | 8 GB | ✅ Works in Windows 11 on an HP OMEN 17-cb1004ur with Secure Boot off: 8 GB in the report, and Resizable BAR shows as on in GPU-Z, [reported in discussion #8](../../discussions/8). A laptop [needs more care](#laptops) |
 | RTX 2080 Super (TU104, `10de:1e81`) | 8 GB | ✅ Works in Windows 10 on an Intel board (Gigabyte H110, Core i7-7700) with Secure Boot on: 8 GB, seen in GPU-Z, [reported in issue #3](../../issues/3). A second one works in Windows 11 on an ASUS PRIME B460M-A (Core i7-10700): 8 GB, as Windows shows it, [reported in issue #22](../../issues/22) |
 | RTX 2070 Super (TU104) | 8 GB | ✅ Works in Windows 11 on an Intel board (MSI PRO H610M-E DDR4), as its owner says, and on an AMD board (MSI B850 GAMING PLUS WIFI, Ryzen 7 9700X) with Secure Boot on: 8192 MB, seen in GPU-Z, [both reported in issue #9](../../issues/9). On an ASUS Z97-P (Core i7-4790K) it needs [1.9.3](#boards-without-above-4g-decoding) and works with that in Windows 11, as its owner says, [reported in issue #14](../../issues/14). On a Gigabyte X570 AORUS MASTER (Ryzen 9 3900X) with Secure Boot off it works with a start from the BIOS's *Boot Override*: 8192 MB, seen in `nvidia-smi`, [reported in issue #13](../../issues/13). On an ASUS TUF Gaming B550-PLUS (Ryzen 5 3600XT) it works in Windows 11 with Secure Boot on, [reported in issue #30](../../issues/30) |
-| RTX 2060 6 GB with the TU106 chip | 8 GB | ✅ Works on Linux (Void, NVIDIA driver 595.112.07) on an AMD board (MSI PRO B550-P GEN3, Ryzen 7 5700X): 8 GB, seen in `lspci`, [reported in issue #31](../../issues/31). Not reported from Windows yet |
+| RTX 2060 6 GB with the TU106 chip (`10de:1f08`) | 8 GB | ✅ Works on Linux (Void, NVIDIA driver 595.112.07) on an AMD board (MSI PRO B550-P GEN3, Ryzen 7 5700X): 8 GB, seen in `lspci`, [reported in issue #31](../../issues/31). Not reported from Windows yet |
 | RTX 2080 (TU104) | 8 GB | 🟢 Expected to work: the same chip works on the cards above, and people got 8 GB on this card [with a flashed BIOS](https://github.com/terminatorul/NvStrapsReBar/issues/1). Not reported with this program yet, so please [tell us](../../issues/new/choose) |
 | RTX 2060 Super (TU106, `10de:1f06`) | 8 GB | ✅ Works in Windows 11 on a Gigabyte GA-B250M-D3H (Core i5-9500) with Secure Boot on: 8192 MB, seen in `nvidia-smi`, [reported in issue #21](../../issues/21). That board's BIOS hides its setting for Above 4G Decoding, and 1.9.3 works there with it off. Don't turn on hidden settings with a tool: a wrong one can leave a PC that [no longer starts](https://github.com/terminatorul/NvStrapsReBar/issues/79). On another one, in a Ryzen 5 2600 PC, version 1.9.0 found no free place ([issue #7](../../issues/7)). 1.9.1 has the fix, but has not been tried there yet |
 | RTX 2080 Ti (TU102, `10de:1e04`) | 16 GB | ✅ Works in Windows 11 on an Intel board (MSI MAG Z390 TOMAHAWK, Core i9-9900KF) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, [reported in issue #5](../../issues/5). A second one (MSI Sea Hawk) works on an ASUS TUF Gaming Z790, with about 10 FPS more in one game, as its owner says in the same issue |
@@ -297,8 +297,8 @@ You need:
 - Windows or Linux that starts through UEFI (Windows: `msinfo32` says *BIOS Mode: UEFI*; Linux: the
   folder `/sys/firmware/efi` exists). *BIOS Mode: Legacy* works too on most boards: see
   [Windows installed the old way](#windows-installed-the-old-way);
-- in the BIOS setup: **Above 4G Decoding on**, if you have it. No such setting? On a desktop PC,
-  1.9.3 can [do without it](#boards-without-above-4g-decoding) in Windows.
+- in the BIOS setup: **Above 4G Decoding on**, if you have it. No such setting? On a desktop PC with
+  Windows, it [works without](#boards-without-above-4g-decoding) from 1.9.3 on.
   Secure Boot **off** with the plain stick, or **on** with the [Secure Boot stick](#with-secure-boot-on);
 - a USB stick. The [setup](#the-easy-way-the-setup) prepares it for you; by hand, format it as FAT32.
 
@@ -531,7 +531,7 @@ PC woke up with a black screen, and only switching it off helped. What you can d
   most for AMD's. Most of Intel's and some of AMD's need another way than our own PC, as the board has an entry of its
   own for the card. **One PC has slept and woken up that way so far,** twice, the longer time for four minutes: a Gigabyte
   B460M DS3H V2 with a GTX 1660 Super ([issue #32](../../issues/32)). Its owner had to change our program for it, as it was too
-  careful with that board. 1.9.3 has a fix of our own for that, which nobody has tried on a real PC yet. So the setup
+  careful with that board. From 1.9.3 on, there is a fix of our own for that, which nobody has tried on a real PC yet. So the setup
   asks you first on such a board, and with **No** all stays as it was. If you click **Yes**, you
   would be one of the first, and we would love to hear from you.
 - **What about yours?** Put the files on the stick with the setup, on the PC that has the card in it: the setup notes
@@ -659,9 +659,9 @@ and nothing in the BIOS or on the card.
 
 > **This is new in 1.9.3, and for Windows only so far.** It works on
 > six real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
-> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it does not work yet:** on the
-> two PCs that tried it, the screen froze or stayed dark. So 1.9.3 starts Linux with the small window there, as
-> always. If Windows crashes or restarts by itself, hold the power
+> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux we are not sure yet:** on
+> one PC the screen froze, on another it worked with a test version ([issue #28](../../issues/28)). So from 1.9.3 on, Linux starts
+> with the small window there, as always. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
 
@@ -689,8 +689,10 @@ and nothing in the BIOS or on the card.
   | HP 805F | Core i7-6700 | RX 6600 | 8 GB ([issue #28](../../issues/28)) |
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
-- **Linux:** on the GA-B250M-D3H the window opened, but then the screen froze. On the HP 805F it stayed dark, and Windows
-  started instead. We don't know yet why. Until we do, the program opens no window there when you pick Linux, and says so.
+- **Linux:** on the GA-B250M-D3H the window opened, but then the screen froze. On the HP 805F, CachyOS
+  came up with the 8 GB on the second try: GRUB's menu could not be seen on the dark screen and had started Windows the first
+  time, so its owner picked CachyOS blind. We don't know yet why the other one froze. Until we do, the program opens no window
+  there when you pick Linux, and says so.
   On boards that have room above 4 GB, Linux gets the window as before.
 - **Some boards count everything up there as cached.** Then the processor could answer from its own cache instead of the
   card, and the program could not tell if the card is really there. The first one we saw is the
@@ -1083,10 +1085,10 @@ Windows' Explorer, and neither does the report on it.
 
 | What you see | What to do |
 |---|---|
-| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, 1.9.3 [does it another way](#boards-without-above-4g-decoding) on desktop PCs, in Windows. If it says *there is no way on this board*, it can't help there |
+| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, the program [does it another way](#boards-without-above-4g-decoding) on desktop PCs, in Windows, from 1.9.3 on. If it says *there is no way on this board*, it can't help there |
 | *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. Please send the report if it still says the same |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
-| *the card's window is not where the slot's window is* | Seen on a laptop whose BIOS opens room above 4 GB, but leaves the card below ([issue #29](../../issues/29)). 1.9.3 can handle that, but nobody has tried it on a real one yet: please tell us how it went |
+| *the card's window is not where the slot's window is* | Seen on a laptop whose BIOS opens room above 4 GB, but leaves the card below ([issue #29](../../issues/29)). From 1.9.3 on, the program can handle that, but nobody has tried it on a real one yet: please tell us how it went |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |
 | *the card's registers could not be read*, *no Resizable BAR entry* | Please send the report: it says whether the BIOS hides them |
 | *the card does not have the size register* | This card cannot do it this way. Please send the report |
@@ -1095,7 +1097,7 @@ Windows' Explorer, and neither does the report on it.
 | The screen is black from the start, without even the BIOS picture | Switch the PC off, pull the power cable for 30 seconds, and start again without the stick. Our own PC needed that once, after its reset button was pressed instead of *Restart* in Windows. We don't know yet why, so better use *Restart* |
 | The screen stays black after sleep | Hold the power button until the PC is off, and switch it on again. Then set sleep to *Never*, and please tell us: [Sleep](#sleep) |
 | Windows Defender calls the setup or the Games program *Wacatac* or *Wacapew* | A false alarm. The *!ml* at the end of such a name means that Defender's machine learning guessed: the programs are new and not signed yet. We know it from both programs of 1.9.0 and from the setup of 1.9.2 ([issue #9](../../issues/9)), and are reporting them to Microsoft. To check that you have our file, run `Get-FileHash` with its name in PowerShell: the release page shows the same SHA-256 beside the file. If yours is another one, delete it |
-| Windows stops before it starts, with the error *0xC000009A* | Windows' own start program has room for 1024 entries in the BIOS's list of the PC's memory, and some boards come close to that, mostly Gigabyte's for AMD's AM4 processors as far as we know. The boot menu key can make the list a lot longer. So go into the BIOS setup instead, and pick the stick there under *Save & Exit*, *Boot Override*. With that, Windows started on the first board that had this error, and the list had 625 entries ([issue #13](../../issues/13)). 1.9.3 also makes a long list shorter before Windows starts, but no real PC has needed that yet. Please send the report if you see this error |
+| Windows stops before it starts, with the error *0xC000009A* | Windows' own start program has room for 1024 entries in the BIOS's list of the PC's memory, and some boards come close to that, mostly Gigabyte's for AMD's AM4 processors as far as we know. The boot menu key can make the list a lot longer. So go into the BIOS setup instead, and pick the stick there under *Save & Exit*, *Boot Override*. With that, Windows started on the first board that had this error, and the list had 625 entries ([issue #13](../../issues/13)). From 1.9.3 on, the program also makes a long list shorter before Windows starts, but no real PC has needed that yet. Please send the report if you see this error |
 | Windows stops with a blue screen that says *ACPI*, only when it starts with the big window | It may be the table for sleep: start with **N**, delete `scorpions-rebar-sleep.txt` from the stick or partition, and please send the report |
 | *Resizable BAR is on already* | Nothing to do: the BIOS gave the card its window |
 | *Card: ...: left alone, ...* | With more than one card: that card keeps its small window, the others get theirs. What follows *left alone* says why, as in the lines above |
@@ -1133,12 +1135,12 @@ their partitions. No serial numbers and none of your files. The report stays on 
    Resizable BAR capability offers the bigger sizes. RTX 30 and newer and AMD's cards offer them
    already. Either way it takes the first size that holds all of the card's memory (2 GB for older
    AMD cards with 4). Intel's Arc cards offer them too (from 1.9.1 on). GTX 10 cards and the Titan V have no such
-   capability: there 1.9.3 sets the size in the card's register `0x1708`.
+   capability: there the program sets (from 1.9.3 on) the size in the card's register `0x1708`.
 4. Moves the card's windows there and makes the slot's window wide enough for them (and that of the
    two bridges AMD's cards carry themselves from Vega on, as Intel's do), puts a mark into
    the card's memory and reads it back at the new address. With more than one card it does this for
    each, one after the other, each window in a place of its own; if any card fails, all of them are
-   put back. If the BIOS's list of the PC's memory is too long for Windows, 1.9.3 first takes the tiny
+   put back. If the BIOS's list of the PC's memory is too long for Windows, the program first takes (from 1.9.3 on) the tiny
    free gaps in it, so that the BIOS lists them and what is beside them as one. Windows gets that memory back.
    Only if every mark is right does it start the
    system's own start program (Windows Boot Manager, or Linux's shim, GRUB or systemd-boot), just as
@@ -1149,7 +1151,7 @@ their partitions. No serial numbers and none of your files. The report stays on 
 </details>
 
 All it changes are working registers and the firmware's working memory, where it can leave Windows a small table
-[for sleep](#sleep). On [boards without Above 4G Decoding](#boards-without-above-4g-decoding) 1.9.3 adds one
+[for sleep](#sleep). On [boards without Above 4G Decoding](#boards-without-above-4g-decoding) it adds one
 more there, and changes four letters in the board's own. Where such a board counts the window's place as cached, it also
 has the BIOS set the processor's registers for that, as it does itself for cards up there; they stay so while the system runs.
 All of it forgets everything at a restart.
