@@ -70,6 +70,8 @@ pub mod model {
     pub enum Bios {
         #[default]
         Works,
+        /// It keeps the cache out, and adds nothing to its page tables, which it says (EDK II).
+        Maps,
         /// It does not show them; its table is none; it lets no core be asked; it knows only the low addresses.
         Hidden,
         Garbage,
@@ -215,6 +217,10 @@ pub mod model {
         pub bios: Bios,
         pub space: Option<Range>,
         pub reached: Option<Range>,
+        /// This program added it to the page tables. Whether it cannot, or the processor does not take it.
+        pub own_table: bool,
+        pub no_table: bool,
+        pub tables_fail: bool,
         pub pairs: Vec<(u64, u64)>,
         pub asked: usize,
         /// A core did not come back when it was asked.
@@ -500,10 +506,37 @@ pub mod model {
         });
     }
     pub fn page_entry_maps(at: u64) -> bool {
+        with(|m| page_maps(m, at))
+    }
+    fn page_maps(m: &M, at: u64) -> bool {
+        let far = m.reached.is_some_and(|r| r.base <= at && at <= r.limit);
+        far || at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit)
+    }
+    /// As the real one counts: two tables, and one for each GB where the processor has no pages of 1 GB.
+    pub fn tables_for(room: Range) -> Option<usize> {
+        (!with(|m| m.no_table)).then_some(2 + ((room.limit >> 30) - (room.base >> 30) + 1) as usize)
+    }
+    pub unsafe fn map(room: Range, new: *mut u64) -> Added {
+        calm("a place added to the page tables");
+        // SAFETY: the tables are the program's.
+        assert!(new as u64 % 4096 == 0 && (0..512 * tables_for(room).unwrap()).all(|i| unsafe { new.add(i).read() } == 0));
         with(|m| {
-            let far = m.reached.is_some_and(|r| r.base <= at && at <= r.limit);
-            far || at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit)
-        })
+            let last = m.parts[m.own].files.get("\\scorpions-rebar.txt").and_then(|t| String::from_utf8_lossy(t).lines().last().map(str::to_owned));
+            if !last.as_deref().is_some_and(|l| l.ends_with("is added to the page tables")) {
+                m.bad.push(format!("the page tables changed, and the report ends with {last:?}"));
+            }
+            if !m.tables_fail {
+                (m.reached, m.own_table) = (Some(room), true);
+            }
+        });
+        Added
+    }
+    pub struct Added;
+    impl Added {
+        pub unsafe fn take_out(&self) {
+            calm("a place taken out of the page tables");
+            with(|m| (m.reached, m.own_table) = (None, false));
+        }
     }
     /// The pairs of registers of the core that runs now: what is below 4 GB and not memory, then what was added.
     fn pairs(m: &M) -> Vec<(u64, u64)> {
@@ -599,7 +632,12 @@ pub mod model {
             }
             assert!(new.len() <= 6);
             m.pairs = new;
-            m.reached = m.space;
+            if m.bios == Bios::Maps {
+                return (1 << 63) | 3;
+            }
+            if m.reached.is_none() && !page_maps(m, base) {
+                m.reached = m.space;
+            }
             0
         })
     }
@@ -619,8 +657,8 @@ pub mod model {
         let (n, hangs) = with(|m| {
             // What the owner has in hand if a core never comes back.
             let last = m.parts[m.own].files.get("\\scorpions-rebar.txt").and_then(|t| String::from_utf8_lossy(t).lines().last().map(str::to_owned));
-            let step = ["the processor's other cores are asked", "the BIOS is asked to keep", "the cache is let in again"];
-            if !last.as_deref().and_then(|l| l.strip_prefix("step: ")).is_some_and(|l| step.iter().any(|s| l.starts_with(s))) {
+            let step = ["the processor's other cores are asked", "the BIOS is asked to keep", "the cache is let in again", "the BIOS is asked to reach", "the firmware is asked to leave"];
+            if !last.as_deref().and_then(|l| l.strip_prefix("step: ")).is_some_and(|l| l.ends_with("is added to the page tables") || step.iter().any(|s| l.starts_with(s))) {
                 m.bad.push(format!("the cores were asked, and the report ends with {last:?}"));
             }
             if m.silent {
@@ -3309,8 +3347,8 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
             m.fabric.retain(|&at, _| at < 0x210);
             m.f.retain(|f| f.at.0 != 8 && f.at != (0, 8, 1));
         }, "turn on Above 4G Decoding"),
-        ("page tables that end at 4 GB", |m| m.pages_end = 1 << 32, "no free place above 4 GB"),
-        ("cached addresses", |m| m.cached = true, "no free place above 4 GB"),
+        ("page tables that end at 4 GB, and cannot be added to", |m| (m.pages_end, m.no_table) = (1 << 32, true), "no free place above 4 GB"),
+        ("cached addresses, and a BIOS that cannot be asked", |m| (m.cached, m.bios) = (true, Bios::Hidden), "no free place above 4 GB"),
         ("all of it kept by the firmware", |m| m.kept.push(crate::pc::Range { base: 0x8_4000_0000, limit: 0x7f_ffff_ffff }), "no free place above 4 GB"),
     ];
     fn set(m: &mut M, off: u32, v: u32) {
@@ -3325,6 +3363,28 @@ fn a_pc_it_does_not_know_is_left_alone_and_windows_starts_as_always() {
         assert!(shown(&after).contains(says), "{name}:\n{}", after.text);
         assert_eq!((after.writes, after.started), (0, Some(1)), "{name}:\n{}", after.text);
         untouched(&before, &after, frame);
+    }
+}
+
+#[test]
+fn a_board_with_something_above_4_gb_gets_its_window_past_short_page_tables_too() {
+    for board in BOARDS {
+        for end in [32, 36, 37, 38, 39] {
+            let m = M { pages_end: 1 << end, ..pc(board, mine()) };
+            // The firmware reaches what it gave the card itself.
+            if m.f[m.gpu].bar(0x14) & !0xf >= 1 << end {
+                continue;
+            }
+            let (_, plain, _) = boot(pc(board, mine()));
+            let (_, after, _) = boot(m);
+            clean(&after);
+            assert!(after.big_when_started, "{board:?} {end}: {}", report(&after));
+            // Only where no place is in the tables already.
+            if end == 32 {
+                assert!(after.own_table, "{board:?}: {}", report(&after));
+                assert_eq!(after.f[after.gpu].cfg, plain.f[plain.gpu].cfg, "{board:?}: another place than with whole tables");
+            }
+        }
     }
 }
 
@@ -3513,7 +3573,7 @@ fn a_gtx_10_waits_for_a_key_below_a_warning() {
             let (before, after, frame) = boot(m);
             clean(&after);
             assert!(after.waiting && after.writes == 0 && after.started.is_none(), "{}", after.text);
-            assert!(shown(&after).contains("only one card like this has run Windows with the big window so far"), "{}", after.text);
+            assert!(shown(&after).contains("only four kinds of these cards have run Windows with the big window so far"), "{}", after.text);
             untouched(&before, &after, frame);
         }
         // N there: Windows as always, and the report says why.
@@ -6079,35 +6139,66 @@ fn the_ryzen_of_issue_40_gets_its_window_in_the_lower_of_two_ranges() {
     assert!(after.big_when_started && report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
 }
 
-#[test]
-fn the_hp_of_issue_45_gets_its_window_where_the_firmware_is_asked_to_reach() {
-    // Only one range above 4 GB, and it begins at 1 TB, where the firmware's page tables do not go. There is no
-    // second range after the memory, unlike issue 40. (On the real PC it begins at 1 TB; here this process has
-    // its own memory there.)
+/// A PC like issue 45's: one range above 4 GB, and it begins at 1 TB, where the firmware's page tables do not go.
+/// (Here at another place: this process has its own memory there.)
+fn hp() -> M {
     let mut m = no_4g(false);
     m.memory_end = 0x4_5000_0000;
     m.hole = Some(crate::pc::Range { base: 0x6000_0000_0000, limit: 0x6fff_ffff_ffff });
     m.fabric = HashMap::from([(0, 0x1440_1022), (0x200, 0xb000), (0x204, 0xfeff), (0x208, 0xa3), (0x210, 0x6000_0000), (0x214, 0x6fff_ffff), (0x218, 0xa3)]);
-    let (_, after, _) = boot(m.clone());
+    m
+}
+
+#[test]
+fn the_hp_of_issue_45_gets_its_window_where_the_page_tables_have_nothing() {
+    // The processor does not cache it: the BIOS is not even asked, so it may do what it likes.
+    for bios in [Bios::Works, Bios::Hidden, Bios::AddFails, Bios::Mute] {
+        let (_, after, _) = boot(M { bios, ..hp() });
+        clean(&after);
+        assert!(after.big_when_started && after.started == Some(1) && after.own_table && after.asked == 0, "{}", after.text);
+        assert!(report(&after).contains("8 GB fits at 0x600000000000") && report(&after).contains("the processor reaches it now"), "{}", report(&after));
+    }
+    // It cannot be added: no window, and Windows starts as always.
+    let (before, after, frame) = boot(M { no_table: true, ..hp() });
     clean(&after);
-    assert!(after.big_when_started && after.started == Some(1), "{}", after.text);
-    assert!(report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
-    assert!(report(&after).contains("the firmware reaches it"), "{}", report(&after));
-    assert!(after.space.is_some() && after.reached.is_some(), "{}", report(&after));
-    // The BIOS cannot be asked: nothing is changed, and Windows starts as always.
-    m.bios = Bios::Hidden;
-    let (before_hidden, after, frame) = boot(m.clone());
+    assert_eq!((after.writes, after.started, after.own_table), (0, Some(1), false), "{}", after.text);
+    assert!(shown(&after).contains("no free place above 4 GB") && report(&after).contains("and it cannot be added to them"), "{}", report(&after));
+    untouched(&before, &after, frame);
+    // It is added, and the processor still does not reach it: all is as it was.
+    let (before, after, frame) = boot(M { tables_fail: true, ..hp() });
+    clean(&after);
+    assert_eq!((after.writes, after.own_table, after.reached), (0, false, None), "{}", after.text);
+    assert!(shown(&after).contains("could not be added to the firmware's page tables"), "{}", after.text);
+    untouched(&before, &after, frame);
+}
+
+#[test]
+fn a_cached_place_that_the_page_tables_do_not_have_either() {
+    // The BIOS does both when asked; or only the cache, as EDK II does, and this program the rest.
+    for (bios, own) in [(Bios::Works, false), (Bios::Maps, true)] {
+        let (_, after, _) = boot(M { bios, cached: true, ..hp() });
+        clean(&after);
+        assert!(after.big_when_started && after.own_table == own && after.space.is_some(), "{bios:?}: {}", report(&after));
+        assert!(report(&after).contains(if own { "with this program's page tables" } else { "by itself" }), "{}", report(&after));
+    }
+    // The cache stays in it, or a core says something else, or the processor does not take the tables: all is
+    // put back.
+    for (bios, fails, why) in [
+        (Bios::Lies, false, "the processor's cache is in the window's place"),
+        (Bios::Forgets, false, "not all of the processor's cores say the same"),
+        (Bios::Maps, true, "the firmware still does not reach the window's place"),
+    ] {
+        let (before, after, frame) = boot(M { bios, cached: true, tables_fail: fails, ..hp() });
+        clean(&after);
+        assert!(!after.big_when_started && !after.own_table && after.reached.is_none() && after.pairs.is_empty(), "{bios:?}: {}", report(&after));
+        assert!(report(&after).contains(why), "{bios:?}: {}", report(&after));
+        untouched(&before, &after, frame);
+    }
+    // The BIOS cannot be asked: no window.
+    let (before, after, frame) = boot(M { bios: Bios::Hidden, cached: true, ..hp() });
     clean(&after);
     assert_eq!((after.writes, after.started, after.space), (0, Some(1), None), "{}", after.text);
-    assert!(shown(&after).contains("no free place above 4 GB"), "{}", after.text);
-    untouched(&before_hidden, &after, frame);
-    // The BIOS does not take the place: nothing stays changed, and the PC waits to restart.
-    m.bios = Bios::AddFails;
-    let (before_fail, after, frame) = boot(m);
-    clean(&after);
-    assert_eq!((after.writes, after.started, after.space, after.reached), (0, None, None, None), "{}", after.text);
-    assert!(shown(&after).contains("the BIOS did not take the window's place as one for cards") && shown(&after).contains("Everything was put back"), "{}", after.text);
-    untouched(&before_fail, &after, frame);
+    untouched(&before, &after, frame);
 }
 
 /// `m` with the ranges of a Zen 4 or Zen 5 processor: 8 sets at 0xd80, the goal from bit 16 on.
@@ -6207,7 +6298,7 @@ fn a_board_with_nothing_above_4_gb_waits_for_a_key_below_a_warning() {
     m.pascal = Some(pascal(&mut m, g, 0, card.2));
     let (_, after, _) = boot(m);
     let text = shown(&after);
-    assert!(after.big_when_started && text.contains("only one card like this has run Windows") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{text}");
+    assert!(after.big_when_started && text.contains("only four kinds of these cards have run Windows") && text.contains("Above 4G Decoding and it is off, turn that on instead"), "{text}");
 }
 
 #[test]

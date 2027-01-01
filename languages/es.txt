@@ -60,6 +60,18 @@ es: ¿Desactivar el ajuste de AMD para la ventana grande?\n\n{0}\n\nLos tres val
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 es: El ajuste de AMD está activado. Cuenta a partir del próximo reinicio.\n\nSi después Windows da problemas: inícialo sin la memoria USB, abre otra vez este programa y haz clic en «Desactivar».
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+es: El ajuste de AMD está activado. Cuenta a partir del próximo reinicio del controlador de AMD.\n\n¿Reiniciar ahora solo el controlador, y no el PC? En algunos PC, el controlador de AMD vuelve a desactivar el ajuste cuando se reinicia todo el PC.\n\nCierra antes tus juegos. La pantalla se queda en negro unos segundos. Si sigue en negro más de un minuto, mantén pulsado el botón de encendido hasta que el PC se apague y vuelve a encenderlo.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+es: El controlador de AMD se ha reiniciado y el ajuste sigue activado. Prueba ahora un juego.\n\nSi Windows da problemas: inícialo sin la memoria USB, abre otra vez este programa y haz clic en «Desactivar».
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+es: El controlador de AMD se ha reiniciado, pero ha desactivado el ajuste por sí mismo. Cuéntanoslo, por favor, con esta línea: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+es: El controlador de AMD no se ha reiniciado como debía. Reinicia el PC y cuéntanoslo, por favor, con esta línea: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 es: El ajuste de AMD está desactivado otra vez. Cuenta a partir del próximo reinicio.
 

@@ -50,7 +50,7 @@ use uefi::*;
 const UNTOLD: &str = "This is new. It works with Windows and Linux on a few PCs so far, only one of them with an AMD processor. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If the PC crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
 
 /// What the owner of a GTX 10 or a Titan V reads before the first big window.
-const UNTRIED: &str = "This is new: as far as we know, only one card like this has run Windows with the big window so far, a GTX 1080 Ti. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
+const UNTRIED: &str = "This is new: as far as we know, only four kinds of these cards have run Windows with the big window so far: GTX 1060 6 GB, GTX 1070, GTX 1080 Ti and Titan Xp. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
 
 /// Why another system than Windows gets no big window there on this card: nobody has started one with an Arc there.
 const WINDOWS_ONLY: &str = "nothing lies above 4 GB on this PC, and there it works with Windows only so far on this card";
@@ -393,17 +393,21 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
         // Last of the tables, and before the window: where the system cannot be told, nothing is opened.
         let told = plan.room.map(|r| root::tell(st, &mut out, r));
         // The firmware's own calls for that, so before the launch holds its timer work.
-        let reached = plan.far.filter(|_| !matches!(told, Some(Err(_)))).map(|r| {
+        let added = plan.far.filter(|_| !matches!(told, Some(Err(_)))).map(|r| {
             let _ = writeln!(out, "\n== The firmware's page tables ==");
+            cache::add_to_tables(st.boot, &mut out, r, &mut keep).ok_or(Ended::Untouched("the window's place could not be added to the firmware's page tables"))
+        });
+        let reached = plan.both.filter(|_| !matches!(told, Some(Err(_))) && !matches!(added, Some(Err(_)))).map(|r| {
+            let _ = writeln!(out, "\n== The firmware's page tables and the processor's cache ==");
             cache::Bios::find(st, &mut out, &mut keep).map_err(Ended::Untouched)?.reach(&mut out, r, &mut keep)
         });
-        let kept = plan.cached.filter(|_| !matches!(told, Some(Err(_))) && !matches!(reached, Some(Err(_)))).map(|r| {
+        let kept = plan.cached.filter(|_| !matches!(told, Some(Err(_))) && !matches!(added, Some(Err(_))) && !matches!(reached, Some(Err(_)))).map(|r| {
             let _ = writeln!(out, "\n== The processor's cache ==");
             cache::Bios::find(st, &mut out, &mut keep).map_err(Ended::Untouched)?.keep_out(&mut out, r, &mut keep)
         });
-        let mut ended = match (&told, &reached, &kept) {
-            (Some(Err(why)), _, _) => Ended::Untouched(why),
-            (_, Some(Err(e)), _) | (_, _, Some(Err(e))) => *e,
+        let mut ended = match (&told, &added, &reached, &kept) {
+            (Some(Err(why)), ..) => Ended::Untouched(why),
+            (_, Some(Err(e)), ..) | (_, _, Some(Err(e)), _) | (.., Some(Err(e))) => *e,
             _ => launch::launch(bs, image, &mut out, plan.cards(), target.os, &format_args!("{RESULT}{when}the big window is open"), &mut keep, &mut start),
         };
         // Not where the PC restarts anyway: that lets the cache in too, and takes the mapping with it.
@@ -418,6 +422,12 @@ unsafe fn run(image: Handle, st: &SystemTable) -> Status {
             && !k.unmap(&mut out, &mut keep)
         {
             ended = Ended::NotBack(why);
+        }
+        if let Some(Ok(a)) = &added
+            && let Ended::Untouched(_) | Ended::Back(_) = ended
+        {
+            a.take_out();
+            let _ = writeln!(out, "the page tables are as they were");
         }
         if let Some(Ok(t)) = &told {
             t.take_back(st, &mut out);
@@ -599,11 +609,13 @@ struct Plan {
     alone: card::Found,
     /// Where the BIOS has nothing above 4 GB: the place of all windows, which the system has to be told.
     room: Option<pc::Range>,
-    /// That place, where the processor caches it: before a window goes there, the cache has to be kept out.
+    /// The place of the windows where the processor caches it: before one goes there, the cache has to be kept
+    /// out.
     cached: Option<pc::Range>,
-    /// That place, where the firmware's page tables do not reach it: before a window goes there, the BIOS is
-    /// asked to map it.
+    /// The same where the firmware's page tables do not have it: before, it is added to them.
     far: Option<pc::Range>,
+    /// The same where both is so.
+    both: Option<pc::Range>,
 }
 
 impl Plan {
@@ -629,7 +641,7 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc, keep: &mut dyn FnMu
     // SAFETY: as the caller says.
     let found = unsafe { card::find(&*st.boot, out, pc)? };
     let many = found.cards().len() > 1;
-    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE, room: None, cached: None, far: None };
+    let mut p = Plan { open: [launch::Open::NONE; card::MAX], n: 0, alone: card::Found::NONE, room: None, cached: None, far: None, both: None };
     for &(name, why) in found.alone() {
         p.alone.leave(name, why);
     }
@@ -645,15 +657,18 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc, keep: &mut dyn FnMu
             Ok((at, give, untold, cached, far)) => {
                 let room = pc::Range { base: at, limit: at + ((1u64 << 20) << give) + place::BEHIND - 1 };
                 taken[p.n] = room;
+                let with = |all: &mut Option<pc::Range>| {
+                    let a = all.unwrap_or(room);
+                    *all = Some(pc::Range { base: a.base.min(room.base), limit: a.limit.max(room.limit) });
+                };
                 if untold {
-                    let all = p.room.unwrap_or(room);
-                    p.room = Some(pc::Range { base: all.base.min(room.base), limit: all.limit.max(room.limit) });
+                    with(&mut p.room);
                 }
-                if cached || p.cached.is_some() {
-                    p.cached = p.room;
-                }
-                if far || p.far.is_some() {
-                    p.far = p.room;
+                match (cached, far) {
+                    (true, true) => with(&mut p.both),
+                    (true, false) => with(&mut p.cached),
+                    (false, true) => with(&mut p.far),
+                    (false, false) => {}
                 }
                 p.open[p.n] = launch::Open { card: *card, at, give };
                 p.n += 1;
@@ -706,18 +721,16 @@ unsafe fn place(
     // With Intel's driver a smaller one does not help.
     let want = card.wanted();
     let least = if card.kind.all_or_nothing() { want } else { want.saturating_sub(2).max(10) };
-    // A cached place, and one the firmware does not reach, only where there is no other, and only where the
-    // system is told of the place too: a first try, with the same warning.
-    for (cached, far) in [(false, false), (true, false), (false, true)].into_iter().filter(|&(c, f)| !(c || f) || map.untold) {
-        let bios = if cached || far {
-            if cached {
-                cache::tell(out);
-            }
+    // A place that the firmware's page tables do not have, and a cached one, only where there is no other. A cached
+    // one only where the system is told of the place too: nothing else has been seen on a real PC.
+    for (cached, far) in [(false, false), (false, true), (true, false), (true, true)].into_iter().filter(|&(c, _)| !c || map.untold) {
+        let bios = if cached {
+            cache::tell(out);
             // SAFETY: as the caller says.
             match unsafe { cache::Bios::find(st, out, keep) } {
                 Ok(b) => Some(b),
                 Err(why) => {
-                    let _ = writeln!(out, "the {} a place there: {why}", if far { "firmware cannot be asked to reach" } else { "cache cannot be kept out of" });
+                    let _ = writeln!(out, "the cache cannot be kept out of a place there: {why}");
                     break;
                 }
             }

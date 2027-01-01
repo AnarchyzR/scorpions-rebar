@@ -260,10 +260,39 @@ pub fn waits_for_restart(root: isize) -> bool {
     Key::open(root, WAITS, false).is_ok()
 }
 
-/// As after a restart, in a registry of its own.
-#[cfg(any(test, debug_assertions))]
+/// The change counts already: the PC was restarted, or the card's driver alone.
 pub fn restarted(root: isize) {
     remove_key(root, WAITS);
+}
+
+/// Stops a device's driver and starts it again, as a restart of the PC does, but with the card's window as
+/// it is. Windows is told to stop it only until the next restart of the PC, so that heals what goes wrong
+/// here. The error is Windows' number: of the call, or the device's problem code.
+pub fn restart_driver(id: &str) -> Result<(), u32> {
+    const STARTED: u32 = 8;
+    let mut dev = 0;
+    unsafe {
+        let r = CM_Locate_DevNodeW(&mut dev, wide(id).as_ptr(), 0);
+        if r != 0 {
+            return Err(r);
+        }
+        // 4: no windows of Windows' own. Without 8, it is not for longer than until the next restart.
+        let stopped = CM_Disable_DevNode(dev, 4);
+        // Always on again, whatever the first call said.
+        let mut r = CM_Enable_DevNode(dev, 0);
+        let mut problem = 0;
+        for _ in 0..40 {
+            let mut status = 0;
+            if CM_Get_DevNode_Status(&mut status, &mut problem, dev, 0) == 0 && status & STARTED != 0 {
+                return if stopped == 0 { Ok(()) } else { Err(stopped) };
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            if r != 0 {
+                r = CM_Enable_DevNode(dev, 0);
+            }
+        }
+        Err(if r != 0 { r } else { problem })
+    }
 }
 
 /// Whether Windows let this device go to sleep: `None` if it does not say. It only asks Windows, which
@@ -351,6 +380,9 @@ unsafe extern "system" {
     fn CM_Get_Device_ID_ListW(filter: *const u16, list: *mut u16, len: u32, flags: u32) -> u32;
     fn CM_Locate_DevNodeW(dev: *mut u32, id: *const u16, flags: u32) -> u32;
     fn CM_Get_DevNode_Registry_PropertyW(dev: u32, what: u32, kind: *mut u32, data: *mut c_void, len: *mut u32, flags: u32) -> u32;
+    fn CM_Disable_DevNode(dev: u32, flags: u32) -> u32;
+    fn CM_Enable_DevNode(dev: u32, flags: u32) -> u32;
+    fn CM_Get_DevNode_Status(status: *mut u32, problem: *mut u32, dev: u32, flags: u32) -> u32;
     fn CM_Get_First_Log_Conf(conf: *mut usize, dev: u32, flags: u32) -> u32;
     fn CM_Get_Next_Res_Des(next: *mut usize, at: usize, kind: u32, found: *mut u32, flags: u32) -> u32;
     fn CM_Get_Res_Des_Data_Size(len: *mut u32, at: usize, flags: u32) -> u32;

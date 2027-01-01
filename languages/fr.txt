@@ -60,6 +60,18 @@ fr: Désactiver le réglage AMD pour le ReBAR ?\n\n{0}\n\nLes trois valeurs dan
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 fr: Le réglage AMD est activé. Il prendra effet au prochain redémarrage.\n\nSi Windows a des problèmes : démarrez-le sans la clé USB, ouvrez à nouveau ce programme et cliquez sur « Désactiver ».
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+fr: Le réglage AMD est activé. Il prendra effet au prochain redémarrage du pilote AMD.\n\nRedémarrer seulement le pilote maintenant, et pas le PC ? Sur certains PC, le pilote AMD désactive à nouveau le réglage quand tout le PC redémarre.\n\nFermez d'abord vos jeux. L'écran devient noir pendant quelques secondes. S'il reste noir plus d'une minute, maintenez le bouton d'alimentation jusqu'à l'arrêt du PC, puis rallumez-le.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+fr: Le pilote AMD a redémarré et le réglage est resté activé. Essayez un jeu maintenant.\n\nSi Windows a des problèmes : démarrez-le sans la clé USB, ouvrez à nouveau ce programme et cliquez sur « Désactiver ».
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+fr: Le pilote AMD a redémarré, mais il a désactivé le réglage de lui-même. Dites-le-nous, s'il vous plaît, avec cette ligne : {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+fr: Le pilote AMD n'a pas redémarré comme il le devrait. Redémarrez le PC et dites-le-nous, s'il vous plaît, avec cette ligne : {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 fr: Le réglage AMD est à nouveau désactivé. Le changement prendra effet au prochain redémarrage.
 

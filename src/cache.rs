@@ -4,7 +4,7 @@
 //! the processor's registers for that (its MTRRs), on every core. The system finds them like this, and leaves
 //! them so. A restart forgets them.
 
-use crate::cpu::{mapped, memory_type, msr, physical_bits};
+use crate::cpu::{Added, map, mapped, memory_type, msr, physical_bits, tables_for};
 use crate::launch::Ended;
 use crate::pc::Range;
 use crate::report::Out;
@@ -111,11 +111,47 @@ unsafe fn every_core(mp: *mut MpServices) -> Result<usize, &'static str> {
     Ok(on)
 }
 
+/// Adds `room` to the processor's page tables, where the firmware's own end before it or leave it out. They are
+/// in memory: a restart forgets it, and the system makes tables of its own. `None`: it cannot be done, and
+/// nothing was changed. `keep` saves the report before.
+///
+/// # Safety
+/// `boot` is the firmware's, and `room` is a place for cards that nothing uses.
+pub unsafe fn add_to_tables(boot: *mut BootServices, out: &mut Out, room: Range, keep: &mut dyn FnMut(&Out)) -> Option<Added> {
+    let n = tables_for(room)?;
+    let mut at = null_mut();
+    // SAFETY: the firmware's call; with 4 KB more, `n` tables from a multiple of 4 KB on are inside. They stay,
+    // as the firmware's own do.
+    unsafe {
+        if ((*boot).allocate_pool)(LOADER_DATA, (n + 1) * 4096, &mut at) != 0 || at.is_null() {
+            return None;
+        }
+        let new = at.cast::<u8>().add(at.align_offset(4096)).cast::<u64>();
+        new.write_bytes(0, n * 512);
+        let _ = writeln!(out, "step: {:#x}-{:#x} is added to the page tables", room.base, room.limit);
+        keep(out);
+        let added = map(room, new);
+        if parts(room).all(mapped) {
+            let _ = writeln!(out, "the processor reaches it now");
+            return Some(added);
+        }
+        added.take_out();
+    }
+    let _ = writeln!(out, "the processor still does not reach it");
+    None
+}
+
+/// Places in all of `room`, close enough together to stand for it.
+fn parts(room: Range) -> impl Iterator<Item = u64> + Clone {
+    (room.base..room.limit).step_by(STEP as usize).chain([room.limit])
+}
+
 /// The firmware's calls for all this.
 #[derive(Clone, Copy)]
 pub struct Bios<'a> {
     dxe: &'a DxeServices,
     mp: *mut MpServices,
+    boot: *mut BootServices,
 }
 
 impl<'a> Bios<'a> {
@@ -142,7 +178,7 @@ impl<'a> Bios<'a> {
             let _ = writeln!(out, "step: the processor's other cores are asked");
             keep(out);
             every_core(mp)?;
-            Ok(Bios { dxe: &*at, mp })
+            Ok(Bios { dxe: &*at, mp, boot: st.boot })
         }
     }
 
@@ -174,14 +210,15 @@ impl<'a> Bios<'a> {
         Ok(())
     }
 
-    /// Has the firmware take `room` as a card's, so that its page tables reach it. If that does not work, it
-    /// is all as it was, or [`Ended::NotBack`]. `keep` saves the report before the first call.
+    /// Has the firmware take `room` as a card's, so that its page tables reach it; where they still do not,
+    /// this program adds the place to them. The processor must not cache it, on any core. If that does not
+    /// work, it is all as it was, or [`Ended::NotBack`]. `keep` saves the report before the first call.
     ///
     /// # Safety
     /// The firmware's timer work goes on, and nothing is in `room`.
     pub unsafe fn reach(self, out: &mut Out, room: Range, keep: &mut dyn FnMut(&Out)) -> Result<Kept<'a>, Ended> {
         self.can_reach(room).map_err(Ended::Untouched)?;
-        let kept = Kept { bios: self, room, before: Types::now() };
+        let mut kept = Kept { bios: self, room, before: Types::now(), added: None };
         let len = room.limit - room.base + 1;
         let _ = writeln!(out, "step: the BIOS is asked to reach {:#x}-{:#x}", room.base, room.limit);
         keep(out);
@@ -194,17 +231,29 @@ impl<'a> Bios<'a> {
             }
             let status = (self.dxe.set)(room.base, len, UNCACHED);
             let _ = writeln!(out, "it says: status {status:#x}");
-            let mut spots = (room.base..room.limit).step_by(STEP as usize).chain([room.limit]);
-            let why = if status != 0 {
-                "the BIOS could not make the firmware reach the window's place"
-            } else if !spots.all(mapped) {
+            let mut spots = parts(room);
+            // Many only change the cache then, and add nothing to the page tables.
+            if !spots.clone().all(mapped) {
+                kept.added = add_to_tables(self.boot, out, room, keep);
+            }
+            tell(out);
+            let why = if !spots.clone().all(mapped) {
                 "the firmware still does not reach the window's place"
+            } else if !spots.all(|at| memory_type(at) <= 1) {
+                "the processor's cache is in the window's place"
             } else {
-                let _ = writeln!(out, "the firmware reaches it");
-                return Ok(kept);
+                match every_core(self.mp) {
+                    Ok(n) => {
+                        let by = if kept.added.is_some() { "with this program's page tables" } else { "by itself" };
+                        let _ = writeln!(out, "the firmware reaches it {by}, and all {n} cores say the same");
+                        return Ok(kept);
+                    }
+                    Err(why) => why,
+                }
             };
             let _ = writeln!(out, "{why}");
-            Err(if kept.unmap(out, keep) { Ended::Back(why) } else { Ended::NotBack(why) })
+            // The firmware would wait for that core without an end.
+            Err(if why != SILENT && kept.unmap(out, keep) { Ended::Back(why) } else { Ended::NotBack(why) })
         }
     }
 
@@ -215,7 +264,7 @@ impl<'a> Bios<'a> {
     /// The firmware's timer work goes on, and nothing is in `room`.
     pub unsafe fn keep_out(self, out: &mut Out, room: Range, keep: &mut dyn FnMut(&Out)) -> Result<Kept<'a>, Ended> {
         self.can(room).map_err(Ended::Untouched)?;
-        let kept = Kept { bios: self, room, before: Types::now() };
+        let kept = Kept { bios: self, room, before: Types::now(), added: None };
         let len = room.limit - room.base + 1;
         let _ = writeln!(out, "step: the BIOS is asked to keep the cache out of {:#x}-{:#x}", room.base, room.limit);
         keep(out);
@@ -229,7 +278,7 @@ impl<'a> Bios<'a> {
             let status = (self.dxe.set)(room.base, len, UNCACHED);
             let _ = writeln!(out, "it says: status {status:#x}");
             tell(out);
-            let mut spots = (room.base..room.limit).step_by(STEP as usize).chain([room.limit]);
+            let mut spots = parts(room);
             let why = if status != 0 {
                 "the BIOS could not keep the processor's cache out of the window's place"
             } else if !spots.all(|at| memory_type(at) == 0) {
@@ -255,6 +304,8 @@ pub struct Kept<'a> {
     bios: Bios<'a>,
     room: Range,
     before: Types,
+    /// What this program added to the page tables for it.
+    added: Option<Added>,
 }
 
 impl Kept<'_> {
@@ -281,9 +332,15 @@ impl Kept<'_> {
         let (base, len) = (self.room.base, self.room.limit - self.room.base + 1);
         let _ = writeln!(out, "step: the firmware is asked to leave {:#x}-{:#x}", base, self.room.limit);
         keep(out);
-        // SAFETY: as the caller says. Write-back first, as the cache path does, so that a pair of registers
-        // that was written for the place is free again.
-        let (set, removed, cores) = unsafe { ((self.bios.dxe.set)(base, len, WRITE_BACK), (self.bios.dxe.remove)(base, len), every_core(self.bios.mp)) };
+        // SAFETY: as the caller says. Write-back first only where a pair of registers was written for the place,
+        // so that it is free again: elsewhere that would write one.
+        let (set, removed, cores) = unsafe {
+            if let Some(a) = &self.added {
+                a.take_out();
+            }
+            let set = if Types::now().same(&self.before) { 0 } else { (self.bios.dxe.set)(base, len, WRITE_BACK) };
+            (set, (self.bios.dxe.remove)(base, len), every_core(self.bios.mp))
+        };
         let same = removed == 0 && cores.is_ok() && Types::now().same(&self.before);
         let _ = writeln!(out, "it says: status {set:#x} and {removed:#x}; as it was: {same}");
         same

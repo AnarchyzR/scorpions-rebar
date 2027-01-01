@@ -60,6 +60,18 @@ ru: Выключить настройку AMD для большого окна?\
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 ru: Настройка AMD включена. Требуется перезагрузка.\n\nЕсли после этого с Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Выключить».
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+ru: Настройка AMD включена. Она начнёт действовать после перезапуска драйвера AMD.\n\nПерезапустить сейчас только драйвер, а не весь ПК? На некоторых ПК драйвер AMD снова выключает настройку, когда перезагружается весь ПК.\n\nСначала закройте игры. Экран погаснет на несколько секунд. Если он остаётся чёрным больше минуты, удерживайте кнопку питания, пока ПК не выключится, и включите его снова.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+ru: Драйвер AMD перезапущен, настройка осталась включённой. Теперь попробуйте игру.\n\nЕсли с Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Выключить».
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+ru: Драйвер AMD перезапущен, но он сам выключил настройку. Пожалуйста, сообщите нам об этом, указав эту строку: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+ru: Драйвер AMD не перезапустился как следует. Пожалуйста, перезагрузите ПК и сообщите нам об этом, указав эту строку: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 ru: Настройка AMD снова выключена. Требуется перезагрузка.
 

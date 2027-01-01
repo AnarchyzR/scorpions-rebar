@@ -120,6 +120,55 @@ pub fn switch(root: isize, cards: &[Card], on: bool) -> Result<(), String> {
     }
 }
 
+/// The three values as they are now, with the number of the driver's key and the driver's version:
+/// `0001: 0, 1, 1, driver 31.0.21921.1000`. For a report: a modified driver puts them back at every start, as
+/// its users found, and AMD's own does not.
+pub fn values(root: isize, card: &Card) -> String {
+    let path = format!(r"SYSTEM\CurrentControlSet\Control\Class\{}", card.key);
+    let key = Key::open(root, &path, false).ok();
+    let one = |n: &str| {
+        let v = key.as_ref().and_then(|k| k.get(n).ok().flatten());
+        v.map_or("-".into(), |v| <[u8; 4]>::try_from(v.data.as_slice()).map_or("?".into(), |b| u32::from_le_bytes(b).to_string()))
+    };
+    format!("{}: {}, driver {}", card.key.rsplit('\\').next().unwrap_or_default(), NAMES.map(one).join(", "), driver_version(root, card))
+}
+
+/// How it is after the card's driver was restarted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum After {
+    /// The setting stayed, and the big window too.
+    Stayed,
+    /// AMD's driver put the setting back by itself.
+    Undone,
+    /// The driver did not start again, or the big window is gone.
+    Trouble,
+}
+
+/// What came of it: `window` is the card's window now, in MB.
+pub fn after(started: bool, state: Option<State>, window: u64) -> After {
+    match state {
+        _ if !started || window <= 256 => After::Trouble,
+        Some(State::On) => After::Stayed,
+        Some(State::Off) => After::Undone,
+        _ => After::Trouble,
+    }
+}
+
+/// The question before the card's driver is restarted.
+pub fn restart_question() -> &'static str {
+    t!(
+        "AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again."
+    )
+}
+
+pub fn restarted(after: After, values: &str) -> String {
+    match after {
+        After::Stayed => t!("AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click \"Turn it off\".").into(),
+        After::Undone => t!("AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}", values),
+        After::Trouble => t!("AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}", values),
+    }
+}
+
 /// The question before the setting is changed, in the setup and in the games' window.
 pub fn question(names: &str, on: bool) -> String {
     if on {

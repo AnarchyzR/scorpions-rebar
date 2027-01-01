@@ -60,6 +60,18 @@ zh-CN: 要关闭 AMD 的大窗口设置吗？\n\n{0}\n\nWindows 注册表中的�
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 zh-CN: AMD 的设置已开启。下次重启后生效。\n\n如果之后 Windows 出现问题：不插 U 盘启动，再次打开本程序，点击“关闭设置”。
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+zh-CN: AMD 的设置已开启。AMD 驱动下次重启后生效。\n\n现在只重启驱动，而不重启电脑吗？在某些电脑上，整机重启时 AMD 的驱动会把该设置重新关闭。\n\n请先关闭游戏。屏幕会黑几秒钟。如果黑屏超过一分钟，请按住电源键直到电脑关机，然后重新开机。
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+zh-CN: AMD 的驱动已重新启动，设置仍然开启。现在可以试玩一个游戏。\n\n如果 Windows 出现问题：不插 U 盘启动，再次打开本程序，点击“关闭设置”。
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+zh-CN: AMD 的驱动已重新启动，但它自行关闭了该设置。请告诉我们，并附上这一行：{0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+zh-CN: AMD 的驱动没有正常重新启动。请重启电脑，并告诉我们，附上这一行：{0}
+
 en: AMD's setting is off again. It counts from the next restart.
 zh-CN: AMD 的设置已重新关闭。下次重启后生效。
 

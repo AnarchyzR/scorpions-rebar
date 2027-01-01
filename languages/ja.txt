@@ -60,6 +60,18 @@ ja: 大きなウィンドウのためのAMDの設定をオフにしますか？\
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 ja: AMDの設定をオンにしました。次の再起動から有効になります。\n\nその後Windowsに問題が出た場合は、USBメモリを使わずに起動し、このプログラムをもう一度開いて「オフにする」をクリックしてください。
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+ja: AMDの設定をオンにしました。AMDのドライバーが次に再起動したときから有効になります。\n\nPCではなく、ドライバーだけを今すぐ再起動しますか？PC全体を再起動すると、AMDのドライバーが設定をオフに戻してしまうPCがあります。\n\n先にゲームを閉じてください。画面が数秒間暗くなります。一分以上暗いままの場合は、PCの電源が切れるまで電源ボタンを長押しし、もう一度起動してください。
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+ja: AMDのドライバーが再起動し、設定はオンのままです。ゲームを試してみてください。\n\nWindowsに問題が出た場合は、USBメモリを使わずに起動し、このプログラムをもう一度開いて「オフにする」をクリックしてください。
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+ja: AMDのドライバーは再起動しましたが、ドライバーが設定をオフに戻しました。次の行を添えてお知らせください: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+ja: AMDのドライバーが正常に再起動しませんでした。PCを再起動し、次の行を添えてお知らせください: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 ja: AMDの設定をオフに戻しました。次の再起動から有効になります。
 

@@ -1,9 +1,9 @@
 //! Where a big window can go: an address above the PC's memory that the processor passes on to the
-//! slot, that nothing else uses, and that the firmware's page tables reach. Everything here only
-//! reads. Whether the card really answers there is tried before Windows starts (launch.rs).
+//! slot, that nothing else uses, and that the firmware's page tables reach or can be made to. Everything
+//! here only reads. Whether the card really answers there is tried before Windows starts (launch.rs).
 
 use crate::card::Card;
-use crate::cpu::{amd_config, amd_processor, intel_processor, mapped, memory_type, msr, physical_bits};
+use crate::cpu::{amd_config, amd_processor, intel_processor, mapped, memory_type, msr, physical_bits, tables_for};
 use crate::pc::{Dev, FOUR_GB, Pc, Range, Ranges, bars, bridge_window, cfg};
 use crate::report::{Hex, Out, Size};
 use crate::uefi::BootServices;
@@ -230,8 +230,9 @@ fn amd_raw(out: &mut Out) {
 
 /// The best free place for a window of `1 MB << give` with [`BEHIND`] after it, inside `part` (one of
 /// [`Map::parts`]). With `cached`: one that the processor caches, where that says that the cache can be kept out.
-/// With `far`: one that the firmware's page tables do not have, where that says that the BIOS can be asked to
-/// reach it (issue #45: the only range above 4 GB begins at 1 TB).
+/// With `far`: one that the firmware's page tables do not have, which this program can add to them (issue #45:
+/// the only range above 4 GB begins at 1 TB). With both: one that is cached and not in the tables, where `far`
+/// says that the BIOS can be asked for it.
 pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cached: Option<&dyn Fn(Range) -> Result<(), &'static str>>, far: Option<&dyn Fn(Range) -> Result<(), &'static str>>) -> Option<u64> {
     let size = (1u64 << 20) << give;
     let mut told = 0;
@@ -243,12 +244,13 @@ pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cache
         let spots = [at, at + size / 2, at + size - 4, room.limit - 3];
         let reach = spots.iter().all(|&s| mapped(s));
         let plain = spots.iter().all(|&s| memory_type(s) <= 1);
-        let why = match (far, cached) {
-            (Some(can), _) if !reach => can(room).err(),
-            (_, _) if !reach => Some("not in the firmware's page tables"),
-            (_, _) if plain => None,
-            (_, None) => Some("cached"),
-            (_, Some(can)) => can(room).err(),
+        let why = match (reach, plain) {
+            (true, true) => None,
+            (true, false) => cached.map_or(Some("cached"), |can| can(room).err()),
+            (false, _) if far.is_none() => Some("not in the firmware's page tables"),
+            (false, _) if tables_for(room).is_none() => Some("not in the firmware's page tables, and it cannot be added to them"),
+            (false, true) => None,
+            (false, false) => cached.and(far).map_or(Some("not in the firmware's page tables, and cached"), |can| can(room).err()),
         };
         if let Some(why) = why && told < 4 {
             told += 1;

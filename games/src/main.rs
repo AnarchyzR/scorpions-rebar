@@ -790,10 +790,42 @@ fn turn_amd(way: Way) {
         return;
     }
     match amd::switch(registry(), &cards, on) {
+        // Only with the big window open now: without it, there is nothing the driver could use.
+        Ok(()) if on && card_window() > 256 => restart_amd(&cards),
         Ok(()) => ask(amd::done(on), 0x40),
         Err(e) => ask(&format!("{}\n\n{e}", t!("It did not work.")), 0x10),
     };
     checked(read_card(None));
+}
+
+/// Offers to restart AMD's driver alone. With the whole PC, AMD's driver can find the card changed and put
+/// the setting back (issue 10).
+fn restart_amd(cards: &[amd::Card]) -> i32 {
+    if ask(amd::restart_question(), 4 | 0x100 | 0x20) != 6 {
+        return ask(amd::done(true), 0x40);
+    }
+    let started = made_up_or(|| cards.iter().map(|c| games::setting::restart_driver(&c.id)).collect());
+    // AMD's own programs look at the card once more when its driver is back.
+    std::thread::sleep(std::time::Duration::from_secs(if started.is_empty() { 0 } else { 5 }));
+    let now = amd_cards();
+    let window = read_card(None).map_or(0, |c| c.window);
+    let after = amd::after(started.iter().all(Result::is_ok), amd::state(&now), window);
+    if after == amd::After::Stayed {
+        games::setting::restarted(registry());
+    }
+    let mut line: Vec<String> = now.iter().map(|c| amd::values(registry(), c)).collect();
+    line.push(format!("{window} MB"));
+    line.extend(started.iter().filter_map(|r| r.err()).map(|e| format!("error {e}")));
+    ask(&amd::restarted(after, &line.join("; ")), if after == amd::After::Stayed { 0x40 } else { 0x30 })
+}
+
+/// Nothing is restarted for a made-up card.
+fn made_up_or(restart: impl Fn() -> Vec<Result<(), u32>>) -> Vec<Result<(), u32>> {
+    #[cfg(debug_assertions)]
+    if made_up().is_some() {
+        return Vec::new();
+    }
+    restart()
 }
 
 fn open_amd_software() {

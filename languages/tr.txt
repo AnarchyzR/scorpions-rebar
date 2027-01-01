@@ -60,6 +60,18 @@ tr: AMD'nin büyük pencere ayarı kapatılsın mı?\n\n{0}\n\nWindows kayıt de
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 tr: AMD'nin ayarı açık. Bir sonraki yeniden başlatmadan itibaren geçerlidir.\n\nBundan sonra Windows sorun çıkarırsa: USB bellek olmadan başlatın, bu programı yeniden açın ve “Ayarı kapat” düğmesine tıklayın.
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+tr: AMD'nin ayarı açık. AMD sürücüsünün bir sonraki yeniden başlatılmasından itibaren geçerlidir.\n\nŞimdi bilgisayar değil de yalnızca sürücü yeniden başlatılsın mı? Bazı bilgisayarlarda AMD'nin sürücüsü, bilgisayarın tamamı yeniden başlatıldığında ayarı tekrar kapatıyor.\n\nÖnce oyunlarınızı kapatın. Ekran birkaç saniye kararır. Bir dakikadan uzun süre siyah kalırsa bilgisayar kapanana kadar güç düğmesini basılı tutun, sonra yeniden açın.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+tr: AMD'nin sürücüsü yeniden başladı ve ayar açık kaldı. Şimdi bir oyun deneyin.\n\nWindows sorun çıkarırsa: USB bellek olmadan başlatın, bu programı yeniden açın ve “Ayarı kapat” düğmesine tıklayın.
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+tr: AMD'nin sürücüsü yeniden başladı ama ayarı kendiliğinden kapattı. Lütfen bunu şu satırla birlikte bize bildirin: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+tr: AMD'nin sürücüsü gerektiği gibi yeniden başlamadı. Lütfen bilgisayarı yeniden başlatın ve bunu şu satırla birlikte bize bildirin: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 tr: AMD'nin ayarı yeniden kapalı. Bir sonraki yeniden başlatmadan itibaren geçerlidir.
 

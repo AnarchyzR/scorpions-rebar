@@ -60,6 +60,18 @@ pt-BR: Desativar o ajuste da AMD para a janela grande?\n\n{0}\n\nOs três valore
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 pt-BR: O ajuste da AMD está ativado. Vale a partir da próxima reinicialização.\n\nSe o Windows tiver problemas depois disso: inicie-o sem o pendrive, abra este programa de novo e clique em “Desativar”.
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+pt-BR: O ajuste da AMD está ativado. Vale a partir da próxima reinicialização do driver da AMD.\n\nReiniciar só o driver agora, e não o PC? Em alguns PCs, o driver da AMD desativa o ajuste de novo quando o PC inteiro é reiniciado.\n\nFeche os jogos antes. A tela fica preta por alguns segundos. Se ela ficar preta por mais de um minuto, segure o botão de energia até o PC desligar e ligue-o de novo.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+pt-BR: O driver da AMD foi reiniciado e o ajuste continuou ativado. Teste um jogo agora.\n\nSe o Windows tiver problemas: inicie-o sem o pendrive, abra este programa de novo e clique em “Desativar”.
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+pt-BR: O driver da AMD foi reiniciado, mas desativou o ajuste sozinho. Conte para nós, por favor, com esta linha: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+pt-BR: O driver da AMD não foi reiniciado como deveria. Reinicie o PC e conte para nós, por favor, com esta linha: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 pt-BR: O ajuste da AMD está desativado de novo. Vale a partir da próxima reinicialização.
 

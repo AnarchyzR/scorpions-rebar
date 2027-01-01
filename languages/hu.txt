@@ -60,6 +60,18 @@ hu: Kikapcsolja az AMD beállítását a nagy ablakhoz?\n\n{0}\n\nA három ért�
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
 hu: Az AMD beállítása be van kapcsolva. A következő újraindítástól érvényes.\n\nHa utána gond van a Windowsszal: indítsa el a pendrive nélkül, nyissa meg újra ezt a programot, és kattintson a „Kikapcsolás” gombra.
 
+en: AMD's setting is on. It counts from the next restart of AMD's driver.\n\nRestart only the driver now, and not the PC? On some PCs AMD's driver turns the setting off again when the whole PC restarts.\n\nClose your games first. The screen goes black for some seconds. If it stays black for more than a minute, hold the power button until the PC is off, then start it again.
+hu: Az AMD beállítása be van kapcsolva. Az AMD illesztőprogramjának következő újraindításától érvényes.\n\nCsak az illesztőprogram induljon újra most, a számítógép ne? Egyes gépeken az AMD illesztőprogramja újra kikapcsolja a beállítást, amikor az egész gép újraindul.\n\nElőbb zárja be a játékait. A képernyő néhány másodpercre elsötétül. Ha egy percnél tovább sötét marad, tartsa nyomva a bekapcsológombot, amíg a gép kikapcsol, majd indítsa el újra.
+
+en: AMD's driver has started again, and the setting stayed on. Try a game now.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Turn it off".
+hu: Az AMD illesztőprogramja újraindult, és a beállítás bekapcsolva maradt. Próbáljon ki most egy játékot.\n\nHa gond van a Windowsszal: indítsa el a pendrive nélkül, nyissa meg újra ezt a programot, és kattintson a „Kikapcsolás” gombra.
+
+en: AMD's driver has started again, but it turned the setting off by itself. Please tell us, with this line: {0}
+hu: Az AMD illesztőprogramja újraindult, de magától kikapcsolta a beállítást. Kérjük, írja meg nekünk ezzel a sorral: {0}
+
+en: AMD's driver did not start again as it should. Please restart the PC, and tell us, with this line: {0}
+hu: Az AMD illesztőprogramja nem indult újra rendesen. Kérjük, indítsa újra a számítógépet, és írja meg nekünk ezzel a sorral: {0}
+
 en: AMD's setting is off again. It counts from the next restart.
 hu: Az AMD beállítása újra ki van kapcsolva. A következő újraindítástól érvényes.
 

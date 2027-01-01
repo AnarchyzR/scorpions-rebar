@@ -1390,3 +1390,23 @@ fn the_slot_is_noted_as_the_start_program_reads_it() {
     // This PC: whatever it says, it can be asked.
     println!("NOTE {:?}", crate::sleep::here());
 }
+
+#[test]
+fn after_a_restart_of_amds_driver_it_is_said_what_became_of_the_setting() {
+    use amd::{After, State, after, restarted, values};
+    let (root, card) = registry("driver-restart");
+    assert!(values(root, &card).ends_with(": -, -, -, driver 31.0.21921.1000"), "{}", values(root, &card));
+    amd::turn_on(root, &card).unwrap();
+    assert!(values(root, &card).ends_with(": 1, 1, 1, driver 31.0.21921.1000"));
+    assert_eq!(after(true, Some(again(root, &card).state), 2048), After::Stayed);
+    // As AMD's driver does it: only the first of the three goes back to 0.
+    let key = Key::open(root, &format!(r"SYSTEM\CurrentControlSet\Control\Class\{}", card.key), true).unwrap();
+    key.set(amd::NAMES[0], &Value::number(0)).unwrap();
+    assert_eq!(again(root, &card).state, State::Off);
+    assert_eq!(after(true, Some(State::Off), 2048), After::Undone);
+    assert!(restarted(After::Undone, &values(root, &card)).ends_with(": 0, 1, 1, driver 31.0.21921.1000"));
+    // The window is gone, the driver did not start, or the card is not there any more.
+    assert_eq!(after(true, Some(State::On), 256), After::Trouble);
+    assert_eq!(after(false, Some(State::On), 2048), After::Trouble);
+    assert_eq!(after(true, None, 2048), After::Trouble);
+}
