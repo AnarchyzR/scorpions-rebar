@@ -1314,6 +1314,11 @@ fn show_done() {
 
 /// A second of the countdown is over; after the last one the box hides, and it measures.
 fn second() {
+    if app(|a| a.starting.borrow().as_ref().is_some_and(|s| gone(&s.program))) {
+        unsafe { KillTimer(window(), SECOND) };
+        let Some(Starting { game, level, .. }) = app(|a| a.starting.borrow_mut().take()) else { return };
+        return measured(Measured { game, level, result: Err(closed()) });
+    }
     let left = app(|a| {
         a.starting.borrow_mut().as_mut().map(|s| {
             s.left -= 1;
@@ -1330,6 +1335,15 @@ fn second() {
     }
 }
 
+/// The game was closed; another program can have its number by now.
+fn gone(program: &Running) -> bool {
+    sys::running(program.pid).is_none_or(|p| p.started != program.started)
+}
+
+fn closed() -> String {
+    t!("The game was closed before the minute was over.").into()
+}
+
 fn run(Starting { program, game, level, .. }: Starting) {
     let h = window() as isize;
     std::thread::spawn(move || {
@@ -1337,8 +1351,7 @@ fn run(Starting { program, game, level, .. }: Starting) {
         #[cfg(debug_assertions)]
         let result = if made_up().is_some() { made_up_frames(level) } else { result };
         // A game that was closed meanwhile was not measured.
-        let gone = sys::running(program.pid).is_none_or(|p| p.started != program.started);
-        let result = if gone { Err(t!("The game was closed before the minute was over.").into()) } else { result };
+        let result = if gone(&program) { Err(closed()) } else { result };
         let m = Box::new(Measured { game, level, result });
         unsafe { PostMessageW(h as HWND, MEASURED, 0, Box::into_raw(m) as isize) };
     });
