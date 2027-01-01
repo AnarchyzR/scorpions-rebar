@@ -83,9 +83,18 @@ const ALL: usize = 27;
 const FIND: usize = 28;
 const LANGUAGE: usize = 30;
 const UPDATE: usize = 31;
+const KOFI: usize = 32;
+const CRYPTO: usize = 33;
 
 const MAIN_PAGE: &[usize] = &[ABOUT, HEAD2, ALL, ADD, LIST, HINT, HEAD3, FIND, STATUS, UNDO, RESULTS, CLOSE];
 const RESULTS_PAGE: &[usize] = &[TEXT, COPY, SAVE, BACK];
+
+/// The two buttons in the corner: their words, for the eye and for a screen reader, their colour, and the page
+/// they open. They are names, so they are the same in every language.
+const DONATE: [(usize, &str, &str, u32, &str); 2] = [
+    (KOFI, "\u{2665} Ko-fi", "Ko-fi", 0x5b_5e_ff, "https://ko-fi.com/wallsy24"),
+    (CRYPTO, "\u{20bf} Crypto", "Crypto", 0x1a_93_f7, "https://github.com/Wallsy19/scorpions-rebar#donate"),
+];
 
 const WIDTH: i32 = 780;
 const HEIGHT: i32 = 634;
@@ -358,6 +367,9 @@ fn label() {
     ] {
         say(id, text);
     }
+    for (id, _, said, ..) in DONATE {
+        say(id, said);
+    }
     label_update();
 }
 
@@ -377,7 +389,7 @@ fn status() -> String {
 }
 
 unsafe fn make_controls(instance: HANDLE) {
-    let list: [(usize, &str, u32, u32); 19] = [
+    let list: [(usize, &str, u32, u32); 21] = [
         (HEAD1, "STATIC", 0, 0),
         // Only when there is a newer version.
         (UPDATE, "BUTTON", TAB, 0),
@@ -400,6 +412,9 @@ unsafe fn make_controls(instance: HANDLE) {
         (BACK, "BUTTON", TAB, 0),
         // A list that opens, to pick from only.
         (LANGUAGE, "COMBOBOX", 3 | TAB | GROUP, 0),
+        // Drawn by `draw_donate`.
+        (KOFI, "BUTTON", 0xb | TAB | GROUP, 0),
+        (CRYPTO, "BUTTON", 0xb | TAB, 0),
     ];
     for (id, class, style, ex) in list {
         let h = unsafe {
@@ -496,7 +511,7 @@ fn place_controls() {
         let below = 2 * more - less();
         // As wide as the longest of what it says.
         let update = app(|a| a.offer.borrow().as_ref().map(|o| needs(&update::button(o)).max(needs(&update::progress(100)))));
-        let places: [(usize, i32, i32, i32, i32); 19] = [
+        let places: [(usize, i32, i32, i32, i32); 21] = [
             (HEAD1, left, BAND + 12, wide_ - update.map_or(0, |u| u + 10), 22),
             (UPDATE, WIDTH - 20 - update.unwrap_or(0), BAND + 7, update.unwrap_or(0), 26),
             (ABOUT, left, BAND + 36, about.0, about.1 + more),
@@ -517,6 +532,8 @@ fn place_controls() {
             (BACK, WIDTH - 20 - back, foot, back, 30),
             // With the room for its open list.
             (LANGUAGE, WIDTH - 14 - 150, 12, 150, 220),
+            (KOFI, WIDTH - 14 - 150, 46, 72, 24),
+            (CRYPTO, WIDTH - 14 - 72, 46, 72, 24),
         ];
         for (id, x, y, w, h) in places {
             let font = if id == TEXT { 3 } else { [HEAD1, HEAD2, HEAD3].contains(&id) as usize };
@@ -761,6 +778,13 @@ fn turn_amd(way: Way) {
         Way::Itself => return,
     };
     let (cards, on) = (amd_cards(), state != amd::State::On);
+    if on {
+        let held: Vec<String> = cards.iter().filter_map(|c| amd::held_back(registry(), c)).collect();
+        if !held.is_empty() {
+            ask(&held.join("\n\n"), 0x30);
+            return;
+        }
+    }
     // "No" is what the Enter key takes.
     if ask(&amd::question(&amd::names(&cards), on), 4 | 0x100 | 0x20) != 6 {
         return;
@@ -1338,6 +1362,34 @@ unsafe fn draw_row(d: &DRAWITEMSTRUCT) {
     }
 }
 
+unsafe fn draw_donate(d: &DRAWITEMSTRUCT) {
+    let Some((_, text, _, colour, _)) = DONATE.into_iter().find(|b| b.0 == d.ctl_id as usize) else { return };
+    unsafe {
+        let back = CreateSolidBrush(colour);
+        FillRect(d.hdc, &d.rect, back);
+        DeleteObject(back);
+        SetBkMode(d.hdc, 1);
+        let before = SelectObject(d.hdc, app(|a| a.fonts.get())[0] as HANDLE);
+        SetTextColor(d.hdc, 0xff_ff_ff);
+        // One pixel lower while it is held down.
+        let down = (d.state & 1) as i32;
+        let mut r = RECT { top: d.rect.top + down, bottom: d.rect.bottom + down, ..d.rect };
+        DrawTextW(d.hdc, wide(text).as_ptr(), -1, &mut r, 0x1 | 0x4 | 0x20);
+        SelectObject(d.hdc, before);
+        if d.state & 0x10 != 0 && d.state & 0x200 == 0 {
+            DrawFocusRect(d.hdc, &d.rect);
+        }
+    }
+}
+
+/// Opens the page in the person's own browser, through Windows' desktop: so the browser does not get this
+/// program's rights. Nothing is opened or sent without the click.
+fn donate(id: usize) {
+    let Some(b) = DONATE.into_iter().find(|b| b.0 == id) else { return };
+    let explorer = Path::new(&windows_folder()).join("explorer.exe");
+    let _ = std::process::Command::new(explorer).arg(b.4).spawn();
+}
+
 unsafe fn paint(h: HWND) {
     let s = scale();
     unsafe {
@@ -1416,7 +1468,8 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
         match message {
             WM_PAINT => paint(h),
             WM_DRAWITEM => {
-                draw_row(&*(l as *const DRAWITEMSTRUCT));
+                let d = &*(l as *const DRAWITEMSTRUCT);
+                if d.ctl_id as usize == LIST { draw_row(d) } else { draw_donate(d) }
                 return 1;
             }
             WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
@@ -1437,6 +1490,7 @@ unsafe extern "system" fn procedure(h: HWND, message: u32, w: WPARAM, l: LPARAM)
                 (FIND, 0) => find_best(),
                 (UNDO, 0) => undo(),
                 (UPDATE, 0) => update_now(),
+                (id @ (KOFI | CRYPTO), 0) => donate(id),
                 (RESULTS, 0) => {
                     write_results();
                     page(true);

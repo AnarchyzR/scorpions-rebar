@@ -352,6 +352,12 @@ zh-CN: 安装新的 AMD 驱动后，请再次打开本安装程序，看看设�
 en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
 zh-CN: Windows 中的 AMD 设置仍然关闭，所以 AMD 驱动没有使用大窗口。请再次打开本安装程序，点击“开启设置”。
 
+en: This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.
+zh-CN: 这个 AMD 驱动（{0}）比 25.3.1 新。在 RX Vega 或 Radeon VII 上打开这项设置可能会让显卡停住：有一台电脑用驱动 26.12.1 时黑屏，并出现 Code 43。什么都没有改。U 盘仍可以打开大窗口，但驱动可能不会用它。已知这项设置能用的最后一个驱动是 25.3.1。
+
+en: AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.
+zh-CN: AMD 的设置保持关闭：这个驱动比 25.3.1 新，在这张卡上这项设置可能会让它停住。
+
 en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
 zh-CN: 请安装 AMD 驱动，再次打开本安装程序并点击“开启设置”，然后按上面的步骤重启：没有这项设置，AMD 驱动不会使用大窗口。
 

@@ -712,6 +712,13 @@ fn switch_setting(which: Which, names: &str, on: bool) {
         ask(t!("Start this setup as administrator: without it, Windows does not let it change this setting."), 0x30);
         return;
     }
+    if which == Which::Amd && on {
+        let held: Vec<String> = cards().0.iter().filter_map(|c| amd::held_back(registry(), c)).collect();
+        if !held.is_empty() {
+            ask(&held.join("\n\n"), 0x30);
+            return;
+        }
+    }
     let question = match which {
         Which::Amd => amd::question(names, on),
         Which::Awake => awake::question(names, on, app(|a| a.found.borrow().as_ref().is_some_and(|f| f.awake.iter().any(|c| c.windows)))),
@@ -988,7 +995,8 @@ fn last_page(made: Made) {
     let Some(pc) = app(|a| a.found.borrow().as_ref().map(|f| f.pc.clone())) else { return };
     say(HEAD1, t!("Done. What to do now:"));
     let amd = setting_now().filter(|n| n.0 == Which::Amd).map(|n| n.2);
-    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, amd, awake_now()));
+    let held = cards().0.iter().any(|c| amd::held_back(registry(), c).is_some());
+    say(TEXT, &steps::next(&pc, made.package, made.stick, made.letter, amd, awake_now(), held));
 }
 
 unsafe fn draw_row(d: &DRAWITEMSTRUCT) {

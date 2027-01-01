@@ -401,10 +401,10 @@ fn copying_changes_only_our_files() {
 fn the_next_steps_fit_the_pc() {
     let pc = |uefi, secure_boot, old_disk, encrypted, maker: &str| Pc { uefi: Some(uefi), secure_boot, old_disk, encrypted, maker: maker.into(), laptop: false };
     let new = pc(true, false, false, false, "ASUSTeK COMPUTER INC.");
-    let t = steps::next(&new, Package::Plain, true, 'E', None, None);
+    let t = steps::next(&new, Package::Plain, true, 'E', None, None, false);
     assert!(t.contains("Scorpions-Rebar-Games.exe on the stick"));
     assert!(t.contains("press F8") && t.contains("Secure Boot stays off") && !t.contains("CSM") && !t.contains("Enroll"));
-    let t = steps::next(&new, Package::Secure, true, 'E', None, None);
+    let t = steps::next(&new, Package::Secure, true, 'E', None, None, false);
     assert!(t.contains("Turn Secure Boot ON") && t.contains("Enroll key from disk"));
     // The key on the stick is the one the steps and the stick's own text name; with the project's, this one.
     let [a, b] = crate::package::fingerprint();
@@ -417,10 +417,10 @@ fn the_next_steps_fit_the_pc() {
     let old = pc(false, false, true, true, "Gigabyte Technology Co., Ltd.");
     assert!(old.old_way() && !new.old_way());
     assert!(pc(true, true, true, false, "").old_way(), "started through such a stick already");
-    let t = steps::next(&old, Package::Plain, false, 'D', None, None);
+    let t = steps::next(&old, Package::Plain, false, 'D', None, None, false);
     assert!(t.contains("Scorpions-Rebar-Games.exe on D:."));
     assert!(t.contains("F12") && t.contains("Leave CSM as it is") && t.contains("recovery key") && t.contains("Not every BIOS"));
-    let t = steps::next(&old, Package::Secure, true, 'D', None, None);
+    let t = steps::next(&old, Package::Secure, true, 'D', None, None, false);
     assert!(t.contains("Turn CSM OFF") && !t.contains("the PC is as before"), "with CSM off it is not");
     assert_eq!(pc(true, false, false, false, "HP").menu_key(), Some("F9"));
     assert_eq!(pc(true, false, false, false, "Someone").menu_key(), None);
@@ -628,7 +628,7 @@ fn the_cards_that_need_amds_setting() {
 #[test]
 fn the_next_steps_fit_an_amd_card() {
     let pc = Pc { uefi: Some(true), secure_boot: false, old_disk: false, encrypted: false, maker: String::new(), laptop: false };
-    let next = |amd| steps::next(&pc, Package::Plain, true, 'E', amd, None);
+    let next = |amd| steps::next(&pc, Package::Plain, true, 'E', amd, None, false);
     assert!(next(None).contains("With an AMD card: it says") && !next(None).contains("AMD's setting"));
     let on = next(Some(State::On));
     assert!(on.contains("AMD's setting in Windows is on") && on.contains("stays on until you click \"Turn it off\"") && !on.contains("NVIDIA"));
@@ -638,6 +638,33 @@ fn the_next_steps_fit_an_amd_card() {
     }
     // The button's words are the ones the texts speak of.
     assert_eq!([State::Off, State::On].map(|s| steps::amd("X", s).1), ["Turn it on", "Turn it off"]);
+    let held = steps::next(&pc, Package::Plain, true, 'E', Some(State::Off), None, true);
+    assert!(held.contains("newer than 25.3.1") && !held.contains("click \"Turn it on\""), "{held}");
+}
+
+/// A Vega on a driver after 25.3.1 does not get the three values: they stopped one real card.
+#[test]
+fn a_vega_on_a_new_driver_does_not_get_amds_setting() {
+    assert!(!amd::too_new_for_vega("31.0.21921.1000"));
+    assert!(amd::too_new_for_vega("31.0.21927.6001"));
+    assert!(!amd::too_new_for_vega("31.0.23013.5003"));
+    assert!(amd::vega(0x687f) && amd::vega(0x66af) && !amd::vega(0x67df));
+
+    let root = private_registry("amd-vega-new");
+    let vega = amd::made_up(root, "0001", 0x687f, "Radeon RX Vega", r"pci\ven_1002&dev_687f&subsys_0b361002");
+    driver(root, "0001").set("DriverVersion", &Value { kind: 1, data: "31.0.21927.6001".encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect() }).unwrap();
+    let vega = again(root, &vega);
+    assert!(amd::held_back(root, &vega).is_some());
+    assert!(amd::turn_on(root, &vega).is_err());
+    assert!(amd::switch(root, &[vega], true).is_err());
+    assert_eq!(three(root, "0001"), vec![None; 3]);
+
+    let polaris = amd::made_up(root, "0002", 0x67df, "Radeon RX 580 Series", RX_580);
+    driver(root, "0002").set("DriverVersion", &Value { kind: 1, data: "31.0.21927.6001".encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect() }).unwrap();
+    let polaris = again(root, &polaris);
+    assert!(amd::held_back(root, &polaris).is_none());
+    amd::turn_on(root, &polaris).unwrap();
+    assert_eq!(three(root, "0002"), vec![Some(Value::number(1)); 3]);
 }
 
 // A laptop's card, kept awake.
@@ -851,7 +878,7 @@ fn only_the_cards_sound_driver_is_changed() {
 fn the_next_steps_fit_a_laptop() {
     use awake::Now;
     let pc = |laptop| Pc { uefi: Some(true), secure_boot: true, old_disk: false, encrypted: false, maker: "Razer".into(), laptop };
-    let next = |laptop, awake| steps::next(&pc(laptop), Package::Secure, true, 'E', None, awake);
+    let next = |laptop, awake| steps::next(&pc(laptop), Package::Secure, true, 'E', None, awake, false);
     assert!(!next(false, None).contains("laptop") && !next(false, None).contains("awake"));
     // No setting to offer: an AMD card, or a laptop that hides the sound part of NVIDIA's.
     assert!(next(true, None).contains("leave the lid open") && next(true, None).contains("cannot keep this card awake. It is better to press N for now"));

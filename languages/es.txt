@@ -352,6 +352,12 @@ es: Después de instalar un controlador nuevo de AMD, abre otra vez este instala
 en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
 es: El ajuste de AMD en Windows sigue desactivado, así que el controlador de AMD no usa la ventana grande. Abre otra vez este instalador y haz clic en «Activar».
 
+en: This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.
+es: Este controlador AMD ({0}) es más nuevo que el 25.3.1. En una RX Vega o una Radeon VII, activar este ajuste puede detener la tarjeta: un PC con el controlador 26.12.1 tuvo la pantalla en negro y el Code 43. No se cambió nada. La memoria USB aún puede abrir la ventana grande, pero el controlador puede no usarla. El 25.3.1 es el último controlador en el que se sabe que este ajuste funciona.
+
+en: AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.
+es: El ajuste de AMD se queda apagado: este controlador es más nuevo que el 25.3.1, y en esta tarjeta ese ajuste puede detenerla.
+
 en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
 es: Instala el controlador de AMD, abre otra vez este instalador y haz clic en «Activar»; luego reinicia como en los pasos de arriba: sin ese ajuste, el controlador de AMD no usa la ventana grande.
 

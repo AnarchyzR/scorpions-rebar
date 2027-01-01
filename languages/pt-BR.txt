@@ -352,6 +352,12 @@ pt-BR: Depois de instalar um driver novo da AMD, abra este instalador de novo e 
 en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
 pt-BR: O ajuste da AMD no Windows ainda está desativado, então o driver da AMD não usa a janela grande. Abra este instalador de novo e clique em “Ativar”.
 
+en: This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.
+pt-BR: Este driver AMD ({0}) é mais novo que o 25.3.1. Em uma RX Vega ou Radeon VII, ligar este ajuste pode parar a placa: um PC com o driver 26.12.1 ficou com a tela preta e o Code 43. Nada foi alterado. O pendrive ainda pode abrir a janela grande, mas o driver pode não usá-la. O 25.3.1 é o último driver em que se sabe que este ajuste funciona.
+
+en: AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.
+pt-BR: O ajuste da AMD fica desligado: este driver é mais novo que o 25.3.1, e nesta placa esse ajuste pode pará-la.
+
 en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
 pt-BR: Instale o driver da AMD, abra este instalador de novo e clique em “Ativar”; depois reinicie como nos passos acima: sem esse ajuste, o driver da AMD não usa a janela grande.
 

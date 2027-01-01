@@ -50,8 +50,45 @@ pub fn card(root: isize, name: &str, id: &str, key: &str) -> Card {
     c
 }
 
+/// RX Vega and Radeon VII. Their driver is the same Polaris/Vega branch.
+pub fn vega(device: u16) -> bool {
+    matches!(device, 0x6860..=0x687f | 0x66a0..=0x66af)
+}
+
+/// Official Polaris/Vega drivers after 25.3.1 (`31.0.21921.1000`) stop the card when these three
+/// values are set. Issue 42: Vega 56, driver 26.12.1 (`31.0.21927.6001`), Code 43 and a black screen.
+/// Other numbering, such as a modified driver, is left alone.
+pub fn too_new_for_vega(version: &str) -> bool {
+    let mut parts = version.split('.').map(|p| p.parse::<u32>().ok());
+    matches!(
+        (parts.next(), parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some(Some(31)), Some(Some(0)), Some(Some(build)), Some(Some(_)), None) if (21922..22000).contains(&build)
+    )
+}
+
+/// The driver's version of this card, as Windows notes it. Empty if it cannot be read.
+fn driver_version(root: isize, card: &Card) -> String {
+    let path = format!(r"SYSTEM\CurrentControlSet\Control\Class\{}", card.key);
+    Key::open(root, &path, false).ok().and_then(|k| k.get("DriverVersion").ok().flatten()).map(|v| v.text()).unwrap_or_default()
+}
+
+/// Why this card's setting must stay off, if it must.
+pub fn held_back(root: isize, card: &Card) -> Option<String> {
+    let device = device_of(&card.id)?;
+    let version = driver_version(root, card);
+    (vega(device) && too_new_for_vega(&version)).then(|| {
+        t!(
+            "This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.",
+            version
+        )
+    })
+}
+
 /// Turns the setting on for this card, from the next restart on.
 pub fn turn_on(root: isize, card: &Card) -> Result<(), String> {
+    if let Some(why) = held_back(root, card) {
+        return Err(why);
+    }
     SETTING.turn_on(root, card)
 }
 
@@ -62,7 +99,25 @@ pub fn turn_off(root: isize, card: &Card) -> Result<(), String> {
 
 /// Turns it on or off for all of them, and says what went wrong with which.
 pub fn switch(root: isize, cards: &[Card], on: bool) -> Result<(), String> {
-    SETTING.switch(root, cards, on)
+    if !on {
+        return SETTING.switch(root, cards, on);
+    }
+    let mut held = Vec::new();
+    let mut rest = Vec::new();
+    for card in cards {
+        if card.state == State::Off && let Some(why) = held_back(root, card) {
+            held.push(format!("{}: {why}", card.name));
+        } else {
+            rest.push(card.clone());
+        }
+    }
+    let switched = if rest.is_empty() { Ok(()) } else { SETTING.switch(root, &rest, true) };
+    match (switched, held.is_empty()) {
+        (Ok(()), true) => Ok(()),
+        (Ok(()), false) => Err(held.join("\n\n")),
+        (Err(e), true) => Err(e),
+        (Err(e), false) => Err(format!("{e}\n\n{}", held.join("\n\n"))),
+    }
 }
 
 /// The question before the setting is changed, in the setup and in the games' window.

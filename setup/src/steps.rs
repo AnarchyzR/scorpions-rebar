@@ -166,7 +166,7 @@ pub fn boot(b: &Boot) -> (String, &'static str) {
 /// What to do now, for this PC, this version and this place. `amd`: there is an AMD card that needs a
 /// setting in Windows, and how that is; `awake`: there is a laptop's NVIDIA card, and whether it is kept
 /// awake.
-pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>, awake: Option<Now>) -> String {
+pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<State>, awake: Option<Now>, held: bool) -> String {
     let mut steps: Vec<String> = Vec::new();
     if pc.encrypted {
         steps.push(
@@ -246,6 +246,7 @@ pub fn next(pc: &Pc, package: Package, stick: bool, letter: char, amd: Option<St
             t!("Is the window open? GPU-Z shows its size, on the Advanced page under Resizable BAR: that size is what counts."),
             t!("After you install a new AMD driver, start this setup again and see if the setting is still on."),
         ]),
+        Some(State::Off) if held => t!("AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.").into(),
         Some(State::Off) => t!("AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click \"Turn it on\".").into(),
         Some(State::NoDriver) => {
             t!("Install AMD's driver, start this setup again and click \"Turn it on\", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.").into()

@@ -352,6 +352,12 @@ fr: Après l'installation d'un nouveau pilote AMD, relancez ce programme et rega
 en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
 fr: Le réglage AMD dans Windows est encore désactivé, donc le pilote AMD n'utilise pas le ReBAR. Relancez ce programme et cliquez sur « Activer ».
 
+en: This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.
+fr: Ce pilote AMD ({0}) est plus récent que le 25.3.1. Sur une RX Vega ou une Radeon VII, activer ce réglage peut bloquer la carte : un PC avec le pilote 26.12.1 a eu un écran noir et le Code 43. Rien n'a été modifié. La clé USB peut encore ouvrir la grande fenêtre, mais le pilote peut ne pas l'utiliser. Le 25.3.1 est le dernier pilote où ce réglage est connu pour fonctionner.
+
+en: AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.
+fr: Le réglage AMD reste désactivé : ce pilote est plus récent que le 25.3.1, et sur cette carte ce réglage peut la bloquer.
+
 en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
 fr: Installez le pilote AMD, relancez ce programme et cliquez sur « Activer », puis redémarrez comme dans les étapes ci-dessus : sans ce réglage, le pilote AMD n'utilise pas le ReBAR.
 

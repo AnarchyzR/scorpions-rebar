@@ -352,6 +352,12 @@ ja: 新しいAMDドライバーをインストールした後は、このセッ�
 en: AMD's setting in Windows is still off, so AMD's driver leaves the big window unused. Start this setup again and click "Turn it on".
 ja: WindowsのAMDの設定がまだオフなので、AMDのドライバーは大きなウィンドウを使いません。このセットアップをもう一度起動し、「オンにする」をクリックしてください。
 
+en: This AMD driver ({0}) is newer than 25.3.1. On an RX Vega or a Radeon VII, turning this setting on can stop the card: one PC with driver 26.12.1 got a black screen and Code 43. Nothing was changed. The stick can still open the big window, but the driver may not use it. 25.3.1 is the last driver where this setting is known to work.
+ja: この AMD ドライバー（{0}）は 25.3.1 より新しいです。RX Vega または Radeon VII でこの設定をオンにすると、カードが止まることがあります。ドライバー 26.12.1 の PC で画面が真っ暗になり、Code 43 が出ました。何も変更していません。USB メモリは大きなウィンドウを開けますが、ドライバーが使わないことがあります。この設定が動くと分かっている最後のドライバーは 25.3.1 です。
+
+en: AMD's setting stays off: this driver is newer than 25.3.1, and on this card that setting can stop it.
+ja: AMD の設定はオフのままです。このドライバーは 25.3.1 より新しく、このカードではその設定がカードを止めることがあります。
+
 en: Install AMD's driver, start this setup again and click "Turn it on", then restart as in the steps above: AMD's driver leaves the big window unused without that setting.
 ja: AMDのドライバーをインストールし、このセットアップをもう一度起動して「オンにする」をクリックし、上の手順のとおりに再起動してください。この設定がないと、AMDのドライバーは大きなウィンドウを使いません。
 
