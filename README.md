@@ -90,13 +90,13 @@ and 24 more.
 <details>
 <summary><b>About the languages</b></summary>
 
-The pages in other languages are short versions. A user has read and corrected the Chinese one, drd4-q the Russian one,
-and AnarchyzR, a native speaker, the French one and all French texts of the programs. **Nobody who speaks them well has
-checked the others yet**, so we cannot be sure that everything in them is right. The Russian texts in the programs are
-still unchecked too. Do you speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
+The pages in other languages are short versions. A user has read and corrected the Chinese one, drd4-q the Russian one
+and the Russian texts of the programs, and AnarchyzR, a native speaker, the French one and all French texts of the
+programs. **Nobody who speaks them well has checked the others yet**, so we cannot be sure that everything in them is
+right. Do you speak one of these languages? If you like, [help us correct it](../../issues/new?template=translation.yml): no code needed.
 
 From version 1.8.0 on, the Setup and the Games program speak these languages too, and the same goes for them.
-French, Japanese and Hungarian came with 1.9.3, and the corrected French with 1.9.4.
+French, Japanese and Hungarian came with 1.9.3, and the corrected French with 1.9.4. The corrected Russian comes with the next version.
 They follow the language of Windows; the list at the top right takes another one. The stick's own screen and
 the reports stay in English.
 
@@ -1443,7 +1443,7 @@ This stands on what others found out. No code of theirs is used in the program.
   ([their tool for Asus laptops](https://github.com/Pieloth/Asus-G713PV-fix-media-powersettings)).
 - [gajiujiu](https://github.com/gajiujiu) sent the first report from an AMD card, and read and corrected
   the Chinese texts ([issue #4](../../issues/4)).
-- [drd4-q](https://github.com/drd4-q) read and corrected the Russian page ([issue #37](../../issues/37)).
+- [drd4-q](https://github.com/drd4-q) read and corrected the Russian page and the Russian texts of the programs ([issue #37](../../issues/37)).
 - The [PCI ID Repository](https://pci-ids.ucw.cz/) lists which device numbers belong to which chip.
 - [shim](https://github.com/rhboot/shim), in [Fedora](https://fedoraproject.org/)'s build that
   Microsoft signed, starts the Secure Boot stick. It is on that stick unchanged, under its own

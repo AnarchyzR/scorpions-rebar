@@ -146,9 +146,10 @@ pub fn more() -> i32 {
     if now() == Lang::English { 0 } else { 17 }
 }
 
-/// Whether somebody who speaks this language has read all its texts: AnarchyzR did for French.
+/// Whether somebody who speaks this language has read all its texts: AnarchyzR did for French, drd4-q for
+/// Russian.
 pub fn checked(l: Lang) -> bool {
-    matches!(l, Lang::English | Lang::French)
+    matches!(l, Lang::English | Lang::French | Lang::Russian)
 }
 
 /// The line for the other languages: nobody who speaks them has read the texts yet.

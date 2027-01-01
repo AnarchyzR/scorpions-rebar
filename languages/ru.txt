@@ -43,7 +43,7 @@ en: Everything is as it was.
 ru: Всё осталось как было.
 
 en: Putting the old values back failed as well.
-ru: Вернуть прежние значения тоже не удалось.
+ru: Вернуть прежние значения не удалось.
 
 en: What was there before could not be noted, so nothing was changed
 ru: Не удалось записать прежние значения, поэтому ничего не изменено
@@ -52,16 +52,16 @@ en: The note of what was there before could not be read
 ru: Не удалось прочитать запись о прежних значениях
 
 en: Turn on AMD's setting for the big window?\n\n{0}\n\nAMD's Windows driver does not use the big window on this card by itself. This sets three values for this card in Windows' registry, so that it does. What was there is noted, and "Turn it off" here puts it back.\n\nAMD does not support this on this card, and we have not tried it on a real one yet. It counts from the next restart.
-ru: Включить настройку AMD для большого окна?\n\n{0}\n\nДрайвер AMD для Windows сам не использует большое окно на этой видеокарте. Программа задаст для неё три значения в реестре Windows, чтобы он его использовал. Прежние значения будут записаны, и кнопка «Выключить» здесь же вернёт их.\n\nAMD не поддерживает это на этой видеокарте, а мы ещё не проверяли это на настоящей. Начнёт действовать после перезагрузки.
+ru: Включить настройку AMD для большого окна?\n\n{0}\n\nДрайвер AMD для Windows сам не использует большое окно на этой видеокарте. Программа задаст для неё три значения в реестре Windows, чтобы он его использовал. Прежние значения будут записаны, и кнопка «Выключить» здесь же вернёт их.\n\nAMD не поддерживает это на этой видеокарте, а мы ещё не проверяли это на настоящей. Требуется перезагрузка.
 
 en: Turn off AMD's setting for the big window?\n\n{0}\n\nThe three values in Windows' registry go back to what they were before. It counts from the next restart.
-ru: Выключить настройку AMD для большого окна?\n\n{0}\n\nТри значения в реестре Windows снова станут такими, как были. Начнёт действовать после перезагрузки.
+ru: Выключить настройку AMD для большого окна?\n\n{0}\n\nТри значения в реестре Windows снова станут такими, как раньше. Требуется перезагрузка.
 
 en: AMD's setting is on. It counts from the next restart.\n\nIf Windows has trouble after that: start it without the stick, open this program again and click "Turn it off".
-ru: Настройка AMD включена. Начнёт действовать после перезагрузки.\n\nЕсли после этого с Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Выключить».
+ru: Настройка AMD включена. Требуется перезагрузка.\n\nЕсли после этого с Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Выключить».
 
 en: AMD's setting is off again. It counts from the next restart.
-ru: Настройка AMD снова выключена. Начнёт действовать после перезагрузки.
+ru: Настройка AMD снова выключена. Требуется перезагрузка.
 
 ## Keeping a laptop's card awake (the setup)
 
@@ -75,13 +75,13 @@ en: {0}: on a laptop, the big window can end in a blue screen when Windows switc
 ru: {0}: на ноутбуке большое окно может привести к синему экрану, когда Windows отключает видеокарту.
 
 en: Keep it awake
-ru: Не давать спать
+ru: Запретить сон
 
 en: Keep the graphics card awake?\n\n{0}\n\nWindows switches this card off when nothing uses it. The big window can get lost then, and Windows crashes with a blue screen. This sets two values of the card's sound driver in Windows' registry, so that the card stays on. What was there is noted, and "Let it sleep" here puts it back.\n\nThe battery will not last as long: one user saw the card take up to 15 watts. {1} It counts from the next restart.
-ru: Не давать видеокарте засыпать?\n\n{0}\n\nWindows отключает эту видеокарту, когда её ничто не использует. Тогда большое окно может пропасть, и Windows аварийно завершается с синим экраном. Программа изменит два значения звукового драйвера видеокарты в реестре Windows, чтобы видеокарта оставалась включённой. Прежние значения записываются, и «Разрешить сон» здесь же вернёт их.\n\nБатареи хватит на меньшее время: у одного пользователя видеокарта потребляла до 15 ватт. {1} Действует со следующей перезагрузки.
+ru: Не давать видеокарте уходить в спящий режим?\n\n{0}\n\nWindows отключает эту видеокарту, когда её ничто не использует. Тогда большое окно может пропасть, и Windows аварийно завершится с синим экраном. Программа изменит два значения звукового драйвера видеокарты в реестре Windows, чтобы видеокарта оставалась включённой. Прежние значения записываются, и «Разрешить сон» здесь же вернёт их.\n\nБатареи хватит на меньшее время: у одного пользователя видеокарта потребляла до 15 ватт. {1} Действует со следующей перезагрузки.
 
 en: Let the graphics card sleep again?\n\n{0}\n\nThe two values in Windows' registry go back to what they were before. It counts from the next restart. With the big window, Windows can crash with a blue screen again then.
-ru: Снова разрешить видеокарте засыпать?\n\n{0}\n\nДва значения в реестре Windows станут такими, какими были раньше. Действует со следующей перезагрузки. С большим окном Windows снова может аварийно завершиться с синим экраном.
+ru: Снова разрешить видеокарте уходить в спящий режим?\n\n{0}\n\nДва значения в реестре Windows станут такими, какими были раньше. Действует со следующей перезагрузки. С большим окном Windows снова может аварийно завершиться с синим экраном.
 
 en: {0} stays awake from the next restart on. Open this setup again then: it checks that.
 ru: {0} не будет засыпать после перезагрузки. Затем откройте эту программу снова для проверки.
@@ -99,7 +99,7 @@ en: {0} sleeps in spite of the setting. Install NVIDIA's HD Audio driver, then l
 ru: {0} засыпает вопреки настройке. Установите драйвер NVIDIA HD Audio и загляните сюда снова.
 
 en: This laptop's graphics card sleeps in spite of the setting, so Windows can crash with a blue screen with the big window. NVIDIA's own sound driver may help: start NVIDIA's installer, choose "Custom" and tick "HD Audio Driver". Then open this setup again and click "Keep it awake". Press N until then.
-ru: Видеокарта этого ноутбука засыпает вопреки настройке, поэтому с большим окном Windows может аварийно завершиться с синим экраном. Может помочь собственный звуковой драйвер NVIDIA: запустите установщик NVIDIA, выберите «Custom» (выборочная установка) и отметьте «HD Audio Driver». Затем снова откройте эту программу и нажмите «Не давать спать». До тех пор нажимайте N.
+ru: Видеокарта этого ноутбука засыпает вопреки настройке, поэтому с большим окном Windows может аварийно завершиться с синим экраном. Может помочь собственный звуковой драйвер NVIDIA: запустите установщик NVIDIA, выберите «Custom» (выборочная установка) и отметьте «HD Audio Driver». Затем снова откройте эту программу и нажмите «Запретить сон». До тех пор нажимайте N.
 
 en: The card stays awake from the next restart on. Open this program again then: it checks whether that works with your driver.\n\nIf Windows has trouble: start it without the stick, open this program again and click "Let it sleep".
 ru: Видеокарта не будет засыпать со следующей перезагрузки. Затем снова откройте эту программу: она проверит, работает ли это с вашим драйвером.\n\nЕсли у Windows будут проблемы: запустите её без флешки, снова откройте эту программу и нажмите «Разрешить сон».
@@ -111,19 +111,19 @@ en: This laptop's graphics card sleeps in spite of the setting, so Windows can c
 ru: Видеокарта этого ноутбука засыпает вопреки настройке, поэтому с большим окном Windows может аварийно завершиться с синим экраном. Пока нажимайте N и сообщите нам на GitHub.
 
 en: The card can sleep again from the next restart on.
-ru: Видеокарта снова сможет засыпать со следующей перезагрузки.
+ru: Видеокарта снова сможет уходить в спящий режим после перезагрузки.
 
 en: It is ready. One more thing, for your laptop.
-ru: Готово. Осталось ещё одно, для вашего ноутбука.
+ru: Готово. Осталось ещё одно действие для вашего ноутбука.
 
 en: Windows can crash with a blue screen when it switches this laptop's graphics card off to save power. Start this setup again and click "Keep it awake".
-ru: Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии. Снова запустите эту программу установки и нажмите «Не давать спать».
+ru: Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии. Снова запустите эту программу установки и нажмите «Запретить сон».
 
 en: With the big window, Windows can crash with a blue screen when it switches this laptop's graphics card off to save power, and this setup cannot keep this card awake. It is better to press N for now. If you try the big window, save your work often.
 ru: С большим окном Windows может аварийно завершиться с синим экраном, когда отключает видеокарту этого ноутбука ради экономии энергии, а эта программа установки не может удержать эту видеокарту от сна. Пока лучше нажимать N. Если попробуете большое окно, чаще сохраняйте работу.
 
 en: Do not let the laptop sleep while the big window is on, and leave the lid open.
-ru: Не переводите ноутбук в сон, пока большое окно включено, и не закрывайте крышку.
+ru: Не переводите ноутбук в режим сна, пока большое окно включено, и не закрывайте крышку.
 
 en: Has it worked a few times? Then you can do without the boot menu: while Windows runs with the big window, open this setup again and click "Try it". After one try, the PC can start like that by itself every time.
 ru: Несколько раз всё сработало? Тогда можно обойтись без меню загрузки: пока Windows работает с большим окном, снова откройте эту программу установки и нажмите «Попробовать». После одной пробы ПК сможет всегда запускаться так сам.
@@ -174,7 +174,7 @@ en: Look again
 ru: Искать снова
 
 en: 3.  Make it
-ru: 3.  Создать
+ru: 3.  Создать/записать
 
 en: Make it
 ru: Создать
@@ -215,7 +215,7 @@ en: Windows' drive is encrypted (BitLocker or device encryption): have your reco
 ru: Диск Windows зашифрован (BitLocker или шифрование устройства): приготовьте ключ восстановления до перезагрузки.
 
 en: Plug in a USB stick and it shows up here by itself. Never offered: partitions with files on them, the one Windows runs from, and USB hard drives.
-ru: Вставьте флешку, и она сама появится здесь. Никогда не предлагаются: разделы с файлами, раздел, с которого работает Windows, и внешние жёсткие диски USB.
+ru: Вставьте флешку, и она сама появится здесь. Для установки не предлагаются: разделы с файлами, раздел, с которого работает Windows, и внешние жёсткие диски USB.
 
 en: Nothing to put it on yet.
 ru: Пока записать некуда.
@@ -224,7 +224,7 @@ en: Pick a place above first.
 ru: Сначала выберите место выше.
 
 en: The whole stick gets erased. You are asked once more before that.
-ru: Вся флешка будет стёрта. Перед этим программа спросит ещё раз.
+ru: Все данные на флешке будут удалены. Перед этим программа спросит ещё раз.
 
 en: Not every BIOS can start from a partition. A USB stick is the surest way.
 ru: Не каждый BIOS умеет загружаться с раздела. Надёжнее всего флешка.
@@ -236,7 +236,7 @@ en: Ready. Not every BIOS can start from a partition; a USB stick is the surest 
 ru: Готово к записи. Не каждый BIOS умеет загружаться с раздела; надёжнее всего флешка.
 
 en: ERASE this USB stick?\n\n{0}\n{1}\n\nEverything on it will be gone and cannot be brought back. Only click Yes if it is the right stick and you need nothing on it.
-ru: СТЕРЕТЬ эту флешку?\n\n{0}\n{1}\n\nВсё, что на ней есть, будет удалено без возможности восстановления. Нажимайте «Да», только если это та самая флешка и вам ничего с неё не нужно.
+ru: СТЕРЕТЬ эту флешку?\n\n{0}\n{1}\n\nВсё, что на ней есть, будет удалено без возможности восстановления. Нажимайте «Да», только если это та самая флешка и на ней нет важных вам файлов или у вас есть их копия.
 
 en: The whole stick is ERASED.
 ru: Вся флешка будет СТЁРТА.
@@ -338,7 +338,7 @@ en: With an AMD card: it says whether AMD's driver uses the big window, and meas
 ru: С картой AMD: программа скажет, использует ли драйвер AMD большое окно, и измерит, что выигрывает игра.
 
 en: With an Intel Arc card: there is nothing to switch, Intel's driver uses the big window by itself. It measures what a game gains.
-ru: С картой Intel Arc: переключать нечего, драйвер Intel использует большое окно сам. Программа измерит, что выигрывает игра.
+ru: С картой Intel Arc: переключать нечего, драйвер Intel использует большое окно сам. Программа измерит, есть ли в игре прирост FPS.
 
 en: AMD's setting in Windows is on for your card: there is nothing more to do.
 ru: Настройка AMD в Windows для вашей видеокарты включена: больше ничего делать не нужно.
@@ -459,7 +459,7 @@ en: Erasing the stick and making its partition...
 ru: Стираем флешку и создаём на ней раздел...
 
 en: The stick is gone.
-ru: Флешка пропала.
+ru: Флешка пропала или отключилась.
 
 en: The stick is as it was: nothing was erased.
 ru: Флешка осталась как была: ничего не стёрто.
@@ -510,7 +510,7 @@ en: {0} is there already and belongs to another system, so nothing was copied. P
 ru: {0} уже есть и принадлежит другой системе, поэтому ничего не скопировано. Возьмите другую флешку.
 
 en: {0} needs {1} MB of free space. Nothing on it was changed.
-ru: На {0} нужно {1} MB свободного места. Там ничего не изменено.
+ru: На {0} нужно {1} MB свободного места. Ничего не изменено.
 
 en: {0} reads back wrong: the drive may be broken.
 ru: {0} читается не так, как было записано: возможно, диск неисправен.
@@ -539,13 +539,13 @@ ru: Средство Windows diskpart сообщило: {0}
 ## The Games program: NVIDIA's driver
 
 en: NVIDIA's driver does not know this function.
-ru: Драйвер NVIDIA не знает этой функции.
+ru: Ваша версия драйвера NVIDIA не имеет этой функции.
 
 en: NVIDIA's driver was not found.
 ru: Драйвер NVIDIA не найден.
 
 en: Windows only lets an administrator change NVIDIA's settings.
-ru: Windows позволяет менять настройки NVIDIA только администратору.
+ru: Windows позволяет менять настройки NVIDIA только от имени администратора.
 
 en: NVIDIA's driver says: {0} ({1})
 ru: Драйвер NVIDIA сообщает: {0} ({1})
@@ -680,7 +680,7 @@ en: "Find the best" is switching a game now. Let it finish, or press Stop first.
 ru: «Найти лучшее» сейчас переключает игру. Дождитесь конца или сначала нажмите «Стоп».
 
 en: These stay off, NVIDIA keeps them off or you switched them off: {0}.
-ru: Остаются на «Выкл», потому что так решила NVIDIA или вы сами их выключили: {0}.
+ru: Остаются на «Выкл», потому что так решил драйвер NVIDIA или вы сами их выключили: {0}.
 
 en: These stay off, they were slower with it when you measured them: {0}.
 ru: Остаются на «Выкл», потому что при измерении они работали медленнее: {0}.
@@ -707,10 +707,10 @@ en: {0} games
 ru: игр: {0}
 
 en: Put NVIDIA's settings back as they were for {0}?\n\nWhat you measured is kept.
-ru: Вернуть настройки NVIDIA, какими они были? ({0})\n\nВаши измерения сохранятся.
+ru: Вернуть прежние настройки NVIDIA? ({0})\n\nВаши измерения сохранятся.
 
 en: Done. NVIDIA's settings are as they were.
-ru: Готово. Настройки NVIDIA такие, как были.
+ru: Готово. Прежние настройки NVIDIA возвращены.
 
 en: Pick a game in the list first, then click Find the best.
 ru: Сначала выберите игру в списке, затем нажмите «Найти лучшее».
@@ -719,7 +719,7 @@ en: The big window is not open, so all settings would be the same. Start the PC 
 ru: Большое окно не открыто, поэтому все настройки дадут одно и то же. Сначала загрузите ПК через Scorpion's Rebar.
 
 en: "Find the best" was interrupted the last time.
-ru: В прошлый раз «Найти лучшее» прервалось.
+ru: В прошлый раз «Найти лучшее» было прервано.
 
 en: {0} is back at {1}, from its next start.
 ru: {0}: снова «{1}», со следующего запуска игры.
