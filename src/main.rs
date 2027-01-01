@@ -47,7 +47,7 @@ use report::{Both, GREEN, LIGHT_RED, NONE, Out, PLAIN, RED, RESULT, Screen, Size
 use uefi::*;
 
 /// What the owner of a PC with nothing above 4 GB reads before the first big window.
-const UNTOLD: &str = "This is new. It works with Windows and Linux on a few PCs so far, all with Intel processors. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If the PC crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
+const UNTOLD: &str = "This is new. It works with Windows and Linux on a few PCs so far, only one of them with an AMD processor. If the BIOS setup has a setting named Above 4G Decoding and it is off, turn that on instead: it is the better way. Is it on already, or not there? Then go on here: this program changes a small piece of the board's own tables in memory, which a restart forgets. If the PC crashes, restarts by itself or stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. Save your work often, and do not let the PC sleep. Nobody knows yet whether programs against cheating in online games mind it.";
 
 /// What the owner of a GTX 10 or a Titan V reads before the first big window.
 const UNTRIED: &str = "This is new: as far as we know, only one card like this has run Windows with the big window so far, a GTX 1080 Ti. If Windows crashes or the screen stays dark for 5 minutes, hold the power button, take the stick out and start again: then all is as before. With the big window, save your work often and do not let the PC sleep.";
@@ -603,8 +603,8 @@ impl Plan {
     }
 }
 
-const NO_PLACE_FOR_ALL: &str = "no free place above 4 GB for a window as big as the card's memory, and Intel's driver uses no smaller one; is Above 4G Decoding on in the BIOS setup?";
-const NO_PLACE: &str = "no free place above 4 GB that the firmware reaches; is Above 4G Decoding on in the BIOS setup?";
+const NO_PLACE_FOR_ALL: &str = "no free place above 4 GB for a window as big as the card's memory, and Intel's driver uses no smaller one; is Above 4G Decoding on in the BIOS setup? If it is, or is not there, please send the report, scorpions-rebar.txt";
+const NO_PLACE: &str = "no free place above 4 GB that the firmware reaches; is Above 4G Decoding on in the BIOS setup? If it is, or is not there, please send the report, scorpions-rebar.txt";
 
 /// Every card with the place and the size of its window, or why none gets one (then why the first
 /// card does not). Only reads (but see [`card::find`] for a card the firmware left off). `keep` saves the
@@ -660,7 +660,10 @@ unsafe fn plan(st: &SystemTable, out: &mut Out, pc: &pc::Pc, keep: &mut dyn FnMu
             Ok(name) => _ = writeln!(out, "the board's own tables: the system can be told of the place, for {}", name.escape_ascii()),
             Err(why) => {
                 let _ = writeln!(out, "the board's own tables: {why}");
-                return Err(place::NO_WAY);
+                // SAFETY: as the caller says.
+                unsafe { root::describe(st, out) };
+                pc::intel_ranges(out, pc);
+                return Err(place::UNKNOWN);
             }
         }
     }

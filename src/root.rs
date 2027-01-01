@@ -256,6 +256,42 @@ pub unsafe fn ready(st: &SystemTable) -> Result<[u8; 4], &'static str> {
     }
 }
 
+/// For the report, where [`ready`] says no: every PCI bus in the DSDT, and where its code goes on with something
+/// that is not known here. Only reads.
+///
+/// # Safety
+/// `st` is the firmware's.
+pub unsafe fn describe(st: &SystemTable, out: &mut Out) {
+    // SAFETY: as the caller says.
+    let Some(all) = (unsafe { main_tables(st)[0].map(|(at, len)| code(at, len)) }) else { return };
+    let _ = writeln!(out, "  the DSDT has {} bytes", all.len() + 36);
+    unknown(out, all, all);
+    for t in Terms(all).flatten() {
+        if let Some(Block { device: false, path: &[SB], body }) = t.block() {
+            unknown(out, all, body);
+        }
+    }
+    let _ = inside_sb(all, &mut |device, name, body| {
+        if device && Terms(body).flatten().any(|t| is_bus(t.0)) {
+            let list = Terms(body).flatten().any(|t| t.crs().is_some());
+            let _ = writeln!(out, "  PCI bus {}, {} a list of addresses in it", name.escape_ascii(), if list { "with" } else { "without" });
+            unknown(out, all, body);
+        }
+    });
+}
+
+/// Where the things in `body`, a part of `all`, go on with something unknown: the place, and the first bytes.
+fn unknown(out: &mut Out, all: &[u8], body: &[u8]) {
+    let mut b = body;
+    while let Some(n) = term(b).filter(|&n| n <= b.len()) {
+        b = &b[n..];
+    }
+    if !b.is_empty() {
+        let at = b.as_ptr() as usize - all.as_ptr() as usize + 36;
+        let _ = writeln!(out, "  not known at {at:#x}: {:02x?}", &b[..b.len().min(16)]);
+    }
+}
+
 /// Tells the system that `room` is for its cards.
 ///
 /// # Safety

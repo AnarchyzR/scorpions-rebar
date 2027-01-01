@@ -3,7 +3,7 @@
 
 use crate::cpu::{config_peek, config_poke, mapped};
 use crate::entries::{Entry, Map};
-use crate::report::{Out, mb};
+use crate::report::{Hex, Out, mb};
 use crate::uefi::*;
 use core::ffi::c_void;
 use core::fmt::Write;
@@ -186,6 +186,16 @@ pub fn cfg(io: *mut PciIo, offset: u32) -> Option<u32> {
     // SAFETY: a PCI I/O protocol the firmware gave us; one dword into `v`.
     let status = unsafe { ((*io).pci_read)(io, WIDTH_U32, offset, 1, (&raw mut v).cast()) };
     (status == 0).then_some(v)
+}
+
+/// For the report: what Intel's X79, X99 and later big processors keep their ranges above 4 GB in, as it is
+/// (function 00:05.0, 0x100 to 0x13f; on X99 the range for the slots is at 0x110 and 0x118).
+pub fn intel_ranges(out: &mut Out, pc: &Pc) {
+    let Some(d) = pc.functions().iter().find(|d| (d.vendor, d.seg, d.bus, d.dev, d.func) == (0x8086, 0, 0, 5, 0)) else { return };
+    for at in (0x100..0x140).step_by(16) {
+        let [a, b, c, e] = [0, 4, 8, 12].map(|n| Hex(cfg(d.io, at + n)));
+        let _ = writeln!(out, "  00:05.0 {at:#x}: {a} {b} {c} {e}");
+    }
 }
 
 /// Writes a dword of a function's configuration space.

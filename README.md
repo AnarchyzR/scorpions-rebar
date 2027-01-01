@@ -106,14 +106,16 @@ the reports stay in English.
   whose BIOS has no Resizable BAR setting. Windows installed the old way
   (*Legacy*) [works too](#windows-installed-the-old-way).
 - **AMD:** RX 400 to RX 9000, RX Vega and Radeon VII on boards whose BIOS has no Resizable BAR
-  setting. It works on five real cards so far: an RX 6750 GRE ([issue #4](../../issues/4)), an RX 560 and an RX 6600M
-  ([issue #10](../../issues/10)), an RX 6600 ([issue #28](../../issues/28)) and an RX 470 ([issue #38](../../issues/38)). **The others are not tried yet**: press
+  setting. It works on six real cards so far: an RX 6750 GRE ([issue #4](../../issues/4)), an RX 560 and an RX 6600M
+  ([issue #10](../../issues/10)), an RX 6600 ([issue #28](../../issues/28)), an RX 470 ([issue #38](../../issues/38))
+  and an RX 5500 XT ([issue #40](../../issues/40)). **The others are not tried yet**: press
   **R** first for a report that changes nothing, and [send it to us](../../issues/new/choose).
 - **GTX 10 and Titan V:** new in 1.9.3.
   **It works on the first GTX 1080 Ti,** in Windows 11 with 16 GB ([issue #27](../../issues/27)). The others are not
   confirmed yet: [read this first](#gtx-10-and-titan-v).
 - **No Above 4G Decoding in your BIOS?** On a desktop PC it works without: with Windows from 1.9.3 on, with Linux from 1.9.5 on.
-  It works on seven real PCs so far, with Intel processors from the 3rd to the 9th generation: please read
+  It works on eight real PCs so far, seven with Intel processors from the 3rd to the 9th generation and, from 1.9.6 on,
+  a first one with a Ryzen: please read
   [Boards without Above 4G Decoding](#boards-without-above-4g-decoding) first.
 - **Intel Arc:** new in 1.9.1, for the A310 to A770, B570 and B580.
   **Nobody has tried it on a real Arc card yet:** please read [Intel Arc cards](#intel-arc-cards) first.
@@ -228,9 +230,10 @@ press **R** for a report that changes nothing, and [tell us how it went](../../i
 | RX 6600 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works in Windows 10 on an Intel board without Above 4G Decoding (HP 805F, Core i7-6700) with Secure Boot off, from 1.9.3 on: *Smart Access Memory* is on, [reported in issue #28](../../issues/28) |
 | RX 6600M 8 GB (Navi 23, `1002:73ff`) | 8 GB | ✅ Works on an Intel board without Above 4G Decoding (Gigabyte GA-B75M-D3H, Core i3-3220), from 1.9.3 on: 8192 MB, [reported in issue #10](../../issues/10) |
 | RX 470 4 GB (Polaris 10, `1002:67df`) | 2 GB | ✅ Works in Windows 11 on an Intel board without Above 4G Decoding (MSI Z97 Gaming 5) with Secure Boot off, with 1.9.4, [reported in issue #38](../../issues/38). It gets 2 GB on purpose, [see below](#amd-cards). Its owner has the modified driver R.ID, measured more fps in one game and prefers it on, but there are short freezes now and then that don't come without the big window |
+| RX 5500 XT 8 GB (Navi 14, `1002:7340`) | 8 GB | ✅ Works in CachyOS on an AMD board without Above 4G Decoding (Medion P2A4-EM, Ryzen 5 1600) with Secure Boot off, from 1.9.6 on: 8 GB in `lspci`. In its owner's game about 25 to 30 fps at 1280x720, where it was 8 to 10 at 640x360 before, [reported in issue #40](../../issues/40). Not tried with Windows yet |
 | RX 480, 570, 580, 590, 460, 550, the RX 470 with 8 GB and the RX 560 with 2 GB | As big as the card's memory; 2 GB on a 4 GB card | 🟡 Not confirmed on a real card yet. [ReBarLab](https://github.com/eduhd2412/ReBarLab) gave an RX 570 its window from a USB stick in a similar way. Windows needs [a setting](#amd-cards) |
 | RX Vega 56, 64, Radeon VII | As big as the card's memory | 🟡 New, not tried yet. Windows needs [a setting](#amd-cards) |
-| The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE, RX 6600 and RX 6600M above have been tried yet |
+| The other RX 5000, 6000, 7000 and 9000, on a board **without** a Resizable BAR setting | As big as the card's memory | 🟡 New. Only the RX 6750 GRE, RX 6600, RX 6600M and RX 5500 XT above have been tried yet |
 | R9, R7 and older, graphics inside a processor | | ❌ Not known to this program |
 
 </details>
@@ -291,7 +294,8 @@ with a Core i5-10400F ([issue #32](../../issues/32)) and, with Linux, an MSI PRO
 with a Core i5-8500 ([issue #29](../../issues/29)), and
 without the help of Above 4G Decoding an ASUS Z97-P ([issue #14](../../issues/14)), an ASUS Z97-K ([issue #24](../../issues/24)), a
 Gigabyte Z97M-DS3H ([issue #12](../../issues/12)), a Gigabyte GA-B250M-D3H ([issue #21](../../issues/21)), a Gigabyte GA-B75M-D3H
-([issue #10](../../issues/10)), an MSI Z97 Gaming 5 ([issue #38](../../issues/38)) and an HP 805F ([issue #28](../../issues/28)).
+([issue #10](../../issues/10)), an MSI Z97 Gaming 5 ([issue #38](../../issues/38)) and an HP 805F ([issue #28](../../issues/28)). From 1.9.6 on also
+a first AMD board without that help, a Medion P2A4-EM with a Ryzen 5 1600, in CachyOS ([issue #40](../../issues/40)).
 Other Intel and AMD boards, the other RTX 30 and newer cards, the other AMD cards, and
 PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
 
@@ -405,7 +409,8 @@ For a newer version, copy the new files over the old ones.
 
 - **Where it works so far:** a laptop with Nobara and a GTX 1660 Ti ([issue #11](../../issues/11)), and a desktop PC with
   Void Linux and an RTX 2060 ([issue #31](../../issues/31)). CachyOS runs with an RTX 2060 Super, with Secure Boot on
-  ([issue #21](../../issues/21)), and with an RX 6600 ([issue #28](../../issues/28)).
+  ([issue #21](../../issues/21)), with an RX 6600 ([issue #28](../../issues/28)) and with an RX 5500 XT
+  ([issue #40](../../issues/40)).
 - **Is your Linux not in the list?** The program shows every system that the BIOS has an entry for. Some boards forget
   their entries. Then it looks for the start files itself: those of shim, GRUB and systemd-boot, and from
   [1.9.5](../../releases/tag/v1.9.5) on also those of Limine (CachyOS, Omarchy), SteamOS, rEFInd and ZFSBootMenu.
@@ -681,9 +686,9 @@ and nothing in the BIOS or on the card.
 ## Boards without Above 4G Decoding
 
 > **This is new in 1.9.3 for Windows, and in [1.9.5](../../releases/tag/v1.9.5) for Linux too.** It works on
-> seven real PCs so far, all with Intel processors (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
-> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on two of them so far,** with
-> an RX 6600 ([issue #28](../../issues/28)) and an RTX 2060 Super ([issue #21](../../issues/21)). 1.9.3 and 1.9.4 start Linux
+> eight real PCs so far, seven with Intel processors and one with a Ryzen (the box below lists them). The first was a Gigabyte Z97M-DS3H that has no
+> such setting at all: its RTX 3060 got the full 16 GB ([issue #12](../../issues/12)). **With Linux it works on three of them so far,** with
+> an RX 6600 ([issue #28](../../issues/28)), an RTX 2060 Super ([issue #21](../../issues/21)) and an RX 5500 XT ([issue #40](../../issues/40)). 1.9.3 and 1.9.4 start Linux
 > with the small window there, as always. If Windows crashes or restarts by itself, hold the power
 > button, take the stick out and start again: then all is as before. Please
 > [tell us](../../issues/new/choose) how it went, also if it didn't work.
@@ -711,6 +716,7 @@ and nothing in the BIOS or on the card.
   | Gigabyte GA-B75M-D3H | Core i3-3220 | RX 560, RX 6600M | 2 GB, 8 GB ([issue #10](../../issues/10)) |
   | HP 805F | Core i7-6700 | RX 6600 | 8 GB ([issue #28](../../issues/28)) |
   | MSI Z97 Gaming 5 | not told | RX 470 4 GB | 2 GB ([issue #38](../../issues/38)) |
+  | Medion P2A4-EM, from 1.9.6 on | Ryzen 5 1600 | RX 5500 XT | 8 GB, in Linux ([issue #40](../../issues/40)) |
 
   On the two ASUS boards the setting is on, but the BIOS puts nothing above 4 GB all the same.
 - **Linux:** on the HP 805F with its RX 6600, CachyOS runs with the 8 GB and has been stable so far, as its owner says. GRUB's
@@ -731,8 +737,11 @@ and nothing in the BIOS or on the card.
   and puts everything back. It works on that board and on the HP 805F.
 - **Which boards.** Desktop PCs only. We looked at the tables of 74 real boards, and it fits 65 of them. It does not
   fit most boards for Intel's X processors (X99, X299) and AMD's Threadripper. On an AMD board the processor also has
-  to pass these addresses on to the card without the setting, and we do not know yet if any does. Where something does
-  not fit, the program says *there is no way on this board* and changes nothing.
+  to pass these addresses on to the card without the setting. The program reads that from the processor. On the first
+  such board it works from 1.9.6 on, with a Ryzen 5 1600 and Linux ([issue #40](../../issues/40)); nobody has tried Windows on one yet.
+  1.9.6 can also read it from Zen 4 and Zen 5 (AM5), but that has only been tried in simulation. Where something does not fit, the
+  program changes nothing and says why: either *its processor passes nothing above 4 GB on to the card*, or
+  *this program does not know this board well enough yet*. Then please send the report: it has what we need to teach it.
 - **It waits for a key.** From the stick the big window never comes by itself on such a PC: you read a warning and
   press Enter. Has it worked a few times? [Start with it every time](#start-with-it-every-time) is there on such a PC
   too, and it works on the first one, the Z97M-DS3H above: straight to Windows with 16 GB, without a key.
@@ -1123,8 +1132,8 @@ Windows' Explorer, and neither does the report on it.
 
 | What you see | What to do |
 |---|---|
-| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, the program [does it another way](#boards-without-above-4g-decoding) on desktop PCs, for Windows from 1.9.3 on and for Linux from 1.9.5 on. If it says *there is no way on this board*, it can't help there |
-| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. Please send the report if it still says the same |
+| *turn on Above 4G Decoding* | Turn it on in the BIOS setup; on some boards CSM has to be off too. If your BIOS has no such setting, or it is on already, the program [does it another way](#boards-without-above-4g-decoding) on desktop PCs, for Windows from 1.9.3 on and for Linux from 1.9.5 on. If it says *this program does not know this board well enough yet*, please [send us the report](../../issues/new/choose): it has what we need to teach it. If it says *its processor passes nothing above 4 GB on to the card*, it can't help there |
+| *no free place above 4 GB*, on a PC with an AMD processor | Is Above 4G Decoding on? Then it can be a mistake in 1.9.0 and older, which look for a place too high up on some Ryzen PCs ([issue #7](../../issues/7)). Version 1.9.1 has the fix. No such setting, or still the same? Please send the report |
 | *No Windows or Linux that starts through UEFI* | Windows installed the old way: see [Windows installed the old way](#windows-installed-the-old-way). Linux installed the old way cannot be used here |
 | *the card's window is not where the slot's window is* | Seen on a laptop whose BIOS opens room above 4 GB, but leaves the card below ([issue #29](../../issues/29)). From 1.9.3 on, the program can handle that, and it works on that laptop now |
 | *behind a second bridge* | Put the card in the top slot, without a riser that has a switch |

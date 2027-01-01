@@ -474,8 +474,8 @@ pub mod model {
     }
     pub unsafe fn amd_config(dev: u32, func: u32, off: u32) -> Option<u32> {
         with(|m| {
-            assert_eq!((m.cpu, dev, func), (Cpu::Amd, 0x18, 0));
-            Some(m.fabric.get(&off).copied().unwrap_or(0))
+            assert!(m.cpu == Cpu::Amd && dev == 0x18 && func < 2 && off < 0x1000 && off % 4 == 0);
+            Some(m.fabric.get(&(func << 12 | off)).copied().unwrap_or(0))
         })
     }
     /// The function configuration space has at an address in memory, and the offset in it.
@@ -3746,7 +3746,8 @@ fn a_laptop_without_above_4g_decoding_is_told_that_many_lack_it() {
         let text = shown(&after);
         assert!(text.contains("nothing lies above 4 GB") && after.writes == 0, "{}", after.text);
         assert_eq!(text.contains("not there as on many laptops"), told, "{}", after.text);
-        assert_eq!(text.contains("there is no way on this board"), !told, "{}", after.text);
+        assert_eq!(text.contains("is for desktop PCs only so far"), told, "{}", after.text);
+        assert_eq!(text.contains("this program does not know this board well enough yet. Please send the report"), !told, "{}", after.text);
     }
 }
 
@@ -5605,7 +5606,7 @@ fn without_above_4g_decoding_an_nvidia_card_starts_linux_with_the_window() {
             let (_, after, _) = start_the_other(m, '\r');
             let text = shown(&after);
             assert!(after.started.is_some() && after.big_when_started, "{alone}: {text}");
-            assert!(text.contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{text}");
+            assert!(text.contains("It works with Windows and Linux on a few PCs so far, only one of them with an AMD processor."), "{text}");
         }
     }
     // Windows beside it still gets the window.
@@ -5745,7 +5746,7 @@ fn without_above_4g_decoding_an_amd_card_starts_linux_with_the_window() {
         assert!(after.big_when_started, "{file}: {}", after.text);
         assert_eq!(after.started_file.as_deref(), Some(file), "{}", after.text);
         let text = shown(&after);
-        assert!(text.contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{text}");
+        assert!(text.contains("It works with Windows and Linux on a few PCs so far, only one of them with an AMD processor."), "{text}");
         assert!(text.contains("with the window"), "{text}");
     };
     for card in AMD {
@@ -5919,7 +5920,7 @@ fn a_board_that_caches_everything_there_gets_its_window_with_the_cache_kept_out(
         ] {
             assert!(report(&after).contains(&t), "{name}, {t}: {}", report(&after));
         }
-        assert!(shown(&after).contains("It works with Windows and Linux on a few PCs so far, all with Intel processors."), "{name}: {}", after.text);
+        assert!(shown(&after).contains("It works with Windows and Linux on a few PCs so far, only one of them with an AMD processor."), "{name}: {}", after.text);
         steps_stay_inside(&before, &after);
     }
 }
@@ -6012,8 +6013,12 @@ fn a_board_whose_tables_are_not_as_known_is_left_alone() {
     for (name, code, says) in ways {
         let (before, after, frame) = boot(M { dsdt: code, ..no_4g(true) });
         clean(&after);
-        assert!(shown(&after).contains("turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there, there is no way on this board"), "{name}: {}", after.text);
+        assert!(shown(&after).contains("turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there: this program does not know this board well enough yet. Please send the report"), "{name}: {}", after.text);
         assert!(report(&after).contains(says), "{name}: {}", report(&after));
+        // The report says what it met: each bus, and where the unknown begins.
+        assert_eq!(report(&after).contains("PCI bus UNC0, without a list"), name == "two buses", "{name}: {}", report(&after));
+        assert_eq!(report(&after).contains("PCI bus PCI0"), name != "no code", "{name}: {}", report(&after));
+        assert_eq!(report(&after).contains("not known at 0x"), name.starts_with("something new"), "{name}: {}", report(&after));
         assert_eq!((after.writes, after.started, after.tables.len()), (0, Some(1), 0), "{name}: {}", after.text);
         untouched(&before, &after, frame);
         assert!(after.dsdts_when_started[0][36..] == after.dsdt, "{name}");
@@ -6041,7 +6046,7 @@ fn a_ryzen_with_nothing_above_4_gb_needs_the_routing_there() {
         }
         let (before, after, frame) = boot(m);
         clean(&after);
-        assert!(after.writes == 0 && report(&after).contains("no range above 4 GB that goes to the card") && shown(&after).contains("there is no way on this board"), "{}", report(&after));
+        assert!(after.writes == 0 && report(&after).contains("no range above 4 GB that goes to the card") && shown(&after).contains("its processor passes nothing above 4 GB on to the card"), "{}", report(&after));
         untouched(&before, &after, frame);
         assert!(has(&after.dsdts_when_started[0], b"SRCR") == 0);
     }
@@ -6066,6 +6071,83 @@ fn the_ryzen_of_issue_40_gets_its_window_in_the_lower_of_two_ranges() {
     let (_, after, _) = boot(m);
     clean(&after);
     assert!(after.big_when_started && report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
+}
+
+/// `m` with the ranges of a Zen 4 or Zen 5 processor: 8 sets at 0xd80, the goal from bit 16 on.
+fn zen_4(mut m: M, sets: &[(u32, u32, u32)]) -> M {
+    m.fabric = HashMap::from([(0, 0x14e0_1022)]);
+    for (i, &(b, l, c)) in sets.iter().enumerate() {
+        let at = 0xd80 + 0x10 * i as u32;
+        m.fabric.extend([(at, b), (at + 4, l), (at + 8, c)]);
+    }
+    m.f.iter_mut().find(|f| f.at == (0, 0x18, 0)).unwrap().cfg.insert(0, 0x14e0_1022);
+    m
+}
+
+#[test]
+fn a_newer_ryzen_with_nothing_above_4_gb_has_its_ranges_elsewhere() {
+    let low = (0xc000, 0xfeff, 0x13_0003);
+    let high = (0x8_4000, 0xfc_ffff, 0x13_0003);
+    // Something else has the first range above the memory; the card's is after it.
+    for sets in [vec![low, high], vec![(0x8_4000, 0x8_ffff, 0x14_0003), high, low]] {
+        let (_, after, _) = boot(zen_4(no_4g(false), &sets));
+        clean(&after);
+        assert!(after.big_when_started && report(&after).contains("at 0xd80: 0x840000000-0xfcffffffff"), "{}", report(&after));
+    }
+    // Nothing up there goes to the card: read, so this board cannot.
+    for c in [0x14_0003, 0x13_0000, 0x13_0001] {
+        let (before, after, frame) = boot(zen_4(no_4g(false), &[low, (high.0, high.1, c)]));
+        clean(&after);
+        assert!(after.writes == 0 && shown(&after).contains("its processor passes nothing above 4 GB on to the card"), "{}", report(&after));
+        untouched(&before, &after, frame);
+    }
+    // The card's own window is in no range: not read right, so nothing is done with it, and the report has the registers.
+    let (before, after, frame) = boot(zen_4(no_4g(false), &[(0xfd00, 0xfeff, 0x13_0003), high]));
+    clean(&after);
+    let text = report(&after);
+    assert!(after.writes == 0 && shown(&after).contains("does not know this board well enough yet"), "{text}");
+    assert!(text.contains("  00:18.0 0xd90: 0x00084000 0x00fcffff 0x00130003 0x00000000"), "{text}");
+    untouched(&before, &after, frame);
+}
+
+#[test]
+fn a_newer_ryzen_with_room_above_4_gb_gets_its_window_as_before() {
+    // The place is the one it was before the ranges there could be read.
+    let place = |m: M| {
+        let (_, after, _) = boot(m);
+        clean(&after);
+        assert!(after.big_when_started, "{}", report(&after));
+        report(&after).lines().find(|l| l.contains(" fits at ")).unwrap().to_string()
+    };
+    for board in [Board::RyzenLow, Board::RyzenHigh] {
+        let all = [(0xc000, 0xfeff, 0x13_0003), (0x8_4000, 0x7f_ffff, 0x13_0003)];
+        assert_eq!(place(zen_4(pc(board, mine()), &all)), place(zen_4(pc(board, mine()), &[])), "{board:?}");
+    }
+}
+
+#[test]
+fn a_board_with_an_intel_x_processor_sends_its_registers() {
+    let second = acpi_block(0x10, b"_SB_", &acpi_device(b"UNC0", 0, b"\x08_HID\x0c\x41\xd0\x0a\x03"));
+    let mut m = no_4g(true);
+    m.dsdt = board_code(&[&crs()], &[&second]);
+    let mut five = fun((0, 5, 0), 0x2f28_8086, 0x088000);
+    five.cfg.extend([(0x110, 0x3800_0000), (0x118, 0x3bff_0000)]);
+    m.f.push(five);
+    let (before, after, frame) = boot(m);
+    clean(&after);
+    assert!(after.writes == 0 && report(&after).contains("  00:05.0 0x110: 0x38000000 0x00000000 0x3bff0000 0x00000000"), "{}", report(&after));
+    untouched(&before, &after, frame);
+}
+
+#[test]
+fn an_fx_board_sends_its_registers() {
+    let mut m = no_4g(false);
+    m.fabric = HashMap::from([(0, 0x1600_1022), (0x1080, 0x00c0_0003), (0x1084, 0x00fe_ff00)]);
+    m.f.iter_mut().find(|f| f.at == (0, 0x18, 0)).unwrap().cfg.insert(0, 0x1600_1022);
+    let (before, after, frame) = boot(m);
+    clean(&after);
+    assert!(after.writes == 0 && report(&after).contains("  00:18.1 0x80: 0x00c00003 0x00feff00 0x00000000 0x00000000"), "{}", report(&after));
+    untouched(&before, &after, frame);
 }
 
 #[test]

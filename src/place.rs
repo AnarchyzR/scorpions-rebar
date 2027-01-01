@@ -35,8 +35,11 @@ impl Map {
     }
 }
 
-/// Nothing above 4 GB, and no way for this program to tell the system of a place there.
-pub const NO_WAY: &str = "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there, there is no way on this board";
+/// Nothing above 4 GB, and this board is not one where the program knows how to do it all the same. What it
+/// met is in the report.
+pub const UNKNOWN: &str = "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there: this program does not know this board well enough yet. Please send the report, scorpions-rebar.txt, so that it can learn it";
+/// The processor's own list is read, and nothing up there goes to the card.
+const NOT_ROUTED: &str = "nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there, it does not work on this board: its processor passes nothing above 4 GB on to the card";
 
 const ALL: Range = Range { base: 0, limit: u64::MAX };
 
@@ -82,10 +85,11 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
     if card.window.base >= FOUR_GB {
         m.known.push(card.window);
     }
+    let mut routed = false;
     if amd_processor() {
         // SAFETY: an AMD processor: TOP_MEM2, the end of memory above 4 GB.
         m.floor = m.floor.max(unsafe { msr(0xc001_001d) } & 0x0000_ffff_ff80_0000);
-        m.amd = amd_range(out, pc, card, m.known.list().is_empty());
+        (m.amd, routed) = amd_range(out, pc, card, m.known.list().is_empty());
     } else if intel_processor() {
         // TOUUD, the end of memory above 4 GB, of Intel's desktop and laptop processors; on others
         // the register is something else, so it counts only if it can be one.
@@ -115,7 +119,7 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
     }
     if m.known.list().is_empty() {
         if pc.mobile {
-            return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there as on many laptops, this program cannot help");
+            return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there as on many laptops: the other way this program has is for desktop PCs only so far");
         }
         // Intel's processors pass on to the slots what is above the memory; AMD's have a list for that.
         let inside = |r: Range| Range { base: r.base.max(m.floor), limit: r.limit.min(m.ceiling) };
@@ -124,7 +128,7 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
             None if intel_processor() => Range { base: m.floor, limit: m.ceiling },
             None => {
                 let _ = writeln!(out, "nothing is above 4 GB, and the processor passes nothing on there");
-                return Err(NO_WAY);
+                return Err(if routed { NOT_ROUTED } else { UNKNOWN });
             }
         };
         (m.nparts, m.untold) = (1, true);
@@ -138,42 +142,60 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
     Ok(m)
 }
 
-/// AMD's data fabric (function 00:18.0) keeps its MMIO ranges at 0x200 + 0x10 * n: base and limit
-/// hold address bits 47:16, the control's bits 0 and 1 say reads and writes go there. Returned: the
-/// range that holds something in use above 4 GB already, and only if the ranges hold the card's
-/// own window too (so they are read right: later processors keep them elsewhere). With `nothing` in use
-/// there: the two lowest ranges that go where the card's own window goes, bits 9:4 of the control. The
-/// firmware's page tables may end before the higher one (issue #40: one from the memory to 1 TB, one after it).
-fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> [Option<Range>; 2] {
+/// Where AMD's data fabric keeps its MMIO ranges, how many, and the bit of the control where the number of
+/// their goal begins (6 bits of it count). Up to Zen 3, then from Zen 4 on, as coreboot has them for
+/// Picasso and Cezanne, and for Phoenix, Strix and Genoa.
+const FABRIC: [(u32, u32, u32); 2] = [(0x200, 16, 4), (0xd80, 8, 16)];
+
+/// AMD's data fabric (function 00:18.0) keeps its MMIO ranges in one of the two places of [`FABRIC`], 0x10
+/// apart: base and limit hold address bits 47:16, the control's bits 0 and 1 say reads and writes go there.
+/// Returned: the range that holds something in use above 4 GB already, and only if the ranges hold the card's
+/// own window too (so they are read right). With `nothing` in use there: the two lowest ranges that go where
+/// the card's own window goes. The firmware's page tables may end before the higher one (issue #40: one from
+/// the memory to 1 TB, one after it). And whether the ranges were read right.
+///
+/// The later place counts only with `nothing` in use: else a place beside that is known to work there (issue #9).
+fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> ([Option<Range>; 2], bool) {
     let Some(fabric) = pc.functions().iter().find(|d| d.vendor == 0x1022 && d.seg == 0 && d.bus == 0 && d.dev == 0x18 && d.func == 0) else {
-        return [None; 2];
+        let _ = writeln!(out, "AMD routing: no function 00:18.0");
+        return ([None; 2], false);
     };
     let id = cfg(fabric.io, 0);
     // SAFETY: an AMD processor.
     let read = |off: u32| unsafe { amd_config(0x18, 0, off) };
     if id.is_none() || read(0) != id {
         let _ = writeln!(out, "AMD routing: not readable ({} and {})", Hex(id), Hex(read(0)));
-        return [None; 2];
+        return ([None; 2], false);
     }
     let home = Range { base: card.home(), limit: card.home() + card.own_size - 1 };
-    let mut ranges: Ranges<16> = Ranges::NONE;
-    let (mut ways, mut way) = ([0; 16], None);
-    for i in 0..16u32 {
-        let at = 0x200 + 0x10 * i;
-        let (Some(b), Some(l), Some(c)) = (read(at), read(at + 4), read(at + 8)) else { break };
-        let r = Range { base: u64::from(b) << 16, limit: u64::from(l) << 16 | 0xffff };
-        if c & 3 == 3 && r.base < r.limit {
-            let _ = writeln!(out, "AMD routing {i}: {:#x}-{:#x}, {c:#x}", r.base, r.limit);
-            ways[ranges.list().len()] = c >> 4 & 0x3f;
-            if r.holds(&home) {
-                way = Some(c >> 4 & 0x3f);
+    let (mut ranges, mut ways, mut way, mut later): (Ranges<16>, _, _, _) = (Ranges::NONE, [0; 16], None, false);
+    for (first, count, goal) in FABRIC {
+        (ranges, ways, later) = (Ranges::NONE, [0; 16], first != FABRIC[0].0);
+        for i in 0..count {
+            let at = first + 0x10 * i;
+            let (Some(b), Some(l), Some(c)) = (read(at), read(at + 4), read(at + 8)) else { break };
+            let r = Range { base: u64::from(b) << 16, limit: u64::from(l) << 16 | 0xffff };
+            if c & 3 == 3 && r.base < r.limit {
+                let _ = writeln!(out, "AMD routing {i}{}: {:#x}-{:#x}, {c:#x}", if later { " at 0xd80" } else { "" }, r.base, r.limit);
+                ways[ranges.list().len()] = c >> goal & 0x3f;
+                if r.holds(&home) {
+                    way = Some(c >> goal & 0x3f);
+                }
+                ranges.push(r);
             }
-            ranges.push(r);
+        }
+        if way.is_some() {
+            break;
         }
     }
-    if !ranges.list().iter().any(|r| r.holds(&home)) {
+    if way.is_none() {
         let _ = writeln!(out, "AMD routing: the card's own window is not in it, so it is not used");
-        return [None; 2];
+        amd_raw(out);
+        return ([None; 2], false);
+    }
+    if later && !nothing {
+        let _ = writeln!(out, "AMD routing: something is above 4 GB already, so a place beside that is taken");
+        return ([None; 2], true);
     }
     let high = |r: &&Range| {
         r.limit >= FOUR_GB && (pc.roots.list().iter().any(|o| r.holds(o)) || (home.base >= FOUR_GB && r.holds(&home)))
@@ -189,7 +211,21 @@ fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> [Option<Rang
     if found[0].is_none() {
         let _ = writeln!(out, "AMD routing: no range above 4 GB that {}", if nothing { "goes to the card" } else { "is in use" });
     }
-    found
+    (found, true)
+}
+
+/// What AMD's registers hold where no range was understood, for the report: both places of [`FABRIC`], and
+/// where the processors before Zen have them (function 00:18.1, 8 pairs from 0x80 on, and the high bits).
+fn amd_raw(out: &mut Out) {
+    for (func, from, to) in [(0, 0x200, 0x280), (0, 0xd80, 0xe00), (1, 0x80, 0xc0), (1, 0x180, 0x1d0)] {
+        for at in (from..to).step_by(16) {
+            // SAFETY: an AMD processor.
+            let v = [0, 4, 8, 12].map(|n| unsafe { amd_config(0x18, func, at + n) });
+            if v.iter().any(|v| v.is_some_and(|v| v != 0 && v != u32::MAX)) {
+                let _ = writeln!(out, "  00:18.{func} {at:#x}: {} {} {} {}", Hex(v[0]), Hex(v[1]), Hex(v[2]), Hex(v[3]));
+            }
+        }
+    }
 }
 
 /// The best free place for a window of `1 MB << give` with [`BEHIND`] after it, inside `part` (one of
