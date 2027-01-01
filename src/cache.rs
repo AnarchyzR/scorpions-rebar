@@ -4,7 +4,7 @@
 //! the processor's registers for that (its MTRRs), on every core. The system finds them like this, and leaves
 //! them so. A restart forgets them.
 
-use crate::cpu::{memory_type, msr, physical_bits};
+use crate::cpu::{mapped, memory_type, msr, physical_bits};
 use crate::launch::Ended;
 use crate::pc::Range;
 use crate::report::Out;
@@ -148,6 +148,21 @@ impl<'a> Bios<'a> {
 
     /// Whether nothing is in all of `room` so far, and it is cached as memory is. Only reads.
     pub fn can(&self, room: Range) -> Result<(), &'static str> {
+        self.free(room)?;
+        if [room.base, room.limit].iter().any(|&at| memory_type(at) != CACHED) {
+            return Err("the processor does not cache it in the usual way");
+        }
+        Ok(())
+    }
+
+    /// Whether the BIOS has nothing in all of `room`, so that it can be asked to take the place as a card's
+    /// and map it. Only reads.
+    pub fn can_reach(&self, room: Range) -> Result<(), &'static str> {
+        self.free(room)
+    }
+
+    /// Whether nothing is in all of `room` so far. Only reads.
+    fn free(&self, room: Range) -> Result<(), &'static str> {
         let mut part = Space { base: 0, len: 0, can: 0, is: 0, kind: CARDS, image: null_mut(), device: null_mut() };
         // SAFETY: the firmware's call, found by `find`.
         if unsafe { (self.dxe.describe)(room.base, &mut part) } != 0 {
@@ -156,10 +171,41 @@ impl<'a> Bios<'a> {
         if part.kind != NOTHING || part.base > room.base || part.base.saturating_add(part.len) <= room.limit {
             return Err("the BIOS has something there already");
         }
-        if [room.base, room.limit].iter().any(|&at| memory_type(at) != CACHED) {
-            return Err("the processor does not cache it in the usual way");
-        }
         Ok(())
+    }
+
+    /// Has the firmware take `room` as a card's, so that its page tables reach it. If that does not work, it
+    /// is all as it was, or [`Ended::NotBack`]. `keep` saves the report before the first call.
+    ///
+    /// # Safety
+    /// The firmware's timer work goes on, and nothing is in `room`.
+    pub unsafe fn reach(self, out: &mut Out, room: Range, keep: &mut dyn FnMut(&Out)) -> Result<Kept<'a>, Ended> {
+        self.can_reach(room).map_err(Ended::Untouched)?;
+        let kept = Kept { bios: self, room, before: Types::now() };
+        let len = room.limit - room.base + 1;
+        let _ = writeln!(out, "step: the BIOS is asked to reach {:#x}-{:#x}", room.base, room.limit);
+        keep(out);
+        // SAFETY: as the caller says.
+        unsafe {
+            let added = (self.dxe.add)(CARDS, room.base, len, UNCACHED | WRITE_BACK);
+            if added != 0 {
+                let _ = writeln!(out, "it did not take the place: status {added:#x}");
+                return Err(Ended::Untouched("the BIOS did not take the window's place as one for cards"));
+            }
+            let status = (self.dxe.set)(room.base, len, UNCACHED);
+            let _ = writeln!(out, "it says: status {status:#x}");
+            let mut spots = (room.base..room.limit).step_by(STEP as usize).chain([room.limit]);
+            let why = if status != 0 {
+                "the BIOS could not make the firmware reach the window's place"
+            } else if !spots.all(mapped) {
+                "the firmware still does not reach the window's place"
+            } else {
+                let _ = writeln!(out, "the firmware reaches it");
+                return Ok(kept);
+            };
+            let _ = writeln!(out, "{why}");
+            Err(if kept.unmap(out, keep) { Ended::Back(why) } else { Ended::NotBack(why) })
+        }
     }
 
     /// Has the firmware keep the cache out of `room`, on every core. If that does not work, it is all as it
@@ -221,6 +267,22 @@ impl Kept<'_> {
         let _ = writeln!(out, "step: the cache is let in again");
         keep(out);
         // SAFETY: as the caller says.
+        let (set, removed, cores) = unsafe { ((self.bios.dxe.set)(base, len, WRITE_BACK), (self.bios.dxe.remove)(base, len), every_core(self.bios.mp)) };
+        let same = removed == 0 && cores.is_ok() && Types::now().same(&self.before);
+        let _ = writeln!(out, "it says: status {set:#x} and {removed:#x}; as it was: {same}");
+        same
+    }
+
+    /// Takes the place out of the firmware's map again. `keep` saves the report before.
+    ///
+    /// # Safety
+    /// As for [`Self::let_in`].
+    pub unsafe fn unmap(&self, out: &mut Out, keep: &mut dyn FnMut(&Out)) -> bool {
+        let (base, len) = (self.room.base, self.room.limit - self.room.base + 1);
+        let _ = writeln!(out, "step: the firmware is asked to leave {:#x}-{:#x}", base, self.room.limit);
+        keep(out);
+        // SAFETY: as the caller says. Write-back first, as the cache path does, so that a pair of registers
+        // that was written for the place is free again.
         let (set, removed, cores) = unsafe { ((self.bios.dxe.set)(base, len, WRITE_BACK), (self.bios.dxe.remove)(base, len), every_core(self.bios.mp)) };
         let same = removed == 0 && cores.is_ok() && Types::now().same(&self.before);
         let _ = writeln!(out, "it says: status {set:#x} and {removed:#x}; as it was: {same}");

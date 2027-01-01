@@ -211,9 +211,10 @@ pub mod model {
         /// Everything above the memory counts as cached.
         pub cached: bool,
         /// How the firmware's calls go that can change that; what it was told is there; the pairs of registers it
-        /// wrote for it, and how often it was asked to.
+        /// wrote for it, and how often it was asked to. `reached`: the firmware maps that place after it was asked.
         pub bios: Bios,
         pub space: Option<Range>,
+        pub reached: Option<Range>,
         pub pairs: Vec<(u64, u64)>,
         pub asked: usize,
         /// A core did not come back when it was asked.
@@ -499,7 +500,10 @@ pub mod model {
         });
     }
     pub fn page_entry_maps(at: u64) -> bool {
-        with(|m| at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit))
+        with(|m| {
+            let far = m.reached.is_some_and(|r| r.base <= at && at <= r.limit);
+            far || at < m.pages_end && m.hole.is_none_or(|h| at < h.base || at > h.limit)
+        })
     }
     /// The pairs of registers of the core that runs now: what is below 4 GB and not memory, then what was added.
     fn pairs(m: &M) -> Vec<(u64, u64)> {
@@ -562,6 +566,7 @@ pub mod model {
                 return ACCESS_DENIED;
             }
             m.space = None;
+            m.reached = None;
             0
         })
     }
@@ -594,6 +599,7 @@ pub mod model {
             }
             assert!(new.len() <= 6);
             m.pairs = new;
+            m.reached = m.space;
             0
         })
     }
@@ -6071,6 +6077,37 @@ fn the_ryzen_of_issue_40_gets_its_window_in_the_lower_of_two_ranges() {
     let (_, after, _) = boot(m);
     clean(&after);
     assert!(after.big_when_started && report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
+}
+
+#[test]
+fn the_hp_of_issue_45_gets_its_window_where_the_firmware_is_asked_to_reach() {
+    // Only one range above 4 GB, and it begins at 1 TB, where the firmware's page tables do not go. There is no
+    // second range after the memory, unlike issue 40. (On the real PC it begins at 1 TB; here this process has
+    // its own memory there.)
+    let mut m = no_4g(false);
+    m.memory_end = 0x4_5000_0000;
+    m.hole = Some(crate::pc::Range { base: 0x6000_0000_0000, limit: 0x6fff_ffff_ffff });
+    m.fabric = HashMap::from([(0, 0x1440_1022), (0x200, 0xb000), (0x204, 0xfeff), (0x208, 0xa3), (0x210, 0x6000_0000), (0x214, 0x6fff_ffff), (0x218, 0xa3)]);
+    let (_, after, _) = boot(m.clone());
+    clean(&after);
+    assert!(after.big_when_started && after.started == Some(1), "{}", after.text);
+    assert!(report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
+    assert!(report(&after).contains("the firmware reaches it"), "{}", report(&after));
+    assert!(after.space.is_some() && after.reached.is_some(), "{}", report(&after));
+    // The BIOS cannot be asked: nothing is changed, and Windows starts as always.
+    m.bios = Bios::Hidden;
+    let (before_hidden, after, frame) = boot(m.clone());
+    clean(&after);
+    assert_eq!((after.writes, after.started, after.space), (0, Some(1), None), "{}", after.text);
+    assert!(shown(&after).contains("no free place above 4 GB"), "{}", after.text);
+    untouched(&before_hidden, &after, frame);
+    // The BIOS does not take the place: nothing stays changed, and the PC waits to restart.
+    m.bios = Bios::AddFails;
+    let (before_fail, after, frame) = boot(m);
+    clean(&after);
+    assert_eq!((after.writes, after.started, after.space, after.reached), (0, None, None, None), "{}", after.text);
+    assert!(shown(&after).contains("the BIOS did not take the window's place as one for cards") && shown(&after).contains("Everything was put back"), "{}", after.text);
+    untouched(&before_fail, &after, frame);
 }
 
 /// `m` with the ranges of a Zen 4 or Zen 5 processor: 8 sets at 0xd80, the goal from bit 16 on.

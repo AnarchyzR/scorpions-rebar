@@ -230,7 +230,9 @@ fn amd_raw(out: &mut Out) {
 
 /// The best free place for a window of `1 MB << give` with [`BEHIND`] after it, inside `part` (one of
 /// [`Map::parts`]). With `cached`: one that the processor caches, where that says that the cache can be kept out.
-pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cached: Option<&dyn Fn(Range) -> Result<(), &'static str>>) -> Option<u64> {
+/// With `far`: one that the firmware's page tables do not have, where that says that the BIOS can be asked to
+/// reach it (issue #45: the only range above 4 GB begins at 1 TB).
+pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cached: Option<&dyn Fn(Range) -> Result<(), &'static str>>, far: Option<&dyn Fn(Range) -> Result<(), &'static str>>) -> Option<u64> {
     let size = (1u64 << 20) << give;
     let mut told = 0;
     let mut good = |at: u64, within: Range| -> bool {
@@ -241,11 +243,12 @@ pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cache
         let spots = [at, at + size / 2, at + size - 4, room.limit - 3];
         let reach = spots.iter().all(|&s| mapped(s));
         let plain = spots.iter().all(|&s| memory_type(s) <= 1);
-        let why = match cached {
-            _ if !reach => Some("not in the firmware's page tables"),
-            _ if plain => None,
-            None => Some("cached"),
-            Some(can) => can(room).err(),
+        let why = match (far, cached) {
+            (Some(can), _) if !reach => can(room).err(),
+            (_, _) if !reach => Some("not in the firmware's page tables"),
+            (_, _) if plain => None,
+            (_, None) => Some("cached"),
+            (_, Some(can)) => can(room).err(),
         };
         if let Some(why) = why && told < 4 {
             told += 1;
