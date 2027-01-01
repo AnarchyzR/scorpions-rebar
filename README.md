@@ -1515,6 +1515,47 @@ DivyqegqgA3qt4zBmid8b9o7LyPcCURoU7FQW76FApJF
 
 </details>
 
+<details>
+<summary><b>Zcash (ZEC)</b></summary>
+
+Only send ZEC to this address, on **Zcash Mainnet**. It is a normal (transparent) address, so the payment can be seen by
+everyone, like with Bitcoin.
+
+```
+t1eXxj4uXQxkeKD9Hb36wEkmAfpyYZTVQZH
+```
+
+<img src="logo/donate-zec.png" width="220" alt="QR code with the Zcash address above">
+
+</details>
+
+<details>
+<summary><b>Polkadot (DOT)</b></summary>
+
+Only send DOT to this address, on **Polkadot Asset Hub** or **Polkadot Mainnet**. It's the same address on both. If you can
+choose, take Asset Hub: on Mainnet, less than 1 DOT may not arrive.
+
+```
+16S467HLsccaEgzqpJYXLGyEi1Fz1DPmgoTAqb3kMTeA7J4E
+```
+
+<img src="logo/donate-dot.png" width="220" alt="QR code with the Polkadot address above">
+
+</details>
+
+<details>
+<summary><b>Filecoin (FIL)</b></summary>
+
+Only send FIL to this address, on **Filecoin Mainnet**.
+
+```
+f1hxud54a7cfsyiofqt5dbuzjn5zvlgn6z6yvudgq
+```
+
+<img src="logo/donate-fil.png" width="220" alt="QR code with the Filecoin address above">
+
+</details>
+
 ## Licence
 
 Copyright (C) 2026 Wallsy. **Open source under the [GNU General Public License, version 3](LICENSE.md),
