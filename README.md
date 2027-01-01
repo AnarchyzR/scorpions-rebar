@@ -208,7 +208,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 30, 40 and 50, on a board **with** a Resizable BAR setting | | Use the BIOS setting: it is the board maker's own way, and needs no stick |
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | ✅ Works in Windows 11 from 1.9.3 on, on an AMD board (Gigabyte A520M K V2, Ryzen 5 5500) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #27](../../issues/27). *GPU-Z* says *Enabled* and *Unsupported GPU* there. On Linux [Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR) did it first. [Read this first](#gtx-10-and-titan-v) |
-| GTX 1070 (GP104, `10de:1b81`) | 8 GB | ✅ Works in Windows 10 on an ASUS ROG Maximus V (Core i7-3770K) without Above 4G Decoding, with 1.9.6 and Secure Boot on: 8192 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #44](../../issues/44). [Read this first](#gtx-10-and-titan-v) |
+| GTX 1070 (GP104, `10de:1b81`) | 8 GB | ✅ Works in Windows 10 on an ASUS ROG Maximus V Gene (Core i7-3770K) without Above 4G Decoding, with 1.9.6 and Secure Boot on: 8192 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #44](../../issues/44). [Read this first](#gtx-10-and-titan-v) |
 | GTX 1060 6 GB (GP106, `10de:1c03`) | 8 GB | ✅ Works in Windows 10 on an ASUS D820MT (Core i5-6500) that has no setting for Above 4G Decoding, with 1.9.5 and Secure Boot on: 8192 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #41](../../issues/41). On another one (Gigabyte B650 EAGLE AX) a test version of 1.9.3 stopped before Windows, [reported in issue #19](../../issues/19). The check that stopped it is less strict now, but that PC has not tried it again yet. [Read this first](#gtx-10-and-titan-v) |
 | Titan Xp (GP102, `10de:1b02`) | 16 GB | ✅ Works in Windows 11 on an AMD board (ASRock X570 Phantom Gaming-ITX/TB3, Ryzen 7 5700G) with 1.9.5 and Secure Boot on: 16384 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #43](../../issues/43). [Read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal), Titan V | As big as the card's memory | 🟠 From 1.9.3 on. As far as we know nobody has tried these anywhere yet |
@@ -299,7 +299,7 @@ with a Ryzen 7 5700G and a Titan Xp ([issue #43](../../issues/43)), a Clevo-base
 with a Core i5-8500 ([issue #29](../../issues/29)), and
 without the help of Above 4G Decoding an ASUS Z97-P ([issue #14](../../issues/14)), an ASUS Z97-K ([issue #24](../../issues/24)), a
 Gigabyte Z97M-DS3H ([issue #12](../../issues/12)), a Gigabyte GA-B250M-D3H ([issue #21](../../issues/21)), a Gigabyte GA-B75M-D3H
-([issue #10](../../issues/10)), an MSI Z97 Gaming 5 ([issue #38](../../issues/38)), an ASUS ROG Maximus V ([issue #44](../../issues/44)) and an HP 805F ([issue #28](../../issues/28)). From 1.9.6 on also
+([issue #10](../../issues/10)), an MSI Z97 Gaming 5 ([issue #38](../../issues/38)), an ASUS ROG Maximus V Gene ([issue #44](../../issues/44)) and an HP 805F ([issue #28](../../issues/28)). From 1.9.6 on also
 a first AMD board without that help, a Medion P2A4-EM with a Ryzen 5 1600, in CachyOS ([issue #40](../../issues/40)).
 Other Intel and AMD boards, the other RTX 30 and newer cards, the other AMD cards, and
 PCs with two or more cards have only been tried in simulation, so a report from such a PC helps the most.
@@ -725,7 +725,7 @@ and nothing in the BIOS or on the card.
   | Gigabyte GA-B75M-D3H | Core i3-3220 | RX 560, RX 6600M | 2 GB, 8 GB ([issue #10](../../issues/10)) |
   | HP 805F | Core i7-6700 | RX 6600 | 8 GB ([issue #28](../../issues/28)) |
   | ASUS D820MT | Core i5-6500 | GTX 1060 6 GB | 8 GB ([issue #41](../../issues/41)) |
-  | ASUS ROG Maximus V | Core i7-3770K | GTX 1070 | 8 GB ([issue #44](../../issues/44)) |
+  | ASUS ROG Maximus V Gene | Core i7-3770K | GTX 1070 | 8 GB ([issue #44](../../issues/44)) |
   | MSI Z97 Gaming 5 | not told | RX 470 4 GB | 2 GB ([issue #38](../../issues/38)) |
   | Medion P2A4-EM, from 1.9.6 on | Ryzen 5 1600 | RX 5500 XT | 8 GB, in Linux ([issue #40](../../issues/40)) |
 
