@@ -1470,6 +1470,8 @@ Made for [Scorpion EMU](https://github.com/Wallsy19/scorpion-emu), but it does n
 Scorpion's Rebar is free. If it helped you and you would like to give something back, there is
 [Ko-fi](https://ko-fi.com/wallsy24), or crypto. Thank you! 💚
 
+Dollar coins (USDC and USDT) are welcome too: they use the Ethereum or the Solana address.
+
 Pick a coin below, then scan the code with your phone's wallet or copy the address. **Mind the network:** what is
 sent on another one can be lost.
 
@@ -1487,9 +1489,10 @@ bc1qms7dde8gnqutxn5858rnvemw87g2q30alsmez3
 </details>
 
 <details>
-<summary><b>Ethereum (ETH)</b></summary>
+<summary><b>Ethereum (ETH), USDC, USDT, and cheaper networks</b></summary>
 
-Only send tokens to this address on **Ethereum Mainnet**.
+This address works on **Ethereum Mainnet**, **Base**, **Polygon**, **BNB Smart Chain** and **Optimism**, for the network's own
+coin, USDC and USDT. For a small amount, the last four usually cost much less to send than Ethereum.
 
 ```
 0x7618812fE713a6DDDDaa8E35D4b194ebf74b9A01
@@ -1500,7 +1503,7 @@ Only send tokens to this address on **Ethereum Mainnet**.
 </details>
 
 <details>
-<summary><b>Solana (SOL) and SPL tokens</b></summary>
+<summary><b>Solana (SOL), USDC, USDT and other SPL tokens</b></summary>
 
 Only send tokens to this address on **Solana Mainnet Beta**. That is the name of Solana's real network, not a test.
 
