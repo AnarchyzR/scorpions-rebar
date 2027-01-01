@@ -6048,6 +6048,27 @@ fn a_ryzen_with_nothing_above_4_gb_needs_the_routing_there() {
 }
 
 #[test]
+fn the_ryzen_of_issue_40_gets_its_window_in_the_lower_of_two_ranges() {
+    // Two ranges go to the card: the first in the list is the higher one, where the firmware's page tables do not
+    // go. (On the real PC it begins at 1 TB; here this process has its own memory there.)
+    let mut m = no_4g(false);
+    m.memory_end = 0x8_1f38_0000;
+    m.hole = Some(crate::pc::Range { base: 0x6000_0000_0000, limit: 0x6fff_ffff_ffff });
+    m.fabric.extend([(0x210, 0x6000_0000), (0x214, 0x6fff_ffff), (0x218, 0x43), (0x230, 0x8_2000), (0x234, 0xfc_ffff), (0x238, 0x43)]);
+    limine(&mut m);
+    m.parts[1].files.remove(WINDOWS_FILE);
+    let (_, after, _) = boot(m.clone());
+    clean(&after);
+    assert!(after.big_when_started && report(&after).contains("8 GB fits at 0xa00000000"), "{}", report(&after));
+    // The lower one is full or too small: the other one, where the page tables go that far.
+    m.fabric.insert(0x234, 0x8_ffff);
+    (m.hole, m.keys) = (None, yes());
+    let (_, after, _) = boot(m);
+    clean(&after);
+    assert!(after.big_when_started && report(&after).contains("8 GB fits at 0x600000000000"), "{}", report(&after));
+}
+
+#[test]
 fn a_board_with_nothing_above_4_gb_waits_for_a_key_below_a_warning() {
     // No key; N; then ENTER, which opens it (the tests above).
     let (before, after, frame) = boot(M { keys: [(3, '\r')].into(), ..no_4g(true) });

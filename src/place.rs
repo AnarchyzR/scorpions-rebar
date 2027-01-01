@@ -19,8 +19,9 @@ pub struct Map {
     known: Ranges<48>,
     floor: u64,
     ceiling: u64,
-    /// The range an AMD processor passes on, read from its routing registers.
-    amd: Option<Range>,
+    /// The range an AMD processor passes on, read from its routing registers, and a second one where
+    /// nothing is above 4 GB.
+    amd: [Option<Range>; 2],
     /// Where to look, the best part first, and how many parts there are.
     parts: [Range; 2],
     nparts: usize,
@@ -45,7 +46,7 @@ const ALL: Range = Range { base: 0, limit: u64::MAX };
 /// `bs` is the firmware's, `pc` and `card` what it showed.
 pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken: &[Range]) -> Result<Map, &'static str> {
     let _ = writeln!(out, "\n== Addresses above 4 GB ==");
-    let mut m = Map { used: Ranges::NONE, known: Ranges::NONE, floor: pc.memory_end.max(FOUR_GB), ceiling: 0, amd: None, parts: [ALL; 2], nparts: 1, untold: false };
+    let mut m = Map { used: Ranges::NONE, known: Ranges::NONE, floor: pc.memory_end.max(FOUR_GB), ceiling: 0, amd: [None; 2], parts: [ALL; 2], nparts: 1, untold: false };
     let bits = physical_bits().clamp(36, 47);
     m.ceiling = (1 << bits) - 1;
     for r in pc.kept.list().iter().chain(taken) {
@@ -117,8 +118,9 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
             return Err("nothing lies above 4 GB on this PC: turn on Above 4G Decoding in the BIOS setup. If it is on already, or not there as on many laptops, this program cannot help");
         }
         // Intel's processors pass on to the slots what is above the memory; AMD's have a list for that.
-        m.parts[0] = match m.amd {
-            Some(r) => Range { base: r.base.max(m.floor), limit: r.limit.min(m.ceiling) },
+        let inside = |r: Range| Range { base: r.base.max(m.floor), limit: r.limit.min(m.ceiling) };
+        m.parts[0] = match m.amd[0] {
+            Some(r) => inside(r),
             None if intel_processor() => Range { base: m.floor, limit: m.ceiling },
             None => {
                 let _ = writeln!(out, "nothing is above 4 GB, and the processor passes nothing on there");
@@ -126,7 +128,12 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
             }
         };
         (m.nparts, m.untold) = (1, true);
-        let _ = writeln!(out, "nothing is above 4 GB, so the system has to be told of the place: between {:#x} and {:#x}", m.parts[0].base, m.parts[0].limit);
+        if let Some(r) = m.amd[1] {
+            (m.parts[1], m.nparts) = (inside(r), 2);
+        }
+        for r in m.parts() {
+            let _ = writeln!(out, "nothing is above 4 GB, so the system has to be told of the place: between {:#x} and {:#x}", r.base, r.limit);
+        }
     }
     Ok(m)
 }
@@ -135,15 +142,18 @@ pub unsafe fn map(bs: &BootServices, out: &mut Out, pc: &Pc, card: &Card, taken:
 /// hold address bits 47:16, the control's bits 0 and 1 say reads and writes go there. Returned: the
 /// range that holds something in use above 4 GB already, and only if the ranges hold the card's
 /// own window too (so they are read right: later processors keep them elsewhere). With `nothing` in use
-/// there: the range that goes where the card's own window goes, bits 9:4 of the control.
-fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> Option<Range> {
-    let fabric = pc.functions().iter().find(|d| d.vendor == 0x1022 && d.seg == 0 && d.bus == 0 && d.dev == 0x18 && d.func == 0)?;
+/// there: the two lowest ranges that go where the card's own window goes, bits 9:4 of the control. The
+/// firmware's page tables may end before the higher one (issue #40: one from the memory to 1 TB, one after it).
+fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> [Option<Range>; 2] {
+    let Some(fabric) = pc.functions().iter().find(|d| d.vendor == 0x1022 && d.seg == 0 && d.bus == 0 && d.dev == 0x18 && d.func == 0) else {
+        return [None; 2];
+    };
     let id = cfg(fabric.io, 0);
     // SAFETY: an AMD processor.
     let read = |off: u32| unsafe { amd_config(0x18, 0, off) };
     if id.is_none() || read(0) != id {
         let _ = writeln!(out, "AMD routing: not readable ({} and {})", Hex(id), Hex(read(0)));
-        return None;
+        return [None; 2];
     }
     let home = Range { base: card.home(), limit: card.home() + card.own_size - 1 };
     let mut ranges: Ranges<16> = Ranges::NONE;
@@ -163,14 +173,20 @@ fn amd_range(out: &mut Out, pc: &Pc, card: &Card, nothing: bool) -> Option<Range
     }
     if !ranges.list().iter().any(|r| r.holds(&home)) {
         let _ = writeln!(out, "AMD routing: the card's own window is not in it, so it is not used");
-        return None;
+        return [None; 2];
     }
     let high = |r: &&Range| {
         r.limit >= FOUR_GB && (pc.roots.list().iter().any(|o| r.holds(o)) || (home.base >= FOUR_GB && r.holds(&home)))
     };
     let same = |&(r, w): &(&Range, u32)| r.base >= FOUR_GB && Some(w) == way;
-    let found = if nothing { ranges.list().iter().zip(ways).find(same).map(|(r, _)| *r) } else { ranges.list().iter().find(high).copied() };
-    if found.is_none() {
+    let found = if nothing {
+        let lowest = |after: u64| ranges.list().iter().zip(ways).filter(same).map(|(r, _)| *r).filter(|r| r.base > after).min_by_key(|r| r.base);
+        let first = lowest(0);
+        [first, first.and_then(|r| lowest(r.base))]
+    } else {
+        [ranges.list().iter().find(high).copied(), None]
+    };
+    if found[0].is_none() {
         let _ = writeln!(out, "AMD routing: no range above 4 GB that {}", if nothing { "goes to the card" } else { "is in use" });
     }
     found
@@ -206,7 +222,7 @@ pub fn choose(out: &mut Out, m: &Map, card: &Card, give: u32, part: Range, cache
         // Low: some boards tell the system of the first few GB after the memory in any case.
         let start = part.base.next_multiple_of(size);
         found = (0..256).map_while(|k| start.checked_add(k * size)).find(|&at| good(at, part));
-    } else if let Some(r) = m.amd {
+    } else if let Some(r) = m.amd[0] {
         // From the top down, away from what the firmware hands out next. The routing can go on far
         // past that, to addresses the processor or the firmware's page tables do not have (gosjpa's
         // Ryzen 5 2600 passes on 256 TB, with the card right below 1 TB: issue #7). So first from the
