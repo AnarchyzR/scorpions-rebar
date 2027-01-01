@@ -208,7 +208,7 @@ not confirmed yet, and neither are [Intel's Arc cards](#intel-arc-cards).
 | RTX 3060 Ti, 3070, 3080, 3090 whose own firmware has no Resizable BAR (some early ones) | | ❌ The card offers no big window. The program says so and changes nothing |
 | GTX 1080 Ti (GP102, `10de:1b06`) | 16 GB | ✅ Works in Windows 11 from 1.9.3 on, on an AMD board (Gigabyte A520M K V2, Ryzen 5 5500) with Secure Boot on: 16384 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #27](../../issues/27). *GPU-Z* says *Enabled* and *Unsupported GPU* there. On Linux [Carl-Llewellyn](https://github.com/Carl-Llewellyn/1080ti-resizableBAR) did it first. [Read this first](#gtx-10-and-titan-v) |
 | GTX 1060 6 GB (GP106, `10de:1c03`) | 8 GB | ✅ Works in Windows 10 on an ASUS D820MT (Core i5-6500) that has no setting for Above 4G Decoding, with 1.9.5 and Secure Boot on: 8192 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #41](../../issues/41). On another one (Gigabyte B650 EAGLE AX) a test version of 1.9.3 stopped before Windows, [reported in issue #19](../../issues/19). The check that stopped it is less strict now, but that PC has not tried it again yet. [Read this first](#gtx-10-and-titan-v) |
-| Titan Xp (GP102, `10de:1b02`) | 16 GB | ✅ Works in Windows 11 on an AMD board (ASRock X570 Phantom Gaming-ITX/TB3, Ryzen 7 5700G) with 1.9.5 and Secure Boot on: 16 GB, as its owner says, [reported in issue #43](../../issues/43). [Read this first](#gtx-10-and-titan-v) |
+| Titan Xp (GP102, `10de:1b02`) | 16 GB | ✅ Works in Windows 11 on an AMD board (ASRock X570 Phantom Gaming-ITX/TB3, Ryzen 7 5700G) with 1.9.5 and Secure Boot on: 16384 MB, seen in `nvidia-smi`, and NVIDIA's driver uses nearly all of it, [reported in issue #43](../../issues/43). [Read this first](#gtx-10-and-titan-v) |
 | The other GTX 10, GT 1030, Titan X (Pascal), Titan V | As big as the card's memory | 🟠 From 1.9.3 on. As far as we know nobody has tried these anywhere yet |
 | GTX 900 and older | | ❌ Not supported: nobody has found a way yet, as far as we know |
 
@@ -659,7 +659,7 @@ and nothing in the BIOS or on the card.
 > **This is new in 1.9.3. It works on three cards so far. On a
 > GTX 1080 Ti,** in Windows 11 with NVIDIA's driver 582.78: 16 GB instead of 256 MB, and the driver uses nearly all of it
 > ([issue #27](../../issues/27)). As far as we know, it is the first GTX 10 that runs Windows with the big window.
-> **On a Titan Xp,** in Windows 11 with the same driver: 16 GB too ([issue #43](../../issues/43)).
+> **On a Titan Xp,** in Windows 11 with the same driver: 16 GB too, and nearly all of it in use ([issue #43](../../issues/43)).
 > **On a GTX 1060 6 GB,** in Windows 10 with driver 576.80: 8 GB ([issue #41](../../issues/41)). The other
 > cards are not confirmed yet, so please [tell us](../../issues/new/choose) how it went, also if it stops. If Windows crashes
 > or stays dark, hold the power button, take the stick out and start again: then all is as before.
